@@ -492,31 +492,41 @@ def card_folder(s, key):
     return ''
 
 
-def send_game_now(s, key, target, job):
+def send_game_now(s, key, target, job, tries=3):
+    """a built game onto the card. The link lost on the way (the Switch not answering in time, USB's "délai de temporisation de
+    sémaphore"): opened again and the send goes on, what arrived already staying, a few times before giving up"""
     folder = core.ready_folder(s['work'], key, target)
     if not os.path.isdir(folder):
         raise RuntimeError(f"{key} n'est pas encore compilé pour {'la Switch 2' if target == 'switch2' else 'la Switch'}")
-    job.on_progress({'phase': 'send', 'fraction': 0.0, 'label': f"Envoi ({LINK_NAMES.get(s['a_link'], s['a_link'])})"})
-    try:
-        link = open_link(s)
-    except core.Cancelled:
-        raise
-    except Exception as e:
-        raise RuntimeError(f"compilé, mais pas envoyé : {e}. Ses fichiers pour la carte sont dans {folder}") from e
-    try:
-        t0 = time.time()
-
-        def prog(rel, sent, total):
-            job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi : {rel}' if rel else 'Envoi'})
+    t0 = time.time()
+    for attempt in range(1, tries + 1):
+        job.on_progress({'phase': 'send', 'fraction': 0.0, 'label': f"Envoi ({LINK_NAMES.get(s['a_link'], s['a_link'])})"})
+        link = None
         try:
+            link = open_link(s)
+
+            def prog(rel, sent, total):
+                job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi : {rel}' if rel else 'Envoi'})
             n, total = core.send_folder(link, folder, prog, lambda: job.stopped)
+            job.on_line(f'{n} fichiers envoyés ({core.size_text(total)}) en {core.clock(time.time() - t0)}\n')
+            return
         except core.Cancelled:
             raise
         except Exception as e:
-            raise RuntimeError(f"compilé, mais pas envoyé : {e}. Ses fichiers pour la carte sont dans {folder}") from e
-        job.on_line(f'{n} fichiers envoyés ({core.size_text(total)}) en {core.clock(time.time() - t0)}\n')
-    finally:
-        link.close()
+            if attempt == tries or job.stopped:
+                raise RuntimeError(f"compilé, mais pas envoyé : {e}. Relance Retro Switch sur la console puis « Envoyer » (ce qui est "
+                                   f"déjà arrivé n'est pas renvoyé). Ses fichiers pour la carte sont dans {folder}") from e
+            job.on_line(f"La console ne répond plus ({e}) : nouvel essai dans 10 s, ce qui est déjà arrivé reste\n")
+        finally:
+            if link is not None:
+                try:
+                    link.close()
+                except Exception:
+                    pass
+        for _ in range(100):
+            if job.stopped:
+                raise core.Cancelled()
+            time.sleep(0.1)
 
 
 def missing_steps(s, key):

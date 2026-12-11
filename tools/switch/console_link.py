@@ -240,6 +240,15 @@ class UsbLink:
         d, n = os.path.split(remote.rstrip('/'))
         return n in self.sw.entries(d or '/')
 
+    def size_of(self, remote):
+        """a file's size on the card, None if it isn't there"""
+        d, n = os.path.split(remote.rstrip('/'))
+        try:
+            e = self.sw.entries(d or '/').get(n)
+        except (OSError, KeyError):
+            return None
+        return e[1] if e and not e[0] else None
+
     def put(self, local, remote, progress=None):
         size = os.path.getsize(local)
         self.sw.progress = (lambda done, total, what: progress(done, size)) if progress else (lambda *a: None)
@@ -267,16 +276,27 @@ def open_link(where):
     return CardLink(where)
 
 
-def copy_tree(link, folder, remote_root='/', progress=None, skip_same=True):
+def copy_tree(link, folder, remote_root='/', progress=None, skip_same=True, sent=None):
     """every file under `folder` to the same place under remote_root. skip_same: on a card, a file of the same size and no older
-    stays (the game's romfs is gigabytes). progress(file, done, size)"""
+    stays (the game's romfs is gigabytes). sent: {file: [size, mtime]} of what was sent before through a link that can't give a file's
+    date (USB): a file unchanged since, of the same size on the card, stays too (a send cut short goes on where it stopped); it's
+    updated as files go. progress(file, done, size)"""
     for base, _dirs, files in os.walk(folder):
         for f in sorted(files):
             local = os.path.join(base, f)
             rel = os.path.relpath(local, folder).replace(os.sep, '/')
             remote = remote_root.rstrip('/') + '/' + rel
+            st = os.stat(local)
+            mark = [st.st_size, int(st.st_mtime)]
             if skip_same and isinstance(link, CardLink):
                 dst = link._p(remote)
                 if os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(local) and os.path.getmtime(dst) >= os.path.getmtime(local):
                     continue
+            elif skip_same and sent is not None and hasattr(link, 'size_of') and sent.get(rel) == mark:
+                if link.size_of(remote) == st.st_size:
+                    continue
+            if sent is not None:
+                sent.pop(rel, None)
             link.put(local, remote, (lambda d, s, rel=rel: progress(rel, d, s)) if progress else None)
+            if sent is not None:
+                sent[rel] = mark

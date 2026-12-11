@@ -81,6 +81,23 @@ def main():
     done.wait(30)
     check(result.get('ok') and os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')) and
           os.path.isfile(os.path.join(card, 'retro-switch', 'games', 'mygame', 'code.bin')), 'a built game sent to the card')
+    # the link lost once on the way: opened again, and the send goes on
+    shutil.rmtree(os.path.join(card, 'switch'))
+    real, tries = be.open_link, []
+
+    def flaky(s_):
+        tries.append(1)
+        if len(tries) == 1:
+            raise OSError('le délai de temporisation de sémaphore a expiré')
+        return real(s_)
+    be.open_link = flaky
+    done.clear()
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+    job.start([lambda j: be.send_game_now(s, 'mygame', 'switch', j)])
+    done.wait(60)
+    be.open_link = real
+    check(result.get('ok') and len(tries) == 2 and os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')),
+          f'a send cut once goes on ({result}, {len(tries)} tries)')
     check(be.targets(dict(s, a_target='both')) == ['switch', 'switch2'], 'both consoles: two builds')
     # Windows: the steps run under python.exe, not pythonw.exe (or each compiler run opens a terminal)
     pd = os.path.join(src, 'py')

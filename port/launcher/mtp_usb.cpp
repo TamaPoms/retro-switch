@@ -110,7 +110,8 @@ public:
         }
         static const std::atomic<bool> never{false};
         u32 got = 0;
-        return transfer(ep_in_, const_cast<void *>(buf), n, never, &got) && got == n;
+        // (a PC that no longer reads: given up on after 15 s, so the server goes back to reading its commands)
+        return transfer(ep_in_, const_cast<void *>(buf), n, never, &got, 150) && got == n;
     }
     void close() override {
         if (inited_) usbDsExit();
@@ -129,13 +130,14 @@ private:
         return false;
     }
     // one buffer posted and waited for, the cable and quit looked at every tenth of a second
-    bool transfer(UsbDsEndpoint *ep, void *buf, size_t n, const std::atomic<bool> &quit, u32 *got) {
+    // (limit: tenths of a second to wait at most, 0 for as long as it takes)
+    bool transfer(UsbDsEndpoint *ep, void *buf, size_t n, const std::atomic<bool> &quit, u32 *got, int limit = 0) {
         u32 urb = 0;
         if (R_FAILED(usbDsEndpoint_PostBufferAsync(ep, buf, n, &urb))) return false;
-        for (;;) {
+        for (int waited = 0;; waited++) {
             if (R_SUCCEEDED(eventWait(&ep->CompletionEvent, 100000000ull))) break;
             UsbState s = UsbState_Detached;
-            if (quit || R_FAILED(usbDsGetState(&s)) || s != UsbState_Configured) {
+            if (quit || (limit && waited >= limit) || R_FAILED(usbDsGetState(&s)) || s != UsbState_Configured) {
                 usbDsEndpoint_Cancel(ep);
                 eventWait(&ep->CompletionEvent, 1000000000ull);
                 eventClear(&ep->CompletionEvent);

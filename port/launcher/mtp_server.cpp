@@ -12,6 +12,8 @@
 
 #include <cerrno>
 #include <chrono>
+#include <condition_variable>
+#include <deque>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -21,6 +23,7 @@
 #include <mutex>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace mtp {
@@ -205,6 +208,86 @@ bool good_name(const std::string &n) {
            n.find(':') == std::string::npos;
 }
 
+// a command container (a PC that gave up on a transfer, which sends its next command where the rest of the data should have come)
+bool is_command(const u8 *b, long n) {
+    if (n < 12 || n > 32) return false;
+    u32 len;
+    u16 type, code;
+    memcpy(&len, b, 4), memcpy(&type, b + 4, 2), memcpy(&code, b + 6, 2);
+    return len == (u32)n && type == 1 && ((code >= 0x1001 && code <= 0x1025) || (code >= 0x9801 && code <= 0x9811));
+}
+
+// a file's bytes written to the card by a thread of their own while the next ones come over USB: the card stalling a moment (a
+// card's writes slow down after some gigabytes) no longer stops the USB transfer for that long, which Windows gives up on
+class FileWriter {
+public:
+    static constexpr int kSlots = 6;
+    explicit FileWriter(int fd) : fd_(fd) {
+        for (int i = 0; i < kSlots; i++) free_.push_back((u8 *)aligned_alloc(4096, kBufW));
+        th_ = std::thread([this] { loop(); });
+    }
+    ~FileWriter() {
+        finish();
+        for (u8 *b : free_) ::free(b);
+    }
+    static constexpr size_t kBufW = 1 << 20;
+    // an empty block to read into (waits while the card catches up)
+    u8 *take() {
+        std::unique_lock<std::mutex> l(m_);
+        cv_.wait(l, [this] { return !free_.empty(); });
+        u8 *b = free_.back();
+        free_.pop_back();
+        return b;
+    }
+    void give_back(u8 *b) {
+        std::lock_guard<std::mutex> l(m_);
+        free_.push_back(b);
+        cv_.notify_all();
+    }
+    void write(u8 *b, size_t n) {
+        std::lock_guard<std::mutex> l(m_);
+        full_.push_back({b, n});
+        cv_.notify_all();
+    }
+    // every block written: false if one wasn't (err: its errno)
+    bool finish() {
+        if (th_.joinable()) {
+            {
+                std::lock_guard<std::mutex> l(m_);
+                done_ = true;
+                cv_.notify_all();
+            }
+            th_.join();
+        }
+        return !failed_;
+    }
+    int err() const { return err_; }
+
+private:
+    int fd_;
+    std::thread th_;
+    std::mutex m_;
+    std::condition_variable cv_;
+    std::vector<u8 *> free_;
+    std::deque<std::pair<u8 *, size_t>> full_;
+    bool done_ = false, failed_ = false;
+    int err_ = 0;
+    void loop() {
+        for (;;) {
+            std::pair<u8 *, size_t> w;
+            {
+                std::unique_lock<std::mutex> l(m_);
+                cv_.wait(l, [this] { return done_ || !full_.empty(); });
+                if (full_.empty()) return;
+                w = full_.front();
+                full_.pop_front();
+            }
+            if (!failed_ && fd_ >= 0 && ::write(fd_, w.first, w.second) != (ssize_t)w.second) failed_ = true, err_ = errno;
+            give_back(w.first);
+        }
+    }
+};
+
 struct Obj {
     std::string path;
     u32 parent = 0;  // 0: the storage's root
@@ -229,6 +312,7 @@ private:
     std::unordered_map<std::string, u32> by_path_;
     // the file a SendObjectInfo or SendObjectPropList announced, written by the SendObject after it
     u32 pending_ = 0;
+    long stashed_ = 0;  // a command already read (in buf_), for run()
     u64 pending_size_ = 0;
     u32 tid_ = 0;
 
@@ -469,11 +553,14 @@ private:
         if (props) respond(OK, {kStorage, p, h, 0});
         else respond(OK, {kStorage, p, h});
     }
-    // SendObject: the announced file's bytes
+    // SendObject: the announced file's bytes. A command where the data should go on is a PC that gave up on the file (Windows does
+    // after a while without progress): the file is dropped, and that command answered.
     void receive_file(const std::atomic<bool> &q) {
         long n;
         do n = t_.read(buf_, kBuf, q);
         while (n == 0);
+        if (n < 0) return;
+        if (is_command(buf_, n)) return abandon(n, -1, nullptr);
         if (n < 12) return;
         u32 len;
         memcpy(&len, buf_, 4);
@@ -482,31 +569,63 @@ private:
         // the length the header gives, or (4 GB and more) the one announced
         const u64 total = len != 0xffffffff ? (u64)len - 12 : pending_size_;
         u64 got = 0;
-        bool failed = fd < 0;
-        int err = 0;
         const std::string what = ob ? "Réception : " + shown(ob->path) : "";
-        auto take = [&](const u8 *p, size_t k) {
-            if (!failed && ::write(fd, p, k) != (ssize_t)k) failed = true, err = errno;
+        FileWriter w(fd);
+        int shown_pc = -1;
+        auto count = [&](size_t k) {
             got += k;
-            if (total > (8u << 20)) set_activity(what + ", " + std::to_string((int)(std::min(got, total) * 100 / total)) + " %");
+            const int pc = total ? (int)(std::min(got, total) * 100 / total) : 100;
+            if (total > (8u << 20) && pc != shown_pc) set_activity(what + ", " + std::to_string(pc) + " %"), shown_pc = pc;
         };
         // The data's end: the length the header gives; without one, a transfer shorter than a block. Windows sends the header
         // alone first (a short transfer of 12 bytes), then the bytes: a short transfer ends the data only once they have come.
-        take(buf_ + 12, (size_t)n - 12);
+        if (n > 12) {
+            u8 *b = w.take();
+            memcpy(b, buf_ + 12, (size_t)n - 12);
+            w.write(b, (size_t)n - 12);
+            count((size_t)n - 12);
+        }
         const bool known = len != 0xffffffff;
         bool ended = known ? got >= total : n < (long)kBuf && n > 12;
         while (!ended) {
-            n = t_.read(buf_, kBuf, q);
-            if (n < 0) break;
-            take(buf_, (size_t)std::min<u64>((u64)n, known ? total - got : (u64)n));
+            u8 *b = w.take();
+            n = t_.read(b, kBuf, q);
+            if (n < 0) {
+                w.give_back(b);
+                break;
+            }
+            if (is_command(b, n)) {  // (the PC gave up on this file)
+                memcpy(buf_, b, (size_t)n);
+                w.give_back(b);
+                w.finish();
+                return abandon(n, fd, ob);
+            }
+            const size_t k = (size_t)std::min<u64>((u64)n, known ? total - got : (u64)n);
+            if (k) w.write(b, k);
+            else w.give_back(b);
+            count(k);
             ended = known ? got >= total : n < (long)kBuf;
         }
+        const bool ok = w.finish();
         if (fd >= 0) ::close(fd);
         set_activity("");
         pending_ = 0;
         if (n < 0) return;  // (the link went: nothing to answer)
         if (ob) changed();
-        respond(!ob ? NoValidObjectInfo : failed ? (err == ENOSPC ? StoreFull : GeneralError) : OK);
+        respond(!ob ? NoValidObjectInfo : !ok || fd < 0 ? (w.err() == ENOSPC ? StoreFull : GeneralError) : OK);
+    }
+    // a file the PC stopped sending: removed (a part of it would pass for the file), and the command it sent instead kept for run()
+    void abandon(long n, int fd, Obj *ob) {
+        if (fd >= 0) ::close(fd);
+        if (ob) {
+            ::unlink(ob->path.c_str());
+            by_path_.erase(ob->path);
+            ob->gone = true;
+            changed();
+        }
+        set_activity("");
+        pending_ = 0;
+        stashed_ = n;
     }
     bool remove_tree(const std::string &path) {
         std::error_code e;
@@ -750,7 +869,7 @@ void Server::command(const u32 *p, int np, const std::atomic<bool> &q) {
 
 void Server::run(const std::atomic<bool> &q) {
     while (!q) {
-        const long n = t_.read(buf_, kBuf, q);
+        const long n = stashed_ ? std::exchange(stashed_, 0) : t_.read(buf_, kBuf, q);
         if (n < 0) return;
         if (n < 12) continue;  // (a zero-length end, or noise)
         u32 len, params[5] = {};

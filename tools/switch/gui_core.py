@@ -839,7 +839,25 @@ def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=()):
         state['last'] = done
         if progress:
             progress(rel, state['base'], total)
-    console_link.copy_tree(link, folder, '/', each)
+    # (what went over USB, kept beside the folder: a send cut short goes on where it stopped)
+    log = folder.rstrip('/\\') + '.sent.json'
+    sent = None
+    if hasattr(link, 'size_of'):
+        try:
+            with open(log, encoding='utf-8') as f:
+                sent = json.load(f)
+        except (OSError, ValueError):
+            sent = {}
+
+    class Kept(dict):  # (written down as each file arrives)
+        def __setitem__(self, k, v):
+            super().__setitem__(k, v)
+            try:
+                with open(log, 'w', encoding='utf-8') as f:
+                    json.dump(self, f)
+            except OSError:
+                pass
+    console_link.copy_tree(link, folder, '/', each, sent=Kept(sent) if sent is not None else None)
     state['base'] = sum(sz for _l, _r, sz in files)  # (what was skipped as already there counts as sent)
     for local, remote in extra:
         state['file'], state['last'] = None, 0
