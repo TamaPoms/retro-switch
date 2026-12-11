@@ -311,6 +311,15 @@ class Bridge(QObject):
     def openGameFolder(self, key):
         core.open_folder(os.path.join(self.s['m_games'], key))
 
+    @Slot(str)
+    def openCardFolder(self, key):
+        f = be.card_folder(self.s, key)
+        if not f:
+            self.toast.emit(f"{key} n'est pas encore compilé")
+            return
+        nro = os.path.join(f, 'switch', 'retro-switch')
+        core.open_folder(nro if os.path.isdir(nro) else f)
+
     # ---------------------------------------------------------------- the older consoles
     @Slot(str, 'QVariantList')
     def addRoms(self, sid, urls):

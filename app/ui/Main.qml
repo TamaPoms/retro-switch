@@ -574,7 +574,8 @@ ApplicationWindow {
                                 Btn { visible: !detail.isDump; text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendGame(selectedGame) }
                                 Btn { visible: !detail.isDump; text: "Code manquant (console)"; enabled: !app.busy; onClicked: app.missingCode(selectedGame) }
                                 Btn { visible: !detail.isDump; text: "Log de la console"; enabled: !app.busy; onClicked: { app.gameLog(selectedGame); logOpen = true } }
-                                Btn { visible: !detail.isDump; text: "Dossier"; onClicked: app.openGameFolder(selectedGame) }
+                                Btn { visible: !detail.isDump; text: "Le .nro (sur ce PC)"; onClicked: app.openCardFolder(selectedGame) }
+                                Btn { visible: !detail.isDump; text: "Dossier du jeu"; onClicked: app.openGameFolder(selectedGame) }
                                 Btn { visible: detail.isDump; text: "Retirer de la liste"; onClicked: app.forgetPending(selectedGame) }
                             }
                             Dim {

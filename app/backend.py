@@ -483,18 +483,37 @@ def many_steps(s, items, make):
     return [run]
 
 
+def card_folder(s, key):
+    """where a built game's files for the card are on this PC (its .nro in switch/retro-switch/), for the first target it's built for"""
+    for t in targets(s) + ['switch', 'switch2']:
+        f = core.ready_folder(s['work'], key, t)
+        if os.path.isdir(f):
+            return f
+    return ''
+
+
 def send_game_now(s, key, target, job):
     folder = core.ready_folder(s['work'], key, target)
     if not os.path.isdir(folder):
         raise RuntimeError(f"{key} n'est pas encore compilé pour {'la Switch 2' if target == 'switch2' else 'la Switch'}")
     job.on_progress({'phase': 'send', 'fraction': 0.0, 'label': f"Envoi ({LINK_NAMES.get(s['a_link'], s['a_link'])})"})
-    link = open_link(s)
+    try:
+        link = open_link(s)
+    except core.Cancelled:
+        raise
+    except Exception as e:
+        raise RuntimeError(f"compilé, mais pas envoyé : {e}. Ses fichiers pour la carte sont dans {folder}") from e
     try:
         t0 = time.time()
 
         def prog(rel, sent, total):
             job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi : {rel}' if rel else 'Envoi'})
-        n, total = core.send_folder(link, folder, prog, lambda: job.stopped)
+        try:
+            n, total = core.send_folder(link, folder, prog, lambda: job.stopped)
+        except core.Cancelled:
+            raise
+        except Exception as e:
+            raise RuntimeError(f"compilé, mais pas envoyé : {e}. Ses fichiers pour la carte sont dans {folder}") from e
         job.on_line(f'{n} fichiers envoyés ({core.size_text(total)}) en {core.clock(time.time() - t0)}\n')
     finally:
         link.close()
