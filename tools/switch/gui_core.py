@@ -536,7 +536,7 @@ def build_argv(game_dir, target='switch', backend='both', shaders=True, jobs=Non
     """build_switch.py's command line: unbuffered (-u), so its lines arrive as they're printed"""
     if target == 'switch2':
         backend = 'gl'  # (the Switch 2 has no deko3d)
-    argv = [python or sys.executable, '-u', BUILD_SWITCH, game_dir, '--backend', backend, '--target', target]
+    argv = [python or PYTHON, '-u', BUILD_SWITCH, game_dir, '--backend', backend, '--target', target]
     if not shaders and backend != 'gl':
         argv.append('--no-shaders')
     if jobs:
@@ -561,7 +561,7 @@ def build_argv(game_dir, target='switch', backend='both', shaders=True, jobs=Non
 
 
 def extract_argv(dump, game_dir, update=None, dlc=None, mods=(), keys=None, python=None):
-    argv = [python or sys.executable, '-u', os.path.abspath(__file__), 'extract', dump, game_dir]
+    argv = [python or PYTHON, '-u', os.path.abspath(__file__), 'extract', dump, game_dir]
     if update:
         argv += ['--update', update]
     if dlc:
@@ -575,13 +575,13 @@ def extract_argv(dump, game_dir, update=None, dlc=None, mods=(), keys=None, pyth
 
 
 def entries_argvs(game_dir, python=None):
-    py = python or sys.executable
+    py = python or PYTHON
     return [[py, '-u', os.path.join(ROOT, 'tools', 'find_entries.py'), game_dir, '--write'],
             [py, '-u', os.path.join(ROOT, 'tools', 'cro_entries.py'), game_dir]]
 
 
 def nsp_argv(s, game_dir, out_dir, work, python=None):
-    return [python or sys.executable, '-u', os.path.join(HERE, 'make_forwarder.py'), game_dir, '--keys', s['keys'], '--hbloader', s['hbloader'],
+    return [python or PYTHON, '-u', os.path.join(HERE, 'make_forwarder.py'), game_dir, '--keys', s['keys'], '--hbloader', s['hbloader'],
             '--hacbrewpack', s['hacbrewpack'], '--out', out_dir, '--work', work] + (['--video-capture'] if s.get('m_nsp_video') else [])
 
 
@@ -885,9 +885,25 @@ def kill_tree(proc):
             proc.kill()
 
 
+def console_python(exe=None):
+    """the python for a step: on Windows, python.exe rather than pythonw.exe. A script run by pythonw has no console, and then each program
+    it runs (the compiler, for each file) opens a terminal window of its own; under python.exe started with no window, they share its
+    hidden console"""
+    exe = exe or sys.executable
+    if WIN and os.path.basename(exe).lower() == 'pythonw.exe':
+        con = os.path.join(os.path.dirname(exe), 'python.exe')
+        if os.path.isfile(con):
+            return con
+    return exe
+
+
+PYTHON = console_python()
+
+
 def popen(argv, env=None, cwd=None):
     """a step's process: its output and errors as lines, no window, stdin closed (build_switch.py asks for a card only on a terminal)"""
     kw = {}
+    argv = [console_python(argv[0])] + list(argv[1:]) if argv else argv
     if WIN:
         kw['creationflags'] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     else:
@@ -947,7 +963,7 @@ def mods_marker(game_dir, name='mods.txt'):
 
 
 def cardmods_argv(game_dir, mods_list, python=None):
-    argv = [python or sys.executable, '-u', os.path.abspath(__file__), 'cardmods', game_dir]
+    argv = [python or PYTHON, '-u', os.path.abspath(__file__), 'cardmods', game_dir]
     for m in mods_list:
         argv += ['--mod', m]
     return argv

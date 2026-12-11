@@ -380,7 +380,7 @@ class Bridge(QObject):
             core.open_dkp_console(self.s, core.ounce_command())
         elif kind == 'pip':
             self._bg(f'pip {action[1]}', lambda log: log(__import__('subprocess').run(
-                [sys.executable, '-m', 'pip', 'install', action[1]], capture_output=True, text=True).stdout) or f'{action[1]} installé')
+                [be.core.PYTHON, '-m', 'pip', 'install', action[1]], capture_output=True, text=True).stdout) or f'{action[1]} installé')
         elif kind == 'hbloader':
             self._bg('nx-hbloader', lambda log: (self.set('hbloader', core.get_hbloader(log)), 'nx-hbloader téléchargé')[1])
         elif kind == 'hacbrewpack':

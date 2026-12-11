@@ -82,6 +82,14 @@ def main():
     check(result.get('ok') and os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')) and
           os.path.isfile(os.path.join(card, 'retro-switch', 'games', 'mygame', 'code.bin')), 'a built game sent to the card')
     check(be.targets(dict(s, a_target='both')) == ['switch', 'switch2'], 'both consoles: two builds')
+    # Windows: the steps run under python.exe, not pythonw.exe (or each compiler run opens a terminal)
+    pd = os.path.join(src, 'py')
+    os.makedirs(pd, exist_ok=True)
+    for n in ('python.exe', 'pythonw.exe'):
+        open(os.path.join(pd, n), 'w').close()
+    win, be.core.WIN = be.core.WIN, True
+    check(be.core.console_python(os.path.join(pd, 'pythonw.exe')) == os.path.join(pd, 'python.exe'), 'pythonw gives way to python.exe')
+    be.core.WIN = win
     # mods, kept per game
     be.set_game_mods(s, 'mygame', [os.path.join(src, 'readme.txt')])
     check(be.game_mods(be.settings(), 'mygame') == [os.path.join(src, 'readme.txt')], 'a game\'s mods are kept')

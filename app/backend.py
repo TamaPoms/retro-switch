@@ -26,6 +26,31 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'switch'))
 sys.path.insert(0, os.path.join(ROOT, 'core'))
 import gui_core as core  # noqa: E402
 
+
+def _no_windows():
+    """Windows: the app runs under pythonw, with no console, so every console program it starts (python for a step, tar/7z for a
+    mod, pip, the compiler...) would open a terminal of its own. Every process it starts here gets none, and python.exe stands in for
+    pythonw.exe so the programs a step runs share its hidden console."""
+    if os.name != 'nt' or getattr(subprocess.Popen, '_rs_quiet', False):
+        return
+    base = subprocess.Popen
+
+    class Quiet(base):
+        _rs_quiet = True
+
+        def __init__(self, args, *a, **kw):
+            flags = kw.get('creationflags', 0) or 0
+            if not flags & (subprocess.CREATE_NEW_CONSOLE | subprocess.DETACHED_PROCESS):
+                kw['creationflags'] = flags | subprocess.CREATE_NO_WINDOW
+            if isinstance(args, (list, tuple)) and args:
+                args = [core.console_python(str(args[0]))] + list(args[1:])
+            super().__init__(args, *a, **kw)
+
+    subprocess.Popen = Quiet
+
+
+_no_windows()
+
 VERSION = '0.1.0'
 APP_DEFAULTS = {
     'a_library': os.path.join(os.path.expanduser('~'), 'RetroSwitch', 'roms'),
@@ -249,7 +274,7 @@ def install_launcher(s, log=print):
     nro = launcher_nro()
     if not nro:
         log('Compilation du menu Retro Switch…\n')
-        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py')], stdout=subprocess.PIPE,
+        r = subprocess.run([core.PYTHON, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py')], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True, errors='replace', env=core.build_env(s))
         log(r.stdout)
         nro = launcher_nro()
