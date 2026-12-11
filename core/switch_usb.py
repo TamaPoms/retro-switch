@@ -290,6 +290,37 @@ class WpdBackend:
         key.pid = pid
         return key
 
+    def _key_classes(self, obj, method, arg):
+        """every PROPERTYKEY structure there is, the one obj's method says it takes first, then the one that worked last time for
+        it: comtypes makes one per type library (portabledeviceapi's, portabledevicetypes'), and what a method of one library returns
+        can be an interface of the other's, so which one a call takes can't always be read beforehand"""
+        cache = self.__dict__.setdefault('_key_ok', {})
+        first = self._key_for(obj, method, arg, self._OBJ, 0).__class__
+        out = [cache.get((type(obj), method)), first]
+        for m in (self.api, self.types):
+            out += [getattr(m, n) for n in dir(m) if n.lower().lstrip('_').startswith('tagpropertykey')]
+        seen = []
+        for c in out:
+            if c is not None and c not in seen:
+                seen.append(c)
+        return seen
+
+    def _call(self, obj, method, fmtid, pid, *args):
+        """obj.method(PROPERTYKEY(fmtid, pid), *args), with the structure the method takes"""
+        last = None
+        for cls in self._key_classes(obj, method, 0):
+            key = cls()
+            key.fmtid = self.comtypes.GUID(fmtid)
+            key.pid = pid
+            try:
+                r = getattr(obj, method)(key, *args)
+            except self.ct.ArgumentError as e:  # (the other library's structure)
+                last = e
+                continue
+            self._key_ok[(type(obj), method)] = cls
+            return r
+        raise last
+
     def _key(self, mod, fmtid, pid):
         key = self._key_class(mod)()
         key.fmtid = self.comtypes.GUID(fmtid)
@@ -316,10 +347,10 @@ class WpdBackend:
 
     def _open(self):
         client = self._values()
-        client.SetStringValue(self._key_for(client, 'SetStringValue', 0, self._CLIENT, 2), '3Dii U Builder')
+        self._call(client, 'SetStringValue', self._CLIENT, 2, 'Retro Switch')
         for pid in (3, 4, 5):
-            client.SetUnsignedIntegerValue(self._key_for(client, 'SetUnsignedIntegerValue', 0, self._CLIENT, pid), 1 if pid == 3 else 0)
-        client.SetUnsignedIntegerValue(self._key_for(client, 'SetUnsignedIntegerValue', 0, self._CLIENT, 8), 0x20000)  # SECURITY_IMPERSONATION
+            self._call(client, 'SetUnsignedIntegerValue', self._CLIENT, pid, 1 if pid == 3 else 0)
+        self._call(client, 'SetUnsignedIntegerValue', self._CLIENT, 8, 0x20000)  # SECURITY_IMPERSONATION
         seen = []
         for pnp in self._devices():
             # the launcher's device by its USB ids, which Windows puts in its name; else by the name it gives
@@ -361,10 +392,10 @@ class WpdBackend:
 
     def _get(self, props, oid, fmtid, pid, kind):
         keys = self._create(self.types, 'PortableDeviceKeyCollection', 'IPortableDeviceKeyCollection')
-        keys.Add(self._key_for(keys, 'Add', 0, fmtid, pid))
+        self._call(keys, 'Add', fmtid, pid)
         vals = props.GetValues(oid, keys)
         method = {'str': 'GetStringValue', 'guid': 'GetGuidValue', 'u64': 'GetUnsignedLargeIntegerValue'}[kind]
-        return getattr(vals, method)(self._key_for(vals, method, 0, fmtid, pid))
+        return self._call(vals, method, fmtid, pid)
 
     def _list(self, parent):
         ct = self.ct
@@ -379,14 +410,14 @@ class WpdBackend:
             ids += arr[:got.value]
         keys = self._create(self.types, 'PortableDeviceKeyCollection', 'IPortableDeviceKeyCollection')
         for pid in (12, 4, 7, 11):  # WPD_OBJECT_ORIGINAL_FILE_NAME, _NAME, _CONTENT_TYPE, _SIZE
-            keys.Add(self._key_for(keys, 'Add', 0, self._OBJ, pid))
+            self._call(keys, 'Add', self._OBJ, pid)
         out = []
         for oid in ids:
             vals = self.props.GetValues(oid, keys)
             name, why = '', ''
             for pid in (12, 4):
                 try:
-                    name = vals.GetStringValue(self._key_for(vals, 'GetStringValue', 0, self._OBJ, pid))
+                    name = self._call(vals, 'GetStringValue', self._OBJ, pid)
                     if name:
                         break
                 except Exception as e:
@@ -394,11 +425,11 @@ class WpdBackend:
             if not name and oid != 'DEVICE' and parent != 'DEVICE':
                 raise OSError(f'the name of {oid} could not be read ({why or "empty"})')
             try:
-                kind = str(vals.GetGuidValue(self._key_for(vals, 'GetGuidValue', 0, self._OBJ, 7))).upper()
+                kind = str(self._call(vals, 'GetGuidValue', self._OBJ, 7)).upper()
             except Exception:
                 kind = ''
             try:
-                size = int(vals.GetUnsignedLargeIntegerValue(self._key_for(vals, 'GetUnsignedLargeIntegerValue', 0, self._OBJ, 11)))
+                size = int(self._call(vals, 'GetUnsignedLargeIntegerValue', self._OBJ, 11))
             except Exception:
                 size = 0
             # (a storage, under DEVICE, is a functional object: not a folder)
@@ -407,14 +438,14 @@ class WpdBackend:
 
     def _new(self, parent, name, folder, size=0):
         v = self._values()
-        k = lambda method, pid: self._key_for(v, method, 0, self._OBJ, pid)  # noqa: E731
-        v.SetStringValue(k('SetStringValue', 3), parent)  # WPD_OBJECT_PARENT_ID
-        v.SetStringValue(k('SetStringValue', 4), name)  # WPD_OBJECT_NAME
-        v.SetStringValue(k('SetStringValue', 12), name)  # WPD_OBJECT_ORIGINAL_FILE_NAME
-        v.SetGuidValue(k('SetGuidValue', 7), self.comtypes.GUID(self.FOLDER if folder else self.GENERIC_FILE))
-        v.SetGuidValue(k('SetGuidValue', 6), self.comtypes.GUID(self.FORMAT_FOLDER if folder else self.FORMAT_UNSPECIFIED))
+        k = lambda method, pid, val: self._call(v, method, self._OBJ, pid, val)  # noqa: E731
+        k('SetStringValue', 3, parent)  # WPD_OBJECT_PARENT_ID
+        k('SetStringValue', 4, name)  # WPD_OBJECT_NAME
+        k('SetStringValue', 12, name)  # WPD_OBJECT_ORIGINAL_FILE_NAME
+        k('SetGuidValue', 7, self.comtypes.GUID(self.FOLDER if folder else self.GENERIC_FILE))
+        k('SetGuidValue', 6, self.comtypes.GUID(self.FORMAT_FOLDER if folder else self.FORMAT_UNSPECIFIED))
         if not folder:
-            v.SetUnsignedLargeIntegerValue(k('SetUnsignedLargeIntegerValue', 11), size)  # WPD_OBJECT_SIZE
+            k('SetUnsignedLargeIntegerValue', 11, size)  # WPD_OBJECT_SIZE
         return v
 
     # ---- the backend
@@ -471,10 +502,17 @@ class WpdBackend:
         res = self.content.Transfer()
         stream = ct.POINTER(self.api.IStream)()
         optimal = ct.c_ulong(0)
-        try:
-            res._IPortableDeviceResources__com_GetStream(oid, ct.byref(self._key_for(res, 'GetStream', 1, self._RESOURCE, 0)), 0, ct.byref(optimal),
-                                                         ct.byref(stream))
-        except Exception:
+        for cls in self._key_classes(res, 'GetStream', 1):
+            key = cls()
+            key.fmtid, key.pid = self.comtypes.GUID(self._RESOURCE), 0
+            try:
+                res._IPortableDeviceResources__com_GetStream(oid, ct.byref(key), 0, ct.byref(optimal), ct.byref(stream))
+                break
+            except ct.ArgumentError:
+                continue
+            except Exception:
+                return None
+        else:
             return None
         out = bytearray()
         step = max(64 * 1024, optimal.value or 0)
@@ -495,8 +533,8 @@ class WpdBackend:
     def delete(self, oid):
         coll = self._create(self.types, 'PortableDevicePropVariantCollection', 'IPortableDevicePropVariantCollection')
         tmp = self._values()
-        tmp.SetStringValue(self._key_for(tmp, 'SetStringValue', 0, self._OBJ, 2), oid)
-        coll.Add(tmp.GetValue(self._key_for(tmp, 'GetValue', 0, self._OBJ, 2)))
+        self._call(tmp, 'SetStringValue', self._OBJ, 2, oid)
+        coll.Add(self._call(tmp, 'GetValue', self._OBJ, 2))
         try:
             self.content._IPortableDeviceContent__com_Delete(1, coll, None)  # WPD_DELETE_WITH_RECURSION
         except Exception as e:

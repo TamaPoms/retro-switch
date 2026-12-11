@@ -211,6 +211,13 @@ class Bridge(QObject):
             except Exception as e:
                 errors.append(f'{os.path.basename(p)} ({e})')
                 continue
+            tid = (info.get('title_id') or '').upper()
+            same = next((g for g in self._games if not g.get('pending') and (g['key'] == info.get('short') or (tid and (g.get('title_id') or '').upper() == tid))
+                         and os.path.isfile(os.path.join(self.s['m_games'], g['key'], 'code.bin'))), None)
+            if same:  # (a game here already: it learns its dump, for its mods)
+                be.remember_dump(os.path.join(self.s['m_games'], same['key']), p)
+                last, added = same['key'], added + 1
+                continue
             key = base = info.get('short') or 'game'
             n = 2
             while key in taken and not os.path.isfile(os.path.join(self.s['m_games'], key, 'code.bin')):

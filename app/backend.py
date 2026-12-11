@@ -404,6 +404,14 @@ def source_of(game_dir):
         return {}
 
 
+def remember_dump(game_dir, dump):
+    """a dump added again for a game already here (extracted before the app knew where from): its folder learns it, so the next build
+    extracts it again with its mods"""
+    extras = core.nearby_extras(dump)
+    with open(os.path.join(game_dir, 'source.json'), 'w', encoding='utf-8') as f:
+        json.dump({'dump': dump, 'update': extras.get('update'), 'dlc': extras.get('dlc')}, f, indent=1)
+
+
 def build_steps(s, source, key=None, send=None):
     """the steps of a 3DS game's build: source is a dump (extracted first) or a games folder; send: send it once built. With the game's
     mods (game_mods), as tools/switch/gui_material.py plans it: other mods than it was extracted with, extracted again; a game whose dump
@@ -436,7 +444,7 @@ def build_steps(s, source, key=None, send=None):
         elif not have:
             raise RuntimeError(f"{key} : ni code.bin ni dump connu pour l'extraire")
         elif core.mods_marker(game_dir) != mods and core.mods_marker(game_dir, 'card_mods.txt') != mods:
-            job.on_line(f"{key} : dump d'origine inconnu, seuls les packs de textures des mods sont pris (refaire « Ajouter un dump » pour le reste)\n")
+            job.on_line(f"{key} : dump d'origine inconnu : seuls les packs de textures des mods sont pris. Pour le reste, ajoute son dump (« Ajouter des dumps… ») : il est retenu pour ce jeu, puis recompile\n")
             job.run_argv(core.cardmods_argv(game_dir, mods), 'extract')
         if extracted or not os.path.isfile(os.path.join(game_dir, 'functions.txt')):
             for argv in core.entries_argvs(game_dir):

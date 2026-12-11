@@ -90,6 +90,13 @@ def main():
     win, be.core.WIN = be.core.WIN, True
     check(be.core.console_python(os.path.join(pd, 'pythonw.exe')) == os.path.join(pd, 'python.exe'), 'pythonw gives way to python.exe')
     be.core.WIN = win
+    # a dump added again for a game already here: remembered for its mods
+    gdir = os.path.join(src, 'g1')
+    os.makedirs(gdir, exist_ok=True)
+    fake = os.path.join(src, 'g1.3ds')
+    open(fake, 'w').close()
+    be.remember_dump(gdir, fake)
+    check(be.source_of(gdir).get('dump') == fake, 'a game here learns its dump')
     # mods, kept per game
     be.set_game_mods(s, 'mygame', [os.path.join(src, 'readme.txt')])
     check(be.game_mods(be.settings(), 'mygame') == [os.path.join(src, 'readme.txt')], 'a game\'s mods are kept')
