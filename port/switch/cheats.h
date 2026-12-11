@@ -50,7 +50,9 @@ void remove(size_t i);                   // saved at once
 std::string code_text(const Code &code);
 bool code_from_text(const std::string &text, Code &out);
 std::string file_path();         // <the game's saves>/cheats.txt (sdmc:/retro-switch/saves/<title id>/cheats.txt)
-void also_from(const std::string &path);  // an older file of the game's codes, read while file_path() has none (3Dii U's)
+void also_from(const std::string &path);
+// the game's codes before the game is loaded (the screen before it, launch_switch.cpp, shows them): its saves' folder and title ID
+void for_title(const std::string &save_base, uint64_t title_id);  // an older file of the game's codes, read while file_path() has none (3Dii U's)
 // (VBlank) the codes that are on, once
 void run(uint32_t buttons);
 

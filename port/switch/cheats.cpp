@@ -241,8 +241,14 @@ void save_locked() {
 #ifndef CHEATS_TEST
 // Retro Switch: beside the game's saves (sdmc:/retro-switch/saves/<title id>/cheats.txt). The codes a 3Dii U build of the game kept
 // (sdmc:/switch/<game>/save/cheats.txt) are taken while this one has none yet.
-std::string file_path() { return (std::filesystem::path(kernel::save_root()) / "cheats.txt").string(); }
-static std::string old_file;
+static std::string own_root, old_file;
+static uint64_t own_title;
+void for_title(const std::string &save_base, uint64_t title_id) {
+    char tid[24];
+    snprintf(tid, sizeof tid, "%016llx", (unsigned long long)title_id);
+    own_root = save_base + "/" + tid, own_title = title_id;
+}
+std::string file_path() { return ((own_root.empty() ? std::filesystem::path(kernel::save_root()) : std::filesystem::path(own_root)) / "cheats.txt").string(); }
 void also_from(const std::string &path) { old_file = path; }
 
 void load() {
@@ -257,7 +263,7 @@ void load() {
             ++it;
         }
     char luma[64];
-    snprintf(luma, sizeof luma, "sdmc:/cheats/%016llX.txt", (unsigned long long)g_game.program_id);
+    snprintf(luma, sizeof luma, "sdmc:/cheats/%016llX.txt", (unsigned long long)(own_title ? own_title : g_game.program_id));
     const auto named = [](const std::vector<Cheat> &v, const std::string &n) {
         return std::any_of(v.begin(), v.end(), [&](const Cheat &g) { return g.name == n; });
     };

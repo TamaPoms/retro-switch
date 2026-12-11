@@ -29,6 +29,7 @@
 #include "banner3d.h"
 #define NX_BANNER_DK_WEAK  // (the GPU's drawing of this screen is only in a build with the deko3d renderer: null elsewhere)
 #include "banner_dk.h"
+#include "cheats.h"
 #include "cp437.h"
 #include "launch_switch.h"
 #include "layouts_switch.h"
@@ -313,6 +314,8 @@ void write_saved(const char *game, const Saved &s, const Options &o) {
     }
 }
 enum Row { R_RENDERER, R_SLOT, R_RES_HANDHELD, R_RES_DOCKED, R_LAYOUT, R_FPS, R_LANGUAGE, R_NEW3DS, R_VIEW, R_SHOW, R_COUNT };
+// the "Codes de triche" section's rows: one a code (cheats.h, read before this screen), or the one that says there are none
+constexpr int R_NO_CHEATS = 99, R_CHEAT = 100;
 const char *k_languages[] = {"Japonais", "Anglais", "Français", "Allemand", "Italien", "Espagnol", "Chinois (simplifié)",
                              "Coréen", "Néerlandais", "Portugais", "Russe", "Chinois (traditionnel)"};
 // what the game is told with no choice of the player's (services/languages.h's pick_language): the console's, if the game has it;
@@ -912,20 +915,37 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
         const char *name;
         std::vector<int> rows;
     };
+    std::vector<int> cheat_rows;
+    for (size_t i = 0, n = cheats::count(); i < n; i++) cheat_rows.push_back(R_CHEAT + (int)i);
+    if (cheat_rows.empty()) cheat_rows.push_back(R_NO_CHEATS);
     const std::vector<Section> sections = {
         {"Général", {R_SLOT, R_LANGUAGE, R_FPS}},
         {"Graphismes", {R_RENDERER, R_RES_HANDHELD, R_RES_DOCKED, R_LAYOUT}},
         {"Commandes", {R_NEW3DS}},
+        {"Codes de triche", cheat_rows},
         {"Écran de départ", {R_VIEW, R_SHOW}},
     };
     const int n_sections = (int)sections.size();
     int section = 0, item = 0;  // section == n_sections: the start button
     const int side_x = 48, side_w = 330, row_h = 56, pitch = 68, top = 124, px = 450, pw = 774, start_y = 672 - 24 - 64;
+    constexpr int k_shown = 6;  // rows on the right at once (the codes' section scrolls: first is the top one shown)
+    int first = 0;
     bool in_rows = false;       // the rows on the right have the cursor (else the sections)
     static const char *k_label[R_COUNT] = {"Rendu", "Sauvegarde", "Résolution (portable)", "Résolution (sur la TV)",
                                           "Disposition des écrans", "Afficher les FPS", "Langue du jeu", "Mode New 3DS",
                                           "Cet écran montre", "Afficher cet écran"};
+    // a row's name: its label, or the code's
+    auto label = [&](int row) -> std::string {
+        if (row >= R_CHEAT) return plain_name(cheats::get((size_t)(row - R_CHEAT)).name, 38);
+        if (row == R_NO_CHEATS) return "Aucun code pour ce jeu";
+        return k_label[row];
+    };
     auto change = [&](int row, int step) {
+        if (row >= R_CHEAT) {  // (saved at once, in the game's cheats.txt)
+            const size_t i = (size_t)(row - R_CHEAT);
+            cheats::set_on(i, !cheats::get(i).on);
+            return;
+        }
         switch (row) {
         case R_RENDERER:
             if (choices > 1) do saved.renderer = (saved.renderer + step + k_count) % k_count;
@@ -954,6 +974,16 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
     };
     auto value = [&](int row, char *v, size_t size, u32 &colour) {
         colour = S_VALUE;
+        if (row >= R_CHEAT) {
+            const bool on = cheats::get((size_t)(row - R_CHEAT)).on;
+            snprintf(v, size, "%s", on ? "Oui" : "Non");
+            colour = on ? C_GREEN : S_DIM;
+            return;
+        }
+        if (row == R_NO_CHEATS) {
+            v[0] = 0;
+            return;
+        }
         switch (row) {
         case R_RENDERER:
             snprintf(v, size, choices > 1 ? "< %s >" : "%s", k_renderers[saved.renderer].label);
@@ -981,6 +1011,12 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
         }
     };
     auto about = [&](int row) -> std::string {
+        if (row >= R_CHEAT)
+            return "A ou Gauche/Droite : activer ou couper ce code, enregistré tout de suite. Pour en ajouter, en modifier ou chercher une "
+                   "valeur : le menu en jeu (+ et -), « Codes de triche ».";
+        if (row == R_NO_CHEATS)
+            return "Ajoute-en dans le menu en jeu (+ et -), « Codes de triche », ou mets les codes (Action Replay, format Citra) dans " +
+                   cheats::file_path() + ".";
         switch (row) {
         case R_RENDERER: return k_renderers[saved.renderer].description;
         case R_RES_HANDHELD: return "Combien de fois les 400x240 de la 3DS le jeu est dessiné, la console en mains.";
@@ -1087,8 +1123,9 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
                     if (ty >= top + i * pitch - 6 && ty < top + i * pitch + row_h + 6) section = i, item = 0, in_rows = false;
             } else if (tap && section < n_sections && tx >= px && tx < px + pw) {
                 const std::vector<int> &rows = sections[section].rows;
-                for (int k = 0; k < (int)rows.size(); k++) {
-                    if (ty < top + k * pitch - 6 || ty >= top + k * pitch + row_h + 6) continue;
+                for (int k = first; k < std::min((int)rows.size(), first + k_shown); k++) {
+                    const int ky = top + (k - first) * pitch;
+                    if (ty < ky - 6 || ty >= ky + row_h + 6) continue;
                     in_rows = true, item = k;
                     char v[64];
                     u32 colour;
@@ -1117,6 +1154,9 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
             if (right || (down & HidNpadButton_A)) change(rows[item], 1);
             if (down & HidNpadButton_B) in_rows = false;
         }
+        if (!in_rows) first = 0;
+        else if (item < first) first = item;
+        else if (item >= first + k_shown) first = item - k_shown + 1;
         if (back) {  // (the banner's screen is drawn anew: what is on the canvas is this one)
             front_view = true, front.still_drawn = false;
             continue;
@@ -1151,12 +1191,14 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
         // the chosen section's rows
         if (section < n_sections) {
             const std::vector<int> &rows = sections[section].rows;
-            for (int k = 0; k < (int)rows.size(); k++) {
-                const int r = rows[k], y = top + k * pitch;
+            const int last = std::min((int)rows.size(), first + k_shown);
+            if (first > 0) c.tri(px + pw / 2 - 10, top - 10, px + pw / 2 + 10, top - 10, px + pw / 2, top - 20, S_DIM);  // (more above)
+            for (int k = first; k < last; k++) {
+                const int r = rows[k], y = top + (k - first) * pitch;
                 const bool here = in_rows && k == item;
                 c.rect(px, y + row_h + 6, pw, 1, S_LINE);
                 if (here) ring(px, y, pw, row_h);
-                c.text(px + 20, y + 20, k_label[r], S_TEXT);
+                c.text(px + 20, y + 20, label(r).c_str(), r == R_NO_CHEATS ? S_DIM : S_TEXT);
                 if (r == R_SLOT)  // the nine slots, a box each: filled where there is a save, ringed where this one is
                     for (int i = 1; i <= 9; i++) {
                         const int bx = px + 200 + (i - 1) * 36, by = y + 14;
@@ -1172,8 +1214,10 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
                 c.text(px + pw - 20 - text_w(v), y + 20, v, colour);
             }
             // what the chosen row is for (the first row's, while the cursor is on the sections)
+            if (last < (int)rows.size())  // (more below)
+                c.tri(px + pw / 2 - 10, top + k_shown * pitch - 4, px + pw / 2 + 10, top + k_shown * pitch - 4, px + pw / 2, top + k_shown * pitch + 6, S_DIM);
             const int shown = rows[in_rows ? item : 0];
-            int ly = top + (int)rows.size() * pitch + 20;
+            int ly = top + (last - first) * pitch + 20;
             for (const std::string &l : wrap(about(shown).c_str(), pw - 40)) {
                 c.text(px + 20, ly, l.c_str(), shown == R_NEW3DS && o.new_3ds ? C_ACCENT : S_DIM);
                 ly += 24;

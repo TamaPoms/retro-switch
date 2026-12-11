@@ -91,6 +91,9 @@ Dans le menu en jeu (**+** et **−** ensemble), **Codes de triche** liste les c
 modifie, **Y** deux fois les supprime, et « Ajouter un code... » en ajoute un au clavier (un nom, puis les lignes `XXXXXXXX YYYYYYYY`). Ce
 sont des codes Action Replay au format Gateway, celui de Luma3DS, CTRPF et Citra ; les codes actifs tournent à chaque image.
 
+Avant de lancer le jeu, l'écran de la bannière 3D les montre aussi : **Y** (Réglages) → **Codes de triche**, où chaque
+code s'active ou se coupe (A, ou Gauche/Droite).
+
 Ils sont gardés dans `/retro-switch/saves/<title id>/cheats.txt`, au format de Citra (`[Nom du code]` puis les lignes ;
 `*citra_enabled` pour ceux qui sont actifs). Un fichier de Luma, `/cheats/<title id>.txt`, est lu aussi, et les codes d'une
 version 3Dii U du jeu (`/switch/<jeu>/save/cheats.txt`) sont repris tant que le jeu n'a pas encore les siens.

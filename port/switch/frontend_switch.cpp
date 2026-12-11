@@ -978,7 +978,8 @@ static void build_overlay() {
 
 // the save slots that have a save (bit n for slot n), before the game is loaded: its program id from exheader.bin (loader.cpp reads
 // it there too), and in each slot's folder (services/fs.cpp's save_data_root) a savedata/ with something in it, or an extdata/
-static unsigned slots_used(const std::string &dir) {
+// the game's title ID, from its exheader (0 if it can't be read)
+static u64 exheader_title(const std::string &dir) {
     u64 id = 0;
     if (FILE *f = fopen((dir + "/exheader.bin").c_str(), "rb")) {
         u8 b[8];
@@ -986,6 +987,10 @@ static unsigned slots_used(const std::string &dir) {
             for (int i = 7; i >= 0; i--) id = id << 8 | b[i];
         fclose(f);
     }
+    return id;
+}
+static unsigned slots_used(const std::string &dir) {
+    const u64 id = exheader_title(dir);
     if (!id) return 0;
     char tid[32];
     snprintf(tid, sizeof tid, "%016llx", (unsigned long long)id);
@@ -2096,6 +2101,10 @@ int main(int argc, char **argv) {
         o.languages = kernel::regions_languages(smdh_regions(dir + EXEFS_PREFIX "icon.bin"));
         o.console_language = kernel::g_system_language;
         o.slots_used = slots_used(dir);
+        // the game's cheat codes, for the screen's "Codes de triche" (and the game's, read again as it starts)
+        cheats::also_from("sdmc:/switch/" RECOMP_GAME_NAME "/save/cheats.txt");
+        if (const u64 tid = exheader_title(dir)) cheats::for_title(g_save_base, tid);
+        cheats::load();
         // (the frame rate is shown only in a game where the player turned it on: switch.txt's show_fps, which older menus wrote for
         // every game, no longer starts a game with it on)
         o.res_handheld = cfg.res_handheld, o.res_docked = cfg.res_docked, o.layout = cfg.layout, o.soft = !cfg.gl;
