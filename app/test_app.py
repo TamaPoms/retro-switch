@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""The PC app without a console or devkitPro: its ROM library, sending to a card (a folder laid out as one), a job's steps and progress,
+a game's ready folder sent, and every page of the window drawn offscreen without a QML error. Exit code 0 if all passed."""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+os.environ['HOME'] = os.environ['USERPROFILE'] = tempfile.mkdtemp(prefix='rs-home-')  # (settings of its own: ~/.retro-switch/gui.json)
+import backend as be  # noqa: E402
+
+failed = []
+
+
+def check(ok, what):
+    print(('ok  : ' if ok else 'FAIL: ') + what)
+    if not ok:
+        failed.append(what)
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix='rs-test-')
+    s = be.settings()
+    s.update({'a_library': os.path.join(tmp, 'lib'), 'a_link': 'folder', 'm_dest': os.path.join(tmp, 'card'), 'work': os.path.join(tmp, 'work'),
+              'm_games': os.path.join(tmp, 'games')})
+    be.save(s)
+    # the library
+    src = os.path.join(tmp, 'in')
+    os.makedirs(src)
+    for n, size in (('Super Mario World (USA).sfc', 4096), ('Sonic.md', 2048), ('readme.txt', 10)):
+        with open(os.path.join(src, n), 'wb') as f:
+            f.write(os.urandom(size))
+    added, refused = be.add_roms(s, 'snes', [os.path.join(src, n) for n in ('Super Mario World (USA).sfc', 'Sonic.md', 'readme.txt')])
+    check(added == 1 and refused == ['Sonic.md', 'readme.txt'], f'add_roms takes the console\'s extensions only ({added}, {refused})')
+    check(be.add_roms(s, 'md', [os.path.join(src, 'Sonic.md')])[0] == 1, 'a Mega Drive ROM')
+    r = be.roms(s, 'snes')
+    check(len(r) == 1 and r[0]['title'] == 'Super Mario World (USA)' and not r[0]['cover'], f'roms lists it with its title ({r})')
+    os.makedirs(os.path.join(be.system_dir(s, 'snes'), 'covers'))
+    shutil.copy(os.path.join(src, 'readme.txt'), os.path.join(be.system_dir(s, 'snes'), 'covers', 'Super Mario World (USA).png'))
+    check(be.roms(s, 'snes')[0]['cover'].endswith('.png'), 'its cover is found beside it')
+    check(be.thumb_name('A: B/C?') == 'A_ B_C_', 'thumbnail names as libretro writes them')
+    # sent to the card
+    seen = []
+    n, total = be.send_roms(s, 'snes', lambda rel, sent, tot: seen.append((rel, sent, tot)))
+    card = s['m_dest']
+    check(n == 2 and os.path.isfile(os.path.join(card, 'retro-switch', 'roms', 'snes', 'Super Mario World (USA).sfc')) and
+          os.path.isfile(os.path.join(card, 'retro-switch', 'roms', 'snes', 'covers', 'Super Mario World (USA).png')),
+          'send_roms puts the ROMs and covers in /retro-switch/roms/<console>/')
+    check(seen and seen[-1][1] == total, 'with its progress to the whole size')
+    be.remove_rom(s, 'snes', 'Super Mario World (USA).sfc')
+    check(be.roms(s, 'snes') == [] and not os.listdir(os.path.join(be.system_dir(s, 'snes'), 'covers')), 'remove_rom takes its cover too')
+    # a job: lines, progress, the end
+    lines, progs, done = [], [], threading.Event()
+    result = {}
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+
+    def step(j):
+        j.run_argv([sys.executable, '-c', 'print("runtime: 3 files")\nprint("  1/3")\nprint("  3/3")'], 'gen', be.core.BuildProgress())
+    job.start([step])
+    done.wait(30)
+    check(result.get('ok') is True, f'a job runs its steps ({result})')
+    check(any(p.get('phase') == 'runtime' and p.get('fraction') == 1.0 for p in progs), 'build_switch.py\'s lines read as progress')
+    done.clear()
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+    job.start([lambda j: j.run_argv([sys.executable, '-c', 'import sys; sys.exit(3)'])])
+    done.wait(30)
+    check(result.get('ok') is False and 'code 3' in result.get('msg', ''), 'a step that fails ends it with the reason')
+    # a game's ready folder sent
+    ready = be.core.ready_folder(s['work'], 'mygame', 'switch')
+    os.makedirs(os.path.join(ready, 'switch', 'retro-switch'))
+    os.makedirs(os.path.join(ready, 'retro-switch', 'games', 'mygame'))
+    open(os.path.join(ready, 'switch', 'retro-switch', 'mygame.nro'), 'wb').write(b'NRO0' * 100)
+    open(os.path.join(ready, 'retro-switch', 'games', 'mygame', 'code.bin'), 'wb').write(b'\0' * 1000)
+    done.clear()
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+    job.start([lambda j: be.send_game_now(s, 'mygame', 'switch', j)])
+    done.wait(30)
+    check(result.get('ok') and os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')) and
+          os.path.isfile(os.path.join(card, 'retro-switch', 'games', 'mygame', 'code.bin')), 'a built game sent to the card')
+    check(be.targets(dict(s, a_target='both')) == ['switch', 'switch2'], 'both consoles: two builds')
+    # the window, every page
+    for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
+        out = os.path.join(tmp, page + '.png')
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'retro_switch.py'), '--screenshot', page, out], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, timeout=120, env=dict(os.environ, QT_QPA_PLATFORM='offscreen'))
+        errors = [l for l in r.stdout.splitlines() if 'qml' in l.lower() and ('error' in l.lower() or 'TypeError' in l or 'ReferenceError' in l)]
+        check(os.path.isfile(out) and not errors, f'the {page} page drawn' + (f': {errors[:2]}' if errors else ''))
+    shutil.rmtree(tmp, ignore_errors=True)
+    print('PASS' if not failed else f'{len(failed)} FAILED')
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == '__main__':
+    main()

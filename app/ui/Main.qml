@@ -1,0 +1,813 @@
+// Retro Switch's window: a sidebar of pages (home, 3DS games, older consoles, the console, what's needed, settings), the job under way
+// and its log at the bottom. Everything it does goes through `app` (retro_switch.py's Bridge).
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Dialogs
+
+ApplicationWindow {
+    id: win
+    width: 1280
+    height: 800
+    minimumWidth: 1000
+    minimumHeight: 640
+    visible: true
+    title: "Retro Switch"
+    color: c.bg
+
+    QtObject {
+        id: c
+        readonly property color bg: "#121419"
+        readonly property color side: "#181B22"
+        readonly property color card: "#1F232C"
+        readonly property color card2: "#272C37"
+        readonly property color line: "#2F3542"
+        readonly property color text: "#F2F4F8"
+        readonly property color dim: "#9AA3B2"
+        readonly property color accent: "#00C3E3"
+        readonly property color red: "#E60012"
+        readonly property color ok: "#3DDC84"
+        readonly property color warn: "#FFC400"
+    }
+
+    property string page: startPage
+    property string retroSys: startSys || "gb"
+    property string selectedGame: startGame
+    property bool logOpen: false
+
+    // ---------------------------------------------------------------- small parts
+    component Btn: Button {
+        id: b
+        property color tone: c.card2
+        property bool primary: false
+        implicitHeight: 40
+        leftPadding: 18
+        rightPadding: 18
+        font.pixelSize: 14
+        contentItem: Text {
+            text: b.text
+            font: b.font
+            color: b.enabled ? (b.primary ? "#0B0D10" : c.text) : c.dim
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle {
+            radius: 20
+            color: !b.enabled ? c.card : b.primary ? (b.down ? Qt.darker(c.accent, 1.2) : b.hovered ? Qt.lighter(c.accent, 1.1) : c.accent)
+                                       : (b.down ? Qt.darker(b.tone, 1.2) : b.hovered ? Qt.lighter(b.tone, 1.25) : b.tone)
+            border.color: b.primary ? "transparent" : c.line
+        }
+    }
+
+    component Card: Rectangle {
+        color: c.card
+        radius: 16
+        border.color: c.line
+    }
+
+    component Heading: Text {
+        color: c.text
+        font.pixelSize: 26
+        font.weight: Font.DemiBold
+    }
+
+    component Dim: Text {
+        color: c.dim
+        font.pixelSize: 14
+        wrapMode: Text.WordWrap
+    }
+
+    component Pill: Rectangle {
+        id: p
+        property string label
+        property bool on: false
+        property color tone: c.accent
+        signal clicked
+        implicitHeight: 36
+        implicitWidth: pt.implicitWidth + 32
+        radius: 18
+        color: on ? tone : (ma.containsMouse ? c.card2 : c.card)
+        border.color: on ? Qt.lighter(tone, 1.3) : c.line
+        Text {
+            id: pt
+            anchors.centerIn: parent
+            text: p.label
+            color: c.text
+            font.pixelSize: 14
+            font.weight: p.on ? Font.DemiBold : Font.Normal
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: p.clicked()
+        }
+    }
+
+    component Toggle: Row {
+        id: tg
+        property string label
+        property bool on: false
+        signal clicked
+        spacing: 12
+        Rectangle {
+            width: 44; height: 24; radius: 12
+            color: tg.on ? c.accent : c.card2
+            border.color: c.line
+            Rectangle { width: 18; height: 18; radius: 9; y: 3; x: tg.on ? 23 : 3; color: "white"; Behavior on x { NumberAnimation { duration: 120 } } }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tg.clicked() }
+        }
+        Text { text: tg.label; color: c.text; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
+    }
+
+    component Field: ColumnLayout {
+        id: f
+        property string label
+        property string key
+        property bool folder: true
+        property string hint: ""
+        spacing: 6
+        Layout.fillWidth: true
+        Text { text: f.label; color: c.dim; font.pixelSize: 13 }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            TextField {
+                id: tf
+                Layout.fillWidth: true
+                text: app.settings[f.key] !== undefined ? String(app.settings[f.key]) : ""
+                color: c.text
+                font.pixelSize: 14
+                placeholderText: f.hint
+                placeholderTextColor: c.dim
+                background: Rectangle { radius: 10; color: c.bg; border.color: tf.activeFocus ? c.accent : c.line }
+                onEditingFinished: app.set(f.key, text)
+            }
+            Btn {
+                visible: f.folder
+                text: "Choisir…"
+                onClicked: { folderDlg.key = f.key; folderDlg.open() }
+            }
+        }
+    }
+
+    FolderDialog {
+        id: folderDlg
+        property string key
+        onAccepted: app.set(key, selectedFolder)
+    }
+    FileDialog {
+        id: dumpDlg
+        title: "Un jeu 3DS (dump)"
+        nameFilters: ["Jeux 3DS (*.3ds *.cci *.cia *.cxi *.app)", "Tous les fichiers (*)"]
+        onAccepted: { app.chooseDump(selectedFile); page = "games" }
+    }
+    FileDialog {
+        id: romDlg
+        title: "Des ROM"
+        fileMode: FileDialog.OpenFiles
+        onAccepted: app.addRoms(retroSys, selectedFiles)
+    }
+    FileDialog {
+        id: pickDlg
+        property string key
+        onAccepted: app.requirementPick(key, selectedFile)
+    }
+    FolderDialog {
+        id: pickDirDlg
+        property string key
+        onAccepted: app.requirementPick(key, selectedFolder)
+    }
+
+    // ---------------------------------------------------------------- layout: sidebar, page, job bar
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        Rectangle {
+            Layout.fillHeight: true
+            Layout.preferredWidth: 232
+            color: c.side
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 18
+                spacing: 6
+                RowLayout {
+                    spacing: 10
+                    Layout.bottomMargin: 22
+                    Rectangle {
+                        width: 38; height: 38; radius: 10
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: c.red }
+                            GradientStop { position: 1; color: c.accent }
+                        }
+                        Text { anchors.centerIn: parent; text: "RS"; color: "white"; font.pixelSize: 15; font.bold: true }
+                    }
+                    ColumnLayout {
+                        spacing: 0
+                        Text { text: "Retro Switch"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+                        Text { text: "v" + app.version; color: c.dim; font.pixelSize: 12 }
+                    }
+                }
+                Repeater {
+                    model: [
+                        { id: "home", label: "Accueil", glyph: "◆" },
+                        { id: "games", label: "Jeux 3DS", glyph: "▲" },
+                        { id: "retro", label: "Consoles rétro", glyph: "●" },
+                        { id: "console", label: "Console", glyph: "⇄" },
+                        { id: "setup", label: "Prérequis", glyph: "✓" },
+                        { id: "settings", label: "Réglages", glyph: "≡" }
+                    ]
+                    delegate: Rectangle {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        height: 44
+                        radius: 12
+                        color: page === modelData.id ? c.card2 : (nav.containsMouse ? c.card : "transparent")
+                        Rectangle { visible: page === modelData.id; width: 4; height: 22; radius: 2; color: c.accent; anchors.verticalCenter: parent.verticalCenter; x: 2 }
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: 16
+                            spacing: 14
+                            Text { text: modelData.glyph; color: page === modelData.id ? c.accent : c.dim; font.pixelSize: 15; width: 16 }
+                            Text { text: modelData.label; color: page === modelData.id ? c.text : c.dim; font.pixelSize: 15 }
+                        }
+                        MouseArea {
+                            id: nav
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { page = modelData.id; if (page === "setup") app.checkRequirements() }
+                        }
+                    }
+                }
+                Item { Layout.fillHeight: true }
+                Card {
+                    Layout.fillWidth: true
+                    height: 78
+                    color: c.bg
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 2
+                        Text { text: "Connexion"; color: c.dim; font.pixelSize: 12 }
+                        Text {
+                            text: ({ usb: "USB", ftp: "Wi-Fi (FTP)", sd: "Carte SD", folder: "Dossier" })[app.settings.a_link] || "USB"
+                            color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold
+                        }
+                        Text { text: app.linkInfo || "pas encore testée"; color: c.dim; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
+            StackLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                currentIndex: ["home", "games", "retro", "console", "setup", "settings"].indexOf(page)
+
+                // ---------------------------------------------------------------- home
+                Flickable {
+                    contentHeight: homeCol.implicitHeight + 64
+                    clip: true
+                    ColumnLayout {
+                        id: homeCol
+                        x: 40; y: 36
+                        width: parent.width - 80
+                        spacing: 22
+                        Heading { text: "Bienvenue dans Retro Switch" }
+                        Dim {
+                            Layout.fillWidth: true
+                            text: "Tes jeux 3DS recompilés pour la Switch et la Switch 2, et tes jeux Game Boy, NES, Super Nintendo, Master System, Game Gear et Mega Drive avec leurs émulateurs : tout se range dans un seul menu sur la console, Retro Switch."
+                        }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 3
+                            columnSpacing: 18
+                            rowSpacing: 18
+                            Repeater {
+                                model: [
+                                    { title: "Jeux 3DS", value: app.games.length, sub: "compilés ou prêts à l'être", go: "games", tone: c.red },
+                                    { title: "Consoles rétro", value: app.romCount(), sub: "ROM dans ta bibliothèque", go: "retro", tone: "#7C4DFF" },
+                                    { title: "Console", value: ({ usb: "USB", ftp: "Wi-Fi", sd: "SD", folder: "Dossier" })[app.settings.a_link] || "USB", sub: "connexion choisie", go: "console", tone: c.accent }
+                                ]
+                                delegate: Card {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    height: 150
+                                    Rectangle { width: 6; height: parent.height - 40; radius: 3; x: 18; y: 20; color: modelData.tone }
+                                    ColumnLayout {
+                                        x: 40; y: 22
+                                        spacing: 4
+                                        Text { text: modelData.title; color: c.dim; font.pixelSize: 14 }
+                                        Text { text: String(modelData.value); color: c.text; font.pixelSize: 36; font.weight: Font.DemiBold }
+                                        Text { text: modelData.sub; color: c.dim; font.pixelSize: 13 }
+                                    }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: page = modelData.go }
+                                }
+                            }
+                        }
+                        Text { text: "Pour commencer"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold; Layout.topMargin: 8 }
+                        Repeater {
+                            model: [
+                                { n: "1", t: "Vérifie les prérequis", d: "devkitPro et ses paquets Switch pour compiler les jeux 3DS. Les consoles rétro n'en ont pas besoin.", go: "setup" },
+                                { n: "2", t: "Installe le menu sur la console", d: "Ouvre Retro Switch sur la Switch (R en lançant un jeu), branche le câble USB ou choisis le Wi-Fi, puis « Installer le menu ».", go: "console" },
+                                { n: "3", t: "Ajoute des jeux", d: "Un dump 3DS à compiler, ou des ROM rétro avec leurs jaquettes et leur émulateur : ils partent sur la console d'un clic.", go: "games" }
+                            ]
+                            delegate: Card {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                height: 82
+                                Rectangle {
+                                    x: 20; anchors.verticalCenter: parent.verticalCenter
+                                    width: 38; height: 38; radius: 19; color: c.card2
+                                    Text { anchors.centerIn: parent; text: modelData.n; color: c.accent; font.pixelSize: 16; font.bold: true }
+                                }
+                                ColumnLayout {
+                                    x: 76; width: parent.width - 220
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 3
+                                    Text { text: modelData.t; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold }
+                                    Dim { text: modelData.d; Layout.fillWidth: true; font.pixelSize: 13; elide: Text.ElideRight; maximumLineCount: 2 }
+                                }
+                                Btn { text: "Ouvrir"; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; onClicked: { page = modelData.go; if (page === "setup") app.checkRequirements() } }
+                            }
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------------------- 3DS games
+                RowLayout {
+                    spacing: 0
+                    ColumnLayout {
+                        Layout.fillHeight: true
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 400
+                        Layout.maximumWidth: 400
+                        Layout.margins: 28
+                        spacing: 14
+                        Heading { text: "Jeux 3DS" }
+                        RowLayout {
+                            spacing: 10
+                            Btn { text: "Ajouter un dump…"; primary: true; onClicked: dumpDlg.open() }
+                            Btn { text: "Dossier des jeux"; onClicked: app.openFolder(app.settings.m_games) }
+                        }
+                        ListView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            spacing: 8
+                            model: app.games
+                            delegate: Rectangle {
+                                id: gd
+                                required property var modelData
+                                width: ListView.view.width
+                                height: 72
+                                radius: 14
+                                color: selectedGame === modelData.key ? c.card2 : (gm.containsMouse ? c.card : "transparent")
+                                border.color: selectedGame === modelData.key ? c.accent : "transparent"
+                                Image {
+                                    x: 12; anchors.verticalCenter: parent.verticalCenter
+                                    width: 48; height: 48
+                                    source: modelData.icon ? "data:image/png;base64," + modelData.icon : ""
+                                    smooth: false
+                                }
+                                ColumnLayout {
+                                    x: 74; width: parent.width - 86
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 4
+                                    Text { text: modelData.name; color: c.text; font.pixelSize: 15; elide: Text.ElideRight; Layout.fillWidth: true }
+                                    Row {
+                                        spacing: 6
+                                        Repeater {
+                                            model: [{ k: "switch", t: "Switch" }, { k: "switch2", t: "Switch 2" }]
+                                            delegate: Rectangle {
+                                                required property var modelData
+                                                property bool done: gd.modelData.built[modelData.k] === true
+                                                width: bt.implicitWidth + 14; height: 20; radius: 10
+                                                color: done ? Qt.rgba(0.24, 0.86, 0.52, 0.18) : c.card
+                                                Text { id: bt; anchors.centerIn: parent; text: modelData.t; font.pixelSize: 11; color: parent.done ? c.ok : c.dim }
+                                            }
+                                        }
+                                    }
+                                }
+                                MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; onClicked: { selectedGame = modelData.key; app.forgetDump() } }
+                            }
+                            Dim {
+                                anchors.centerIn: parent
+                                width: parent.width - 40
+                                horizontalAlignment: Text.AlignHCenter
+                                visible: app.games.length === 0
+                                text: "Aucun jeu pour l'instant.\nAjoute le dump d'un de tes jeux 3DS (.3ds, .cci, .cia)."
+                            }
+                        }
+                    }
+                    Rectangle { Layout.fillHeight: true; width: 1; color: c.line }
+                    Item {
+                        id: detail
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        property var info: isDump ? app.dump : g
+                        property var g: {
+                            for (var i = 0; i < app.games.length; i++) if (app.games[i].key === selectedGame) return app.games[i]
+                            return null
+                        }
+                        property bool isDump: app.dump.path !== undefined
+                        Dim {
+                            anchors.centerIn: parent
+                            visible: !parent.g && !parent.isDump
+                            text: "Choisis un jeu à gauche, ou ajoute un dump."
+                        }
+                        ColumnLayout {
+                            visible: parent.g !== null || parent.isDump
+                            anchors.fill: parent
+                            anchors.margins: 36
+                            spacing: 18
+                            RowLayout {
+                                spacing: 20
+                                Rectangle {
+                                    width: 112; height: 112; radius: 18; color: c.card2
+                                    Image {
+                                        anchors.centerIn: parent; width: 96; height: 96; smooth: false
+                                        source: detail.info ? (detail.info.iconUrl || (detail.info.icon ? "data:image/png;base64," + detail.info.icon : "")) : ""
+                                    }
+                                }
+                                ColumnLayout {
+                                    spacing: 6
+                                    Layout.fillWidth: true
+                                    Text { text: detail.info ? (detail.info.name || "Jeu sans nom") : ""; color: c.text; font.pixelSize: 24; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                    Dim { text: detail.info ? (detail.info.publisher || "") : "" }
+                                    Dim { text: detail.info ? ("Title ID " + (detail.info.title_id || "?")) : ""; font.family: "monospace"; font.pixelSize: 12 }
+                                    Text {
+                                        visible: detail.isDump
+                                        text: app.dump.error ? ("⚠ " + app.dump.error) : (app.dump.encrypted ? "Dump chiffré : tes clés 3DS (boot9.bin, seeddb.bin) le déchiffrent" : "Nouveau dump : il sera extrait puis compilé")
+                                        color: app.dump.error ? c.warn : c.dim; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true
+                                    }
+                                }
+                            }
+                            Card {
+                                Layout.fillWidth: true
+                                implicitHeight: tcol.implicitHeight + 40
+                                ColumnLayout {
+                                    id: tcol
+                                    x: 20; y: 20; width: parent.width - 40
+                                    spacing: 12
+                                    Text { text: "Pour quelle console ?"; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold }
+                                    Row {
+                                        spacing: 10
+                                        Repeater {
+                                            model: [{ k: "switch", t: "Switch" }, { k: "switch2", t: "Switch 2" }, { k: "both", t: "Les deux" }]
+                                            delegate: Pill { required property var modelData; label: modelData.t; on: app.settings.a_target === modelData.k; onClicked: app.set("a_target", modelData.k) }
+                                        }
+                                    }
+                                    Toggle { label: "L'envoyer à la console une fois compilé"; on: app.settings.a_send_after === true; onClicked: app.set("a_send_after", !on) }
+                                }
+                            }
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 10
+                                Btn {
+                                    text: "Compiler"; primary: true; enabled: !app.busy
+                                    onClicked: detail.isDump ? app.buildDump(app.dump.path, app.dump.short || "") : app.buildGame(selectedGame)
+                                }
+                                Btn { visible: !detail.isDump; text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendGame(selectedGame) }
+                                Btn { visible: !detail.isDump; text: "Code manquant (console)"; enabled: !app.busy; onClicked: app.missingCode(selectedGame) }
+                                Btn { visible: !detail.isDump; text: "Log de la console"; enabled: !app.busy; onClicked: { app.gameLog(selectedGame); logOpen = true } }
+                                Btn { visible: !detail.isDump; text: "Dossier"; onClicked: app.openGameFolder(selectedGame) }
+                                Btn { visible: detail.isDump; text: "Annuler"; onClicked: app.forgetDump() }
+                            }
+                            Dim {
+                                Layout.fillWidth: true
+                                text: "La première compilation d'un jeu prend du temps (la traduction de tout son code). Si le jeu s'arrête sur la console, « Code manquant » lit ce qui lui a manqué et le recompile ; en attendant, ce code est interprété."
+                                font.pixelSize: 12
+                            }
+                            Item { Layout.fillHeight: true }
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------------------- older consoles
+                ColumnLayout {
+                    spacing: 16
+                    Layout.margins: 0
+                    Item { height: 12 }
+                    Heading { text: "Consoles rétro"; Layout.leftMargin: 36 }
+                    Flow {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 36
+                        Layout.rightMargin: 36
+                        spacing: 10
+                        Repeater {
+                            model: app.systems
+                            delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
+                        }
+                    }
+                    RowLayout {
+                        Layout.leftMargin: 36
+                        Layout.rightMargin: 36
+                        spacing: 10
+                        Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
+                        Btn { text: "Jaquettes"; enabled: !app.busy; onClicked: app.fetchCovers(retroSys) }
+                        Btn { text: "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
+                        Btn { text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendRoms(retroSys) }
+                        Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
+                        Item { Layout.fillWidth: true }
+                    }
+                    Dim {
+                        Layout.leftMargin: 36
+                        Layout.rightMargin: 36
+                        Layout.fillWidth: true
+                        font.pixelSize: 12
+                        property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                        text: sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core + " (RetroArch, téléchargé chez libretro) · sur la console : /retro-switch/roms/" + retroSys + "/") : ""
+                    }
+                    GridView {
+                        id: romGrid
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.leftMargin: 36
+                        Layout.rightMargin: 20
+                        clip: true
+                        cellWidth: 190
+                        cellHeight: 250
+                        property int stamp: 0
+                        model: { app.games; stamp; return app.roms(retroSys) }
+                        Connections { target: app; function onChanged() { romGrid.stamp++ } }
+                        delegate: Item {
+                            required property var modelData
+                            width: 190; height: 250
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                radius: 12
+                                color: c.card
+                                border.color: rm.containsMouse ? c.accent : c.line
+                                Image {
+                                    id: cover
+                                    anchors.top: parent.top; anchors.topMargin: 10
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: parent.width - 20; height: 160
+                                    fillMode: Image.PreserveAspectFit
+                                    source: modelData.cover
+                                    asynchronous: true
+                                }
+                                Text {
+                                    visible: !modelData.cover
+                                    anchors.centerIn: cover
+                                    text: retroSys.toUpperCase(); color: c.dim; font.pixelSize: 30; font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    anchors.top: cover.bottom; anchors.topMargin: 8
+                                    width: parent.width - 16; x: 8
+                                    text: modelData.title; color: c.text; font.pixelSize: 13
+                                    wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                                    horizontalAlignment: Text.AlignHCenter
+                                }
+                                Text { anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.sizeText; color: c.dim; font.pixelSize: 11 }
+                                MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.RightButton; onClicked: romMenu.popup() }
+                                Rectangle {
+                                    visible: rm.containsMouse
+                                    width: 26; height: 26; radius: 13; color: c.card2
+                                    anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 6
+                                    Text { anchors.centerIn: parent; text: "✕"; color: c.dim; font.pixelSize: 12 }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.removeRom(retroSys, modelData.file) }
+                                }
+                                Menu {
+                                    id: romMenu
+                                    MenuItem { text: "Retirer de la bibliothèque"; onTriggered: app.removeRom(retroSys, modelData.file) }
+                                }
+                            }
+                        }
+                        Dim {
+                            anchors.centerIn: parent
+                            visible: romGrid.count === 0
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer à la console » les met sur la carte."
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------------------- the console
+                Flickable {
+                    contentHeight: conCol.implicitHeight + 64
+                    clip: true
+                    ColumnLayout {
+                        id: conCol
+                        x: 40; y: 36
+                        width: parent.width - 80
+                        spacing: 18
+                        Heading { text: "Console" }
+                        Dim { Layout.fillWidth: true; text: "Sur la Switch, ouvre Retro Switch (en maintenant R au lancement d'un jeu, pour avoir toute la mémoire). Tant qu'il est à l'écran, la carte SD est joignable par câble USB et par Wi-Fi." }
+                        Row {
+                            spacing: 10
+                            Repeater {
+                                model: [{ k: "usb", t: "USB" }, { k: "ftp", t: "Wi-Fi (FTP)" }, { k: "sd", t: "Carte SD sur ce PC" }, { k: "folder", t: "Dossier" }]
+                                delegate: Pill { required property var modelData; label: modelData.t; on: app.settings.a_link === modelData.k; onClicked: app.set("a_link", modelData.k) }
+                            }
+                        }
+                        Card {
+                            Layout.fillWidth: true
+                            implicitHeight: lcol.implicitHeight + 40
+                            ColumnLayout {
+                                id: lcol
+                                x: 20; y: 20; width: parent.width - 40
+                                spacing: 14
+                                Dim {
+                                    visible: app.settings.a_link === "usb"
+                                    Layout.fillWidth: true
+                                    text: "Branche la Switch au PC avec un câble USB-C : elle apparaît comme un téléphone (MTP), sans pilote à installer. Windows uniquement."
+                                }
+                                RowLayout {
+                                    visible: app.settings.a_link === "ftp"
+                                    spacing: 12
+                                    Field { label: "Adresse de la console (affichée en bas du menu)"; key: "ftp_host"; folder: false }
+                                    Field { label: "Port"; key: "ftp_port"; folder: false; Layout.preferredWidth: 120; Layout.fillWidth: false }
+                                }
+                                Field { visible: app.settings.a_link === "sd"; label: "La carte SD de la Switch (son lecteur)"; key: "m_sd" }
+                                Field { visible: app.settings.a_link === "folder"; label: "Un dossier rangé comme la carte, à copier plus tard"; key: "m_dest" }
+                                RowLayout {
+                                    spacing: 10
+                                    Btn { text: "Tester la connexion"; enabled: !app.busy; onClicked: app.testLink() }
+                                    Text { text: app.linkInfo; color: c.ok; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                                }
+                            }
+                        }
+                        Card {
+                            Layout.fillWidth: true
+                            implicitHeight: 110
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: 20
+                                spacing: 16
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    Text { text: "Le menu Retro Switch"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                    Dim { Layout.fillWidth: true; text: "Tous tes jeux, console par console, sur la Switch : /switch/retro-switch.nro. La première fois, copie-le sur la carte SD (ou par le FTP du menu Homebrew)."; font.pixelSize: 13 }
+                                }
+                                Btn { text: "Installer le menu"; primary: true; enabled: !app.busy; onClicked: app.installLauncher() }
+                            }
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------------------- what's needed
+                Flickable {
+                    contentHeight: reqCol.implicitHeight + 64
+                    clip: true
+                    ColumnLayout {
+                        id: reqCol
+                        x: 40; y: 36
+                        width: parent.width - 80
+                        spacing: 12
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Heading { text: "Prérequis"; Layout.fillWidth: true }
+                            Btn { text: "Vérifier à nouveau"; onClicked: app.checkRequirements() }
+                        }
+                        Dim { Layout.fillWidth: true; text: "Ce qu'il faut pour compiler les jeux 3DS. Les consoles rétro n'ont besoin de rien de tout ça." }
+                        Repeater {
+                            model: app.requirements
+                            delegate: Card {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: rq.implicitHeight + 28
+                                RowLayout {
+                                    id: rq
+                                    x: 18; y: 14; width: parent.width - 36
+                                    spacing: 14
+                                    Rectangle {
+                                        width: 28; height: 28; radius: 14
+                                        color: modelData.ok ? Qt.rgba(0.24, 0.86, 0.52, 0.2) : modelData.optional ? c.card2 : Qt.rgba(1, 0.77, 0, 0.2)
+                                        Text { anchors.centerIn: parent; text: modelData.ok ? "✓" : modelData.optional ? "–" : "!"; color: modelData.ok ? c.ok : modelData.optional ? c.dim : c.warn; font.bold: true }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 2
+                                        Text { text: modelData.name + (modelData.optional ? "  (facultatif)" : ""); color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                                        Dim { text: modelData.used + " · " + modelData.detail; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideMiddle; wrapMode: Text.NoWrap }
+                                    }
+                                    Repeater {
+                                        model: modelData.ok ? [] : modelData.fixes
+                                        delegate: Btn {
+                                            required property var modelData
+                                            text: modelData.label
+                                            implicitHeight: 34
+                                            onClicked: {
+                                                var a = modelData.action
+                                                if (a[0] === "pick_file") { pickDlg.key = a[1]; pickDlg.open() }
+                                                else if (a[0] === "pick_dir") { pickDirDlg.key = a[1]; pickDirDlg.open() }
+                                                else if (a[0] === "sysarc") { pickDirDlg.key = "sysarc"; pickDirDlg.open() }
+                                                else app.requirementAction(a)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------------------- settings
+                Flickable {
+                    contentHeight: setCol.implicitHeight + 64
+                    clip: true
+                    ColumnLayout {
+                        id: setCol
+                        x: 40; y: 36
+                        width: Math.min(parent.width - 80, 900)
+                        spacing: 18
+                        Heading { text: "Réglages" }
+                        Field { label: "Les jeux 3DS extraits (un dossier par jeu)"; key: "m_games" }
+                        Field { label: "Dossier de compilation (court : Windows limite les chemins à 260 caractères)"; key: "work" }
+                        Field { label: "Ta bibliothèque de ROM rétro"; key: "a_library" }
+                        Field { label: "Tes clés 3DS (boot9.bin, seeddb.bin), pour les dumps chiffrés"; key: "m_3ds_keys" }
+                        Field { label: "devkitPro"; key: "devkitpro" }
+                        Field { label: "Compilations en parallèle"; key: "m_jobs"; folder: false }
+                        Dim { Layout.fillWidth: true; font.pixelSize: 12; text: "Retro Switch réunit 3ds-nx (Olmectron) et 3Dii U Switch, sur le recompilateur 3dsrecomp, sous licence EUPL-1.2. Les émulateurs sont ceux de RetroArch (libretro), téléchargés chez eux. Utilise uniquement tes propres dumps et ROM." }
+                    }
+                }
+            }
+
+            // ---------------------------------------------------------------- the job and its log
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: logOpen ? 300 : 64
+                color: c.side
+                border.color: c.line
+                Behavior on Layout.preferredHeight { NumberAnimation { duration: 150 } }
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    anchors.leftMargin: 24
+                    anchors.rightMargin: 24
+                    spacing: 8
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 14
+                        Text { text: app.busy ? "En cours" : "Prêt"; color: app.busy ? c.accent : c.dim; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Text { text: app.progressLabel || "Aucune tâche"; color: c.text; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                            ProgressBar {
+                                Layout.fillWidth: true
+                                visible: app.busy
+                                from: 0; to: 1
+                                value: app.progress < 0 ? 0 : app.progress
+                                indeterminate: app.progress < 0
+                                background: Rectangle { implicitHeight: 4; radius: 2; color: c.card2 }
+                            }
+                        }
+                        Btn { visible: app.busy; text: "Arrêter"; implicitHeight: 34; onClicked: app.stop() }
+                        Btn { text: logOpen ? "Masquer le journal" : "Journal"; implicitHeight: 34; onClicked: logOpen = !logOpen }
+                    }
+                    ScrollView {
+                        visible: logOpen
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        TextArea {
+                            id: logArea
+                            readOnly: true
+                            text: app.log
+                            color: c.dim
+                            font.family: "monospace"
+                            font.pixelSize: 12
+                            wrapMode: TextArea.WrapAnywhere
+                            background: Rectangle { color: c.bg; radius: 8 }
+                            onTextChanged: cursorPosition = length
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- short messages
+    Rectangle {
+        id: toastBox
+        property string msg
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height - (logOpen ? 300 : 64) - height - 16
+        width: Math.min(toastText.implicitWidth + 40, parent.width - 80)
+        height: 44
+        radius: 22
+        color: c.card2
+        border.color: c.line
+        opacity: 0
+        Text { id: toastText; anchors.centerIn: parent; text: toastBox.msg; color: c.text; font.pixelSize: 14; elide: Text.ElideRight; width: parent.width - 30; horizontalAlignment: Text.AlignHCenter }
+        Behavior on opacity { NumberAnimation { duration: 180 } }
+        Timer { id: toastTimer; interval: 3500; onTriggered: toastBox.opacity = 0 }
+        Connections {
+            target: app
+            function onToast(m) { toastBox.msg = m; toastBox.opacity = 1; toastTimer.restart() }
+        }
+    }
+}
