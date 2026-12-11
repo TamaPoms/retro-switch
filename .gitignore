@@ -77,3 +77,5 @@ build_switch/
 *.keys
 third_party/nxtools/
 !/retro-switch.bat
+build_launcher/
+build_launcher_host/

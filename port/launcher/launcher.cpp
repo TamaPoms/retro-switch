@@ -1,0 +1,653 @@
+// Retro Switch (sdmc:/switch/retro-switch.nro): every game on the SD card, one console at a time. L and R (or a tap on its name) go from
+// console to console; left and right choose a game; A starts it through the homebrew loader. Y turns between the covers in a cover flow,
+// the chosen one facing and the others turned towards it, and the icons in a row (kept in sdmc:/retro-switch/launcher/view.txt).
+//
+// - Nintendo 3DS: the recompiled games, sdmc:/switch/retro-switch/<name>.nro with their files in sdmc:/retro-switch/games/<name>/
+//   (tools/switch/build_switch.py --sd lays them out so). Their names and icons come from the game's own exefs/icon.bin, a cover from
+//   cover.png (or cover.rgba, "CVR1") there. Started as they are: the game's own start screen has its options.
+// - The older consoles: their ROMs in sdmc:/retro-switch/roms/<console>/ (gb, nes, snes, sms, gg, md), each started in an emulator
+//   core, an .nro of its own that takes the ROM's path (RetroArch's for the Switch: sdmc:/retroarch/cores/<core>_libretro_libnx.nro). The
+//   first core of the console's list that is on the card, or the one sdmc:/retro-switch/cores.txt names ("md = sdmc:/.../x.nro"). A
+//   ROM's cover is covers/<the ROM's name>.png (or .jpg) beside it; the PC app puts them there.
+//
+// The last game played on each console comes first (sdmc:/retro-switch/launcher/last_<console>.txt), and the launcher opens on the console
+// last used (console.txt).
+//
+// While it is on screen the card is reachable from a PC: by USB, as a phone's storage (mtp_server.cpp, MTP: no driver to install), and on
+// the network by FTP (ftp_server.cpp, port 5000, its address at the bottom; X turns it off and on, kept in ftp.txt). The PC app sends
+// games and ROMs, and brings logs back, either way. The lists are read again once files stop arriving.
+//
+// A game needs the console's whole memory: an application's, so the launcher is started from a game's icon with R held (title
+// takeover), not from the album; it says so when it isn't.
+#include <dirent.h>
+#include <sys/stat.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <ctime>
+#include <exception>
+#include <string>
+#include <utility>
+#include <vector>
+
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#define STBI_ONLY_JPEG
+#define STBI_NO_LINEAR
+#define STBI_NO_HDR
+#include "../../third_party/stb/stb_image.h"
+
+#include "ftp_server.h"
+#include "layout.h"
+#include "mtp_server.h"
+#include "nx_host.h"
+#include "smdh.h"
+#include "ui.h"
+
+long switch_utc_offset();  // nx_host.cpp: seconds east of UTC, from the console's settings
+
+namespace {
+
+// ---------------------------------------------------------------- the consoles and their games
+struct Item {
+    std::string key;    // what last_<console>.txt keeps: the 3DS game's name, the ROM's file name
+    std::string title, detail;
+    std::string nro, rom;  // what starts it: the .nro, and for a ROM the ROM given to it
+    std::vector<uint32_t> icon;  // 48x48 (3DS), or empty
+    std::string art;             // a cover picture's path, loaded when first shown
+    bool art_tried = false;
+    std::vector<uint32_t> cover;  // cw x ch, or empty
+    int cw = 0, ch = 0;
+};
+
+struct System {
+    const char *id, *name, *tag;  // the folder under roms/, what the tabs show, what a box without a cover shows
+    uint32_t accent;
+    const char *exts;             // the ROMs' extensions, space-separated (none: the 3DS's own games)
+    std::vector<const char *> cores;  // RetroArch's cores, in the order they're tried
+    std::string core, core_note;  // the core found, or why there is none
+    std::vector<Item> items;
+};
+
+std::vector<System> systems() {
+    return {
+        {"3ds", "Nintendo 3DS", "3DS", ui::rgb(206, 32, 41), nullptr, {}},
+        {"gb", "Game Boy", "GB", ui::rgb(120, 160, 20), ".gb .gbc .sgb .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
+        {"nes", "NES", "NES", ui::rgb(230, 120, 30), ".nes .fds .unf .zip", {"mesen", "nestopia", "fceumm", "quicknes"}},
+        {"snes", "Super Nintendo", "SNES", ui::rgb(124, 77, 255), ".sfc .smc .fig .swc .zip", {"snes9x", "snes9x2010", "bsnes"}},
+        {"sms", "Master System", "SMS", ui::rgb(0, 137, 204), ".sms .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
+        {"gg", "Game Gear", "GG", ui::rgb(0, 160, 130), ".gg .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
+        {"md", "Mega Drive", "MD", ui::rgb(40, 90, 220), ".md .gen .smd .bin .zip", {"genesis_plus_gx", "picodrive"}},
+    };
+}
+
+bool is_file(const std::string &p) {
+    struct stat st;
+    return stat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode);
+}
+
+std::string read_line(const std::string &path) {
+    std::string s;
+    if (FILE *f = fopen(path.c_str(), "rb")) {
+        char buf[512];
+        if (fgets(buf, sizeof buf, f)) s = buf;
+        fclose(f);
+    }
+    while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
+    return s;
+}
+
+void write_line(const std::string &path, const std::string &s) {
+    if (FILE *f = fopen(path.c_str(), "wb")) {
+        fprintf(f, "%s\n", s.c_str());
+        fclose(f);
+    }
+}
+
+std::string lower(std::string s) {
+    for (char &c : s) c = (char)std::tolower((unsigned char)c);
+    return s;
+}
+
+// cores.txt: "<console> = <path to an .nro>" lines, # comments
+std::string core_override(const std::string &root, const char *id) {
+    std::string found;
+    if (FILE *f = fopen((root + "/retro-switch/cores.txt").c_str(), "rb")) {
+        char line[512];
+        while (fgets(line, sizeof line, f)) {
+            std::string l = line;
+            if (const size_t h = l.find('#'); h != std::string::npos) l.resize(h);
+            const size_t eq = l.find('=');
+            if (eq == std::string::npos) continue;
+            auto trim = [](std::string s) {
+                while (!s.empty() && std::isspace((unsigned char)s.back())) s.pop_back();
+                size_t i = 0;
+                while (i < s.size() && std::isspace((unsigned char)s[i])) i++;
+                return s.substr(i);
+            };
+            if (lower(trim(l.substr(0, eq))) == id) found = trim(l.substr(eq + 1));
+        }
+        fclose(f);
+    }
+    return found;
+}
+
+// a ROM's name as people read it: the file's name without its extension, "_" as spaces
+std::string rom_title(const std::string &file) {
+    std::string t = file.substr(0, file.rfind('.'));
+    for (char &c : t)
+        if (c == '_') c = ' ';
+    return t;
+}
+
+void find_3ds(const std::string &root, System &s) {
+    const std::string dir = root + "/switch/retro-switch";
+    DIR *d = opendir(dir.c_str());
+    if (!d) return;
+    while (dirent *e = readdir(d)) {
+        const std::string file = e->d_name;
+        if (file.size() < 5 || file.compare(file.size() - 4, 4, ".nro")) continue;
+        Item g;
+        g.key = file.substr(0, file.size() - 4);
+        g.nro = dir + "/" + file;
+        g.title = g.key;
+        const std::string data = root + "/retro-switch/games/" + g.key;
+        smdh::Info info;
+        if (smdh::load(data + "/exefs/icon.bin", info) || smdh::load(data + "/icon.bin", info)) {
+            g.title = info.title;
+            g.detail = info.publisher;
+            g.icon = info.icon;
+        }
+        for (const char *c : {"/cover.png", "/cover.jpg", "/cover.rgba"})
+            if (is_file(data + c)) {
+                g.art = data + c;
+                break;
+            }
+        s.items.push_back(std::move(g));
+    }
+    closedir(d);
+}
+
+void find_roms(const std::string &root, System &s) {
+    const std::string dir = root + "/retro-switch/roms/" + s.id;
+    const std::string exts = std::string(" ") + s.exts + " ";
+    if (DIR *d = opendir(dir.c_str())) {
+        while (dirent *e = readdir(d)) {
+            const std::string file = e->d_name;
+            const size_t dot = file.rfind('.');
+            if (file.empty() || file[0] == '.' || dot == std::string::npos) continue;
+            if (exts.find(" " + lower(file.substr(dot)) + " ") == std::string::npos) continue;
+            Item g;
+            g.key = file;
+            g.rom = dir + "/" + file;
+            g.title = rom_title(file);
+            const std::string base = file.substr(0, dot);
+            for (const char *c : {".png", ".jpg"})
+                if (is_file(dir + "/covers/" + base + c)) {
+                    g.art = dir + "/covers/" + base + c;
+                    break;
+                }
+            s.items.push_back(std::move(g));
+        }
+        closedir(d);
+    }
+    // the emulator: cores.txt's, else the first of the list that is on the card
+    s.core.clear();
+    const std::string chosen = core_override(root, s.id);
+    if (!chosen.empty()) {
+        if (is_file(chosen)) s.core = chosen;
+        else s.core_note = "cores.txt nomme " + chosen + ", absent de la carte.";
+    }
+    for (const char *c : s.cores) {
+        if (!s.core.empty()) break;
+        const std::string p = root + "/retroarch/cores/" + c + "_libretro_libnx.nro";
+        if (is_file(p)) s.core = p;
+    }
+    if (s.core.empty() && s.core_note.empty())
+        s.core_note = std::string("Aucun émulateur : installez RetroArch avec le cœur ") + s.cores[0] + " (l'app PC le fait), ou nommez-en un dans cores.txt.";
+    for (Item &g : s.items) g.nro = s.core;
+}
+
+// the plain boxes made so far, by their game's address (find_all drops them: a new list may put another game there)
+std::vector<std::pair<const Item *, std::vector<uint32_t>>> boxes;
+
+void find_all(const std::string &root, std::vector<System> &all, const std::string &state) {
+    boxes.clear();
+    for (System &s : all) {
+        s.items.clear();
+        s.core_note.clear();
+        if (!s.exts) find_3ds(root, s);
+        else find_roms(root, s);
+        const std::string last = read_line(state + "/last_" + s.id + ".txt");
+        std::sort(s.items.begin(), s.items.end(), [&](const Item &a, const Item &b) {
+            if ((a.key == last) != (b.key == last)) return a.key == last;
+            return lower(a.title) < lower(b.title);
+        });
+    }
+}
+
+// ---------------------------------------------------------------- covers
+constexpr int kFlowY = 340, kFlowH = 300, kFlowStep = 120, kFlowSide = 260;
+
+// A cover picture into g.cover, at most kFlowH tall (cover.rgba: "CVR1", width and height, R G B A; else a PNG or JPEG)
+void load_art(Item &g) {
+    if (g.art_tried) return;
+    g.art_tried = true;
+    if (g.art.empty()) return;
+    int w = 0, h = 0;
+    std::vector<uint32_t> px;
+    if (g.art.size() > 5 && !g.art.compare(g.art.size() - 5, 5, ".rgba")) {
+        if (FILE *f = fopen(g.art.c_str(), "rb")) {
+            char magic[4];
+            uint32_t wh[2];
+            if (fread(magic, 1, 4, f) == 4 && !memcmp(magic, "CVR1", 4) && fread(wh, 4, 2, f) == 2 && wh[0] >= 8 && wh[1] >= 8 && wh[0] <= 1024 &&
+                wh[1] <= 1024) {
+                px.resize((size_t)wh[0] * wh[1]);
+                if (fread(px.data(), 4, px.size(), f) == px.size()) w = (int)wh[0], h = (int)wh[1];
+            }
+            fclose(f);
+        }
+    } else {
+        int n = 0;
+        if (unsigned char *d = stbi_load(g.art.c_str(), &w, &h, &n, 4)) {
+            px.assign((const uint32_t *)d, (const uint32_t *)d + (size_t)w * h);
+            stbi_image_free(d);
+        }
+    }
+    if (w < 8 || h < 8 || px.size() != (size_t)w * h) return;
+    // at most the flow's height: averaged down, so a big scan stays sharp and costs little to draw
+    const int th = std::min(h, kFlowH), tw = std::max(1, (int)std::lround((double)w * th / h));
+    g.cover.assign((size_t)tw * th, 0);
+    for (int y = 0; y < th; y++)
+        for (int x = 0; x < tw; x++) {
+            const int x0 = x * w / tw, x1 = std::max(x0 + 1, (x + 1) * w / tw), y0 = y * h / th, y1 = std::max(y0 + 1, (y + 1) * h / th);
+            uint32_t s[4] = {};
+            for (int yy = y0; yy < y1; yy++)
+                for (int xx = x0; xx < x1; xx++) {
+                    const uint32_t c = px[(size_t)yy * w + xx];
+                    for (int k = 0; k < 4; k++) s[k] += c >> (8 * k) & 255;
+                }
+            const uint32_t n = (uint32_t)((x1 - x0) * (y1 - y0));
+            g.cover[(size_t)y * tw + x] = s[0] / n | (s[1] / n) << 8 | (s[2] / n) << 16 | 0xFF000000u;
+        }
+    g.cw = tw, g.ch = th;
+}
+
+// ---------------------------------------------------------------- drawing
+constexpr uint32_t kGround = ui::rgb(40, 42, 48), kGroundLow = ui::rgb(24, 25, 29), kAccent = ui::rgb(0, 195, 227), kText = ui::rgb(255, 255, 255),
+                   kDim = ui::rgb(170, 170, 180), kTile = ui::rgb(66, 68, 76), kBar = ui::rgb(32, 33, 38), kBadge = ui::rgb(235, 235, 240),
+                   kWarn = ui::rgb(255, 196, 0);
+constexpr int kTileSize = 240, kGap = 28, kRowY = 210, kTabsY = 100, kTabH = 44;
+
+int hint(const ui::Canvas &cv, ui::Font &f, int x, int y, const char *button, const char *what) {
+    const int d = 32;
+    ui::round_rect(cv, x, y, d, d, d / 2, kBadge);
+    f.draw_centred(cv, button, x + d / 2, y + 4, 21, kGround);
+    return f.draw(cv, what, x + d + 10, y + 4, 22, kText) + 36;
+}
+
+// the consoles' tabs: where each is, for taps
+struct TabPlace {
+    int x, w;
+};
+std::vector<TabPlace> tab_places(ui::Font &f, const std::vector<System> &all) {
+    std::vector<TabPlace> out;
+    int total = 0;
+    for (const System &s : all) total += f.width(s.name, 22) + 40 + 12;
+    int x = std::max(64, (layout::OUT_W - total) / 2);
+    for (const System &s : all) {
+        const int w = f.width(s.name, 22) + 40;
+        out.push_back({x, w});
+        x += w + 12;
+    }
+    return out;
+}
+
+// a box for a game without a cover: its icon (3DS) or the console's tag on a card of the console's colour, its name below
+std::vector<uint32_t> plain_box(const Item &g, const System &s, ui::Font &f, int &w, int &h) {
+    w = 300, h = 330;
+    std::vector<uint32_t> px((size_t)w * h, kTile | 0xFF000000u);
+    const ui::Canvas c{px.data(), w, h, w};
+    ui::fill(c, 0, 0, w, 10, s.accent);
+    if (!g.icon.empty()) ui::image(c, g.icon.data(), 48, 48, {54, 46, 192, 192}, false);
+    else f.draw_centred(c, s.tag, w / 2, 96, 64, kDim);
+    if (g.icon.empty()) f.draw_centred(c, g.title, w / 2, 250, 22, kText, w - 30);
+    return px;
+}
+
+// A cover turned about its upright axis: column x of [x0, x1) shows the picture's column t of the way across, between heights h0 at x0 and
+// h1 at x1, centred on kFlowY; below it the same upside down, fading out. shade: 256 as it is, less darker.
+void draw_turned(const ui::Canvas &cv, const uint32_t *src, int sw, int sh, float x0, float x1, float h0, float h1, int shade) {
+    const int a = std::max(0, (int)std::floor(std::min(x0, x1))), b = std::min(cv.w, (int)std::ceil(std::max(x0, x1)));
+    for (int x = a; x < b; x++) {
+        const float t = (x + 0.5f - x0) / (x1 - x0);
+        if (t < 0 || t >= 1) continue;
+        const float u = t * h1 / (h0 + (h1 - h0) * t);  // (the far edge's columns closer together, as a turned box shows them)
+        const int sx = std::min(sw - 1, (int)(u * sw));
+        const float h = h0 + (h1 - h0) * t;
+        const int top = (int)std::lround(kFlowY - h / 2), bottom = (int)std::lround(kFlowY + h / 2), ih = std::max(1, bottom - top);
+        for (int y = std::max(0, top); y < std::min(cv.h, bottom); y++) {
+            uint32_t c = src[(size_t)((y - top) * sh / ih) * sw + sx];
+            if (shade < 256) {
+                const uint32_t rb = ((c & 0x00FF00FFu) * shade >> 8) & 0x00FF00FFu, g = ((c & 0x0000FF00u) * shade >> 8) & 0x0000FF00u;
+                c = rb | g;
+            }
+            cv.row(y)[x] = c | 0xFF000000u;
+        }
+        const int rh = ih / 4;  // the reflection: a quarter of the height, from a third of the brightness to nothing
+        for (int k = 0; k < rh; k++) {
+            const int y = bottom + k;
+            if (y < 0 || y >= cv.h) continue;
+            const uint32_t c = src[(size_t)((ih - 1 - k) * sh / ih) * sw + sx];
+            ui::blend(cv.row(y)[x], c | 0xFF000000u, 80 * (rh - k) / rh * shade / 256);
+        }
+    }
+}
+
+struct Placed {
+    float x0, x1, h0, h1;
+    int shade;
+};
+// where game i sits for the flow at pos (fractional while it slides): its edges and their heights, and how dark
+Placed place(float d, float aspect) {
+    const float ad = std::fabs(d), near = std::min(ad, 1.0f), s = d < 0 ? -1.0f : 1.0f;
+    const float w = kFlowH * aspect;
+    const float cx = layout::OUT_W / 2.0f + s * (near * kFlowSide + std::max(0.0f, ad - 1) * kFlowStep);
+    const float half = w / 2 * (1 - 0.55f * near);
+    const float inner = kFlowH * (1 - 0.18f * near), outer = kFlowH * (1 - 0.02f * near);
+    Placed p = d < 0 ? Placed{cx - half, cx + half, outer, inner, 0} : Placed{cx - half, cx + half, inner, outer, 0};
+    if (ad < 0.001f) p.h0 = p.h1 = kFlowH;
+    p.shade = (int)(256 * (1 - 0.45f * std::min(ad, 1.5f) / 1.5f));
+    return p;
+}
+
+// the picture a game shows: its cover, or a plain box (made once)
+const uint32_t *picture(Item &g, const System &s, ui::Font &f, int &w, int &h) {
+    load_art(g);
+    if (!g.cover.empty()) {
+        w = g.cw, h = g.ch;
+        return g.cover.data();
+    }
+    for (auto &[k, v] : boxes)
+        if (k == &g) {
+            w = 300, h = 330;
+            return v.data();
+        }
+    if (boxes.size() > 64) boxes.clear();
+    boxes.emplace_back(&g, plain_box(g, s, f, w, h));
+    return boxes.back().second.data();
+}
+
+int tile_x(int i, float scroll) { return (int)std::lround(64 + i * (kTileSize + kGap) - scroll); }
+
+void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel) {
+    std::vector<int> order(s.items.size());
+    for (size_t i = 0; i < order.size(); i++) order[i] = (int)i;
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return std::fabs(a - pos) > std::fabs(b - pos); });
+    for (int i : order) {
+        const float d = i - pos;
+        if (std::fabs(d) > 6) continue;
+        int sw, sh;
+        const uint32_t *src = picture(s.items[i], s, f, sw, sh);
+        const Placed p = place(d, (float)sw / sh);
+        draw_turned(cv, src, sw, sh, p.x0, p.x1, p.h0, p.h1, p.shade);
+    }
+    const Item &g = s.items[sel];
+    f.draw_centred(cv, g.title, cv.w / 2, kFlowY + kFlowH / 2 + 50, 30, kText, cv.w - 160);
+    if (!g.detail.empty()) f.draw_centred(cv, g.detail, cv.w / 2, kFlowY + kFlowH / 2 + 90, 22, kDim, cv.w - 160);
+}
+
+int flow_hit(System &s, float pos, int x, int y) {
+    if (y < kFlowY - kFlowH / 2 || y > kFlowY + kFlowH / 2) return -1;
+    int best = -1;
+    float best_d = 1e9f;
+    for (int i = 0; i < (int)s.items.size(); i++) {
+        const float d = i - pos;
+        if (std::fabs(d) > 6) continue;
+        const Item &g = s.items[i];
+        const Placed p = place(d, g.cover.empty() ? 300.0f / 330 : (float)g.cw / g.ch);
+        if (x >= std::min(p.x0, p.x1) && x < std::max(p.x0, p.x1) && std::fabs(d) < best_d) best = i, best_d = std::fabs(d);
+    }
+    return best;
+}
+
+struct View {
+    int sys = 0;
+    std::vector<int> sel;  // the chosen game, on each console
+    float scroll = 0, pos = 0;
+    bool flow = true;
+};
+
+void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, bool app_mode, const std::string &note, bool ftp_on,
+          const ftp::Status &fs, const mtp::Status &us) {
+    System &s = all[v.sys];
+    ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
+    f.draw(cv, "Retro Switch", 64, 34, 34, kText);
+    // the time and the battery
+    const time_t now = time(nullptr) + switch_utc_offset();
+    char clock[16];
+    strftime(clock, sizeof clock, "%H:%M", gmtime(&now));
+    const int clock_x = cv.w - 64 - f.width(clock, 28);
+    f.draw(cv, clock, clock_x, 38, 28, kText);
+    int percent = 0;
+    bool charging = false;
+    if (nxhost::battery(&percent, &charging)) {
+        percent = std::clamp(percent, 0, 100);
+        const uint32_t c = charging ? kAccent : percent <= 15 ? ui::rgb(255, 80, 70) : kText;
+        char figure[16];
+        snprintf(figure, sizeof figure, "%d %%", percent);
+        const int bw = 46, bh = 24, by = 43, bx = clock_x - 28 - bw - 6;
+        ui::round_frame(cv, bx, by, bw, bh, 5, 2, c);
+        ui::fill(cv, bx + bw + 1, by + 7, 4, bh - 14, c);
+        if (percent > 0) ui::round_rect(cv, bx + 4, by + 4, std::max(3, (bw - 8) * percent / 100), bh - 8, 2, c);
+        f.draw(cv, figure, bx - 12 - f.width(figure, 22), 46, 22, charging ? kAccent : kDim);
+    }
+    // the consoles' tabs, L and R at their ends
+    const auto tabs = tab_places(f, all);
+    for (size_t i = 0; i < all.size(); i++) {
+        const bool on = (int)i == v.sys;
+        ui::round_rect(cv, tabs[i].x, kTabsY, tabs[i].w, kTabH, kTabH / 2, on ? all[i].accent : ui::rgb(56, 58, 66));
+        if (on) ui::round_frame(cv, tabs[i].x, kTabsY, tabs[i].w, kTabH, kTabH / 2, 2, kText);
+        f.draw_centred(cv, all[i].name, tabs[i].x + tabs[i].w / 2, kTabsY + 10, 22, on ? kText : kDim);
+    }
+    if (!tabs.empty()) {
+        f.draw_centred(cv, "L", tabs.front().x - 30, kTabsY + 10, 22, kDim);
+        f.draw_centred(cv, "R", tabs.back().x + tabs.back().w + 30, kTabsY + 10, 22, kDim);
+    }
+    char count[64];
+    snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
+    f.draw_centred(cv, count, cv.w / 2, kTabsY + kTabH + 12, 19, kDim);
+
+    if (s.items.empty()) {
+        f.draw_centred(cv, "Aucun jeu " + std::string(s.name), cv.w / 2, 300, 34, kText);
+        if (!s.exts) {
+            f.draw_centred(cv, "Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi.", cv.w / 2, 360, 22, kDim);
+            f.draw_centred(cv, "/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/", cv.w / 2, 394, 22, kDim);
+        } else {
+            f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", cv.w / 2, 360, 22, kDim);
+            f.draw_centred(cv, std::string("/retro-switch/roms/") + s.id + "/", cv.w / 2, 394, 22, kDim);
+        }
+    } else if (v.flow) {
+        draw_flow(cv, f, s, v.pos, v.sel[v.sys]);
+    } else {
+        const int sel = v.sel[v.sys];
+        for (int i = 0; i < (int)s.items.size(); i++) {
+            const int x = tile_x(i, v.scroll);
+            if (x + kTileSize < 0 || x > cv.w) continue;
+            Item &g = s.items[i];
+            if (i == sel) ui::round_rect(cv, x - 10, kRowY - 10, kTileSize + 20, kTileSize + 20, 18, s.accent);
+            ui::round_rect(cv, x, kRowY, kTileSize, kTileSize, 10, kTile);
+            if (!g.icon.empty()) {
+                ui::image(cv, g.icon.data(), 48, 48, {x, kRowY, kTileSize, kTileSize}, false);
+            } else {
+                int w, h;
+                const uint32_t *p = picture(g, s, f, w, h);
+                const int room = kTileSize - 20, dw = w >= h ? room : room * w / h, dh = w >= h ? room * h / w : room;  // (fitted, its shape kept)
+                ui::image(cv, p, w, h, {x + (kTileSize - dw) / 2, kRowY + (kTileSize - dh) / 2, dw, dh}, true);
+            }
+        }
+        const Item &g = s.items[sel];
+        f.draw_centred(cv, g.title, cv.w / 2, kRowY + kTileSize + 44, 30, kText, cv.w - 160);
+        if (!g.detail.empty()) f.draw_centred(cv, g.detail, cv.w / 2, kRowY + kTileSize + 88, 22, kDim, cv.w - 160);
+    }
+    int warn_y = cv.h - 72 - 64;
+    if (s.exts && !s.core_note.empty() && !s.items.empty()) f.draw_centred(cv, s.core_note, cv.w / 2, warn_y, 20, kWarn, cv.w - 100), warn_y -= 28;
+    if (!app_mode && !s.exts) f.draw_centred(cv, "Lancé depuis l'album : un jeu 3DS a besoin du mode application (R en lançant un jeu).", cv.w / 2, warn_y, 20, kWarn, cv.w - 100), warn_y -= 28;
+    if (!note.empty()) f.draw_centred(cv, note, cv.w / 2, warn_y, 20, kWarn, cv.w - 100);
+
+    ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
+    int hx = cv.w - 64 - 520 - 150 - (s.items.empty() ? 0 : 190);
+    const std::string line1 = !us.available ? us.why
+                              : !us.activity.empty() ? "USB  " + us.activity
+                              : us.connected ? "USB  connecté au PC : la carte SD est dans son explorateur de fichiers"
+                                             : "USB : câble à brancher au PC (jeux, ROM et logs depuis l'app)";
+    const std::string ftp_line = !ftp_on ? "FTP coupé (X pour l'allumer)"
+                                 : !fs.activity.empty() ? "FTP  " + fs.activity
+                                 : !fs.client.empty() ? "FTP  " + fs.address + " · connecté : " + fs.client
+                                 : fs.listening ? "FTP  " + fs.address : "FTP : " + fs.address;
+    f.draw(cv, line1, 64, cv.h - 64, 20, us.available && us.connected ? kAccent : kDim, hx - 64 - 16);
+    f.draw(cv, ftp_line, 64, cv.h - 34, 17, ftp_on && fs.listening ? kAccent : kDim, hx - 64 - 16);
+    hx = hint(cv, f, hx, cv.h - 52, "X", ftp_on ? "Couper FTP" : "FTP");
+    if (!s.items.empty()) {
+        hx = hint(cv, f, hx, cv.h - 52, "Y", v.flow ? "Icônes" : "Jaquettes");
+        hx = hint(cv, f, hx, cv.h - 52, "A", "Lancer");
+    }
+    hint(cv, f, hx, cv.h - 52, "+", "Quitter");
+}
+}  // namespace
+
+int main(int argc, char **argv) {
+    std::set_terminate([] {
+        nxhost::shutdown();
+        nxhost::error_dialog("Retro Switch s'est arrêté sur une erreur interne.", "");
+        nxhost::exit_process();
+    });
+    const std::string self = argc > 0 && argv[0] ? argv[0] : "sdmc:/switch/retro-switch.nro";
+    // the card's root: sdmc:, or the folder given (the PC test build)
+    const std::string root = argc > 1 && argv[1][0] != '-' ? argv[1] : "sdmc:";
+    const std::string state = root + "/retro-switch/launcher";
+    mkdir((root + "/retro-switch").c_str(), 0777);
+    mkdir(state.c_str(), 0777);
+
+    const char *why = nullptr;
+    if (!nxhost::init(&why, false)) {
+        nxhost::error_dialog("La Switch n'a pas pu préparer l'affichage.", why ? why : "");
+        return 0;
+    }
+    ui::Font font;
+    const void *ttf;
+    size_t ttf_size;
+    if (nxhost::system_font(&ttf, &ttf_size)) font.load(ttf, ttf_size);
+
+    std::vector<System> all = systems();
+    find_all(root, all, state);
+    View v;
+    v.sel.assign(all.size(), 0);
+    const std::string last_sys = read_line(state + "/console.txt");
+    for (size_t i = 0; i < all.size(); i++)
+        if (last_sys == all[i].id) v.sys = (int)i;
+    v.flow = read_line(state + "/view.txt") != "icons";
+    const bool app_mode = nxhost::is_application();
+    std::string note;
+    ui::Repeat repeat(60);
+    bool touching = false;
+    const std::string ftp_file = state + "/ftp.txt";
+    bool ftp_on = read_line(ftp_file) != "off";
+    if (ftp_on) ftp::start(root);
+    uint64_t ftp_seen = 0, usb_seen = 0;
+    mtp::start(root + "/");
+
+    auto switch_to = [&](int sys) {
+        v.sys = (sys % (int)all.size() + (int)all.size()) % (int)all.size();
+        v.pos = (float)v.sel[v.sys];
+        v.scroll = 0;
+        note.clear();
+        write_line(state + "/console.txt", all[v.sys].id);
+    };
+
+    while (nxhost::main_loop()) {
+        nxhost::Input in{};
+        nxhost::read_input(in);
+        const uint32_t press = repeat.step(in.held, in.down);
+        if (in.down & ui::BTN_PLUS) break;
+        if (in.down & (ui::BTN_L | ui::BTN_ZL)) switch_to(v.sys - 1);
+        if (in.down & (ui::BTN_R | ui::BTN_ZR)) switch_to(v.sys + 1);
+        if (in.down & ui::BTN_X) {
+            ftp_on = !ftp_on;
+            if (ftp_on) ftp::start(root);
+            else ftp::stop();
+            write_line(ftp_file, ftp_on ? "on" : "off");
+        }
+        if (in.down & ui::BTN_Y) {
+            v.flow = !v.flow;
+            write_line(state + "/view.txt", v.flow ? "covers" : "icons");
+        }
+        const ftp::Status fs = ftp::status();
+        const mtp::Status us = mtp::status();
+        // files came in or went: the lists again, once they've stopped coming (the chosen games stay chosen)
+        if ((fs.changes != ftp_seen && fs.idle_s > 1.5 && fs.activity.empty()) || (us.changes != usb_seen && us.idle_s > 1.5 && us.activity.empty())) {
+            ftp_seen = fs.changes;
+            usb_seen = us.changes;
+            for (size_t i = 0; i < all.size(); i++)
+                if (!all[i].items.empty()) write_line(state + "/last_" + all[i].id + ".txt", all[i].items[std::min<size_t>(v.sel[i], all[i].items.size() - 1)].key);
+            find_all(root, all, state);
+            std::fill(v.sel.begin(), v.sel.end(), 0);
+            v.pos = v.scroll = 0;
+        }
+        // a tap on a console's name
+        if (in.screen_touch && !touching && in.sy >= kTabsY && in.sy < kTabsY + kTabH) {
+            const auto tabs = tab_places(font, all);
+            for (size_t i = 0; i < tabs.size(); i++)
+                if (in.sx >= tabs[i].x && in.sx < tabs[i].x + tabs[i].w) switch_to((int)i);
+        }
+        System &s = all[v.sys];
+        int &sel = v.sel[v.sys];
+        const int n = (int)s.items.size();
+        if (n) {
+            sel = std::min(sel, n - 1);
+            if (press & ui::BTN_RIGHT) sel = std::min(sel + 1, n - 1);
+            if (press & ui::BTN_LEFT) sel = std::max(sel - 1, 0);
+            bool launch = in.down & ui::BTN_A;
+            if (in.screen_touch && !touching) {
+                if (v.flow) {
+                    const int i = flow_hit(s, v.pos, in.sx, in.sy);
+                    if (i >= 0) launch |= i == sel, sel = i;
+                } else if (in.sy >= kRowY && in.sy < kRowY + kTileSize) {
+                    for (int i = 0; i < n; i++) {
+                        const int x = tile_x(i, v.scroll);
+                        if (in.sx >= x && in.sx < x + kTileSize) launch |= i == sel, sel = i;
+                    }
+                }
+            }
+            if (launch) {
+                const Item &g = s.items[sel];
+                write_line(state + "/last_" + s.id + ".txt", g.key);
+                if (g.nro.empty()) {
+                    note = s.core_note;
+                } else {
+                    // a 3DS game: the .nro alone (its own start screen); a ROM: the core with the ROM's path, as RetroArch's take it
+                    const std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" \"" + g.rom + "\"";
+                    if (nxhost::set_next_load(g.nro.c_str(), line.c_str())) break;
+                    note = "Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.";
+                }
+            }
+        }
+        touching = in.screen_touch;
+        const float want = std::max(0.0f, (float)(sel * (kTileSize + kGap)) - (layout::OUT_W - 128 - kTileSize) / 2.0f);
+        v.scroll += (want - v.scroll) * 0.25f;
+        v.pos += (sel - v.pos) * 0.22f;
+        if (std::fabs(sel - v.pos) < 0.002f) v.pos = (float)sel;
+        int stride = 0;
+        uint32_t *px = nxhost::frame_begin(stride);
+        if (!px) break;
+        draw({px, layout::OUT_W, layout::OUT_H, stride}, font, all, v, app_mode, note, ftp_on, fs, us);
+        nxhost::frame_end();
+    }
+    ftp::stop();
+    mtp::stop();
+    // back to the homebrew loader, which starts the game next: the framebuffer's memory must be cached again first (nx_host.h shutdown)
+    nxhost::shutdown();
+    return 0;
+}

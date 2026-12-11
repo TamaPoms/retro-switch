@@ -18,6 +18,8 @@ How each part reaches you decides what its licence asks of whoever distributes i
 
 | Component | Version | Authors | Licence | Copyleft | How it's used |
 |---|---|---|---|---|---|
+| [stb_image, stb_truetype](https://github.com/nothings/stb) | 2.30, 1.26 | Sean Barrett | MIT or public domain (Unlicense), as chosen | no | launcher: covers (PNG, JPEG) and the system font's text |
+| [3Dii U Switch / Retro Launcher](https://github.com/J-Glitch2502/3dii-u) | December 2026 | its contributors | EUPL-1.2 | yes | launcher (port/launcher: the menu, MTP and FTP servers), the PC app's USB sending (core/switch_usb.py) |
 | [3dsrecomp](https://github.com/nathsou/3dsrecomp) | upstream `8737b72` + this project's changes | Nathan Soufflet (nathsou) | EUPL-1.2 | yes (EUPL) | repository (`third_party/3dsrecomp`), app, games |
 | [devkitPPC](https://devkitpro.org/): GCC | 16.2.0 (devkitPPC build) | Free Software Foundation, Inc. and the GCC contributors; packaged by devkitPro | GPL-3.0-or-later; libgcc and libstdc++ under GPL-3.0 with the GCC Runtime Library Exception 3.1 | yes (tool only) | app (build tool); its runtime libraries in the games under the exception |
 | devkitPPC: GNU Binutils | 2.47 | Free Software Foundation, Inc. and contributors | GPL-3.0-or-later | yes (tool only) | app (build tool) |
