@@ -82,6 +82,26 @@ def main():
     check(result.get('ok') and os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')) and
           os.path.isfile(os.path.join(card, 'retro-switch', 'games', 'mygame', 'code.bin')), 'a built game sent to the card')
     check(be.targets(dict(s, a_target='both')) == ['switch', 'switch2'], 'both consoles: two builds')
+    # mods, kept per game
+    be.set_game_mods(s, 'mygame', [os.path.join(src, 'readme.txt')])
+    check(be.game_mods(be.settings(), 'mygame') == [os.path.join(src, 'readme.txt')], 'a game\'s mods are kept')
+    check('error' in be.mod_info(os.path.join(src, 'readme.txt'), '0004000000055D00'), 'a mod read (or why not)')
+    be.set_game_mods(s, 'mygame', [])
+    check(be.game_mods(be.settings(), 'mygame') == [], 'and taken off')
+    # several games: one failing doesn't stop the next
+    ran = []
+
+    def make(k):
+        def st(j):
+            ran.append(k)
+            if k == 'b':
+                raise RuntimeError('boom')
+        return [st]
+    done.clear()
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+    job.start(be.many_steps(s, ['a', 'b', 'c'], make))
+    done.wait(30)
+    check(ran == ['a', 'b', 'c'] and result.get('ok') is False and '2/3' in result.get('msg', ''), f'several games, one failing ({result})')
     # the window, every page
     for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')

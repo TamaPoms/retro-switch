@@ -271,7 +271,8 @@ def games(s):
         info = core.game_info(folder)
         key = os.path.basename(folder)
         out.append({'key': key, 'name': info['name'] or name, 'publisher': info['publisher'], 'title_id': tid.upper(), 'icon': info['icon'] or '',
-                    'folder': folder, 'built': {t: os.path.isdir(core.ready_folder(s['work'], key, t)) for t in ('switch', 'switch2')}})
+                    'folder': folder, 'source': folder, 'pending': False, 'mods': len(game_mods(s, key)),
+                    'built': {t: os.path.isdir(core.ready_folder(s['work'], key, t)) for t in ('switch', 'switch2')}})
     return sorted(out, key=lambda g: g['name'].lower())
 
 
@@ -289,9 +290,12 @@ class Job:
                     'game': 'Compilation du jeu', 'link': 'Assemblage du .nro', 'shaders': 'Shaders', 'ready': 'Prêt', 'send': 'Envoi à la console'}
 
     def __init__(self, s, on_line, on_progress, on_done):
-        self.s, self.on_line, self.on_progress, self.on_done = s, on_line, on_progress, on_done
+        self.s, self.on_line, self.on_done = s, on_line, on_done
         self.proc = None
         self.stopped = False
+        self.prefix = ''  # (several games: which one, before each label)
+        on_progress0 = on_progress
+        self.on_progress = lambda p: on_progress0(dict(p, label=self.prefix + p['label']) if p.get('label') else p)
 
     def stop(self):
         self.stopped = True
@@ -336,27 +340,83 @@ def targets(s):
     return ['switch', 'switch2'] if s['a_target'] == 'both' else [s['a_target']]
 
 
+# ---- mods: a game's list (settings a_mods: {game: [paths]}), each a file (.zip, .ips, .bps, a texture pack) or a folder (Luma's layout:
+# romfs/, code.ips, exheader.bin, textures). What they build in (code, exheader, RomFS) needs the game's dump: a game keeps where its dump
+# was (source.json, written when it's extracted here), and a change of mods extracts it again. Texture packs go to the card alone.
+def game_mods(s, key):
+    return list((s.get('a_mods') or {}).get(key, []))
+
+
+def set_game_mods(s, key, mods):
+    d = dict(s.get('a_mods') or {})
+    if mods:
+        d[key] = list(mods)
+    else:
+        d.pop(key, None)
+    s['a_mods'] = d
+    save(s)
+
+
+def mod_info(path, title_id):
+    """{'name', 'path', 'ok', 'error', 'built': [...], 'card': [...]}"""
+    out = {'name': os.path.basename(os.path.normpath(path)), 'path': path, 'ok': False, 'error': '', 'built': [], 'card': []}
+    if not title_id:
+        out['error'] = 'le Title ID du jeu est inconnu'
+        return out
+    try:
+        out.update(core.mod_summary(path, title_id))
+    except Exception as e:
+        out['error'] = str(e)
+    return out
+
+
+def source_of(game_dir):
+    """the dump a game folder was extracted from here (and its update, DLC), or {}"""
+    try:
+        with open(os.path.join(game_dir, 'source.json'), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def build_steps(s, source, key=None, send=None):
-    """the steps of a 3DS game's build: source is a dump (extracted first) or a games folder; send: send it once built"""
+    """the steps of a 3DS game's build: source is a dump (extracted first) or a games folder; send: send it once built. With the game's
+    mods (game_mods), as tools/switch/gui_material.py plans it: other mods than it was extracted with, extracted again; a game whose dump
+    isn't known gets their card part (texture packs) alone."""
     send = s['a_send_after'] if send is None else send
     steps = []
-    info = core.game_info(source, s.get('m_3ds_keys'))
-    if info['kind'] == 'dump':
-        key = key or info.get('short') or 'game'
-        game_dir = os.path.join(s['m_games'], key)
-        extras = core.nearby_extras(source)
-
-        def extract(job):
-            if os.path.isfile(os.path.join(game_dir, 'code.bin')):
-                job.on_line(f'{game_dir}: déjà extrait\n')
-                return
-            job.run_argv(core.extract_argv(source, game_dir, extras.get('update'), extras.get('dlc'), keys=s.get('m_3ds_keys')), 'extract')
-            for argv in core.entries_argvs(game_dir):
-                job.run_argv(argv, 'entries')
-        steps.append(extract)
-    else:
+    if os.path.isdir(source):
         game_dir = source
         key = os.path.basename(os.path.normpath(source))
+        src = source_of(game_dir)
+        dump = src.get('dump') if src.get('dump') and os.path.isfile(src.get('dump')) else None
+        update, dlc = src.get('update'), src.get('dlc')
+    else:
+        info = core.game_info(source, s.get('m_3ds_keys'))
+        key = key or info.get('short') or 'game'
+        game_dir = os.path.join(s['m_games'], key)
+        dump = source
+        extras = core.nearby_extras(source)
+        update, dlc = extras.get('update'), extras.get('dlc')
+    mods = game_mods(s, key)
+
+    def prepare(job):
+        have = os.path.isfile(os.path.join(game_dir, 'code.bin'))
+        extracted = False
+        if dump and (not have or core.mods_marker(game_dir) != mods):
+            job.run_argv(core.extract_argv(dump, game_dir, update, dlc, mods, keys=s.get('m_3ds_keys')), 'extract')
+            with open(os.path.join(game_dir, 'source.json'), 'w', encoding='utf-8') as f:
+                json.dump({'dump': dump, 'update': update, 'dlc': dlc}, f, indent=1)
+            extracted = True
+        elif not have:
+            raise RuntimeError(f"{key} : ni code.bin ni dump connu pour l'extraire")
+        elif core.mods_marker(game_dir) != mods and core.mods_marker(game_dir, 'card_mods.txt') != mods:
+            job.on_line(f"{key} : dump d'origine inconnu, seuls les packs de textures des mods sont pris (refaire « Ajouter un dump » pour le reste)\n")
+            job.run_argv(core.cardmods_argv(game_dir, mods), 'extract')
+        if extracted or not os.path.isfile(os.path.join(game_dir, 'functions.txt')):
+            for argv in core.entries_argvs(game_dir):
+                job.run_argv(argv, 'entries')
+    steps.append(prepare)
     for t in targets(s):
         def build(job, t=t):
             job.run_argv(core.build_argv(game_dir, target=t, work=s['work'], jobs=s.get('m_jobs')), 'gen', core.BuildProgress())
@@ -366,6 +426,28 @@ def build_steps(s, source, key=None, send=None):
                 send_game_now(s, key, t, job)
             steps.append(send_it)
     return steps
+
+
+def many_steps(s, items, make):
+    """one job for several games: make(item) gives each one's steps; a game that fails is said and the next goes on (Arrêter stops all)"""
+    def run(job):
+        failed = []
+        for n, item in enumerate(items, 1):
+            label = item[1] if isinstance(item, tuple) else item
+            job.on_line(f'\n=== {n}/{len(items)} : {label}\n')
+            job.prefix = f'{n}/{len(items)} {label} · '
+            try:
+                for step in make(item):
+                    step(job)
+            except core.Cancelled:
+                raise
+            except Exception as e:
+                failed.append(f'{label} ({e})')
+                job.on_line(f'*** {label} : {e}\n')
+        job.prefix = ''
+        if failed:
+            raise RuntimeError(f'{len(items) - len(failed)}/{len(items)} réussis ; en échec : ' + ', '.join(failed))
+    return [run]
 
 
 def send_game_now(s, key, target, job):
@@ -393,6 +475,13 @@ def missing_steps(s, key):
         found, added = core.console_missing(s['a_link'], s, game_dir)
         job.on_line(('Aucune adresse manquante sur la console.\n' if not found else f'{added} adresse(s) nouvelle(s) ajoutée(s) au jeu.\n'))
     return [learn] + build_steps(s, game_dir)
+
+
+def send_steps(s, key):
+    def step(job):
+        for t in targets(s):
+            send_game_now(s, key, t, job)
+    return [step]
 
 
 def game_log(s, key):

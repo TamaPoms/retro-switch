@@ -159,9 +159,22 @@ ApplicationWindow {
     }
     FileDialog {
         id: dumpDlg
-        title: "Un jeu 3DS (dump)"
+        title: "Des jeux 3DS (dumps)"
+        fileMode: FileDialog.OpenFiles
         nameFilters: ["Jeux 3DS (*.3ds *.cci *.cia *.cxi *.app)", "Tous les fichiers (*)"]
-        onAccepted: { app.chooseDump(selectedFile); page = "games" }
+        onAccepted: { var k = app.addDumps(selectedFiles); if (k) selectedGame = k; page = "games" }
+    }
+    FileDialog {
+        id: modFileDlg
+        title: "Des mods (fichiers)"
+        fileMode: FileDialog.OpenFiles
+        nameFilters: ["Mods (*.zip *.7z *.ips *.bps *.bin)", "Tous les fichiers (*)"]
+        onAccepted: app.addMods(selectedGame, selectedFiles)
+    }
+    FolderDialog {
+        id: modDirDlg
+        title: "Un mod (dossier : romfs/, code.ips, textures...)"
+        onAccepted: app.addMods(selectedGame, [selectedFolder])
     }
     FileDialog {
         id: romDlg
@@ -349,15 +362,28 @@ ApplicationWindow {
                     ColumnLayout {
                         Layout.fillHeight: true
                         Layout.fillWidth: false
-                        Layout.preferredWidth: 400
-                        Layout.maximumWidth: 400
+                        Layout.preferredWidth: 420
+                        Layout.maximumWidth: 420
                         Layout.margins: 28
                         spacing: 14
                         Heading { text: "Jeux 3DS" }
                         RowLayout {
                             spacing: 10
-                            Btn { text: "Ajouter un dump…"; primary: true; onClicked: dumpDlg.open() }
+                            Btn { text: "Ajouter des dumps…"; primary: true; onClicked: dumpDlg.open() }
                             Btn { text: "Dossier des jeux"; onClicked: app.openFolder(app.settings.m_games) }
+                        }
+                        // several games at once: the ticked ones
+                        RowLayout {
+                            visible: app.games.length > 0
+                            spacing: 8
+                            Toggle {
+                                label: app.selection.length ? app.selection.length + " coché(s)" : "Tout cocher"
+                                on: app.selection.length > 0 && app.selection.length === app.games.length
+                                onClicked: app.selectAll(!(app.selection.length === app.games.length))
+                            }
+                            Item { Layout.fillWidth: true }
+                            Btn { text: "Compiler"; implicitHeight: 34; enabled: app.selection.length > 0 && !app.busy; onClicked: app.buildSelected() }
+                            Btn { text: "Envoyer"; implicitHeight: 34; enabled: app.selection.length > 0 && !app.busy; onClicked: app.sendSelected() }
                         }
                         ListView {
                             Layout.fillWidth: true
@@ -368,26 +394,41 @@ ApplicationWindow {
                             delegate: Rectangle {
                                 id: gd
                                 required property var modelData
+                                property bool ticked: app.selection.indexOf(modelData.key) >= 0
                                 width: ListView.view.width
                                 height: 72
                                 radius: 14
                                 color: selectedGame === modelData.key ? c.card2 : (gm.containsMouse ? c.card : "transparent")
                                 border.color: selectedGame === modelData.key ? c.accent : "transparent"
-                                Image {
+                                MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; onClicked: selectedGame = modelData.key }
+                                Rectangle {
                                     x: 12; anchors.verticalCenter: parent.verticalCenter
+                                    width: 22; height: 22; radius: 6
+                                    color: gd.ticked ? c.accent : "transparent"
+                                    border.color: gd.ticked ? c.accent : c.dim
+                                    Text { anchors.centerIn: parent; text: gd.ticked ? "✓" : ""; color: "#0B0D10"; font.bold: true; font.pixelSize: 13 }
+                                    MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: app.toggleSelect(modelData.key) }
+                                }
+                                Image {
+                                    x: 46; anchors.verticalCenter: parent.verticalCenter
                                     width: 48; height: 48
                                     source: modelData.icon ? "data:image/png;base64," + modelData.icon : ""
                                     smooth: false
                                 }
                                 ColumnLayout {
-                                    x: 74; width: parent.width - 86
+                                    x: 106; width: parent.width - 118
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: 4
                                     Text { text: modelData.name; color: c.text; font.pixelSize: 15; elide: Text.ElideRight; Layout.fillWidth: true }
                                     Row {
                                         spacing: 6
+                                        Rectangle {
+                                            visible: gd.modelData.pending === true
+                                            width: nt.implicitWidth + 14; height: 20; radius: 10; color: Qt.rgba(0, 0.76, 0.89, 0.18)
+                                            Text { id: nt; anchors.centerIn: parent; text: "Nouveau dump"; font.pixelSize: 11; color: c.accent }
+                                        }
                                         Repeater {
-                                            model: [{ k: "switch", t: "Switch" }, { k: "switch2", t: "Switch 2" }]
+                                            model: gd.modelData.pending ? [] : [{ k: "switch", t: "Switch" }, { k: "switch2", t: "Switch 2" }]
                                             delegate: Rectangle {
                                                 required property var modelData
                                                 property bool done: gd.modelData.built[modelData.k] === true
@@ -396,39 +437,47 @@ ApplicationWindow {
                                                 Text { id: bt; anchors.centerIn: parent; text: modelData.t; font.pixelSize: 11; color: parent.done ? c.ok : c.dim }
                                             }
                                         }
+                                        Rectangle {
+                                            visible: gd.modelData.mods > 0
+                                            width: mt.implicitWidth + 14; height: 20; radius: 10; color: Qt.rgba(0.49, 0.3, 1, 0.2)
+                                            Text { id: mt; anchors.centerIn: parent; text: gd.modelData.mods + " mod" + (gd.modelData.mods > 1 ? "s" : ""); font.pixelSize: 11; color: "#B39DFF" }
+                                        }
                                     }
                                 }
-                                MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; onClicked: { selectedGame = modelData.key; app.forgetDump() } }
                             }
                             Dim {
                                 anchors.centerIn: parent
                                 width: parent.width - 40
                                 horizontalAlignment: Text.AlignHCenter
                                 visible: app.games.length === 0
-                                text: "Aucun jeu pour l'instant.\nAjoute le dump d'un de tes jeux 3DS (.3ds, .cci, .cia)."
+                                text: "Aucun jeu pour l'instant.\nAjoute les dumps de tes jeux 3DS (.3ds, .cci, .cia) : un ou plusieurs à la fois."
                             }
                         }
                     }
                     Rectangle { Layout.fillHeight: true; width: 1; color: c.line }
-                    Item {
+                    Flickable {
                         id: detail
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        property var info: isDump ? app.dump : g
-                        property var g: {
+                        clip: true
+                        contentHeight: dcol.implicitHeight + 72
+                        property var info: {
                             for (var i = 0; i < app.games.length; i++) if (app.games[i].key === selectedGame) return app.games[i]
                             return null
                         }
-                        property bool isDump: app.dump.path !== undefined
+                        property bool isDump: info !== null && info.pending === true
+                        property int modStamp: 0
+                        property var mods: { modStamp; app.games; return info ? app.modsOf(info.key) : [] }
                         Dim {
-                            anchors.centerIn: parent
-                            visible: !parent.g && !parent.isDump
-                            text: "Choisis un jeu à gauche, ou ajoute un dump."
+                            x: (detail.width - width) / 2; y: detail.height / 2 - 20
+                            visible: detail.info === null
+                            text: "Choisis un jeu à gauche, ou ajoute des dumps."
                         }
                         ColumnLayout {
-                            visible: parent.g !== null || parent.isDump
-                            anchors.fill: parent
-                            anchors.margins: 36
+                            id: dcol
+                            visible: detail.info !== null
+                            x: 36; y: 36
+                            width: detail.width - 72
                             spacing: 18
                             RowLayout {
                                 spacing: 20
@@ -436,7 +485,7 @@ ApplicationWindow {
                                     width: 112; height: 112; radius: 18; color: c.card2
                                     Image {
                                         anchors.centerIn: parent; width: 96; height: 96; smooth: false
-                                        source: detail.info ? (detail.info.iconUrl || (detail.info.icon ? "data:image/png;base64," + detail.info.icon : "")) : ""
+                                        source: detail.info && detail.info.icon ? "data:image/png;base64," + detail.info.icon : ""
                                     }
                                 }
                                 ColumnLayout {
@@ -444,11 +493,11 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     Text { text: detail.info ? (detail.info.name || "Jeu sans nom") : ""; color: c.text; font.pixelSize: 24; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                                     Dim { text: detail.info ? (detail.info.publisher || "") : "" }
-                                    Dim { text: detail.info ? ("Title ID " + (detail.info.title_id || "?")) : ""; font.family: "monospace"; font.pixelSize: 12 }
+                                    Dim { text: detail.info ? ("Title ID " + (detail.info.title_id || "?") + " · games/" + detail.info.key) : ""; font.family: "monospace"; font.pixelSize: 12 }
                                     Text {
                                         visible: detail.isDump
-                                        text: app.dump.error ? ("⚠ " + app.dump.error) : (app.dump.encrypted ? "Dump chiffré : tes clés 3DS (boot9.bin, seeddb.bin) le déchiffrent" : "Nouveau dump : il sera extrait puis compilé")
-                                        color: app.dump.error ? c.warn : c.dim; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true
+                                        text: detail.info && detail.info.error ? ("⚠ " + detail.info.error) : (detail.info && detail.info.encrypted ? "Dump chiffré : tes clés 3DS (boot9.bin, seeddb.bin) le déchiffrent" : "Nouveau dump : il sera extrait puis compilé")
+                                        color: detail.info && detail.info.error ? c.warn : c.dim; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true
                                     }
                                 }
                             }
@@ -470,25 +519,69 @@ ApplicationWindow {
                                     Toggle { label: "L'envoyer à la console une fois compilé"; on: app.settings.a_send_after === true; onClicked: app.set("a_send_after", !on) }
                                 }
                             }
+                            Card {
+                                Layout.fillWidth: true
+                                implicitHeight: mcol.implicitHeight + 40
+                                ColumnLayout {
+                                    id: mcol
+                                    x: 20; y: 20; width: parent.width - 40
+                                    spacing: 10
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Text { text: "Mods"; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                                        Btn { text: "Fichiers…"; implicitHeight: 34; onClicked: modFileDlg.open() }
+                                        Btn { text: "Dossier…"; implicitHeight: 34; onClicked: modDirDlg.open() }
+                                    }
+                                    Dim {
+                                        visible: detail.mods.length === 0
+                                        Layout.fillWidth: true
+                                        font.pixelSize: 12
+                                        text: "Mods au format de Luma (un dossier avec romfs/, code.ips ou code.bps, exheader.bin), patchs .ips/.bps, archives .zip, et packs de textures (Citra/Azahar). Ce qui se compile dans le jeu demande son dump ; les packs de textures vont sur la carte."
+                                    }
+                                    Repeater {
+                                        model: detail.mods
+                                        delegate: Rectangle {
+                                            required property var modelData
+                                            Layout.fillWidth: true
+                                            implicitHeight: mrow.implicitHeight + 16
+                                            radius: 10
+                                            color: c.bg
+                                            RowLayout {
+                                                id: mrow
+                                                x: 12; y: 8; width: parent.width - 24
+                                                spacing: 10
+                                                Text { text: modelData.ok ? "✓" : "⚠"; color: modelData.ok ? c.ok : c.warn; font.pixelSize: 14 }
+                                                ColumnLayout {
+                                                    Layout.fillWidth: true
+                                                    spacing: 1
+                                                    Text { text: modelData.name; color: c.text; font.pixelSize: 13; elide: Text.ElideMiddle; Layout.fillWidth: true }
+                                                    Text {
+                                                        text: modelData.ok ? modelData.built.concat(modelData.card).join(" · ") : modelData.error
+                                                        color: modelData.ok ? c.dim : c.warn; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true
+                                                    }
+                                                }
+                                                Btn { text: "Retirer"; implicitHeight: 30; onClicked: { app.removeMod(selectedGame, modelData.path); detail.modStamp++ } }
+                                            }
+                                        }
+                                    }
+                                }
+                                Connections { target: app; function onChanged() { detail.modStamp++ } }
+                            }
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 10
-                                Btn {
-                                    text: "Compiler"; primary: true; enabled: !app.busy
-                                    onClicked: detail.isDump ? app.buildDump(app.dump.path, app.dump.short || "") : app.buildGame(selectedGame)
-                                }
+                                Btn { text: "Compiler"; primary: true; enabled: !app.busy; onClicked: app.buildGame(selectedGame) }
                                 Btn { visible: !detail.isDump; text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendGame(selectedGame) }
                                 Btn { visible: !detail.isDump; text: "Code manquant (console)"; enabled: !app.busy; onClicked: app.missingCode(selectedGame) }
                                 Btn { visible: !detail.isDump; text: "Log de la console"; enabled: !app.busy; onClicked: { app.gameLog(selectedGame); logOpen = true } }
                                 Btn { visible: !detail.isDump; text: "Dossier"; onClicked: app.openGameFolder(selectedGame) }
-                                Btn { visible: detail.isDump; text: "Annuler"; onClicked: app.forgetDump() }
+                                Btn { visible: detail.isDump; text: "Retirer de la liste"; onClicked: app.forgetPending(selectedGame) }
                             }
                             Dim {
                                 Layout.fillWidth: true
-                                text: "La première compilation d'un jeu prend du temps (la traduction de tout son code). Si le jeu s'arrête sur la console, « Code manquant » lit ce qui lui a manqué et le recompile ; en attendant, ce code est interprété."
+                                text: "La première compilation d'un jeu prend du temps (la traduction de tout son code). Pour plusieurs jeux d'un coup, coche-les à gauche : ils passent l'un après l'autre, et un échec n'arrête pas les suivants. Si un jeu s'arrête sur la console, « Code manquant » lit ce qui lui a manqué et le recompile ; en attendant, ce code est interprété."
                                 font.pixelSize: 12
                             }
-                            Item { Layout.fillHeight: true }
                         }
                     }
                 }

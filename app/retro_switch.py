@@ -43,7 +43,9 @@ class Bridge(QObject):
     def __init__(self):
         super().__init__()
         self.s = be.settings()
-        self._games, self._reqs, self._dump = [], [], {}
+        self._games, self._reqs = [], []
+        self._pending = {}  # dumps added, not yet extracted: key -> the game's entry (games)
+        self._sel = []      # the games ticked, for several at once
         self._busy, self._progress, self._label, self._log = False, -1.0, '', ''
         self._link_info = ''
         self.job = None
@@ -57,9 +59,14 @@ class Bridge(QObject):
     @Slot()
     def refresh(self):
         try:
-            self._games = be.games(self.s)
+            games = be.games(self.s)
         except Exception:
-            self._games = []
+            games = []
+        have = {g['key'] for g in games}
+        for k in [k for k in self._pending if k in have]:  # (extracted now: the folder's entry takes its place)
+            del self._pending[k]
+        self._games = list(self._pending.values()) + games
+        self._sel = [k for k in self._sel if k in have or k in self._pending]
         self.changed.emit()
 
     @Property('QVariantMap', notify=changed)
@@ -95,9 +102,9 @@ class Bridge(QObject):
     def romCount(self):
         return sum(len(be.roms(self.s, s['id'])) for s in be.SYSTEMS)
 
-    @Property('QVariantMap', notify=changed)
-    def dump(self):
-        return self._dump
+    @Property('QVariantList', notify=changed)
+    def selection(self):
+        return self._sel
 
     @Property('QVariantList', notify=changed)
     def requirements(self):
@@ -187,41 +194,103 @@ class Bridge(QObject):
             self.job.stop()
 
     # ---------------------------------------------------------------- 3DS games
+    def _source(self, key):
+        return self._pending[key]['source'] if key in self._pending else os.path.join(self.s['m_games'], key)
+
+    @Slot('QVariantList', result=str)
+    def addDumps(self, urls):
+        """dumps chosen (one or several): each a game to build, listed until it's extracted; returns the last one's key"""
+        last, added, errors = '', 0, []
+        taken = {g['key'] for g in self._games}
+        for u in urls:
+            p = path_of(u)
+            if any(g.get('source') == p for g in self._pending.values()):
+                continue
+            try:
+                info = be.dump_info(self.s, p)
+            except Exception as e:
+                errors.append(f'{os.path.basename(p)} ({e})')
+                continue
+            key = base = info.get('short') or 'game'
+            n = 2
+            while key in taken and not os.path.isfile(os.path.join(self.s['m_games'], key, 'code.bin')):
+                key, n = f'{base}{n}', n + 1
+            taken.add(key)
+            self._pending[key] = {'key': key, 'name': info.get('name') or os.path.basename(p), 'publisher': info.get('publisher', ''),
+                                  'title_id': info.get('title_id', ''), 'icon': info.get('icon') or '', 'source': p, 'pending': True,
+                                  'error': info.get('error', ''), 'encrypted': bool(info.get('encrypted')), 'mods': len(be.game_mods(self.s, key)),
+                                  'built': {'switch': False, 'switch2': False}}
+            last = key
+            added += 1
+        self.refresh()
+        self.toast.emit(f'{added} jeu(x) ajouté(s)' + (f' ; illisibles : {", ".join(errors[:3])}' if errors else ''))
+        return last
+
     @Slot(str)
-    def chooseDump(self, url):
-        p = path_of(url)
-        try:
-            self._dump = be.dump_info(self.s, p)
-            self._dump['iconUrl'] = 'data:image/png;base64,' + self._dump['icon'] if self._dump.get('icon') else ''
-        except Exception as e:
-            self._dump = {'path': p, 'error': str(e)}
+    def forgetPending(self, key):
+        self._pending.pop(key, None)
+        self.refresh()
+
+    @Slot(str)
+    def toggleSelect(self, key):
+        self._sel = [k for k in self._sel if k != key] if key in self._sel else self._sel + [key]
         self.changed.emit()
 
-    @Slot()
-    def forgetDump(self):
-        self._dump = {}
+    @Slot(bool)
+    def selectAll(self, on):
+        self._sel = [g['key'] for g in self._games] if on else []
         self.changed.emit()
-
-    @Slot(str, str)
-    def buildDump(self, path, key):
-        try:
-            steps = be.build_steps(self.s, path, key or None)
-        except Exception as e:
-            self.toast.emit(str(e))
-            return
-        self._dump = {}
-        self._steps(f'Compilation de {key or os.path.basename(path)}', steps)
 
     @Slot(str)
     def buildGame(self, key):
-        self._steps(f'Compilation de {key}', be.build_steps(self.s, os.path.join(self.s['m_games'], key)))
+        self._steps(f'Compilation de {key}', be.build_steps(self.s, self._source(key), key))
+
+    @Slot()
+    def buildSelected(self):
+        keys = list(self._sel)
+        if not keys:
+            return
+        self._steps(f'Compilation de {len(keys)} jeux', be.many_steps(self.s, keys, lambda k: be.build_steps(self.s, self._source(k), k)))
 
     @Slot(str)
     def sendGame(self, key):
-        def step(job):
-            for t in be.targets(self.s):
-                be.send_game_now(self.s, key, t, job)
-        self._steps(f'Envoi de {key}', [step])
+        self._steps(f'Envoi de {key}', be.send_steps(self.s, key))
+
+    @Slot()
+    def sendSelected(self):
+        keys = [k for k in self._sel if k not in self._pending]
+        if not keys:
+            return
+        self._steps(f'Envoi de {len(keys)} jeux', be.many_steps(self.s, keys, lambda k: be.send_steps(self.s, k)))
+
+    # ---- mods
+    @Slot(str, result='QVariantList')
+    def modsOf(self, key):
+        g = next((g for g in self._games if g['key'] == key), None)
+        tid = (g or {}).get('title_id', '')
+        return [be.mod_info(p, tid) for p in be.game_mods(self.s, key)]
+
+    @Slot(str, 'QVariantList')
+    def addMods(self, key, urls):
+        mods = be.game_mods(self.s, key)
+        for u in urls:
+            p = path_of(u)
+            if p and p not in mods:
+                mods.append(p)
+        be.set_game_mods(self.s, key, mods)
+        self._count_mods()
+        self.toast.emit('Mods pris en compte à la prochaine compilation')
+
+    @Slot(str, str)
+    def removeMod(self, key, path):
+        be.set_game_mods(self.s, key, [m for m in be.game_mods(self.s, key) if m != path])
+        self._count_mods()
+
+    def _count_mods(self):
+        for g in self._games:
+            g['mods'] = len(be.game_mods(self.s, g['key']))
+        self._games = list(self._games)
+        self.changed.emit()
 
     @Slot(str)
     def missingCode(self, key):
