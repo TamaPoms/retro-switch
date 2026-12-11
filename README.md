@@ -1,166 +1,85 @@
-# retro-switch
+# Retro Switch
 
-Turns **your own** 3DS games into native Nintendo Switch homebrew (NRO) by static recompilation: the game's ARM code
-is translated to C and compiled for the Switch, and the 3DS GPU, audio and services are reimplemented. It is not an
-emulator: each game becomes a program of its own.
+Tes jeux sur la Nintendo Switch, dans un seul menu :
+
+- **tes jeux 3DS**, recompilés en programmes Switch natifs (et Switch 2) : le code ARM du jeu est traduit en C puis compilé pour la
+  console, et le GPU, le son et les services de la 3DS sont réimplémentés. Ce n'est pas un émulateur : chaque jeu devient un programme ;
+- **tes jeux Game Boy, NES, Super Nintendo, Master System, Game Gear et Mega Drive**, lancés dans les émulateurs libres de RetroArch.
 
 > [!WARNING]
-> **Use at your own risk.** retro-switch is unofficial software provided "as is", with no warranty of any kind. The authors
-> are not responsible for any damage, data loss, lost saves, bricked consoles, bans or other consequences of using it.
-> **Back up your SD card and your saves before you start**, and only use dumps of games you own. See
-> [Disclaimer](#disclaimer).
+> Logiciel non officiel, fourni tel quel, sans garantie. **Sauvegarde ta carte SD et tes sauvegardes avant de commencer**, et
+> n'utilise que des dumps et des ROM de jeux que tu possèdes. Les jeux construits sont pour tes propres consoles : ne les partage pas.
 
-![The retro-switch window](docs/images/en-home.png)
+## D'où il vient
 
-## What it does
+Retro Switch réunit deux projets nés du même port Wii U, [3Dii U](https://github.com/J-Glitch2502/3dii-u) :
 
-- **One window for everything** (Windows): checks the requirements, reads your dump with its update, DLC and mods,
-  builds the port and sends it to the console.
-- **Switch and Switch 2.** Switch: deko3d (the fastest, the default) and OpenGL in one NRO. Switch 2: GPU (OpenGL
-  over Vulkan) or CPU.
-- **Texture packs** in the Citra/Azahar format, managed from the window, with no rebuild.
-- **Screen layouts:** five in every game, plus your own, drawn in the window and sent with no rebuild.
-- **Code mods** (code.ips/.bps, exheader, RomFS) built into the port.
-- **Shaders ready from the first start**, and shareable between your consoles (deko3d).
-- **Sending to the console** through the SD card in your PC, FTP, Toronja Transfer, or a local folder.
-- **On the console:** a start screen with the game's 3D banner and jingle and its settings (save slot, resolution,
-  layout, language, New 3DS mode for games that use the C-stick and ZL/ZR), buttons you can touch, and an in-game menu
-  per game.
-- **What the games can use:** amiibo, local multiplayer between consoles (Download Play rooms included), motion
-  controls, the console's own Miis, and a second console as the other screen through Toronja Link. See
-  [Playing on the console](#playing-on-the-console).
+- **[3ds-nx](https://github.com/Olmectron/3ds-nx)** d'Olmectron, sa base : le port Switch du moteur (deko3d et OpenGL, Switch 2,
+  shaders compilés sur le PC, interpréteur pour le code manquant, packs de textures, dispositions d'écrans, forwarders NSP, jeu local,
+  Toronja Link...) ;
+- **3Dii U Switch** : le **Retro Launcher** (le menu de la console, avec son serveur MTP pour l'USB et son FTP) et l'envoi par câble USB.
 
-## Requirements
+Tous deux reposent sur le recompilateur [3dsrecomp](https://github.com/nathsou/3dsrecomp) de Nathan Soufflet. Tout est sous
+licence [EUPL-1.2](LICENSE) ; le détail de ce qui vient d'ailleurs est dans [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-retro-switch **includes no games, keys or Nintendo files**. You need:
+## Démarrer
 
-| What | For |
+Sur le PC (Windows) : double-clique **`retro-switch.bat`**. Il installe l'interface la première fois (PySide6), puis ouvre l'app.
+
+L'app a six pages :
+
+| Page | Ce qu'on y fait |
 |---|---|
-| Your own dumps (`.3ds`, `.cci`, `.cia`), plus update and DLC if you have them | The game |
-| `boot9.bin` and `seeddb.bin` from your 3DS | Encrypted dumps only |
-| System files from your 3DS (shared font, Mii) | Some games load them from the console |
-| `prod.keys` from your Switch | Only for the NSP forwarder (a HOME menu icon) |
+| **Accueil** | où tu en es, et les trois étapes pour commencer |
+| **Jeux 3DS** | ajouter un dump (`.3ds`, `.cci`, `.cia`), le compiler pour la Switch, la Switch 2 ou les deux, l'envoyer ; lire le log d'un jeu sur la console ; « Code manquant » recompile ce que le jeu n'avait pas |
+| **Consoles rétro** | ta bibliothèque de ROM par console, leurs jaquettes (libretro-thumbnails), l'émulateur de chaque console (téléchargé chez libretro), l'envoi sur la carte |
+| **Console** | la connexion : **USB** (le menu Retro Switch ouvert, un câble), **Wi-Fi** (FTP), la carte SD dans le PC, ou un dossier ; l'installation du menu |
+| **Prérequis** | devkitPro et ses paquets Switch (seulement pour les jeux 3DS), et le reste, avec un bouton pour chaque chose qui manque |
+| **Réglages** | les dossiers (jeux, compilation, ROM, clés 3DS) |
 
-On the PC: Windows 10 or later, Python 3.10+ and devkitPro. The window checks all of this and tells you what is missing.
-On the console: a Switch or Switch 2 that runs homebrew.
+Pour compiler les jeux 3DS il faut [devkitPro](https://devkitpro.org/wiki/Getting_Started) avec `switch-dev`, `switch-mesa`,
+`switch-libdrm_nouveau` et `switch-glad` (la page Prérequis les installe). Pour la Switch 2, en plus, ounce-devkit. Les consoles rétro
+n'ont besoin de rien de tout ça.
 
-## Quick start
+## Sur la console
 
-1. **Back up** your SD card and your saves.
-2. Double-click **`retro-switch.bat`**. The first time it installs the window's library (Flet).
-3. **Home:** install whatever the list says is missing, then **Check again**.
-4. **Game:** choose your dump, optionally its update, DLC and mods, then **Build**.
-5. **Console:** choose how to reach the SD card and **Send port**.
-6. On the console, open the game from the Homebrew Menu (preferably in application mode: hold R while opening a game).
+Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console par console : **L** et **R** (ou un appui sur le nom)
+changent de console, **A** lance, **Y** passe des jaquettes en carrousel aux icônes, **X** coupe ou rallume le FTP.
 
-Texture packs: **Textures** section, see [Mods and texture packs](docs/mods-and-textures.md). Your own screen layouts:
-**Layouts** section, see [Screen layouts](docs/layouts.md).
+- Ouvre-le **en maintenant R au lancement d'un jeu** (title takeover) : un jeu 3DS a besoin de toute la mémoire, que l'album ne donne pas.
+- Tant qu'il est à l'écran, la carte SD est joignable depuis le PC par **câble USB** (comme un téléphone, MTP, sans pilote) et par
+  **Wi-Fi** (FTP, port 5000, l'adresse est en bas de l'écran).
 
-## Playing on the console
+Sur la carte :
 
-What a port can do once it runs. Each has its section in [On the console](docs/on-the-console.md).
+```
+/switch/retro-switch.nro                         le menu
+/switch/retro-switch/<jeu>.nro                   les jeux 3DS
+/retro-switch/games/<jeu>/                       leurs fichiers (exheader.bin, code.bin, romfs.bin, exefs/)
+/retro-switch/saves/<title id>/                  leurs sauvegardes et log.txt
+/retro-switch/roms/<console>/                    les ROM : gb, nes, snes, sms, gg, md (jaquettes dans covers/)
+/retroarch/cores/<cœur>_libretro_libnx.nro       les émulateurs (RetroArch)
+/retro-switch/cores.txt                          facultatif : « md = sdmc:/retroarch/cores/picodrive_libretro_libnx.nro »
+```
 
-### amiibo
+Chaque console rétro prend le premier émulateur présent de sa liste : Game Boy gambatte, sameboy, gearboy, mgba ; NES mesen,
+nestopia, fceumm, quicknes ; Super Nintendo snes9x, snes9x2010, bsnes ; Master System et Game Gear genesis_plus_gx, picodrive,
+gearsystem ; Mega Drive genesis_plus_gx, picodrive. L'app installe le premier de la liste ; RetroArch gère ensuite les
+overlays, les filtres et les sauvegardes d'état.
 
-The console's own NFC reader stands in for the 3DS's. When the game looks for an amiibo the reader opens by itself:
-hold the figure to the right Joy-Con's stick or the middle of the Pro Controller. The game reads the figure and writes
-to it as on a 3DS. A figure with no owner or nickname yet is set up in the console's own amiibo settings, which open
-when the game asks.
+Le reste du fonctionnement des jeux 3DS (écran de démarrage, menu en jeu, dispositions, packs de textures, mods, multijoueur local)
+est décrit dans [docs/3ds-games.md](docs/3ds-games.md) et les autres pages de [docs/](docs/).
 
-![amiibo](docs/images/amiibo.png)
+## Le dépôt
 
-### Local multiplayer
-
-Games with local wireless multiplayer, Download Play rooms included, play between consoles that each run their own
-port of the same game. It works between consoles running retro-switch ports, not with a real 3DS. Two ways, chosen in the
-in-game menu (**Advanced options > Local play**):
-
-- **Local wireless** (the default): no router. Both consoles must open the game **as the same title**: the same
-  forwarder (the NSP the tool makes) installed on both, or the Homebrew Menu opened over the same game on both.
-- **Same network**: both consoles on the same Wi-Fi or LAN. Any title will do.
-
-![Local multiplayer](docs/images/local-play.png)
-
-### A second console as the other screen (Toronja Link)
-
-[Toronja Link](https://github.com/Olmectron/toronja/tree/link-touch/tools/gameshare/receiver-nx) is a small homebrew
-app for a second Switch or Switch 2. It shows the game's top or bottom screen, and sends back its touches, buttons,
-motion and amiibo reader, so two consoles work as the 3DS's two screens. The second console needs no game. Turn it on
-from the in-game menu (+ and −): **Share screens**.
-
-- **Same network:** nothing else to set up.
-- **Local wireless** (no router): open Toronja Link from the Album's Homebrew Menu, or as the same title as the game.
-
-![Screen sharing with Toronja Link](docs/images/toronja-link.png)
-
-### Companion apps
-
-Both come with each [release](https://github.com/Olmectron/retro-switch/releases), for the Switch and the Switch 2, and are
-open source in [Olmectron/toronja](https://github.com/Olmectron/toronja):
-
-| App | What it is for |
+| Dossier | Contenu |
 |---|---|
-| **[Toronja Link](https://github.com/Olmectron/toronja/tree/link-touch/tools/gameshare/receiver-nx)** | The second console of screen sharing (above) |
-| **[Toronja Transfer](https://github.com/Olmectron/toronja/tree/main/tools/transfer-nx)** | Receives the port from the tool over the network, faster than FTP. See [Sending to the console](docs/sending.md) |
+| `app/` | l'app PC : `retro_switch.py` (la fenêtre, `ui/Main.qml`), `backend.py` (son travail), `test_app.py` |
+| `port/launcher/` | le menu de la console (`launcher.cpp`), ses serveurs MTP et FTP ; `tools/launcher/build_launcher.py` le compile |
+| `port/switch/` | le port Switch des jeux 3DS (frontend, rendu OpenGL et deko3d) ; `port/common/` le générateur de shaders |
+| `third_party/3dsrecomp/` | le recompilateur et le moteur (runtime) |
+| `tools/switch/` | la compilation d'un jeu (`build_switch.py`), les liens vers la console (`console_link.py`), les anciennes fenêtres |
+| `core/` | la lecture des dumps (déchiffrement, extraction, mods) et l'envoi par USB |
 
-### Also
-
-- **Motion controls** from the Joy-Con or Pro Controller, for games that use the 3DS's gyroscope.
-- **Miis:** games get the ones made in the Switch's own Mii editor; the first one is the player's.
-- **New 3DS mode** (start screen > Settings > Controls): the right stick as the C-stick, and ZL/ZR, for games made
-  for them. Turn it on only for games that use them.
-- **9 save slots** per game, and the game's language, chosen before it starts.
-
-## How it works, and its one catch
-
-The game's code is translated on your PC, before it runs. The tool reads the whole program to find every function, and
-finds nearly all of them. Now and then a game reaches code that could only be found while running: it then **keeps
-running**, that code interpreted slowly on the console, and notes the address on the SD card (`missing_functions.txt`).
-
-The fix takes a few minutes and no skill: in **Game**, press **Crashed on the console?**, then **Build** (only what
-changed is compiled) and **Send port** again, and that code runs at full speed. Most games never need it.
-Details in [When something goes wrong](docs/troubleshooting.md).
-
-## Documentation
-
-- [Using the tool](docs/tool-guide.md): every section of the window, step by step
-- [Mods and texture packs](docs/mods-and-textures.md): what needs a rebuild and what doesn't
-- [Screen layouts](docs/layouts.md): the five every game has, and how to make your own
-- [On the console](docs/on-the-console.md): start screen, in-game menu, controls, local play, Miis, amiibo, screen
-  sharing
-- [When something goes wrong](docs/troubleshooting.md): a game that closes (missing code), looks wrong or runs slow, and
-  how to report it
-- [Sending to the console](docs/sending.md): SD card, FTP, Toronja Transfer, local folder
-- [Sharing shaders](docs/shaders.md) between your consoles (deko3d only)
-- [Switch port reference](port/switch/README.md) (Spanish): `switch.txt`, command line, forwarder, deko3d, Switch 2
-- [Architecture](ARCHITECTURE.md) and [the Wii U port](docs/wiiu.md) this project comes from
-
-## Built on
-
-- **[3dsrecomp](https://github.com/nathsou/3dsrecomp)** by Nathan Soufflet (EUPL-1.2): the recompiler and runtime.
-- **[3Dii U](https://github.com/J-Glitch2502/3dii-u)**: the Wii U port this one starts from.
-- **[devkitPro](https://devkitpro.org/)**, libnx, switch-mesa, **[deko3d](https://github.com/devkitPro/deko3d)** and
-  **[UAM](https://github.com/devkitPro/uam)**.
-
-Full notices are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
-## Disclaimer
-
-- **No warranty.** The software is provided "as is", without warranty of any kind. You use it at your own risk. The
-  authors and contributors are not liable for any damage to your hardware, software or data, lost saves, corrupted SD
-  cards, console bans, or any other harm resulting from its use.
-- **Your own backups.** Keep backups of your SD card, saves and NAND before installing or running homebrew. Running
-  homebrew on a console may carry risks of its own; follow the instructions of the tools you use for that.
-- **Your own games only.** Use only dumps you made yourself from games and consoles you own. A built port contains
-  code from your game: it is for your own consoles, **do not share or distribute it**, and do not share keys, dumps or
-  system files.
-- **Not affiliated with Nintendo.** retro-switch is an independent project, not affiliated with, endorsed or sponsored by
-  Nintendo. "Nintendo Switch", "Nintendo 3DS" and other names are trademarks of their respective owners, used only to
-  describe compatibility.
-- **Mods are third-party content.** Mods and texture packs belong to their authors and come with their own terms;
-  retro-switch only applies them to your own copy.
-- **Network transfers** (FTP, Toronja Transfer) have no password: use them only on a local network you trust.
-
-## License
-
-[EUPL-1.2](LICENSE).
+Les tests sans console : `python app/test_app.py`, `python tools/launcher/test_mtp.py`, `test_ftp.py`, `test_usb.py`, et
+`python tools/selftest.py`.

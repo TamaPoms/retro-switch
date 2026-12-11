@@ -1,41 +1,41 @@
 # Third-party licences
 
-3Dii U is licensed under the [European Union Public Licence v1.2](LICENSE) (EUPL-1.2). This file lists everything in
-this repository and in the 3Dii U Builder app that comes from somewhere else: who made it, its licence, where its
-source is, and how 3Dii U uses it. The full text of every licence follows the list.
+Retro Switch is licensed under the [European Union Public Licence v1.2](LICENSE) (EUPL-1.2). It joins two projects under that licence,
+[3ds-nx](https://github.com/Olmectron/3ds-nx) (Olmectron) and [3Dii U Switch](https://github.com/J-Glitch2502/3dii-u) (its Retro Launcher),
+both built on [3dsrecomp](https://github.com/nathsou/3dsrecomp) (Nathan Soufflet) by way of the Wii U port 3Dii U. This file lists
+everything in this repository that comes from somewhere else: who made it, its licence, where its source is, and how Retro Switch uses
+it. The full text of every licence follows the list.
 
-3Dii U is free and open-source. There are no paid builds, no paid beta tiers and no paywalled features.
+Retro Switch is free and open-source. There are no paid builds, no paid beta tiers and no paywalled features.
 
 How each part reaches you decides what its licence asks of whoever distributes it:
 
 - **In the repository**: source code checked in here.
-- **In the app**: files the standalone 3Dii U Builder (`make_app.py`) ships beside its own code.
-- **In the games**: libraries linked into every Wii U title the builder makes on your PC. The builder never
-  distributes games; you build them from your own dumps for your own console.
+- **In the games**: libraries linked into every Switch program the tools make on your PC. Nothing here distributes games: you build
+  them from your own dumps for your own console.
 - **Build tool**: a program the build runs; nothing of it ends up in a game except where noted.
+- **Downloaded**: what the PC app fetches from its makers when you ask (RetroArch's cores, libretro's cover pictures): never kept in
+  this repository nor shipped with it.
 
 ## Summary
 
 | Component | Version | Authors | Licence | Copyleft | How it's used |
 |---|---|---|---|---|---|
+| [devkitA64](https://devkitpro.org/), [libnx](https://github.com/switchbrew/libnx), switch-tools | as installed by devkitPro's pacman | devkitPro, switchbrew and contributors | GPL-3.0 with the GCC Runtime Library Exception (toolchain); ISC (libnx) | no (in the games) | build tool; libnx and the C/C++ runtimes in the games |
+| [deko3d](https://github.com/devkitPro/deko3d) | 0.5.0 (third_party/deko3d) | fincs and contributors | Zlib | no | games (the Switch's own renderer) |
+| [UAM](https://github.com/devkitPro/uam) and the Mesa code it carries | third_party/uam | fincs; the Mesa authors | GPL-3.0-or-later (UAM); MIT (Mesa's parts) | yes (tool only) | build tool: deko3d's shaders, compiled on your PC |
+| [switch-mesa](https://github.com/devkitPro/pacman-packages) (Mesa, libdrm_nouveau, glad) | as installed by devkitPro's pacman | the Mesa authors and others | MIT and others | no | games (the OpenGL renderer) |
+| [RetroArch](https://www.retroarch.com/) and its cores (gambatte, mesen, snes9x, genesis_plus_gx, ...) | libretro's nightly builds for the Switch | the libretro team and each core's authors | GPL-3.0 (RetroArch); each core its own (GPL, or non-commercial for some) | — | downloaded by the app at your request onto your card, never shipped here; the launcher starts them |
+| [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) | as published | the libretro team and contributors | as published there | — | downloaded by the app at your request (box pictures) |
 | [stb_image, stb_truetype](https://github.com/nothings/stb) | 2.30, 1.26 | Sean Barrett | MIT or public domain (Unlicense), as chosen | no | launcher: covers (PNG, JPEG) and the system font's text |
 | [3Dii U Switch / Retro Launcher](https://github.com/J-Glitch2502/3dii-u) | December 2026 | its contributors | EUPL-1.2 | yes | launcher (port/launcher: the menu, MTP and FTP servers), the PC app's USB sending (core/switch_usb.py) |
 | [3dsrecomp](https://github.com/nathsou/3dsrecomp) | upstream `8737b72` + this project's changes | Nathan Soufflet (nathsou) | EUPL-1.2 | yes (EUPL) | repository (`third_party/3dsrecomp`), app, games |
-| [devkitPPC](https://devkitpro.org/): GCC | 16.2.0 (devkitPPC build) | Free Software Foundation, Inc. and the GCC contributors; packaged by devkitPro | GPL-3.0-or-later; libgcc and libstdc++ under GPL-3.0 with the GCC Runtime Library Exception 3.1 | yes (tool only) | app (build tool); its runtime libraries in the games under the exception |
-| devkitPPC: GNU Binutils | 2.47 | Free Software Foundation, Inc. and contributors | GPL-3.0-or-later | yes (tool only) | app (build tool) |
-| devkitPPC: newlib | 4.6.0.20260123 | Red Hat, Inc. and the newlib contributors | BSD-style and other permissive licences ([COPYING.NEWLIB](https://sourceware.org/git/?p=newlib-cygwin.git;a=blob;f=COPYING.NEWLIB)) | no | app; games |
-| [wut](https://github.com/devkitPro/wut) | 1.9.2 | devkitPro, wut Authors | Zlib | no | app; games; Wii U headers for `port/wiiu` |
-| [wut-tools](https://github.com/devkitPro/wut-tools) (`elf2rpl`) | 1.3.5 | devkitPro | GPL-2.0-or-later | yes (tool only) | app (build tool) |
-| [CafeGLSL](https://github.com/Exzap/CafeGLSL) | 1.0.0-rc1 | Exzap; built on Mesa | MIT for CafeGLSL's additions; Mesa's licences (mostly MIT) for Mesa's code | no | app (shader compiler); games (its PowerPC library); `tools/win/cafeglsl_windows.patch` is this project's change to it |
-| [MinGW-w64](https://www.mingw-w64.org/) winpthreads | as shipped with the CafeGLSL Windows build | mingw-w64 project | MIT and BSD-style | no | app (`libwinpthread-1.dll`) |
-| [zlib](https://zlib.net/) | as shipped with the CafeGLSL Windows build | Jean-loup Gailly and Mark Adler | Zlib | no | app (`zlib1.dll`) |
 | [FFmpeg](https://ffmpeg.org/) libavcodec, libavutil (AAC decoder only) | 4.4 | the FFmpeg developers | LGPL-2.1-or-later (built without `--enable-gpl`, by `tools/aac_build.sh`) | yes (weak) | app (`engine/toolchain/aac_ppc`); games with AAC music |
 | [stb_image](https://github.com/nothings/stb) (PNG only) | 2.19 | Sean Barrett and contributors | public domain (Unlicense) or MIT, at your choice | no | repository (`third_party/3dsrecomp/runtime/ext/stb_image.h`); games (texture packs' pictures, `runtime/gpu/texpack.cpp`) |
 | [CityHash](https://github.com/google/cityhash) (CityHash64 only) | 1.1 | Google, Inc. (Geoff Pike, Jyrki Alakuijala) | MIT | no | repository (`third_party/3dsrecomp/runtime/ext/cityhash64.h`); games (texture packs' hashes) |
 | [makerom](https://github.com/3DSGuy/Project_CTR) (Project_CTR) | 0.19.0 | 3DSGuy, applestash, Jakcron | MIT; contains Mbed TLS (Apache-2.0) and libyaml (MIT) | no | app (`bin/makerom.exe`, downloaded, not in git) |
 | [pyctr](https://github.com/ihaveamac/pyctr) | 0.7.6 | Ian Burgwin (ihaveamac) | MIT | no | app; builder source |
 | [PyCryptodome / PyCryptodomex](https://www.pycryptodome.org/) | 4.3.0 / 3.24.1 | Helder Eijs (Legrandin) and contributors | BSD-2-Clause and public domain | no | app |
-| [cryptography](https://cryptography.io/) | 50.0.2 | the cryptography contributors (PyCA) | Apache-2.0 OR BSD-3-Clause | no | app (the WUP packer, `phase0/tools/pack_wup.py`, encrypts with it) |
 | [cffi](https://cffi.readthedocs.io/) | 2.1.1 | Armin Rigo, Maciej Fijalkowski and contributors | MIT | no | app |
 | [OpenSSL](https://www.openssl.org/) | 3.x, as shipped with Python and cryptography | The OpenSSL Project Authors | Apache-2.0 | no | app (`libcrypto-3*.dll`, `libssl-3*.dll`) |
 | [Python](https://www.python.org/) and its standard library | 3.14.8 | Python Software Foundation and contributors | PSF-2.0 (with the licences of the software Python incorporates: libffi, expat, bzip2, xz, zstd and others, [listed here](https://docs.python.org/3/license.html)) | no | app (the bundled interpreter) |
@@ -44,27 +44,6 @@ How each part reaches you decides what its licence asks of whoever distributes i
 | [PySide6 / Shiboken6](https://wiki.qt.io/Qt_for_Python) | 6.12.0 | The Qt Company Ltd. | LGPL-3.0-only | yes (weak) | app, as separate, replaceable files; builder source |
 | [PyInstaller](https://pyinstaller.org/) bootloader | 6.22.3 | PyInstaller Development Team; Giovanni Bajo; McMillan Enterprises, Inc. | GPL-2.0-or-later with the PyInstaller Bootloader Exception; run-time hooks Apache-2.0 | no (the exception covers bundling) | app (`3Dii U Builder.exe`) |
 | Microsoft Visual C++ and Universal C runtimes | as shipped with Python | Microsoft Corporation | Microsoft's redistribution terms for these runtime files | no | app (`VCRUNTIME140*.dll`, `ucrtbase.dll`, `api-ms-win-*.dll`) |
-| [woomïnstaller](https://github.com/shinyquagsire23/woominstaller)'s boot movie | as in its repository | shinyquagsire23 (Max Thomas) | LGPL-2.1 | yes (weak) | repository (`phase0/title*/meta/bootMovie.h264`); copied into every game's title |
-
-### Also in the app, unused by the build
-
-The app copies devkitPro's whole install folder (`engine/devkitpro`). The build only uses devkitPPC, wut and
-wut-tools' `elf2rpl`, but these packages ride along. Each one's licence text ships inside that folder (in `licenses/`,
-`portlibs/*/licenses/` and `libogc2/*_license.txt`). Trimming them from the app would drop these obligations.
-
-| Package | Version | Licence |
-|---|---|---|
-| general-tools | 1.4.4 | GPL-3.0 |
-| gamecube-tools | 1.0.7 | GPL-3.0 |
-| libogc2, libfat, RTEMS parts | git r2497, r273 | Zlib (libogc2); BSD-style (libfat, RTEMS) |
-| libsmb2 (libogc2) | 6.3.2 | LGPL-2.1 |
-| SDL2, SDL2_mixer (Wii U) | 2.32.10, 2.6.3 | Zlib |
-| FreeType (ppc) | 2.15.0 | FreeType License or GPL-2.0 |
-| mpg123 (ppc) | 1.33.4 | LGPL-2.1 |
-| Mini-XML (ppc) | 3.3.1 | Apache-2.0 with exceptions |
-| libpng, zlib, bzip2, brotli, libogg, libvorbis/libvorbisidec, libmodplug (ppc) | as packaged by devkitPro | libpng, Zlib, bzip2, MIT, BSD-3-Clause, BSD-3-Clause, public domain |
-| pkg-config | 0.28 | GPL-2.0 |
-| devkitPPC rules, crtls, CMake files | as packaged by devkitPro | devkitPro's terms, in each package |
 
 ### Referenced, not used
 
@@ -281,191 +260,6 @@ The directory ``src/mlkem-native`` contains code from mlkem-native
 (https://github.com/pq-code-package/mlkem-native), available under
 the Apache-2.0 license OR the ISC license OR the MIT license.
 See ``src/mlkem-native/LICENSE`` for the full text of the licenses.
-```
-
-### cryptography
-
-```text
-This software is made available under the terms of *either* of the licenses
-found in LICENSE.APACHE or LICENSE.BSD. Contributions to cryptography are made
-under the terms of *both* these licenses.
-```
-
-### cryptography (BSD terms)
-
-```text
-Copyright (c) Individual contributors.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-    1. Redistributions of source code must retain the above copyright notice,
-       this list of conditions and the following disclaimer.
-
-    2. Redistributions in binary form must reproduce the above copyright
-       notice, this list of conditions and the following disclaimer in the
-       documentation and/or other materials provided with the distribution.
-
-    3. Neither the name of PyCA Cryptography nor the names of its contributors
-       may be used to endorse or promote products derived from this software
-       without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
-### wut
-
-```text
-Copyright (c) 2015-present devkitPro, wut Authors
-
-This software is provided 'as-is', without any express or implied
-warranty. In no event will the authors be held liable for any damages
-arising from the use of this software.
-
-Permission is granted to anyone to use this software for any purpose,
-including commercial applications, and to alter it and redistribute it
-freely, subject to the following restrictions:
-
-1. The origin of this software must not be misrepresented; you must not
-   claim that you wrote the original software. If you use this software
-   in a product, an acknowledgment in the product documentation would be
-   appreciated but is not required.
-2. Altered source versions must be plainly marked as such, and must not be
-   misrepresented as being the original software.
-3. This notice may not be removed or altered from any source distribution.
-```
-
-### wut-tools
-
-Copyright devkitPro. Licensed under the GNU General Public License, version 2 or later (text below).
-
-### CafeGLSL
-
-CafeGLSL by Exzap is built on Mesa. Its README states: "For original Mesa code see docs/license.rst. Any additions by this fork are licensed under MIT." The MIT text is below; Mesa's licence page follows.
-
-```text
-License and Copyright
-=====================
-
-Disclaimer
-----------
-
-Mesa implements various APIs, including `OpenGL`_, `OpenGL ES`_,
-`Vulkan`_ and `OpenCL`_. Even though Mesa implements these APIs, the
-implementation isn't formally conformant on all combinations of drivers
-and hardware. `Khronos`_ maintains lists of conformant implementations
-for each of their APIs, as well as `trademark details`_.
-
-This project is called *Mesa*, *Mesa3D*, or *The Mesa 3-D graphics library*.
-
-.. _OpenGL: https://www.opengl.org/
-.. _OpenGL ES: https://www.khronos.org/opengles/
-.. _Vulkan: https://www.vulkan.org/
-.. _OpenCL: https://www.khronos.org/opencl/
-.. _Khronos: https://www.khronos.org/
-.. _trademark details: https://www.khronos.org/legal/trademarks/
-
-License / Copyright Information
--------------------------------
-
-The Mesa distribution consists of several components. Different
-copyrights and licenses apply to different components. For example, the
-GLX client code uses the SGI Free Software License B, and some of the
-Mesa device drivers are copyrighted by their authors. See below for a
-list of Mesa's main components and the license for each.
-
-The core Mesa library is licensed according to the terms of the MIT
-license.
-
-Most of the Mesa code is licensed under MIT license,
-but individual files may have their own licenses.
-
-You may find all the licenses used within this project in the licenses/ directory.
-
-Attention, Contributors
------------------------
-
-When contributing to the Mesa project you must agree to the licensing
-terms of the component to which you're contributing. The following
-section lists the primary components of the Mesa distribution and their
-respective licenses.
-
-Mesa Component Licenses
------------------------
-
-In general, consult each source file SPDX identifier for license terms.
-```
-
-### MinGW-w64 winpthreads
-
-```text
-Copyright (c) 2011 mingw-w64 project
-
-Permission is hereby granted, free of charge, to any person obtaining a
-copy of this software and associated documentation files (the "Software"),
-to deal in the Software without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-
-/*
- * Parts of this library are derived by:
- *
- * Posix Threads library for Microsoft Windows
- *
- * Use at own risk, there is no implied warranty to this code.
- * It uses undocumented features of Microsoft Windows that can change
- * at any time in the future.
- *
- * (C) 2010 Lockless Inc.
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without modification,
- * are permitted provided that the following conditions are met:
- *
- *
- *  * Redistributions of source code must retain the above copyright notice,
- *    this list of conditions and the following disclaimer.
- *  * Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *  * Neither the name of Lockless Inc. nor the names of its contributors may be
- *    used to endorse or promote products derived from this software without
- *    specific prior written permission.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AN
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
- * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
- * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
- * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
- * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
- * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
- * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
- * OF THE POSSIBILITY OF SUCH DAMAGE.
- */
 ```
 
 ### FFmpeg
@@ -759,14 +553,6 @@ Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler. Licensed under the zlib
 ### setuptools and cffi
 
 setuptools: Copyright Jason R. Coombs and the Python Packaging Authority. cffi: Copyright Armin Rigo, Maciej Fijalkowski and contributors. Both under the MIT licence (text below).
-
-### woomïnstaller (boot movie)
-
-Copyright shinyquagsire23 (Max Thomas). `bootMovie.h264` comes from [woomïnstaller](https://github.com/shinyquagsire23/woominstaller), licensed under the GNU Lesser General Public License, version 2.1 (text below). It is used unmodified.
-
-### devkitPPC (GCC, Binutils, newlib)
-
-GCC and Binutils: Copyright Free Software Foundation, Inc. and contributors, licensed under the GNU General Public License version 3 or later; GCC's runtime libraries carry the GCC Runtime Library Exception 3.1 (both below). newlib: Copyright Red Hat, Inc. and contributors, under the licences in [COPYING.NEWLIB](https://sourceware.org/git/?p=newlib-cygwin.git;a=blob;f=COPYING.NEWLIB). Packaged by devkitPro: [buildscripts](https://github.com/devkitPro/buildscripts).
 
 ### Microsoft Visual C++ and Universal C runtimes
 
