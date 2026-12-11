@@ -342,9 +342,17 @@ class Bridge(QObject):
     # ---------------------------------------------------------------- the older consoles
     @Slot(str, 'QVariantList')
     def addRoms(self, sid, urls):
-        added, refused = be.add_roms(self.s, sid, [path_of(u) for u in urls])
-        self.toast.emit(f'{added} ROM ajoutée(s)' + (f' ; refusées (extension) : {", ".join(refused[:4])}' if refused else ''))
-        self.changed.emit()
+        """(a thread: a PlayStation game is hundreds of megabytes) each file said in the log, the refused ones with why"""
+        paths = [path_of(u) for u in urls]
+
+        def go(log):
+            log(f'{len(paths)} fichier(s) à ajouter à {be.SYSTEM[sid]["name"]}…\n')
+            added, refused = be.add_roms(self.s, sid, paths, log)
+            for r in refused:
+                log(f'refusé : {r}\n')
+            self._refresh.emit()
+            return f'{added} jeu(x) ajouté(s)' + (f', {len(refused)} refusé(s) : voir le journal' if refused else '')
+        self._bg(f'Ajout de ROM {be.SYSTEM[sid]["name"]}', go)
 
     @Slot(str, str)
     def removeRom(self, sid, file):
@@ -359,6 +367,30 @@ class Bridge(QObject):
             return f'Jaquettes : {got} trouvées, {missing} introuvables'
         self._bg(f'Jaquettes {be.SYSTEM[sid]["name"]}', go)
 
+    @Slot(str, str, result='QVariantList')
+    def coverSearch(self, sid, query):
+        try:
+            return be.cover_search(sid, query)
+        except Exception as e:
+            self.toast.emit(f"Recherche impossible (libretro) : {e}")
+            return []
+
+    @Slot(str, str, str, str)
+    def pickCover(self, sid, file, repo, name):
+        def go(log):
+            be.pick_cover(self.s, sid, file, repo, name)
+            self._refresh.emit()
+            return f'Jaquette choisie : {name}'
+        self._bg('Jaquette', go)
+
+    @Slot(str, str, 'QVariant')
+    def coverFromFile(self, sid, file, url):
+        try:
+            be.set_cover_file(self.s, sid, file, path_of(url))
+            self.changed.emit()
+        except (OSError, ValueError) as e:
+            self.toast.emit(f'Jaquette : {e}')
+
     @Slot(str)
     def installCore(self, sid):
         self._bg(f'Émulateur {be.SYSTEM[sid]["name"]}', lambda log: be.install_core(self.s, sid, log) or 'Émulateur installé sur la console')
@@ -371,10 +403,7 @@ class Bridge(QObject):
     @Slot(str)
     def sendRoms(self, sid):
         def step(job):
-            job.on_progress({'phase': 'send', 'fraction': 0.0, 'label': 'Envoi des ROM'})
-            n, total = be.send_roms(self.s, sid, lambda rel, sent, tot: job.on_progress(
-                {'phase': 'send', 'fraction': sent / max(1, tot), 'label': f'Envoi : {rel}'}), lambda: job.stopped)
-            job.on_line(f'{n} fichiers ({core.size_text(total)}) envoyés dans {be.CARD_ROMS}/{sid}/\n')
+            be.send_roms(self.s, sid, job)
         self._steps(f'Envoi des ROM {be.SYSTEM[sid]["name"]}', [step])
 
     @Slot(str)

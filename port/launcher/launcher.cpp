@@ -84,7 +84,7 @@ std::vector<System> systems() {
         {"md", "Mega Drive", "MD", ui::rgb(40, 90, 220), ".md .gen .smd .bin .zip", {"genesis_plus_gx", "picodrive"}},
         {"nds", "Nintendo DS", "DS", ui::rgb(150, 152, 165), ".nds .zip", {"melonds", "desmume"}},
         // (a game on several discs: the .m3u the PC app writes for them, its discs then not listed apart; a .cue's tracks aren't)
-        {"psx", "PlayStation", "PS1", ui::rgb(70, 90, 160), ".m3u .cue .chd .pbp", {"pcsx_rearmed"}},
+        {"psx", "PlayStation", "PS1", ui::rgb(70, 90, 160), ".m3u .cue .chd .pbp .iso", {"pcsx_rearmed"}},
     };
 }
 

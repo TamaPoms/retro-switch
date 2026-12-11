@@ -87,7 +87,7 @@ SYSTEMS = [
     # PlayStation: a game is a .cue (its tracks, the .bin files it names, come with it), a .chd or a .pbp; one on several discs gets an
     # .m3u listing them (playlists), which the launcher shows in their place. 'parts': files taken in, not listed apart
     # (a POPStarter .vcd, the PS2's, is turned into a .bin and its .cue as it comes in: vcd_to_cue)
-    {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
+    {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp', '.iso'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
      'cores': ['pcsx_rearmed'],
      'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
 ]
@@ -263,41 +263,136 @@ def sort_library(s):
     return moved
 
 
-def add_roms(s, sid, paths):
-    """copies of the files into the library; returns (added, refused names)"""
+ARCHIVES_NOT_READ = ('.7z', '.rar', '.ecm', '.ape')
+
+
+def add_roms(s, sid, paths, log=None):
+    """copies of the files into the library; returns (added, refused: "name (why)"). A ROM of another console goes to its own; a .zip
+    is opened (what's in it added); PlayStation: a .cue comes with its tracks (one whose track has been renamed is mended), a lone
+    .bin gets a .cue, a .vcd becomes a .bin and its .cue, a game on several discs its .m3u. log(line): each one as it goes"""
     d = system_dir(s, sid)
     os.makedirs(d, exist_ok=True)
     added, refused = 0, []
-    parts = SYSTEM[sid].get('parts', [])
+    sysd = SYSTEM[sid]
+    parts, converts = sysd.get('parts', []), sysd.get('converts', [])
+    known = sysd['exts'] + parts + converts
+    say = log or (lambda line: None)
     for p in paths:
+        name = os.path.basename(p)
         ext = os.path.splitext(p)[1].lower()
-        if os.path.isfile(p) and ext not in SYSTEM[sid]['exts'] + parts + SYSTEM[sid].get('converts', []):
+        if not os.path.isfile(p):
+            refused.append(f'{name} (introuvable)')
+            continue
+        if ext not in known:
             # (a ROM of another console, by its own extension: a .gbc in Game Boy's goes to Game Boy Color's)
             other = next((x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin')), None)
             if other:
-                n, bad = add_roms(s, other, [p])
+                n, bad = add_roms(s, other, [p], log)
                 added, refused = added + n, refused + bad
                 continue
-        if not os.path.isfile(p) or ext not in SYSTEM[sid]['exts'] + parts + SYSTEM[sid].get('converts', []):
-            refused.append(os.path.basename(p))
+        if ext == '.zip' and '.zip' not in sysd['exts']:
+            n, bad = add_from_zip(s, sid, p, log)
+            added, refused = added + n, refused + bad
             continue
-        if ext == '.vcd':
-            try:
+        if ext in ARCHIVES_NOT_READ:
+            refused.append(f'{name} (archive {ext} : décompresse-la d\'abord)')
+            continue
+        if ext not in known:
+            refused.append(f'{name} (pas un format de {sysd["name"]})')
+            continue
+        try:
+            if ext == '.vcd':
+                say(f'{name} : conversion en .bin/.cue…\n')
                 vcd_to_cue(p, d)
                 added += 1
-            except (OSError, ValueError) as e:
-                refused.append(f'{os.path.basename(p)} ({e})')
-            continue
-        # (a .cue: its tracks too, from beside it; an .m3u: its discs)
-        src_dir = os.path.dirname(p)
-        for f in [os.path.basename(p)] + game_parts(src_dir, os.path.basename(p)):
-            src, dst = os.path.join(src_dir, f), os.path.join(d, f)
-            if os.path.isfile(src) and not (os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src)):
-                shutil.copy2(src, dst)
-        added += ext not in parts
+                continue
+            src_dir = os.path.dirname(p)
+            if sid == 'psx' and ext == '.bin':
+                # a track: its .cue beside it brings it; a lone .bin gets one (one data track, as most PlayStation games)
+                cue = next((c for c in os.listdir(src_dir) if c.lower().endswith('.cue') and
+                            name.lower() in (t.lower() for t in cue_tracks(os.path.join(src_dir, c)))), None)
+                if cue:
+                    if any(os.path.join(src_dir, cue) == q for q in paths):
+                        continue  # (its .cue is in the list: it comes with it)
+                    p, name, ext = os.path.join(src_dir, cue), cue, '.cue'
+                else:
+                    copy_if_changed(p, os.path.join(d, name))
+                    base = os.path.splitext(name)[0]
+                    with open(os.path.join(d, base + '.cue'), 'w', encoding='utf-8', newline='\n') as c:
+                        c.write(f'FILE "{name}" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
+                    say(f'{name} : seul, sans .cue : un .cue lui est écrit\n')
+                    added += 1
+                    continue
+            if ext == '.cue':
+                added += add_cue(p, d, say)
+                continue
+            # (an .m3u: its discs, each with its tracks)
+            for f in [name] + game_parts(src_dir, name):
+                if os.path.isfile(os.path.join(src_dir, f)):
+                    if f.lower().endswith('.cue') and f != name:
+                        add_cue(os.path.join(src_dir, f), d, say)
+                    else:
+                        copy_if_changed(os.path.join(src_dir, f), os.path.join(d, f))
+            added += ext not in parts
+        except (OSError, ValueError) as e:
+            refused.append(f'{name} ({e})')
     if sid == 'psx':
-        make_playlists(d)
+        for m in make_playlists(d):
+            say(f'{m} : ses disques en une seule entrée\n')
     return added, refused
+
+
+def copy_if_changed(src, dst):
+    if not (os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src)):
+        shutil.copyfile(src, dst + '.part')
+        os.replace(dst + '.part', dst)
+
+
+def add_cue(path, d, say=lambda line: None):
+    """a .cue and its tracks into the library. A track the .cue names that isn't beside it (the files renamed since): the .bin of the
+    same name as the .cue takes its place, or, for a .cue of one track, the only .bin there whose name starts as the .cue's"""
+    src_dir, name = os.path.dirname(path), os.path.basename(path)
+    with open(path, encoding='utf-8', errors='replace') as f:
+        text = f.read()
+    tracks = cue_tracks(path)
+    base = os.path.splitext(name)[0]
+    bins = [b for b in os.listdir(src_dir) if b.lower().endswith(('.bin', '.img'))]
+    for t in tracks:
+        if os.path.isfile(os.path.join(src_dir, t)):
+            continue
+        same = [b for b in bins if os.path.splitext(b)[0].lower() == base.lower()]
+        if not same and len(tracks) == 1:
+            same = [b for b in bins if b.lower().startswith(base.lower()[:12])]
+        if len(same) != 1:
+            raise ValueError(f'piste {t} introuvable à côté du .cue')
+        text = text.replace(f'"{t}"', f'"{same[0]}"')
+        say(f'{name} : sa piste {t} est {same[0]}\n')
+    with open(os.path.join(d, name), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+    for t in cue_tracks(os.path.join(d, name)):
+        copy_if_changed(os.path.join(src_dir, t), os.path.join(d, t))
+    return 1
+
+
+def add_from_zip(s, sid, path, log=None):
+    """what a .zip holds, taken out into a folder beside the library's and added from there (a console whose emulator doesn't read
+    .zip: the PlayStation's)"""
+    import zipfile
+    out = os.path.join(s['a_library'], '.unzipped', os.path.splitext(os.path.basename(path))[0])
+    try:
+        with zipfile.ZipFile(path) as z:
+            members = [m for m in z.namelist() if not m.endswith('/')]
+            z.extractall(out, members)
+    except (OSError, zipfile.BadZipFile) as e:
+        return 0, [f'{os.path.basename(path)} ({e})']
+    files = [os.path.join(out, m) for m in members]
+    main = [f for f in files if os.path.splitext(f)[1].lower() in SYSTEM[sid]['exts'] + SYSTEM[sid].get('converts', [])]
+    if not main:  # (only tracks: they find their .cue, or get one)
+        main = [f for f in files if os.path.splitext(f)[1].lower() in SYSTEM[sid].get('parts', [])]
+    try:
+        return add_roms(s, sid, main, log) if main else (0, [f'{os.path.basename(path)} (rien de {SYSTEM[sid]["name"]} dedans)'])
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
 
 
 def remove_rom(s, sid, file):
@@ -359,7 +454,7 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
         base, ext = os.path.splitext(r['file'])
         repo, file = cover_choice(sid, base, ext)
         was = sources.get(base)
-        if r['cover'] and (was == file or (was is None and file == thumb_name(base) + '.png') or
+        if r['cover'] and (str(was).startswith('manual') or was == file or (was is None and file == thumb_name(base) + '.png') or
                            (was is None and os.path.splitext(r['cover'])[1].lower() != '.png')):
             kept += 1
             continue
@@ -378,6 +473,63 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
     log(f'Jaquettes : {got} téléchargées' + (f', {kept} déjà là' if kept else '') +
         (f', {missing} introuvables (le nom de la ROM doit être celui de No-Intro)' if missing else '') + '\n')
     return got, missing
+
+
+def _sources(sid, s):
+    path = os.path.join(system_dir(s, sid), 'covers', 'sources.json')
+    try:
+        with open(path, encoding='utf-8') as f:
+            return path, json.load(f)
+    except (OSError, ValueError):
+        return path, {}
+
+
+def _set_cover(s, sid, file, src, origin):
+    """src (a picture) as the ROM's cover, the other one taken away, where it came from kept (fetch_covers leaves a chosen one)"""
+    folder = os.path.join(system_dir(s, sid), 'covers')
+    os.makedirs(folder, exist_ok=True)
+    base = os.path.splitext(file)[0]
+    ext = '.jpg' if os.path.splitext(src)[1].lower() in ('.jpg', '.jpeg') else '.png'
+    for e in ('.png', '.jpg', '.jpeg'):
+        if os.path.isfile(os.path.join(folder, base + e)) and e != ext:
+            os.remove(os.path.join(folder, base + e))
+    if os.path.abspath(src) != os.path.abspath(os.path.join(folder, base + ext)):
+        shutil.copyfile(src, os.path.join(folder, base + ext))
+    path, sources = _sources(sid, s)
+    sources[base] = origin
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(sources, f, indent=1, ensure_ascii=False)
+
+
+def set_cover_file(s, sid, file, picture):
+    """a picture of the player's as a ROM's cover (a .png or .jpg)"""
+    if os.path.splitext(picture)[1].lower() not in ('.png', '.jpg', '.jpeg'):
+        raise ValueError('une image .png ou .jpg')
+    _set_cover(s, sid, file, picture, 'manual:' + os.path.basename(picture))
+
+
+def cover_search(sid, query, most=20):
+    """libretro's boxes for the console whose names come nearest the query (the words in common), French ones first among equals:
+    [{repo, name}]"""
+    want = set(plain_words(query).split())
+    if not want:
+        return []
+    found = []
+    for repo in dict.fromkeys(SYSTEM[sid]['thumbs'].values()):
+        for words, files in libretro_index(repo).items():
+            have = set(words.split())
+            score = len(want & have) / len(want | have)
+            if score > 0:
+                found += [(score, f, repo) for f in files]
+    found.sort(key=lambda x: (-x[0], region_rank(x[1]), x[1]))
+    return [{'repo': repo, 'name': f[:-4]} for _score, f, repo in found[:most]]
+
+
+def pick_cover(s, sid, file, repo, name):
+    """one of libretro's boxes (cover_search's) as a ROM's cover"""
+    tmp = os.path.join(covers_dir(), 'picked', repo, name + '.png')
+    fetch(THUMBS_URL.format(repo=repo, name=urllib.parse.quote(name)), tmp)
+    _set_cover(s, sid, file, tmp, 'manual:' + name + '.png')
 
 
 def core_file(sid):
@@ -422,35 +574,14 @@ def test_link(s):
         link.close()
 
 
-def send_roms(s, sid, progress=None, stop=lambda: False):
-    """the console's ROMs and their covers onto the card; returns (files, bytes)"""
+def send_roms(s, sid, job):
+    """the console's ROMs and their covers onto the card (/retro-switch/roms/<id>/), as a game is sent (send_robust: a lost link
+    doesn't lose what arrived). Returns (files, bytes)"""
     d = system_dir(s, sid)
     if not os.path.isdir(d):
         return 0, 0
-    link = open_link(s)
-    try:
-        import console_link
-        files = [(p, r, sz) for p, r, sz in core.folder_files(d)]
-        total = sum(sz for _p, _r, sz in files)
-        base = [0]
-
-        def each(rel, done, size):
-            if stop():
-                raise core.Cancelled()
-            if progress:
-                progress(rel, base[0] + done, total)
-        for p, rel, sz in files:
-            remote = f'{CARD_ROMS}/{sid}/{rel}'
-            if isinstance(link, console_link.CardLink):
-                dst = link._p(remote)
-                if os.path.exists(dst) and os.path.getsize(dst) == sz:
-                    base[0] += sz
-                    continue
-            link.put(p, remote, lambda done, size, rel=rel: each(rel, done, size))
-            base[0] += sz
-        return len(files), total
-    finally:
-        link.close()
+    n, total, _name = send_robust(s, d, job, f'{CARD_ROMS}/{sid}', what=f'{SYSTEM[sid]["name"]} : ')
+    return n, total
 
 
 CARD_SYSTEM = '/retroarch/system'
@@ -1026,17 +1157,10 @@ def learn_address(s, link, log):
         log(f'Adresse Wi-Fi de la console : {host}:{port or 5000}\n')
 
 
-def send_game_now(s, key, target, job, tries=4):
-    """a built game onto the card. The link lost on the way (the Switch not answering in time, USB's "délai de temporisation de
-    sémaphore"): USB and Wi-Fi (FTP) take turns, the link closed and opened again between (which starts the console's side anew), and
-    the send goes on, what arrived already staying (sd.sent.json: the same for both)"""
-    folder = core.ready_folder(s['work'], key, target)
-    if not os.path.isdir(folder):
-        raise RuntimeError(f"{key} n'est pas encore compilé pour {'la Switch 2' if target == 'switch2' else 'la Switch'}")
-    try:
-        card_extras(s, key, folder, job.on_line)
-    except Exception as e:
-        job.on_line(f'{key} : fichiers système et jaquette non ajoutés ({e})\n')
+def send_robust(s, folder, job, remote_root='/', tries=4, what=''):
+    """a folder onto the card (remote_root), surviving a lost link: USB and Wi-Fi (FTP) take turns, the link closed and opened again
+    between (which starts the console's side anew), what arrived already staying (<folder>.sent.json: the same for both). Returns
+    (files, bytes, the link's name)"""
     t0 = time.time()
     kinds = link_kinds(s, tries)
     errors = []
@@ -1051,16 +1175,16 @@ def send_game_now(s, key, target, job, tries=4):
 
             def prog(rel, sent, total):
                 job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi ({name}) : {rel}' if rel else f'Envoi ({name})'})
-            n, total = core.send_folder(link, folder, prog, lambda: job.stopped)
-            job.on_line(f'{n} fichiers envoyés ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
-            return
+            n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root)
+            job.on_line(f'{what}{n} fichiers ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
+            return n, total, name
         except core.Cancelled:
             raise
         except Exception as e:
             errors.append(f'{name} : {e}')
             if attempt == len(kinds) or job.stopped:
-                raise RuntimeError(f"compilé, mais pas envoyé ({' ; '.join(errors)}). Relance Retro Switch sur la console puis « Envoyer » "
-                                   f"(ce qui est déjà arrivé n'est pas renvoyé). Ses fichiers pour la carte sont dans {folder}") from e
+                raise RuntimeError(f"pas envoyé ({' ; '.join(errors)}). Relance Retro Switch sur la console puis renvoie : ce qui est "
+                                   f"déjà arrivé n'est pas renvoyé") from e
             nxt = LINK_NAMES.get(kinds[attempt], kinds[attempt])
             job.on_line(f"{name} a échoué ({e}) : la connexion est réinitialisée, puis la suite par {nxt} dans 5 s (ce qui est déjà arrivé reste)\n")
         finally:
@@ -1073,6 +1197,21 @@ def send_game_now(s, key, target, job, tries=4):
             if job.stopped:
                 raise core.Cancelled()
             time.sleep(0.1)
+
+
+def send_game_now(s, key, target, job, tries=4):
+    """a built game onto the card (send_robust), with what goes beside it (card_extras)"""
+    folder = core.ready_folder(s['work'], key, target)
+    if not os.path.isdir(folder):
+        raise RuntimeError(f"{key} n'est pas encore compilé pour {'la Switch 2' if target == 'switch2' else 'la Switch'}")
+    try:
+        card_extras(s, key, folder, job.on_line)
+    except Exception as e:
+        job.on_line(f'{key} : fichiers système et jaquette non ajoutés ({e})\n')
+    try:
+        send_robust(s, folder, job, '/', tries, 'envoyés : ')
+    except RuntimeError as e:
+        raise RuntimeError(f"compilé, mais {e}. Ses fichiers pour la carte sont dans {folder}") from e
 
 
 def missing_steps(s, key):

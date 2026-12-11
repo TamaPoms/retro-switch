@@ -823,8 +823,8 @@ class Cancelled(Exception):
     pass
 
 
-def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=()):
-    """every file under `folder` onto the card's root (console_link.copy_tree), then `extra` [(local, remote)]: progress(file, sent, total)
+def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=(), remote_root='/'):
+    """every file under `folder` onto the card's root, or remote_root (console_link.copy_tree), then `extra` [(local, remote)]: progress(file, sent, total)
     with the bytes of the whole lot. A file the card has already, the same size and no older, stays (CardLink: the romfs is gigabytes)."""
     import console_link
     files = folder_files(folder)
@@ -858,7 +858,7 @@ def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=()):
                     json.dump(self, f)
             except OSError:
                 pass
-    console_link.copy_tree(link, folder, '/', each, sent=Kept(sent) if sent is not None else None)
+    console_link.copy_tree(link, folder, remote_root, each, sent=Kept(sent) if sent is not None else None)
     state['base'] = sum(sz for _l, _r, sz in files)  # (what was skipped as already there counts as sent)
     for local, remote in extra:
         state['file'], state['last'] = None, 0

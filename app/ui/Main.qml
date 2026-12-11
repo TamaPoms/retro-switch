@@ -183,6 +183,65 @@ ApplicationWindow {
         onAccepted: app.addRoms(retroSys, selectedFiles)
     }
     FileDialog {
+        id: coverFileDlg
+        title: "Une image pour la jaquette"
+        nameFilters: ["Images (*.png *.jpg *.jpeg)"]
+        onAccepted: { app.coverFromFile(retroSys, coverPop.rom.file, selectedFile); coverPop.close() }
+    }
+    // a ROM's cover by hand: libretro's boxes searched by name, or a picture of the player's
+    Popup {
+        id: coverPop
+        property var rom: ({})
+        property var found: []
+        function openFor(r) { rom = r; query.text = r.title.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ""); found = []; open(); search() }
+        function search() { found = app.coverSearch(retroSys, query.text) }
+        anchors.centerIn: Overlay.overlay
+        width: 640; height: 560
+        modal: true
+        padding: 20
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+            Text { text: "Jaquette de « " + (coverPop.rom.title || "") + " »"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                TextField {
+                    id: query
+                    Layout.fillWidth: true
+                    color: c.text; font.pixelSize: 14
+                    placeholderText: "Nom du jeu (en anglais souvent : libretro suit No-Intro)"
+                    background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
+                    onAccepted: coverPop.search()
+                }
+                Btn { text: "Chercher"; onClicked: coverPop.search() }
+            }
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 4
+                model: coverPop.found
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view.width; height: 36; radius: 8
+                    color: cm.containsMouse ? c.card2 : c.card
+                    Text { anchors.verticalCenter: parent.verticalCenter; x: 12; width: parent.width - 24; text: modelData.name; color: c.text; font.pixelSize: 13; elide: Text.ElideRight }
+                    MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { app.pickCover(retroSys, coverPop.rom.file, modelData.repo, modelData.name); coverPop.close() } }
+                }
+                Dim { anchors.centerIn: parent; visible: coverPop.found.length === 0; text: "Aucune jaquette trouvée : essaie un autre nom, ou une image à toi." }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Btn { text: "Image sur ce PC…"; onClicked: coverFileDlg.open() }
+                Item { Layout.fillWidth: true }
+                Btn { text: "Fermer"; onClicked: coverPop.close() }
+            }
+        }
+    }
+    FileDialog {
         id: biosDlg
         title: "Le BIOS de la console (scph5502.bin pour une PlayStation européenne…)"
         fileMode: FileDialog.OpenFiles
@@ -705,6 +764,7 @@ ApplicationWindow {
                                 Text { anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.sizeText; color: c.dim; font.pixelSize: 11 }
                                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.RightButton; onClicked: romMenu.popup() }
                                 Rectangle {
+                                    z: 2
                                     visible: rm.containsMouse
                                     width: 26; height: 26; radius: 13; color: c.card2
                                     anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 6
@@ -713,7 +773,19 @@ ApplicationWindow {
                                 }
                                 Menu {
                                     id: romMenu
+                                    MenuItem { text: "Choisir la jaquette…"; onTriggered: coverPop.openFor(modelData) }
                                     MenuItem { text: "Retirer de la bibliothèque"; onTriggered: app.removeRom(retroSys, modelData.file) }
+                                }
+                                // a click on the box: its cover chosen by hand
+                                MouseArea {
+                                    anchors.fill: cover; cursorShape: Qt.PointingHandCursor
+                                    onClicked: coverPop.openFor(modelData)
+                                }
+                                Rectangle {
+                                    visible: !modelData.cover && rm.containsMouse
+                                    anchors.bottom: cover.bottom; anchors.horizontalCenter: cover.horizontalCenter
+                                    width: ct.implicitWidth + 16; height: 22; radius: 11; color: c.card2
+                                    Text { id: ct; anchors.centerIn: parent; text: "Choisir la jaquette"; color: c.accent; font.pixelSize: 11 }
                                 }
                             }
                         }

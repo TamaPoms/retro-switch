@@ -36,7 +36,7 @@ def main():
         with open(os.path.join(src, n), 'wb') as f:
             f.write(os.urandom(size))
     added, refused = be.add_roms(s, 'snes', [os.path.join(src, n) for n in ('Super Mario World (USA).sfc', 'Sonic.md', 'readme.txt')])
-    check(added == 2 and refused == ['readme.txt'] and [r['file'] for r in be.roms(s, 'md')] == ['Sonic.md'],
+    check(added == 2 and len(refused) == 1 and refused[0].startswith('readme.txt') and [r['file'] for r in be.roms(s, 'md')] == ['Sonic.md'],
           f'add_roms: a ROM of another console to its own, the rest refused ({added}, {refused})')
     check(be.add_roms(s, 'md', [os.path.join(src, 'Sonic.md')])[0] == 1, 'a Mega Drive ROM')
     r = be.roms(s, 'snes')
@@ -47,12 +47,21 @@ def main():
     check(be.thumb_name('A: B/C?') == 'A_ B_C_', 'thumbnail names as libretro writes them')
     # sent to the card
     seen = []
-    n, total = be.send_roms(s, 'snes', lambda rel, sent, tot: seen.append((rel, sent, tot)))
+
+    class FakeJob:  # (what send_roms uses of a job)
+        stopped = False
+
+        def on_progress(self, p):
+            seen.append((p.get('label'), p.get('fraction')))
+
+        def on_line(self, line):
+            pass
+    n, total = be.send_roms(s, 'snes', FakeJob())
     card = s['m_dest']
     check(n == 2 and os.path.isfile(os.path.join(card, 'retro-switch', 'roms', 'snes', 'Super Mario World (USA).sfc')) and
           os.path.isfile(os.path.join(card, 'retro-switch', 'roms', 'snes', 'covers', 'Super Mario World (USA).png')),
           'send_roms puts the ROMs and covers in /retro-switch/roms/<console>/')
-    check(seen and seen[-1][1] == total, 'with its progress to the whole size')
+    check(seen and seen[-1][1] == 1, 'with its progress to the whole size')
     be.remove_rom(s, 'snes', 'Super Mario World (USA).sfc')
     check(be.roms(s, 'snes') == [] and not os.listdir(os.path.join(be.system_dir(s, 'snes'), 'covers')), 'remove_rom takes its cover too')
     # a job: lines, progress, the end
@@ -132,6 +141,37 @@ def main():
     be.add_roms(s, 'gb', [os.path.join(src, 'Zelda DX (France).gbc')])
     check([r['file'] for r in be.roms(s, 'gbc')] == ['Zelda DX (France).gbc'] and not be.roms(s, 'gb'), 'a .gbc goes to Game Boy Color')
     shutil.rmtree(be.system_dir(s, 'gbc'))
+    shutil.rmtree(lib_ps)
+    # PlayStation: a lone .bin gets a .cue; a .cue whose track was renamed is mended; a .zip is opened; a .7z refused with why
+    pz = os.path.join(src, 'pz')
+    os.makedirs(pz)
+    open(os.path.join(pz, 'Tomba (France).bin'), 'wb').write(b'\1' * 2352)
+    open(os.path.join(pz, 'Ape (France).bin'), 'wb').write(b'\2' * 2352)
+    open(os.path.join(pz, 'Ape (France).cue'), 'w').write('FILE "Ape.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
+    import zipfile
+    with zipfile.ZipFile(os.path.join(pz, 'Spyro.zip'), 'w') as z:
+        z.writestr('Spyro (France).cue', 'FILE "Spyro (France).bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
+        z.writestr('Spyro (France).bin', b'\3' * 2352)
+    open(os.path.join(pz, 'Crash.7z'), 'wb').write(b'7z')
+    said = []
+    added, refused = be.add_roms(s, 'psx', [os.path.join(pz, n) for n in ('Tomba (France).bin', 'Ape (France).cue', 'Spyro.zip', 'Crash.7z')], said.append)
+    lib_ps = be.system_dir(s, 'psx')
+    listed = sorted(r['file'] for r in be.roms(s, 'psx'))
+    check(added == 3 and listed == ['Ape (France).cue', 'Spyro (France).cue', 'Tomba (France).cue'] and len(refused) == 1 and '.7z' in refused[0],
+          f'lone .bin, renamed track, .zip, .7z ({added} {listed} {refused} {said})')
+    check(be.cue_tracks(os.path.join(lib_ps, 'Ape (France).cue')) == ['Ape (France).bin'] and
+          os.path.isfile(os.path.join(lib_ps, 'Ape (France).bin')), 'the renamed track mended')
+    # a cover chosen by hand stays when the covers are fetched again
+    open(os.path.join(src, 'box.png'), 'wb').write(b'png')
+    be.set_cover_file(s, 'psx', 'Tomba (France).cue', os.path.join(src, 'box.png'))
+    idx1, fetch1 = be.libretro_index, be.fetch
+    be.libretro_index = lambda repo='': {'tomba': ['Tomba! (France).png']}
+    be.fetch = lambda url, dest, timeout=60: (_ for _ in ()).throw(AssertionError('fetched: ' + url))
+    be.fetch_covers(s, 'psx', lambda l: None)
+    found = be.cover_search('psx', 'Tomba')
+    be.libretro_index, be.fetch = idx1, fetch1
+    check(open(os.path.join(lib_ps, 'covers', 'Tomba (France).png'), 'rb').read() == b'png', 'a cover chosen by hand stays')
+    check(found == [{'repo': 'Sony_-_PlayStation', 'name': 'Tomba! (France)'}], f'cover_search ({found})')
     shutil.rmtree(lib_ps)
     # PlayStation: a game on several discs, one entry (its .m3u); a .cue brings its tracks
     src_ps = os.path.join(src, 'ps')
