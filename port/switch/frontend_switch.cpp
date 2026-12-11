@@ -61,6 +61,7 @@ void register_current(const char *name);
 #include "swkbd.h"
 #include "cheats.h"
 #include "cheats_menu.h"
+#include "cp437.h"
 
 #ifndef RECOMP_GAME_NAME
 #define RECOMP_GAME_NAME "game"
@@ -425,61 +426,16 @@ static void ov_rect(int x, int y, int w, int h, u32 c) {
     ov_x0 = std::min(ov_x0, std::max(0, x)), ov_y0 = std::min(ov_y0, std::max(0, y));
     ov_x1 = std::max(ov_x1, std::min(1280, x + w)), ov_y1 = std::max(ov_y1, std::min(720, y + h));
 }
-// The font is the IBM PC's (code page 437): the menu's French (é, è, à, ç, ô...) is UTF-8 here, turned into its glyphs; a character
-// it doesn't have shows as '?'
-static u32 utf8_next(const char *&s) {
-    const unsigned char c = (unsigned char)*s++;
-    if (c < 0x80) return c;
-    int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
-    u32 cp = c & (0x3F >> more);
-    for (; more && (*s & 0xC0) == 0x80; more--) cp = cp << 6 | (*s++ & 0x3F);
-    return more ? '?' : cp;
-}
-static u8 cp437(u32 cp) {
-    if (cp < 0x80) return (u8)cp;
-    static const u16 k_high[128] = {
-        0xC7, 0xFC, 0xE9, 0xE2, 0xE4, 0xE0, 0xE5, 0xE7, 0xEA, 0xEB, 0xE8, 0xEF, 0xEE, 0xEC, 0xC4, 0xC5,
-        0xC9, 0xE6, 0xC6, 0xF4, 0xF6, 0xF2, 0xFB, 0xF9, 0xFF, 0xD6, 0xDC, 0xA2, 0xA3, 0xA5, 0x20A7, 0x192,
-        0xE1, 0xED, 0xF3, 0xFA, 0xF1, 0xD1, 0xAA, 0xBA, 0xBF, 0x2310, 0xAC, 0xBD, 0xBC, 0xA1, 0xAB, 0xBB,
-        0x2591, 0x2592, 0x2593, 0x2502, 0x2524, 0x2561, 0x2562, 0x2556, 0x2555, 0x2563, 0x2551, 0x2557, 0x255D, 0x255C, 0x255B, 0x2510,
-        0x2514, 0x2534, 0x252C, 0x251C, 0x2500, 0x253C, 0x255E, 0x255F, 0x255A, 0x2554, 0x2569, 0x2566, 0x2560, 0x2550, 0x256C, 0x2567,
-        0x2568, 0x2564, 0x2565, 0x2559, 0x2558, 0x2552, 0x2553, 0x256B, 0x256A, 0x2518, 0x250C, 0x2588, 0x2584, 0x258C, 0x2590, 0x2580,
-        0x3B1, 0xDF, 0x393, 0x3C0, 0x3A3, 0x3C3, 0xB5, 0x3C4, 0x3A6, 0x398, 0x3A9, 0x3B4, 0x221E, 0x3C6, 0x3B5, 0x2229,
-        0x2261, 0xB1, 0x2265, 0x2264, 0x2320, 0x2321, 0xF7, 0x2248, 0xB0, 0x2219, 0xB7, 0x221A, 0x207F, 0xB2, 0x25A0, 0xA0};
-    for (int i = 0; i < 128; i++)
-        if (k_high[i] == cp) return (u8)(0x80 + i);
-    switch (cp) {  // (what it hasn't, near enough)
-    case 0xC0: case 0xC2: return 'A';
-    case 0xC8: case 0xCA: case 0xCB: return 'E';
-    case 0xCE: case 0xCF: return 'I';
-    case 0xD4: return 'O';
-    case 0xD9: case 0xDB: return 'U';
-    case 0x2019: case 0x2018: return '\'';
-    case 0x201C: case 0x201D: return '"';
-    case 0x2013: case 0x2014: return '-';
-    case 0x2026: return '~';
-    case 0x202F: case 0x2009: return ' ';
-    }
-    return '?';
-}
-// a text's width in characters (its glyphs), and its first n of them
-static int ov_len(const std::string &t) {
-    int n = 0;
-    for (const char *p = t.c_str(); *p; n++) utf8_next(p);
-    return n;
-}
-static std::string ov_cut(const std::string &t, int n) {
-    const char *p = t.c_str();
-    for (int i = 0; i < n && *p; i++) utf8_next(p);
-    return t.substr(0, (size_t)(p - t.c_str()));
-}
+// (cp437.h: the menus' UTF-8 into the font's glyphs)
+static int ov_len(const std::string &t) { return cp437::length(t); }
+static std::string ov_cut(const std::string &t, int n) { return cp437::cut(t, n); }
 static void ov_text(int x, int y, const char *s, u32 c) {
     // the text's box counts in what the next picture clears too (a line wider than the menu's panel left "close" on screen after it)
     const int n = ov_len(s);
     ov_x0 = std::min(ov_x0, std::max(0, x)), ov_y0 = std::min(ov_y0, std::max(0, y));
     ov_x1 = std::max(ov_x1, std::min(1280, x + 16 * n)), ov_y1 = std::max(ov_y1, std::min(720, y + 16));
     for (; *s; x += 16) {
-        const u16 *g = (const u16 *)default_font_bin + 16 * cp437(utf8_next(s));
+        const u16 *g = (const u16 *)default_font_bin + 16 * cp437::glyph(cp437::next(s));
         for (int j = 0; j < 16; j++)
             for (int i = 0; i < 16; i++)
                 if (g[j] & (0x8000 >> i) && x + i >= 0 && x + i < 1280 && y + j >= 0 && y + j < 720) overlay_px[(y + j) * 1280 + x + i] = c;

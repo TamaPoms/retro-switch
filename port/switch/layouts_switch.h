@@ -52,11 +52,11 @@ constexpr int MAX_ITEMS = 8;
 // 1280x720: the top screen is 400x240, the bottom 320x240
 inline std::vector<Layout> &table() {
     static std::vector<Layout> t = {
-        {"Side by side", {{0, {0, 120, 800, 480}}, {1, {800, 180, 480, 360}}}},
-        {"Large top", {{0, {0, 72, 960, 576}}, {1, {960, 240, 320, 240}}}},
-        {"Large bottom", {{0, {0, 0, 320, 192}}, {1, {320, 0, 960, 720}}}},
-        {"Top only", {{0, {40, 0, 1200, 720}}}},
-        {"Bottom only", {{1, {160, 0, 960, 720}}}},
+        {"Côte à côte", {{0, {0, 120, 800, 480}}, {1, {800, 180, 480, 360}}}},
+        {"Grand écran du haut", {{0, {0, 72, 960, 576}}, {1, {960, 240, 320, 240}}}},
+        {"Grand écran du bas", {{0, {0, 0, 320, 192}}, {1, {320, 0, 960, 720}}}},
+        {"Écran du haut seul", {{0, {40, 0, 1200, 720}}}},
+        {"Écran du bas seul", {{1, {160, 0, 960, 720}}}},
     };
     return t;
 }

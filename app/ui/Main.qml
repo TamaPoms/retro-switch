@@ -438,6 +438,11 @@ ApplicationWindow {
                                             }
                                         }
                                         Rectangle {
+                                            visible: gd.modelData.missing_sys !== undefined && gd.modelData.missing_sys.length > 0
+                                            width: st.implicitWidth + 14; height: 20; radius: 10; color: Qt.rgba(1, 0.6, 0.2, 0.2)
+                                            Text { id: st; anchors.centerIn: parent; text: "Fichiers 3DS manquants"; font.pixelSize: 11; color: c.warn }
+                                        }
+                                        Rectangle {
                                             visible: gd.modelData.mods > 0
                                             width: mt.implicitWidth + 14; height: 20; radius: 10; color: Qt.rgba(0.49, 0.3, 1, 0.2)
                                             Text { id: mt; anchors.centerIn: parent; text: gd.modelData.mods + " mod" + (gd.modelData.mods > 1 ? "s" : ""); font.pixelSize: 11; color: "#B39DFF" }
@@ -499,6 +504,26 @@ ApplicationWindow {
                                         text: detail.info && detail.info.error ? ("⚠ " + detail.info.error) : (detail.info && detail.info.encrypted ? "Dump chiffré : tes clés 3DS (boot9.bin, seeddb.bin) le déchiffrent" : "Nouveau dump : il sera extrait puis compilé")
                                         color: detail.info && detail.info.error ? c.warn : c.dim; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true
                                     }
+                                }
+                            }
+                            Rectangle {
+                                visible: detail.info !== null && detail.info.missing_sys !== undefined && detail.info.missing_sys.length > 0
+                                Layout.fillWidth: true
+                                implicitHeight: sysrow.implicitHeight + 24
+                                radius: 12
+                                color: Qt.rgba(1, 0.6, 0.2, 0.12)
+                                border.color: c.warn
+                                RowLayout {
+                                    id: sysrow
+                                    x: 14; y: 12; width: parent.width - 28
+                                    spacing: 12
+                                    Text {
+                                        Layout.fillWidth: true
+                                        wrapMode: Text.WordWrap
+                                        color: c.text; font.pixelSize: 13
+                                        text: "Ce jeu a besoin des fichiers système de la 3DS (" + (detail.info && detail.info.missing_sys && detail.info.missing_sys.indexOf("0004009b00010202") >= 0 ? "données Mii" : "archives système") + ") : sans eux il s'arrête au démarrage. Importe-les depuis le dossier d'Azahar ou de Citra, celui de l'ancienne version 3Dii U, ou ta 3DS (GodMode9 : CTRNAND/title), puis renvoie le jeu."
+                                    }
+                                    Btn { text: "Importer…"; onClicked: { pickDirDlg.key = "sysarc"; pickDirDlg.open() } }
                                 }
                             }
                             Card {

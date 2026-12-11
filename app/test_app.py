@@ -107,6 +107,35 @@ def main():
     win, be.core.WIN = be.core.WIN, True
     check(be.core.console_python(os.path.join(pd, 'pythonw.exe')) == os.path.join(pd, 'python.exe'), 'pythonw gives way to python.exe')
     be.core.WIN = win
+    # covers by name: libretro's names compared with the game's
+    check(be.plain_words('The Legend of Zelda: A Link Between Worlds') == be.plain_words('Legend of Zelda, The - A Link Between Worlds (Europe) (En,Fr,De,Es,It)'),
+          'names compared without "the" and punctuation')
+    check(be.plain_words('Pokémon Moon') == 'pokemon moon', 'and without accents')
+    check(sorted(['X (USA).png', 'X (Europe) (En,Fr).png'], key=be.region_rank)[0] == 'X (Europe) (En,Fr).png', 'Europe first')
+    # the system files: a game that names the Mii data, none imported, then some in 3Dii U's folder
+    import struct
+    arch0, be.core.ARCHIVES = be.core.ARCHIVES, os.path.join(src, 'arch')
+    gm = os.path.join(s['m_games'], 'miigame')
+    os.makedirs(gm, exist_ok=True)
+    open(os.path.join(gm, 'code.bin'), 'wb').write(b'\0' * 64 + struct.pack('<II', 0x0004009B, 0x00010202) + b'\0' * 64)
+    check(be.archives_needed(gm) == ['0004009b00010202'], 'a game naming the Mii data')
+    old = os.path.join(src, 'old3diiu', 'games', 'system_archives')
+    os.makedirs(old)
+    open(os.path.join(old, '0004009b00014002.romfs'), 'wb').write(b'IVFC')
+    check(be.system_files_folder(os.path.join(src, 'old3diiu')) == old, "3Dii U's folder: its system_archives")
+    card_g = os.path.join(src, 'cardg')
+    os.makedirs(os.path.join(card_g, 'retro-switch', 'games', 'miigame'))
+    said = []
+    be.card_extras(s, 'miigame', card_g, said.append)
+    check(any('données Mii' in l for l in said), f'a game without its Mii data says so ({said})')
+    os.makedirs(be.core.ARCHIVES)
+    open(os.path.join(be.core.ARCHIVES, '0004009b00010202.romfs'), 'wb').write(b'IVFC' + b'\0' * 60)
+    said.clear()
+    be.card_extras(s, 'miigame', card_g, said.append)
+    check(os.path.isfile(os.path.join(card_g, 'retro-switch', 'games', 'miigame', 'system_archives', '0004009b00010202.romfs')) and
+          not any('données Mii' in l for l in said), 'imported since the build: it goes with the game')
+    be.core.ARCHIVES = arch0
+    shutil.rmtree(gm)
     # a dump added again for a game already here: remembered for its mods
     gdir = os.path.join(src, 'g1')
     os.makedirs(gdir, exist_ok=True)

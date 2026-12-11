@@ -67,6 +67,19 @@ nestopia, fceumm, quicknes ; Super Nintendo snes9x, snes9x2010, bsnes ; Master S
 gearsystem ; Mega Drive genesis_plus_gx, picodrive. L'app installe le premier de la liste ; RetroArch gère ensuite les
 overlays, les filtres et les sauvegardes d'état.
 
+### Fichiers système 3DS et jaquettes
+
+Certains jeux (New Super Mario Bros. 2, Tomodachi Life, Miitopia…) ont besoin des **fichiers système de la 3DS** : les données
+Mii et la police. Au démarrage, l'app les cherche toute seule sur le PC, comme le faisait 3Dii U : dans les dossiers d'Azahar,
+de Citra ou de Lime3DS, et dans Téléchargements, le Bureau, Documents et les racines des disques (un dossier de 3DS ou le
+`games/system_archives` de l'ancienne version 3Dii U). Sinon : **Prérequis → Fichiers système 3DS → Importer depuis un
+dossier…** Un jeu qui en a besoin et ne les a pas affiche « Fichiers 3DS manquants ». Ils partent avec le jeu au prochain envoi,
+sans recompiler.
+
+Les **jaquettes** des jeux 3DS du menu de la console viennent de GameTDB (par le code produit du jeu, comme dans 3Dii U) ou des
+vignettes de libretro (par le nom du jeu). Elles sont téléchargées une fois puis envoyées avec le jeu. Pour en choisir une
+autre, mets un fichier `cover.jpg` ou `cover.png` dans le dossier du jeu (`games/<jeu>/`).
+
 ### Langue et menu en jeu (jeux 3DS)
 
 Un jeu 3DS démarre **en français** s'il a le français (la version européenne ou américaine), sinon dans la langue de la console.

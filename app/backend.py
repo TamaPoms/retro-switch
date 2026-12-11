@@ -16,6 +16,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -25,6 +26,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'switch'))
 sys.path.insert(0, os.path.join(ROOT, 'core'))
 import gui_core as core  # noqa: E402
+
+core.LANG = 'fr'  # (gui_core's messages that have their French)
 
 
 def _no_windows():
@@ -297,8 +300,23 @@ def games(s):
         key = os.path.basename(folder)
         out.append({'key': key, 'name': info['name'] or name, 'publisher': info['publisher'], 'title_id': tid.upper(), 'icon': info['icon'] or '',
                     'folder': folder, 'source': folder, 'pending': False, 'mods': len(game_mods(s, key)),
+                    'missing_sys': [t for t in needed_cached(folder) if t not in system_files()],
                     'built': {t: os.path.isdir(core.ready_folder(s['work'], key, t)) for t in ('switch', 'switch2')}})
     return sorted(out, key=lambda g: g['name'].lower())
+
+
+_needed = {}
+
+
+def needed_cached(game_dir):
+    """archives_needed, read again only when code.bin changes"""
+    try:
+        stamp = os.path.getmtime(os.path.join(game_dir, 'code.bin'))
+    except OSError:
+        return []
+    if _needed.get(game_dir, (None,))[0] != stamp:
+        _needed[game_dir] = (stamp, archives_needed(game_dir))
+    return _needed[game_dir][1]
 
 
 def dump_info(s, path):
@@ -452,7 +470,15 @@ def build_steps(s, source, key=None, send=None):
     steps.append(prepare)
     for t in targets(s):
         def build(job, t=t):
+            need = archives_needed(game_dir)
+            if need and not set(need) <= set(system_files()):
+                find_system_files(job.on_line)
             job.run_argv(core.build_argv(game_dir, target=t, work=s['work'], jobs=s.get('m_jobs')), 'gen', core.BuildProgress())
+            if not send:
+                try:
+                    card_extras(s, key, core.ready_folder(s['work'], key, t), job.on_line)
+                except Exception as e:
+                    job.on_line(f'{key} : jaquette non ajoutée ({e})\n')
         steps.append(build)
         if send:
             def send_it(job, t=t):
@@ -483,6 +509,258 @@ def many_steps(s, items, make):
     return [run]
 
 
+# ---------------------------------------------------------------- the 3DS's system files (Mii data, shared font)
+def system_files():
+    """the system archives imported (core.ARCHIVES: games/system_archives), their title IDs"""
+    d = core.ARCHIVES
+    return sorted(f[:-6] for f in os.listdir(d) if f.endswith('.romfs')) if os.path.isdir(d) else []
+
+
+def archives_needed(game_dir):
+    """the system archives a game's code names (dumps.archives_named: the Mii data, the bad-word list...)"""
+    import dumps
+    try:
+        with open(os.path.join(game_dir, 'code.bin'), 'rb') as f:
+            return dumps.archives_named(f.read())
+    except OSError:
+        return []
+
+
+_SKIP = {'windows', 'program files', 'program files (x86)', 'programdata', '$recycle.bin', 'system volume information', 'appdata',
+         'node_modules', '.git', 'msys64', 'devkitpro', 'retro-switch-build', 'steamapps'}
+
+
+def system_file_places():
+    """where a 3DS's system files may already be on this PC, the likeliest first: the 3DS emulators' own folders (Azahar's File > Set Up
+    System Files leaves them there), then a few levels down in Downloads, the desktop, Documents and the drives' roots, any folder with a
+    3DS NAND in it (a portable emulator's, a copy of one) or the system_archives folder of 3Dii U's builder, as the old version found them"""
+    import dumps
+    home = os.path.expanduser('~')
+    base = os.environ.get('APPDATA', '') if os.name == 'nt' else os.path.join(home, '.local', 'share')
+    names = ('Azahar', 'Citra', 'Lime3DS') if os.name == 'nt' else ('azahar-emu', 'citra-emu', 'lime3ds-emu')
+    found = [p for p in (os.path.join(base, n) for n in names) if dumps.nand_titles(p)]
+
+    def has(folder):
+        return dumps.nand_titles(folder) or os.path.isfile(os.path.join(folder, '0004009b00010202.romfs'))
+    tops = [(os.path.join(home, d), 3) for d in ('Downloads', 'Desktop', 'Documents', 'OneDrive', 'Téléchargements', 'Bureau')]
+    if os.name == 'nt':
+        tops += [(f'{c}:\\', 4) for c in 'CDEFGH' if os.path.isdir(f'{c}:\\')]
+    mine = os.path.normcase(os.path.abspath(core.ARCHIVES))
+    seen = set()
+    for top, depth in tops:
+        level = [top] if os.path.isdir(top) else []
+        for _ in range(depth):
+            below = []
+            for folder in level:
+                try:
+                    subs = [e.path for e in os.scandir(folder) if e.is_dir(follow_symlinks=False) and e.name.lower() not in _SKIP]
+                except OSError:
+                    continue
+                for sub in subs:
+                    key = os.path.normcase(os.path.abspath(sub))
+                    if key in seen or key == mine:
+                        continue
+                    seen.add(key)
+                    if has(sub):
+                        found.append(sub)
+                    else:
+                        below.append(sub)
+            level = below
+    return found
+
+
+def find_system_files(log=print):
+    """the system files from where this PC already has them (system_file_places), when none are imported yet; True once there"""
+    import dumps
+    if dumps.have_system_archives(core.ARCHIVES):
+        return True
+    for place in system_file_places():
+        try:
+            got = dumps.import_system_archives(place, core.ARCHIVES, tempfile.mkdtemp(prefix='retro-switch-sysarc-'))
+        except Exception as e:
+            log(f'Fichiers système 3DS : {place} illisible ({e})\n')
+            continue
+        if got:
+            log(f'Fichiers système 3DS trouvés dans {place} : {len(got)} importés\n')
+        if dumps.have_system_archives(core.ARCHIVES):
+            return True
+    return dumps.have_system_archives(core.ARCHIVES)
+
+
+def system_files_folder(p):
+    """what the player pointed at, or the folder in it that has the files (3Dii U's folder: games/system_archives)"""
+    import dumps
+    for c in (p, os.path.join(p, 'system_archives'), os.path.join(p, 'games', 'system_archives'),
+              os.path.join(p, '3dii-u', 'games', 'system_archives')):
+        if os.path.isdir(c) and (dumps.nand_titles(c) or any(f.endswith('.romfs') for f in os.listdir(c))):
+            return c
+    return p
+
+
+# ---------------------------------------------------------------- the 3DS games' covers (the launcher's cover flow)
+GAMETDB = 'https://art.gametdb.com/3ds/coverHQ/{region}/{code}.jpg'
+GAMETDB_REGIONS = {'E': ('US', 'EN'), 'P': ('FR', 'EN', 'DE', 'ES', 'IT'), 'F': ('FR', 'EN'), 'J': ('JA',), 'K': ('KO',), 'W': ('ZH',)}
+LIBRETRO_3DS = 'https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_3DS/git/trees/master?recursive=1'
+LIBRETRO_RAW = 'https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/'
+
+
+def covers_dir():
+    return os.path.join(core.HOME, 'covers')
+
+
+def product_of(game_dir):
+    """the game's product code (CTR-P-ATAP): product.txt, which the extraction writes, else read from its dump when it's known"""
+    try:
+        with open(os.path.join(game_dir, 'product.txt'), encoding='ascii') as f:
+            return f.read().strip()
+    except OSError:
+        pass
+    dump = source_of(game_dir).get('dump')
+    if dump and os.path.isfile(dump):
+        try:
+            import dumps
+            d = dumps.Dump(dump).read_names()
+            d.f.close()
+            if d.product:
+                with open(os.path.join(game_dir, 'product.txt'), 'w', encoding='ascii') as f:
+                    f.write(d.product)
+                return d.product
+        except Exception:
+            pass
+    return ''
+
+
+def plain_words(name):
+    """a game's name to compare with another's: lower case, no accents, no "the", words of letters and digits"""
+    import unicodedata
+    n = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower().replace('&', ' and ')
+    n = re.sub(r'\([^)]*\)|\[[^]]*\]', ' ', n)
+    return ' '.join(w for w in re.findall(r'[a-z0-9]+', n) if w != 'the')
+
+
+def libretro_index():
+    """libretro's 3DS boxes: {plain name: [file names]}, the list fetched once a month"""
+    path = os.path.join(covers_dir(), 'libretro_3ds.json')
+    try:
+        if time.time() - os.path.getmtime(path) < 30 * 86400:
+            with open(path, encoding='utf-8') as f:
+                return json.load(f)
+    except (OSError, ValueError):
+        pass
+    try:
+        req = urllib.request.Request(LIBRETRO_3DS, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            names = [e.get('path', '')[14:] for e in json.load(r).get('tree', []) if e.get('path', '').startswith('Named_Boxarts/')]
+    except (OSError, ValueError):  # (GitHub's API refused, or no connection: the list as it was in December 2026)
+        with open(os.path.join(HERE, 'data', 'libretro_3ds_boxarts.txt'), encoding='utf-8') as f:
+            names = [l.strip() for l in f]
+    index = {}
+    for n in names:
+        if n.endswith('.png'):
+            index.setdefault(plain_words(n[:-4]), []).append(n)
+    os.makedirs(covers_dir(), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(index, f)
+    return index
+
+
+def region_rank(file):
+    """French first, then Europe's, then the others"""
+    f = file.lower()
+    return 0 if '(france)' in f else 1 if '(europe)' in f or ',fr' in f or '(fr' in f else 2 if '(usa)' in f else 3
+
+
+def cover_3ds(s, key):
+    """a 3DS game's cover, downloaded once into the covers folder: GameTDB's by its product code (as 3Dii U's builder had them), else
+    libretro's by its name; '' when neither has it or there's no connection"""
+    game_dir = os.path.join(s['m_games'], key)
+    for ext in ('.jpg', '.png'):
+        own = os.path.join(game_dir, 'cover' + ext)  # (one the player put there)
+        if os.path.isfile(own):
+            return own
+    product = product_of(game_dir)
+    code = product.rsplit('-', 1)[-1].upper() if product else ''
+    if len(code) == 4 and code.isalnum():
+        dest = os.path.join(covers_dir(), code + '.jpg')
+        if os.path.isfile(dest):
+            return dest
+        for region in GAMETDB_REGIONS.get(code[3], ()) + ('EN', 'US', 'JA'):
+            try:
+                fetch(GAMETDB.format(region=region, code=code), dest, timeout=15)
+                with open(dest, 'rb') as f:
+                    if f.read(3) == b'\xff\xd8\xff':
+                        return dest
+                os.remove(dest)
+            except urllib.error.HTTPError:
+                continue
+            except OSError:
+                break
+    smdh = core.smdh_of_folder(game_dir)
+    if not smdh:
+        return ''
+    with open(smdh, 'rb') as f:
+        name = core.smdh_names(f.read())[0]
+    words = plain_words(name)
+    if not words:
+        return ''
+    try:
+        index = libretro_index()
+    except Exception:
+        return ''
+    files = index.get(words)
+    if not files:  # (near enough: most of the words the same)
+        want = set(words.split())
+        best = max(index, key=lambda k: len(want & set(k.split())) / len(want | set(k.split())), default='')
+        if best and len(want & set(best.split())) / len(want | set(best.split())) >= 0.75:
+            files = index[best]
+    if not files:
+        return ''
+    file = sorted(files, key=region_rank)[0]
+    dest = os.path.join(covers_dir(), 'libretro', file)
+    if not os.path.isfile(dest):
+        try:
+            fetch(LIBRETRO_RAW + 'Named_Boxarts/' + urllib.parse.quote(file), dest, timeout=30)
+        except OSError:
+            return ''
+    return dest
+
+
+def card_extras(s, key, folder, log=print):
+    """what goes on the card with a built game beside its build: the system files it needs (the build lays out those imported when
+    it ran; ones imported since go too) and its cover, into the card's folder (folder: core.ready_folder)"""
+    gd = os.path.join(folder, 'retro-switch', 'games', key)
+    if not os.path.isdir(gd):
+        return
+    game_dir = os.path.join(s['m_games'], key)
+    need = archives_needed(game_dir)
+    if need and not set(need) <= set(system_files()):
+        find_system_files(log)
+    for tid in system_files():
+        src, dst = os.path.join(core.ARCHIVES, tid + '.romfs'), os.path.join(gd, 'system_archives', tid + '.romfs')
+        if not os.path.isfile(dst) or os.path.getsize(dst) != os.path.getsize(src):
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+    missing = [t for t in need if t not in system_files()]
+    if missing:
+        what = 'les données Mii' if '0004009b00010202' in missing else 'des fichiers système'
+        log(f"⚠ {key} a besoin de {what} de la 3DS ({', '.join(missing)}), introuvables sur ce PC : il s'arrêtera au démarrage. "
+            "Page Prérequis → « Fichiers système 3DS » → « Importer depuis un dossier… » (le dossier d'Azahar ou de Citra, celui de "
+            "l'ancienne version 3Dii U, ou CTRNAND/title de ta 3DS via GodMode9)\n")
+    try:
+        cover = cover_3ds(s, key)
+    except Exception as e:
+        cover, _ = '', log(f'{key} : jaquette introuvable ({e})\n')
+    if cover:
+        ext = os.path.splitext(cover)[1].lower()
+        for old in ('cover.png', 'cover.jpg', 'cover.rgba'):
+            p = os.path.join(gd, old)
+            if os.path.isfile(p) and old != 'cover' + ext:
+                os.remove(p)
+        dst = os.path.join(gd, 'cover' + ext)
+        if not os.path.isfile(dst) or os.path.getsize(dst) != os.path.getsize(cover):
+            shutil.copyfile(cover, dst)
+
+
 def card_folder(s, key):
     """where a built game's files for the card are on this PC (its .nro in switch/retro-switch/), for the first target it's built for"""
     for t in targets(s) + ['switch', 'switch2']:
@@ -498,6 +776,10 @@ def send_game_now(s, key, target, job, tries=3):
     folder = core.ready_folder(s['work'], key, target)
     if not os.path.isdir(folder):
         raise RuntimeError(f"{key} n'est pas encore compilé pour {'la Switch 2' if target == 'switch2' else 'la Switch'}")
+    try:
+        card_extras(s, key, folder, job.on_line)
+    except Exception as e:
+        job.on_line(f'{key} : fichiers système et jaquette non ajoutés ({e})\n')
     t0 = time.time()
     for attempt in range(1, tries + 1):
         job.on_progress({'phase': 'send', 'fraction': 0.0, 'label': f"Envoi ({LINK_NAMES.get(s['a_link'], s['a_link'])})"})

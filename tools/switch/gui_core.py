@@ -47,12 +47,12 @@ TTX_PORT = 28302
 
 # the language of the messages below: 'en' or 'es'. gui_material sets it from its m_lang setting; the steps it runs as processes
 # (extract, cardmods) get it through RETRO_SWITCH_LANG (build_env)
-LANG = 'es' if os.environ.get('RETRO_SWITCH_LANG') == 'es' else 'en'
+LANG = os.environ.get('RETRO_SWITCH_LANG') if os.environ.get('RETRO_SWITCH_LANG') in ('es', 'fr') else 'en'
 
 
-def tr(en, es):
-    """a message in the window's language: English, or Spanish when LANG is 'es'"""
-    return es if LANG == 'es' else en
+def tr(en, es, fr=None):
+    """a message in the window's language: English, Spanish when LANG is 'es', French when it's 'fr' (the PC app's) and the message has it"""
+    return es if LANG == 'es' else fr if LANG == 'fr' and fr is not None else en
 
 # (switch-dev brings deko3d and uam too, but the build makes its own from third_party/deko3d and third_party/uam. gcc, on Windows: the
 # C++ compiler for this PC that devkitPro's shell doesn't have at first, for the programs that make the deko3d shaders here)
@@ -186,17 +186,17 @@ def check_items(s):
     exe = '.exe' if WIN else ''
     items = []
     py_ok = sys.version_info >= (3, 10)
-    items.append((tr('Python 3.10 or newer', 'Python 3.10 o más nuevo'), tr('everything', 'todo'), py_ok, sys.version.split()[0],
-                  [(tr('Download Python', 'Descargar Python'), ('url', LINKS['python']))]))
+    items.append((tr('Python 3.10 or newer', 'Python 3.10 o más nuevo', 'Python 3.10 ou plus récent'), tr('everything', 'todo', 'tout'), py_ok, sys.version.split()[0],
+                  [(tr('Download Python', 'Descargar Python', 'Télécharger Python'), ('url', LINKS['python']))]))
     gcc = dkp_path(s, 'devkitA64', 'bin', 'aarch64-none-elf-gcc' + exe)
-    dkp_fix = [(tr('Download and install devkitPro', 'Descargar e instalar devkitPro'), ('devkitpro',)),
-               (tr('devkitPro page', 'Página de devkitPro'), ('url', LINKS['devkitpro']))]
-    build, missing = tr('building', 'compilar'), tr('missing: ', 'falta: ')
+    dkp_fix = [(tr('Download and install devkitPro', 'Descargar e instalar devkitPro', 'Télécharger et installer devkitPro'), ('devkitpro',)),
+               (tr('devkitPro page', 'Página de devkitPro', 'Page de devkitPro'), ('url', LINKS['devkitpro']))]
+    build, missing = tr('building', 'compilar', 'la compilation'), tr('missing: ', 'falta: ', 'manque : ')
     items.append(('devkitPro (devkitA64)', build, os.path.isfile(gcc), gcc, dkp_fix))
     need = [dkp_path(s, 'libnx', 'lib', 'libnx.a'), dkp_path(s, 'tools', 'bin', 'elf2nro' + exe), dkp_path(s, 'tools', 'bin', 'nacptool' + exe)]
     miss = [p for p in need if not os.path.isfile(p)]
-    pkg_fix = [(tr('Install the Switch packages', 'Instalar paquetes de Switch'), ('pacman',))]
-    items.append((tr('libnx and switch-tools', 'libnx y switch-tools'), build, not miss,
+    pkg_fix = [(tr('Install the Switch packages', 'Instalar paquetes de Switch', 'Installer les paquets Switch'), ('pacman',))]
+    items.append((tr('libnx and switch-tools', 'libnx y switch-tools', 'libnx et switch-tools'), build, not miss,
                   missing + ', '.join(os.path.basename(m) for m in miss) if miss else 'ok', pkg_fix))
     libs = ['libEGL.a', 'libglapi.a', 'libdrm_nouveau.a', 'libglad.a']
     miss = [l for l in libs if not os.path.isfile(dkp_path(s, 'portlibs', 'switch', 'lib', l))]
@@ -206,53 +206,54 @@ def check_items(s):
     need = [os.path.join(ROOT, 'third_party', 'deko3d', 'source'), os.path.join(ROOT, 'third_party', 'deko3d', 'include', 'deko3d.h'),
             os.path.join(ROOT, 'third_party', 'uam', 'sources.txt'), os.path.join(ROOT, 'third_party', 'uam', 'source')]
     miss = [p for p in need if not os.path.exists(p)]
-    items.append((tr('deko3d and uam (come with retro-switch)', 'deko3d y uam (vienen con retro-switch)'), tr('the deko3d renderer', 'el renderer deko3d'), not miss,
+    items.append((tr('deko3d and uam (come with retro-switch)', 'deko3d y uam (vienen con retro-switch)', 'deko3d et uam (fournis avec Retro Switch)'), tr('the deko3d renderer', 'el renderer deko3d', 'le rendu deko3d'), not miss,
                   missing + ', '.join(os.path.relpath(m, ROOT).replace(os.sep, '/') for m in miss) +
-                  tr(': download retro-switch again, whole', ': descarga retro-switch otra vez, completo') if miss else 'ok', []))
+                  tr(': download retro-switch again, whole', ': descarga retro-switch otra vez, completo', ' : retélécharge Retro Switch en entier') if miss else 'ok', []))
     cxx = host_compiler_path(s)
-    items.append((tr('C++ compiler for this PC (g++)', 'Compilador de C++ para esta PC (g++)'), tr("deko3d's shaders", 'los shaders de deko3d'),
-                  bool(cxx), cxx or tr("none on the path nor in devkitPro's shell", 'ninguno en el path ni en la consola de devkitPro'),
+    items.append((tr('C++ compiler for this PC (g++)', 'Compilador de C++ para esta PC (g++)', 'Compilateur C++ pour ce PC (g++)'), tr("deko3d's shaders", 'los shaders de deko3d', 'les shaders de deko3d'),
+                  bool(cxx), cxx or tr("none on the path nor in devkitPro's shell", 'ninguno en el path ni en la consola de devkitPro', 'aucun dans le PATH ni dans la console de devkitPro'),
                   pkg_fix if WIN else []))
     # the Switch 2's devkit, beside devkitPro's: libounce (libnx's place) and OunceVK (OpenGL)
     need2 = [dkp_path(s, 'libounce', 'lib', 'libnx.a'), dkp_path(s, 'libounce', 'switch2_rules'), dkp_path(s, 'portlibs', 'switch2', 'lib', 'libEGL.a')]
     miss2 = [p for p in need2 if not os.path.isfile(p)]
-    opt, page, pick_file = tr(' (optional)', ' (opcional)'), tr('Page', 'Página'), tr('Choose file…', 'Elegir archivo…')
-    items.append(('ounce-devkit' + opt, tr('the Switch 2 NRO', 'el NRO de Switch 2'), not miss2,
+    opt, page, pick_file = tr(' (optional)', ' (opcional)', ' (facultatif)'), tr('Page', 'Página', 'Page'), tr('Choose file…', 'Elegir archivo…', 'Choisir le fichier…')
+    items.append(('ounce-devkit' + opt, tr('the Switch 2 NRO', 'el NRO de Switch 2', 'le NRO Switch 2'), not miss2,
                   missing + ', '.join(os.path.basename(m) for m in miss2) if miss2 else 'ok',
-                  [(tr('Install (libounce, OunceVK)', 'Instalar (libounce, OunceVK)'), ('ounce',)), (page, ('url', LINKS['ounce']))]))
+                  [(tr('Install (libounce, OunceVK)', 'Instalar (libounce, OunceVK)', 'Installer (libounce, OunceVK)'), ('ounce',)), (page, ('url', LINKS['ounce']))]))
     try:
         import PIL  # noqa: F401
         pil = True
     except ImportError:
         pil = False
-    nsp, download = tr('the NSP', 'el NSP'), tr('Download', 'Descargar')
-    items.append(('Pillow' + opt, tr("the game's icon", 'el ícono del juego'), pil,
-                  'ok' if pil else tr('without it, the default icon', 'sin él, el ícono por defecto'),
-                  [(tr('Install with pip', 'Instalar con pip'), ('pip', 'pillow'))]))
+    nsp, download = tr('the NSP', 'el NSP', 'le NSP'), tr('Download', 'Descargar', 'Télécharger')
+    items.append(('Pillow' + opt, tr("the game's icon", 'el ícono del juego', "l'icône du jeu"), pil,
+                  'ok' if pil else tr('without it, the default icon', 'sin él, el ícono por defecto', "sans lui, l'icône par défaut"),
+                  [(tr('Install with pip', 'Instalar con pip', 'Installer avec pip'), ('pip', 'pillow'))]))
     items.append(('hacBrewPack' + opt, nsp, os.path.isfile(s['hacbrewpack']), s['hacbrewpack'],
-                  [(tr('How to get it', 'Cómo obtenerlo'), ('hacbrewpack',)), (pick_file, ('pick_file', 'hacbrewpack')),
+                  [(tr('How to get it', 'Cómo obtenerlo', "Comment l'obtenir"), ('hacbrewpack',)), (pick_file, ('pick_file', 'hacbrewpack')),
                    (page, ('url', LINKS['hacbrewpack']))]))
     hbl = os.path.isfile(os.path.join(s['hbloader'], 'source', 'main.c'))
     items.append(('nx-hbloader' + opt, nsp, hbl, s['hbloader'],
-                  [(download, ('hbloader',)), (tr('Choose folder…', 'Elegir carpeta…'), ('pick_dir', 'hbloader')),
+                  [(download, ('hbloader',)), (tr('Choose folder…', 'Elegir carpeta…', 'Choisir le dossier…'), ('pick_dir', 'hbloader')),
                    (page, ('url', LINKS['hbloader']))]))
-    items.append((tr("Your console's prod.keys", 'prod.keys de tu consola') + opt, nsp, os.path.isfile(s['keys']), s['keys'],
-                  [(tr('Get from the console by FTP', 'Traer de la consola por FTP'), ('keys_ftp',)), (pick_file, ('pick_file', 'keys')),
+    items.append((tr("Your console's prod.keys", 'prod.keys de tu consola', 'Les prod.keys de ta console') + opt, nsp, os.path.isfile(s['keys']), s['keys'],
+                  [(tr('Get from the console by FTP', 'Traer de la consola por FTP', 'Les récupérer de la console (FTP)'), ('keys_ftp',)), (pick_file, ('pick_file', 'keys')),
                    ('Lockpick_RCM', ('url', LINKS['lockpick']))]))
     have = sorted(f[:-6] for f in os.listdir(ARCHIVES) if f.endswith('.romfs')) if os.path.isdir(ARCHIVES) else []
-    items.append((tr('3DS system files', 'Archivos de sistema del 3DS') + opt,
-                  tr('games that use the shared font or Miis', 'los juegos que usan la fuente o los Mii'), bool(have),
-                  tr(f'{len(have)} imported', f'{len(have)} importados') if have else
+    items.append((tr('3DS system files', 'Archivos de sistema del 3DS', 'Fichiers système 3DS') + opt,
+                  tr('games that use the shared font or Miis', 'los juegos que usan la fuente o los Mii', 'les jeux qui utilisent la police système ou les Mii'), bool(have),
+                  tr(f'{len(have)} imported', f'{len(have)} importados', f'{len(have)} importés') if have else
                   tr('the shared font and Mii data: from your 3DS (GodMode9: CTRNAND/title/0004009b)',
-                     'la fuente compartida y los Mii: de tu 3DS (GodMode9: CTRNAND/title/0004009b)'),
-                  [(tr('Import from folder…', 'Importar desde carpeta…'), ('sysarc',)),
-                   (tr('How to get them (GodMode9)', 'Cómo sacarlos (GodMode9)'), ('url', LINKS['sysfiles']))]))
+                     'la fuente compartida y los Mii: de tu 3DS (GodMode9: CTRNAND/title/0004009b)',
+                     "la police et les données Mii de ta 3DS : le dossier d'Azahar ou de Citra, ou CTRNAND/title/0004009b (GodMode9)"),
+                  [(tr('Import from folder…', 'Importar desde carpeta…', 'Importer depuis un dossier…'), ('sysarc',)),
+                   (tr('How to get them (GodMode9)', 'Cómo sacarlos (GodMode9)', 'Comment les obtenir (GodMode9)'), ('url', LINKS['sysfiles']))]))
     return items
 
 
 def is_optional(name):
     """a requirement's name marked optional (in either language)"""
-    return name.endswith((' (optional)', ' (opcional)'))
+    return name.endswith((' (optional)', ' (opcional)', ' (facultatif)'))
 
 
 def requirement_label(name):
@@ -1079,6 +1080,13 @@ def extract(a, decrypt, dumps, mods):
                     print(f'  {what}: {pct}%', flush=True)
             return f
         dumps.extract_program(plain[game], game_dir, prog(tr('the game', 'el juego')))
+        try:  # (the product code, CTR-P-ATAP: the app finds the game's cover by it)
+            product = plain[game].read_names().product
+            if product:
+                with open(os.path.join(game_dir, 'product.txt'), 'w', encoding='ascii') as f:
+                    f.write(product)
+        except Exception:
+            pass
         last[0] = -1
         if update:
             info = dumps.add_update(update, plain[update], game_dir, prog(tr('the update', 'la actualización')))

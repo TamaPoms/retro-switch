@@ -139,8 +139,8 @@ u64 g_missing_system_archive;
 
 // 14002 is the shared font, and 14102 to 14302 China's, Korea's and Taiwan's
 const char *system_archive_name(u64 tid) {
-    return tid == 0x0004009B00010202ull ? "the Mii data" : tid == 0x000400DB00010302ull ? "the bad-word list" :
-           (tid & ~0xF00ull) == 0x0004009B00014002ull ? "the shared font" : "a system file";
+    return tid == 0x0004009B00010202ull ? "les données Mii" : tid == 0x000400DB00010302ull ? "la liste des mots interdits" :
+           (tid & ~0xF00ull) == 0x0004009B00014002ull ? "la police système" : "un fichier système";
 }
 
 struct ErrF : Service {
@@ -165,8 +165,8 @@ struct ErrF : Service {
             }
             // said first, as a console's screen shows only the start of the message; only for FS's "not found", the failure a missing archive gives
             if (const u64 tid = g_missing_system_archive; tid && code == 0xC8804478u)
-                FATAL("This game needs %s from your 3DS (system archive %016llx), and its build doesn't have it. Build it again with your 3DS system "
-                      "files.\n[err:f] fatal error type %u result %08x pc %08x lr %08x, calls from%s\n", system_archive_name(tid), (unsigned long long)tid,
+                FATAL("Ce jeu a besoin de %s de ta 3DS (archive système %016llx), absentes de la carte. Dans l'app Retro Switch : "
+                      "Prérequis > Fichiers système 3DS, puis renvoie le jeu.\n[err:f] fatal error type %u result %08x pc %08x lr %08x, calls from%s\n", system_archive_name(tid), (unsigned long long)tid,
                       type, code, pc, ipc[0x14 / 4], calls.c_str());
             FATAL("[err:f] fatal error type %u result %08x pc %08x lr %08x, calls from%s\n", type, code, pc, ipc[0x14 / 4], calls.c_str());
         }

@@ -29,6 +29,7 @@
 #include "banner3d.h"
 #define NX_BANNER_DK_WEAK  // (the GPU's drawing of this screen is only in a build with the deko3d renderer: null elsewhere)
 #include "banner_dk.h"
+#include "cp437.h"
 #include "launch_switch.h"
 #include "layouts_switch.h"
 
@@ -61,16 +62,16 @@ struct Renderer {
 };
 #ifdef __SWITCH2__
 constexpr Renderer k_renderers[] = {
-    {"gl", false, "zink", "GPU  (OpenGL on Vulkan)",
-     "OpenGL by Zink on the console's Vulkan: fast. New: a few glitches.", C_ACCENT},
-    {"soft", true, "software", "CPU  (software)",
-     "The 3DS's own rules on the CPU, at 1x: slower, no GPU driver.", C_GREEN},
+    {"gl", false, "zink", "GPU  (OpenGL sur Vulkan)",
+     "OpenGL par Zink sur le Vulkan de la console : rapide. Nouveau : quelques défauts.", C_ACCENT},
+    {"soft", true, "software", "CPU  (logiciel)",
+     "Les règles de la 3DS sur le CPU, en 1x : plus lent, sans pilote GPU.", C_GREEN},
 };
 constexpr const char *k_saved_note = "zink: the GPU, faster; software: the CPU, slower, no GPU driver";
 #else
 constexpr Renderer k_renderers[] = {
-    {"dk", false, "deko3d", "deko3d  (recommended)", "The fastest, and the best choice for every game.", C_ACCENT},
-    {"gl", false, "opengl", "OpenGL", "Slower: for a game that fails or glitches with deko3d.", C_GREEN},
+    {"dk", false, "deko3d", "deko3d  (conseillé)", "Le plus rapide, et le meilleur choix pour tous les jeux.", C_ACCENT},
+    {"gl", false, "opengl", "OpenGL", "Plus lent : pour un jeu qui plante ou s'affiche mal avec deko3d.", C_GREEN},
 };
 constexpr const char *k_saved_note = "deko3d: the fastest, the best choice; opengl: slower, for a game with problems in deko3d";
 #endif
@@ -159,8 +160,8 @@ struct Canvas {
             }
     }
     int text(int x, int y, const char *s, u32 c, int scale = 1) {
-        for (; *s; s++, x += 16 * scale) {
-            const u16 *g = (const u16 *)default_font_bin + 16 * (u8)*s;
+        for (; *s; x += 16 * scale) {
+            const u16 *g = (const u16 *)default_font_bin + 16 * cp437::glyph(cp437::next(s));  // (UTF-8: cp437.h)
             for (int j = 0; j < 16; j++)
                 for (int i = 0; i < 16; i++)
                     if (g[j] & (0x8000 >> i)) rect(x + i * scale, y + j * scale, scale, scale, c);
@@ -168,25 +169,18 @@ struct Canvas {
         return x;
     }
 };
-int text_w(const std::string &s, int scale = 1) { return (int)s.size() * 16 * scale; }
+int text_w(const std::string &s, int scale = 1) { return cp437::length(s) * 16 * scale; }
 
-// A game's name in the letters the screen's font has: an accented Latin letter as its plain one, any other sign left out. Cut with
-// three dots when longer than `most` letters.
+// A game's name in the letters the screen's font has (cp437.h: é, è, ç... are there), any other sign left out. Cut with three dots
+// when longer than `most` letters.
 std::string plain_name(const std::string &s, size_t most) {
-    static const char k_fold[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty";  // U+00C0 to U+00FF
     std::string out;
-    for (size_t i = 0; i < s.size(); i++) {
-        const unsigned char c = (unsigned char)s[i];
-        if (c < 0x80) {
-            out += (char)c;
-        } else if (c == 0xC3 && i + 1 < s.size()) {
-            const unsigned char d = (unsigned char)s[++i];
-            if (d >= 0x80 && d <= 0xBF) out += k_fold[d - 0x80];
-        } else if (c >= 0xC0) {  // (some other sign: its following bytes go with it)
-            while (i + 1 < s.size() && ((unsigned char)s[i + 1] & 0xC0) == 0x80) i++;
-        }
+    for (const char *p = s.c_str(); *p;) {
+        const char *at = p;
+        const u32 cp = cp437::next(p);
+        if (cp437::glyph_or_0(cp)) out.append(at, (size_t)(p - at));
     }
-    if (out.size() > most && most > 3) out = out.substr(0, most - 3) + "...";
+    if ((size_t)cp437::length(out) > most && most > 3) out = cp437::cut(out, (int)most - 3) + "...";
     return out;
 }
 
@@ -196,9 +190,12 @@ std::vector<std::string> wrap(const char *s, int width) {
     std::vector<std::string> lines;
     std::string line, word;
     auto put = [&](std::string w) {
-        while (w.size() > most) lines.push_back(w.substr(0, most)), w.erase(0, most);
+        while ((size_t)cp437::length(w) > most) {
+            const std::string head = cp437::cut(w, (int)most);
+            lines.push_back(head), w.erase(0, head.size());
+        }
         if (line.empty()) line = w;
-        else if (line.size() + 1 + w.size() <= most) line += " " + w;
+        else if ((size_t)(cp437::length(line) + 1 + cp437::length(w)) <= most) line += " " + w;
         else lines.push_back(line), line = w;
     };
     for (const char *p = s;; p++) {
@@ -316,8 +313,8 @@ void write_saved(const char *game, const Saved &s, const Options &o) {
     }
 }
 enum Row { R_RENDERER, R_SLOT, R_RES_HANDHELD, R_RES_DOCKED, R_LAYOUT, R_FPS, R_LANGUAGE, R_NEW3DS, R_VIEW, R_SHOW, R_COUNT };
-const char *k_languages[] = {"Japanese", "English", "French", "German", "Italian", "Spanish", "Chinese (simplified)",
-                             "Korean", "Dutch", "Portuguese", "Russian", "Chinese (traditional)"};
+const char *k_languages[] = {"Japonais", "Anglais", "Français", "Allemand", "Italien", "Espagnol", "Chinois (simplifié)",
+                             "Coréen", "Néerlandais", "Portugais", "Russe", "Chinois (traditionnel)"};
 // what the game is told with no choice of the player's (services/languages.h's pick_language): the console's, if the game has it;
 // else English, or the region's one language
 int console_pick(const Options &o) {
@@ -795,8 +792,8 @@ struct Front {
             c.text(ix + 34 + 16, iy - 16, label, ink, 2);
             badge(c, x + w - 10 - 26, y + 7 + d, key, blue ? F_WHITE : F_TEXT, blue ? F_BLUE : F_WHITE);  // in its top right corner
         };
-        wide(k_back_w, k_mid - k_back_w - 6, B_OPTIONS, false, "Settings", "Y");
-        wide(k_mid, 1280 - k_mid - 8, B_START, true, "Start", "A");
+        wide(k_back_w, k_mid - k_back_w - 6, B_OPTIONS, false, "Réglages", "Y");
+        wide(k_mid, 1280 - k_mid - 8, B_START, true, "Jouer", "A");
     }
     // true: c was drawn anew. false (only with the GPU): it is as it was, and only the banner's vertices (verts) are new
     bool draw(Canvas &c, const std::string &title, bool icon_view) {
@@ -878,7 +875,7 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
     std::string title = nacp_title(self);
     if (title.empty()) title = game;
     const std::string whole_title = title;  // (the banner's screen has room for more of it, and cuts it itself)
-    if (title.size() > 34) title = title.substr(0, 33) + "~";
+    if (cp437::length(title) > 34) title = cp437::cut(title, 33) + "~";
 
     // The screen: the GPU's where this build has it (banner_dk.cpp: the banner at the display's sixty frames a second), the display's
     // plain framebuffer otherwise, everything drawn by this program. A start that ended while the GPU's screen was being set up leaves
@@ -916,17 +913,18 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
         std::vector<int> rows;
     };
     const std::vector<Section> sections = {
-        {"General", {R_SLOT, R_LANGUAGE, R_FPS}},
-        {"Graphics", {R_RENDERER, R_RES_HANDHELD, R_RES_DOCKED, R_LAYOUT}},
-        {"Controls", {R_NEW3DS}},
-        {"Start screen", {R_VIEW, R_SHOW}},
+        {"Général", {R_SLOT, R_LANGUAGE, R_FPS}},
+        {"Graphismes", {R_RENDERER, R_RES_HANDHELD, R_RES_DOCKED, R_LAYOUT}},
+        {"Commandes", {R_NEW3DS}},
+        {"Écran de départ", {R_VIEW, R_SHOW}},
     };
     const int n_sections = (int)sections.size();
     int section = 0, item = 0;  // section == n_sections: the start button
     const int side_x = 48, side_w = 330, row_h = 56, pitch = 68, top = 124, px = 450, pw = 774, start_y = 672 - 24 - 64;
     bool in_rows = false;       // the rows on the right have the cursor (else the sections)
-    static const char *k_label[R_COUNT] = {"Renderer", "Save slot", "Resolution (handheld)", "Resolution (docked)", "Screen layout", "Show FPS",
-                                          "Game language", "New 3DS mode", "This screen shows", "Show this screen"};
+    static const char *k_label[R_COUNT] = {"Rendu", "Sauvegarde", "Résolution (portable)", "Résolution (sur la TV)",
+                                          "Disposition des écrans", "Afficher les FPS", "Langue du jeu", "Mode New 3DS",
+                                          "Cet écran montre", "Afficher cet écran"};
     auto change = [&](int row, int step) {
         switch (row) {
         case R_RENDERER:
@@ -964,42 +962,42 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
         case R_RES_HANDHELD: snprintf(v, size, "< %dx  %dx%d >", o.res_handheld, 400 * o.res_handheld, 240 * o.res_handheld); break;
         case R_RES_DOCKED: snprintf(v, size, "< %dx  %dx%d >", o.res_docked, 400 * o.res_docked, 240 * o.res_docked); break;
         case R_LAYOUT: snprintf(v, size, "< %s >", layouts::at(o.layout).name.c_str()); break;
-        case R_FPS: snprintf(v, size, "%s", o.show_fps ? "On" : "Off"); break;
+        case R_FPS: snprintf(v, size, "%s", o.show_fps ? "Oui" : "Non"); break;
         case R_SLOT:
             snprintf(v, size, "< %d >", o.save_slot);
             if (o.slots_used >> o.save_slot & 1) colour = C_GREEN;
             break;
         case R_LANGUAGE:
             if (o.language_known && o.language >= 0) snprintf(v, size, "< %s >", k_languages[o.language]);
-            else if (o.language_known) snprintf(v, size, "< Default (%s) >", k_languages[console_pick(o)]);
-            else snprintf(v, size, "< As the game last had it >");
+            else if (o.language_known) snprintf(v, size, "< Par défaut (%s) >", k_languages[console_pick(o)]);
+            else snprintf(v, size, "< Comme la dernière fois >");
             break;
         case R_NEW3DS:
-            snprintf(v, size, "%s", o.new_3ds ? "On" : "Off");
+            snprintf(v, size, "%s", o.new_3ds ? "Oui" : "Non");
             if (o.new_3ds) colour = C_ACCENT;
             break;
-        case R_VIEW: snprintf(v, size, "< %s >", o.start_view ? "The game's icon" : "The 3D banner"); break;
-        case R_SHOW: snprintf(v, size, "%s", saved.show ? "Yes" : "No"); break;
+        case R_VIEW: snprintf(v, size, "< %s >", o.start_view ? "L'icône du jeu" : "La bannière 3D"); break;
+        case R_SHOW: snprintf(v, size, "%s", saved.show ? "Oui" : "Non"); break;
         }
     };
     auto about = [&](int row) -> std::string {
         switch (row) {
         case R_RENDERER: return k_renderers[saved.renderer].description;
-        case R_RES_HANDHELD: return "How many times the 3DS's 400x240 the game is drawn at with the console in your hands.";
-        case R_RES_DOCKED: return "How many times the 3DS's 400x240 the game is drawn at with the console in its dock.";
-        case R_LAYOUT: return "Where the 3DS's two screens go on this one. More layouts, and which of them R3 goes through, are in the game's menu "
-                              "(+ and -).";
-        case R_FPS: return "The frame rate, in a corner while the game plays.";
+        case R_RES_HANDHELD: return "Combien de fois les 400x240 de la 3DS le jeu est dessiné, la console en mains.";
+        case R_RES_DOCKED: return "Combien de fois les 400x240 de la 3DS le jeu est dessiné, la console sur son dock.";
+        case R_LAYOUT: return "Où vont les deux écrans de la 3DS sur celui-ci. D'autres dispositions, et celles que R3 fait défiler, sont dans le menu "
+                              "du jeu (+ et -).";
+        case R_FPS: return "Les images par seconde, dans un coin pendant le jeu.";
         case R_SLOT:
-            return std::string("Nine saves of the game, each on its own. Slot ") + (char)('0' + o.save_slot) +
-                   (o.slots_used >> o.save_slot & 1 ? " has a save." : " is empty: the game starts new on it.");
-        case R_LANGUAGE: return "The language the game is told the console is set to.";
+            return std::string("Neuf sauvegardes du jeu, chacune à part. L'emplacement ") + (char)('0' + o.save_slot) +
+                   (o.slots_used >> o.save_slot & 1 ? " a une sauvegarde." : " est vide : le jeu y démarre de zéro.");
+        case R_LANGUAGE: return "La langue que le jeu croit être celle de la console.";
         case R_NEW3DS:
-            return "The game is told the console is a New 3DS. Turn it on only for a game that needs the second stick or the ZL and ZR "
-                   "buttons and does not take them without it. A game may turn other New 3DS extras on too, which can change how it "
-                   "looks or runs: leave it off everywhere else.";
-        case R_VIEW: return "What the screen before the game shows: the game's 3D banner, moving, or its icon.";
-        case R_SHOW: return "No: the game starts at once. Hold B while it starts to see this screen again.";
+            return "Le jeu croit tourner sur une New 3DS. À n'activer que pour un jeu qui a besoin du second stick ou des boutons ZL et "
+                   "ZR et ne les prend pas sans. Un jeu peut alors activer d'autres extras New 3DS, qui peuvent changer son allure ou sa "
+                   "vitesse : laisse-le désactivé partout ailleurs.";
+        case R_VIEW: return "Ce que montre l'écran avant le jeu : sa bannière 3D, animée, ou son icône.";
+        case R_SHOW: return "Non : le jeu démarre directement. Garde B appuyé au lancement pour revoir cet écran.";
         }
         return "";
     };
@@ -1146,7 +1144,7 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
             const int y = start_y;
             const bool here = section == n_sections;
             c.round_rect(side_x, y, side_w, 64, 32, here ? S_HI : S_ROW);
-            const char *start = "Start the game";
+            const char *start = "Lancer le jeu";
             c.text(side_x + (side_w - text_w(start)) / 2, y + 24, start, here ? S_INK : S_TEXT);
         }
         c.rect(410, 108, 1, 672 - 24 - 108, S_LINE);
@@ -1181,12 +1179,12 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
                 ly += 24;
             }
         } else {
-            c.text(px + 20, top + 20, "A or + starts the game with these options.", S_DIM);
+            c.text(px + 20, top + 20, "A ou + lance le jeu avec ces réglages.", S_DIM);
         }
         c.rect(40, 672, 1200, 1, S_LINE);
         c.tri(52, 696, 68, 686, 68, 706, S_TEXT);  // (Back: a touch here does it)
-        c.text(80, 720 - 32, "Back", S_TEXT);
-        const char *help = in_rows ? "Left/Right  Change      B  Back      +  Start" : "A  OK      B  Back      +  Start";
+        c.text(80, 720 - 32, "Retour", S_TEXT);
+        const char *help = in_rows ? "Gauche/Droite  Changer      B  Retour      +  Jouer" : "A  OK      B  Retour      +  Jouer";
         c.text(1280 - 72 - text_w(help), 720 - 32, help, S_TEXT);
         end(true, nullptr);
     }

@@ -54,6 +54,21 @@ class Bridge(QObject):
         self._done.connect(self._on_done)
         self._refresh.connect(self.refresh)
         self.refresh()
+        if not os.environ.get('RETRO_SWITCH_NO_SEARCH'):
+            threading.Thread(target=self._find_system_files, daemon=True).start()
+
+    def _find_system_files(self):
+        """(a thread, at start) the 3DS's system files from where this PC has them, if none are imported yet (as 3Dii U's builder did)"""
+        if be.system_files():
+            return
+        found = []
+        try:
+            be.find_system_files(found.append)
+        except Exception:
+            return
+        if be.system_files():
+            self.toast.emit('Fichiers système 3DS (Mii, police) trouvés sur ce PC : ils partiront avec les jeux au prochain envoi')
+            self._refresh.emit()
 
     # ---------------------------------------------------------------- what the pages show
     @Slot()
@@ -409,7 +424,8 @@ class Bridge(QObject):
     def requirementPick(self, key, url):
         p = path_of(url)
         if key == 'sysarc':
-            self._bg('Fichiers système 3DS', lambda log: core.import_archives(p, log) and 'Fichiers système importés')
+            self._bg('Fichiers système 3DS', lambda log: core.import_archives(be.system_files_folder(p), log) and
+                     'Fichiers système importés : envoie à nouveau les jeux qui en ont besoin')
         else:
             self.set(key, p)
         self.checkRequirements()
