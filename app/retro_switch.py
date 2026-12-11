@@ -52,6 +52,10 @@ class Bridge(QObject):
         self._line.connect(self._on_line)
         self._prog.connect(self._on_prog)
         self._done.connect(self._on_done)
+        try:
+            be.sort_library(self.s)
+        except OSError:
+            pass
         self._refresh.connect(self.refresh)
         self.refresh()
         if not os.environ.get('RETRO_SWITCH_NO_SEARCH'):

@@ -36,7 +36,8 @@ def main():
         with open(os.path.join(src, n), 'wb') as f:
             f.write(os.urandom(size))
     added, refused = be.add_roms(s, 'snes', [os.path.join(src, n) for n in ('Super Mario World (USA).sfc', 'Sonic.md', 'readme.txt')])
-    check(added == 1 and refused == ['Sonic.md', 'readme.txt'], f'add_roms takes the console\'s extensions only ({added}, {refused})')
+    check(added == 2 and refused == ['readme.txt'] and [r['file'] for r in be.roms(s, 'md')] == ['Sonic.md'],
+          f'add_roms: a ROM of another console to its own, the rest refused ({added}, {refused})')
     check(be.add_roms(s, 'md', [os.path.join(src, 'Sonic.md')])[0] == 1, 'a Mega Drive ROM')
     r = be.roms(s, 'snes')
     check(len(r) == 1 and r[0]['title'] == 'Super Mario World (USA)' and not r[0]['cover'], f'roms lists it with its title ({r})')
@@ -110,6 +111,28 @@ def main():
     win, be.core.WIN = be.core.WIN, True
     check(be.core.console_python(os.path.join(pd, 'pythonw.exe')) == os.path.join(pd, 'python.exe'), 'pythonw gives way to python.exe')
     be.core.WIN = win
+    # a POPStarter .vcd: a .bin and its .cue, the 2 s lead-in taken off the tracks' times
+    vcd_dir = os.path.join(src, 'vcd')
+    os.makedirs(vcd_dir)
+    hdr = bytearray(0x100000)
+    hdr[0:10] = bytes([0x41, 0, 0xA0, 0, 0, 0, 0, 0x01, 0x20, 0])
+    hdr[10:20] = bytes([0x41, 0, 0xA1, 0, 0, 0, 0, 0x02, 0, 0])
+    hdr[20:30] = bytes([0x41, 0, 0xA2, 0, 0, 0, 0, 0x00, 0x40, 0])
+    hdr[30:40] = bytes([0x41, 0, 0x01, 0x00, 0x02, 0x00, 0, 0x00, 0x02, 0x00])
+    hdr[40:50] = bytes([0x01, 0, 0x02, 0x00, 0x32, 0x00, 0, 0x00, 0x34, 0x00])
+    disc = os.urandom(2352 * 100)
+    open(os.path.join(vcd_dir, 'SCES_030.44.Ape Quest CD1.VCD'), 'wb').write(bytes(hdr) + disc)
+    added, refused = be.add_roms(s, 'psx', [os.path.join(vcd_dir, 'SCES_030.44.Ape Quest CD1.VCD')])
+    lib_ps = be.system_dir(s, 'psx')
+    cue = open(os.path.join(lib_ps, 'Ape Quest CD1.cue')).read()
+    check(added == 1 and open(os.path.join(lib_ps, 'Ape Quest CD1.bin'), 'rb').read() == disc, f'a .vcd: its disc as a .bin ({added} {refused})')
+    check('TRACK 02 AUDIO\n    INDEX 00 00:30:00\n    INDEX 01 00:32:00' in cue and 'INDEX 01 00:00:00' in cue, f'and its .cue ({cue})')
+    # a ROM of another console goes to its own: a .gbc in Game Boy's
+    open(os.path.join(src, 'Zelda DX (France).gbc'), 'wb').write(b'\0' * 64)
+    be.add_roms(s, 'gb', [os.path.join(src, 'Zelda DX (France).gbc')])
+    check([r['file'] for r in be.roms(s, 'gbc')] == ['Zelda DX (France).gbc'] and not be.roms(s, 'gb'), 'a .gbc goes to Game Boy Color')
+    shutil.rmtree(be.system_dir(s, 'gbc'))
+    shutil.rmtree(lib_ps)
     # PlayStation: a game on several discs, one entry (its .m3u); a .cue brings its tracks
     src_ps = os.path.join(src, 'ps')
     os.makedirs(src_ps)

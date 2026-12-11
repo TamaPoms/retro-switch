@@ -66,8 +66,12 @@ APP_DEFAULTS = {
 # id: the card's folder (/retro-switch/roms/<id>/, port/launcher/launcher.cpp has the same), the ROMs' extensions, RetroArch's cores
 # for it in the order the launcher tries them, and libretro's thumbnail collections (by extension where a console has two)
 SYSTEMS = [
-    {'id': 'gb', 'name': 'Game Boy', 'exts': ['.gb', '.gbc', '.sgb', '.zip'], 'cores': ['gambatte', 'sameboy', 'gearboy', 'mgba'],
-     'thumbs': {'.gbc': 'Nintendo_-_Game_Boy_Color', '': 'Nintendo_-_Game_Boy'}, 'color': '#78A014'},
+    {'id': 'gb', 'name': 'Game Boy', 'exts': ['.gb', '.sgb', '.zip'], 'cores': ['gambatte', 'sameboy', 'gearboy', 'mgba'],
+     'thumbs': {'': 'Nintendo_-_Game_Boy', '.zip': 'Nintendo_-_Game_Boy'}, 'color': '#78A014'},
+    {'id': 'gbc', 'name': 'Game Boy Color', 'exts': ['.gbc', '.zip'], 'cores': ['gambatte', 'sameboy', 'gearboy', 'mgba'],
+     'thumbs': {'': 'Nintendo_-_Game_Boy_Color'}, 'color': '#C83C8C'},
+    {'id': 'gba', 'name': 'Game Boy Advance', 'exts': ['.gba', '.zip'], 'cores': ['mgba', 'gpsp', 'vba_next'],
+     'thumbs': {'': 'Nintendo_-_Game_Boy_Advance'}, 'color': '#5A46AA', 'bios': ['gba_bios.bin']},
     {'id': 'nes', 'name': 'NES', 'exts': ['.nes', '.fds', '.unf', '.zip'], 'cores': ['mesen', 'nestopia', 'fceumm', 'quicknes'],
      'thumbs': {'': 'Nintendo_-_Nintendo_Entertainment_System'}, 'color': '#E6781E'},
     {'id': 'snes', 'name': 'Super Nintendo', 'exts': ['.sfc', '.smc', '.fig', '.swc', '.zip'], 'cores': ['snes9x', 'snes9x2010', 'bsnes'],
@@ -82,7 +86,9 @@ SYSTEMS = [
      'thumbs': {'': 'Nintendo_-_Nintendo_DS'}, 'color': '#9698A5'},
     # PlayStation: a game is a .cue (its tracks, the .bin files it names, come with it), a .chd or a .pbp; one on several discs gets an
     # .m3u listing them (playlists), which the launcher shows in their place. 'parts': files taken in, not listed apart
-    {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp'], 'parts': ['.bin', '.img', '.sub'], 'cores': ['pcsx_rearmed'],
+    # (a POPStarter .vcd, the PS2's, is turned into a .bin and its .cue as it comes in: vcd_to_cue)
+    {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
+     'cores': ['pcsx_rearmed'],
      'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
 ]
 SYSTEM = {s['id']: s for s in SYSTEMS}
@@ -165,7 +171,48 @@ def game_parts(d, file):
     return []
 
 
-DISC = re.compile(r'\s*\((?:Disc|Disque|CD|Disk)\s*(\d+)(?:\s*of\s*\d+)?\)', re.I)
+# "(Disc 2)", "(Disc 2 of 4)", "[CD2]", " CD2", "Disque 2"...: at the name's end or before its other parentheses
+DISC = re.compile(r'[\s_-]*[(\[]?\b(?:Disc|Disque|CD|Disk)[\s_]*(\d+)(?:\s*(?:of|sur)\s*\d+)?[)\]]?(?=\s*(?:[(\[]|$))', re.I)
+
+
+def bcd(b):
+    return (b >> 4) * 10 + (b & 15)
+
+
+def vcd_to_cue(path, dest_dir):
+    """a POPStarter .vcd (the PS2's PlayStation format: a 1 MiB header holding the disc's table of contents, then the disc's raw
+    sectors) as a .bin and its .cue in dest_dir, named as the game (its serial "SCES_030.44." taken off the front). The tracks'
+    times in the header count the disc's 2 s lead-in, which a .cue doesn't. Returns the .cue's name"""
+    with open(path, 'rb') as f:
+        hdr = f.read(0x410)
+        if len(hdr) < 0x410 or hdr[0] != 0x41 or hdr[2] != 0xA0 or hdr[0xC] != 0xA1 or hdr[0x16] != 0xA2:
+            raise ValueError("pas une image POPStarter (.vcd)")
+        last = bcd(hdr[0x11])
+        base = re.sub(r'^[A-Z]{4}[_-]\d{3}\.\d{2}\.', '', os.path.splitext(os.path.basename(path))[0]).strip() or 'game'
+        lines = [f'FILE "{base}.bin" BINARY']
+
+        def msf(m, s_, fr):
+            t = max(0, (bcd(m) * 60 + bcd(s_)) * 75 + bcd(fr) - 150)
+            return f'{t // 4500:02d}:{t // 75 % 60:02d}:{t % 75:02d}'
+        for i in range(last):
+            e = hdr[0x1E + 10 * i: 0x28 + 10 * i]
+            track = bcd(e[2])
+            lines.append(f'  TRACK {track:02d} ' + ('MODE2/2352' if e[0] == 0x41 else 'AUDIO'))
+            if i == 0:
+                lines.append('    INDEX 01 00:00:00')
+                continue
+            if e[3:6] != e[7:10]:
+                lines.append('    INDEX 00 ' + msf(*e[3:6]))
+            lines.append('    INDEX 01 ' + msf(*e[7:10]))
+        os.makedirs(dest_dir, exist_ok=True)
+        f.seek(0x100000)
+        tmp = os.path.join(dest_dir, base + '.bin.part')
+        with open(tmp, 'wb') as out:
+            shutil.copyfileobj(f, out, 8 << 20)
+    os.replace(tmp, os.path.join(dest_dir, base + '.bin'))
+    with open(os.path.join(dest_dir, base + '.cue'), 'w', encoding='utf-8', newline='\n') as c:
+        c.write('\n'.join(lines) + '\n')
+    return base + '.cue'
 
 
 def make_playlists(d):
@@ -197,6 +244,25 @@ def make_playlists(d):
     return written
 
 
+def sort_library(s):
+    """Game Boy Color's ROMs, which an older version kept with the Game Boy's, into their own console's folder (with their covers)"""
+    old, new = system_dir(s, 'gb'), system_dir(s, 'gbc')
+    if not os.path.isdir(old):
+        return 0
+    moved = 0
+    for n in os.listdir(old):
+        base, ext = os.path.splitext(n)
+        if ext.lower() != '.gbc':
+            continue
+        os.makedirs(os.path.join(new, 'covers'), exist_ok=True)
+        shutil.move(os.path.join(old, n), os.path.join(new, n))
+        for c in (base + '.png', base + '.jpg'):
+            if os.path.isfile(os.path.join(old, 'covers', c)):
+                shutil.move(os.path.join(old, 'covers', c), os.path.join(new, 'covers', c))
+        moved += 1
+    return moved
+
+
 def add_roms(s, sid, paths):
     """copies of the files into the library; returns (added, refused names)"""
     d = system_dir(s, sid)
@@ -205,8 +271,22 @@ def add_roms(s, sid, paths):
     parts = SYSTEM[sid].get('parts', [])
     for p in paths:
         ext = os.path.splitext(p)[1].lower()
-        if not os.path.isfile(p) or ext not in SYSTEM[sid]['exts'] + parts:
+        if os.path.isfile(p) and ext not in SYSTEM[sid]['exts'] + parts + SYSTEM[sid].get('converts', []):
+            # (a ROM of another console, by its own extension: a .gbc in Game Boy's goes to Game Boy Color's)
+            other = next((x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin')), None)
+            if other:
+                n, bad = add_roms(s, other, [p])
+                added, refused = added + n, refused + bad
+                continue
+        if not os.path.isfile(p) or ext not in SYSTEM[sid]['exts'] + parts + SYSTEM[sid].get('converts', []):
             refused.append(os.path.basename(p))
+            continue
+        if ext == '.vcd':
+            try:
+                vcd_to_cue(p, d)
+                added += 1
+            except (OSError, ValueError) as e:
+                refused.append(f'{os.path.basename(p)} ({e})')
             continue
         # (a .cue: its tracks too, from beside it; an .m3u: its discs)
         src_dir = os.path.dirname(p)

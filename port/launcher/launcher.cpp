@@ -74,7 +74,9 @@ struct System {
 std::vector<System> systems() {
     return {
         {"3ds", "Nintendo 3DS", "3DS", ui::rgb(206, 32, 41), nullptr, {}},
-        {"gb", "Game Boy", "GB", ui::rgb(120, 160, 20), ".gb .gbc .sgb .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
+        {"gb", "Game Boy", "GB", ui::rgb(120, 160, 20), ".gb .sgb .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
+        {"gbc", "Game Boy Color", "GBC", ui::rgb(200, 60, 140), ".gbc .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
+        {"gba", "Game Boy Advance", "GBA", ui::rgb(90, 70, 170), ".gba .zip", {"mgba", "gpsp", "vba_next"}},
         {"nes", "NES", "NES", ui::rgb(230, 120, 30), ".nes .fds .unf .zip", {"mesen", "nestopia", "fceumm", "quicknes"}},
         {"snes", "Super Nintendo", "SNES", ui::rgb(124, 77, 255), ".sfc .smc .fig .swc .zip", {"snes9x", "snes9x2010", "bsnes"}},
         {"sms", "Master System", "SMS", ui::rgb(0, 137, 204), ".sms .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
