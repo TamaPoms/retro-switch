@@ -294,7 +294,7 @@ class Game:
         with open(f'{self.dir}/info.json', encoding='utf-8') as f:
             info = json.load(f)
         program = info["program_id"].lower()
-        # code a mod added where the data was (builder/mods.py writes it as info.json's "extra_texts"), and any range the game's own
+        # code a mod added where the data was (core/mods.py writes it as info.json's "extra_texts"), and any range the game's own
         # safe_ranges.txt names (one "lo-hi" in hex a line): generated the safe way, as a mod's hooks don't keep to the calling
         # convention (one code mod's in game Z3, another code mod's in game Z1, 2026-12-07)
         self.mod_ranges = [(e['addr'], e['addr'] + e['size']) for e in info.get('extra_texts', ())]
@@ -450,7 +450,7 @@ def link_setup():
 
 def runtime_flags(extra):
     return ['-std=c++20', '-O2', '-g0', '-w', '-mcpu=750', '-meabi', '-mhard-float', '-ffunction-sections', '-fno-strict-aliasing', '-fno-exceptions', '-fno-if-conversion',
-            '-fno-if-conversion2', '-D__WIIU__', '-D__WUT__', '-DESPRESSO', f'-I{PORT}/wiiu', f'-I{PORT}', f'-I{RT}', f'-I{RT}/audio', f'-I{RT}/gpu', f'-I{RT}/services',
+            '-fno-if-conversion2', '-D__WIIU__', '-D__WUT__', '-DESPRESSO', f'-I{PORT}/common', f'-I{PORT}', f'-I{RT}', f'-I{RT}/audio', f'-I{RT}/gpu', f'-I{RT}/services',
             f'-I{CAFEGLSL_PPC}/include',
             '-isystem', f'{WUT}/include', '-include', f'{PORT}/wiiu/shim.h'] + (['-DRECOMP_MEASURE'] if MEASURE else []) + extra
 
@@ -610,8 +610,8 @@ def build_shadergen(args):
         return os.environ['THREEDII_SHADERGEN']
     d = WORK + '/shadergen'
     os.makedirs(d, exist_ok=True)
-    flags = HOST_CXX + ['-std=c++20', '-O1', '-w', f'-I{PORT}/wiiu', f'-I{PORT}/pc/win', f'-I{PORT}/pc', f'-I{RT}', f'-I{RT}/gpu', '-include', f'{PORT}/pc/shim.h']
-    sources = [ROOT + '/tools/shadergen_main.cpp', ROOT + '/tools/shadergen_lists.cpp', PORT + '/wiiu/shadergen.cpp', PORT + '/wiiu/shaderkeys.cpp', RT + '/gpu/shader.cpp', ROOT + '/tools/win/shadergen_stubs.cpp']
+    flags = HOST_CXX + ['-std=c++20', '-O1', '-w', f'-I{PORT}/common', f'-I{PORT}/pc/win', f'-I{PORT}/pc', f'-I{RT}', f'-I{RT}/gpu', '-include', f'{PORT}/pc/shim.h']
+    sources = [ROOT + '/tools/shadergen_main.cpp', ROOT + '/tools/shadergen_lists.cpp', PORT + '/common/shadergen.cpp', PORT + '/common/shaderkeys.cpp', RT + '/gpu/shader.cpp', ROOT + '/tools/win/shadergen_stubs.cpp']
     items = [(os.path.basename(s), s, f'{d}/{os.path.basename(s)}.o', flags) for s in sources]
     compile_all(items, args.jobs, 'shader generator')
     exe = d + '/shadergen.exe'
@@ -752,7 +752,7 @@ def prepare_logs(g, shadergen):
     spec = importlib.util.spec_from_file_location('fs_variants', ROOT + '/tools/fs_variants.py')
     fsv = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fsv)
-    # (a finished game's confirmed.bin holds an earlier build's guesses, not what runs met: builder/shaderlogs.py)
+    # (a finished game's confirmed.bin holds an earlier build's guesses, not what runs met: core/shaderlogs.py)
     own_logs = [f for f in glob.glob(logs + '/*.bin') if not os.path.basename(f).startswith('other_')
                 and os.path.basename(f) not in ('dvlb.bin', 'variants.bin', 'confirmed.bin')]
     own = {k for f in own_logs for k in fsv.keys(f)}
@@ -800,7 +800,7 @@ def build_shaders(g, args):
 def host_runtime(args):
     obj_dir = WORK + '/pc_rt'
     os.makedirs(obj_dir, exist_ok=True)
-    flags = HOST_CXX + ['-std=c++20', '-O1', '-g', '-w', '-DRECOMP_VS_LOG', '-DRECOMP_MEASURE', '-D_FILE_OFFSET_BITS=64', f'-I{PORT}/pc/win', f'-I{PORT}/wiiu', f'-I{PORT}/pc', f'-I{RT}', f'-I{RT}/audio', f'-I{RT}/gpu',
+    flags = HOST_CXX + ['-std=c++20', '-O1', '-g', '-w', '-DRECOMP_VS_LOG', '-DRECOMP_MEASURE', '-D_FILE_OFFSET_BITS=64', f'-I{PORT}/pc/win', f'-I{PORT}/common', f'-I{PORT}/pc', f'-I{RT}', f'-I{RT}/audio', f'-I{RT}/gpu',
                         f'-I{RT}/services', '-include', f'{PORT}/pc/shim.h', '-DRECOMP_GAME="game T"', f'-DRECOMP_SOURCE_DIR="{ROOT}/third_party/3dsrecomp"'] + shlex.split(args.extra_flags or '')
     skip = {'frontend.cpp', 'main.cpp', 'host_sdl.cpp', 'watch.cpp'}
     sources = []

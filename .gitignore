@@ -16,7 +16,7 @@
 !/third_party/
 !/toolchain/
 !/docs/
-!/3ds-nx.bat
+!/retro-switch.bat
 
 __pycache__/
 *.pyc
@@ -47,7 +47,7 @@ movable.sed
 # The builder's standalone app and PyInstaller's work folder are build outputs; makerom.exe comes from Project_CTR's releases.
 /builder/dist/
 /builder/build_app/
-/builder/bin/*.exe
+/core/bin/*.exe
 
 # These hold this PC's console address and paths until they take them as arguments.
 /tools/console_*
@@ -63,9 +63,9 @@ movable.sed
 # Only the recompiler is tracked. The CafeGLSL compilers are downloads, or built by tools/win/build_cafeglsl.ps1.
 /third_party/*
 !/third_party/3dsrecomp/
-# uam, the deko3d shader compiler the console build compiles in (third_party/uam/README-3ds-nx.md)
+# uam, the deko3d shader compiler the console build compiles in (third_party/uam/README-retro-switch.md)
 !/third_party/uam/
-# deko3d, built from source with two fixes (third_party/deko3d/README-3ds-nx.md)
+# deko3d, built from source with two fixes (third_party/deko3d/README-retro-switch.md)
 !/third_party/deko3d/
 
 # Only devkitPro's public signing keys. aac_ppc is built by tools/aac_build.sh.
@@ -76,4 +76,4 @@ build_switch/
 # console keys: never in the repository
 *.keys
 third_party/nxtools/
-!/3ds-nx.bat
+!/retro-switch.bat

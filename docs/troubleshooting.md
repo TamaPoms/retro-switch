@@ -6,7 +6,7 @@ Start here: **back up your saves** (the tool's **Console** section does it), the
 
 The most likely cause is **missing code**. It is expected now and then, and the tool fixes it for you.
 
-**Why it happens.** 3ds-nx translates the game's code to C on your PC, before the game ever runs. To do that it reads
+**Why it happens.** retro-switch translates the game's code to C on your PC, before the game ever runs. To do that it reads
 the whole program and follows every call, every table of functions in the data, and the gaps between the functions it
 already knows. That finds nearly everything. What it cannot see is an address the game only works out while it runs.
 An emulator never has this problem because it translates code at the moment it is reached, on the console; a Switch port
@@ -15,7 +15,7 @@ has no translator on board, so code that was never translated cannot run.
 **What the game does.** When it reaches such an address it writes it down and **keeps running**: that code is run
 instruction by instruction by a small interpreter on the console, much slower than translated code but enough to go on.
 
-- the address goes to `sdmc:/3ds-nx/saves/<title ID>/missing_functions.txt`;
+- the address goes to `sdmc:/retro-switch/saves/<title ID>/missing_functions.txt`;
 - the log (`log.txt` in the same folder) has `[interp] no recompiled code at … interpreted from now on, slowly`.
 
 If a spot of the game is slow where it wasn't, or a list of missing functions is on the card, the steps below put that
@@ -47,7 +47,7 @@ From the command line: `python tools/switch/build_switch.py games/<name> --sd <c
 ## The start screen's banner is not smooth
 
 - The GPU draws the start screen. A start that ended during that screen's first half second leaves the file
-  `sdmc:/3ds-nx/launch/start-screen-gpu.trying` on the card, and from then on the screen is drawn without the GPU, so
+  `sdmc:/retro-switch/launch/start-screen-gpu.trying` on the card, and from then on the screen is drawn without the GPU, so
   that a console where the GPU's drawing fails still starts its games. Delete that file to have the GPU draw it again.
 
 ## It looks wrong
@@ -63,7 +63,7 @@ From the command line: `python tools/switch/build_switch.py games/<name> --sd <c
   See [Sharing shaders](shaders.md).
 - Open the in-game menu. If the game is under its speed, the menu says what the limit is (the GPU, the game's own code,
   or the render thread) and what helps, the recommended option first.
-- On Switch 1, a line at the top left says the clocks recommended for that game. 3ds-nx never changes the console's
+- On Switch 1, a line at the top left says the clocks recommended for that game. retro-switch never changes the console's
   clocks; set them with a clock tool such as sys-clk, at your own risk past the official maximums.
 - **Advanced options > Show resolution** and **Show clocks and load** put small readings under the frame rate while you
   play.
@@ -72,7 +72,7 @@ From the command line: `python tools/switch/build_switch.py games/<name> --sd <c
 
 1. In the in-game menu, set **Advanced options > Log** to **Detailed**.
 2. Make it happen again.
-3. Take `sdmc:/3ds-nx/saves/<title ID>/log.txt` (the run before it is `log.txt.prev`), and `missing_functions.txt` if
+3. Take `sdmc:/retro-switch/saves/<title ID>/log.txt` (the run before it is `log.txt.prev`), and `missing_functions.txt` if
    it is there.
 4. Say which console, which renderer, and what you were doing. Read the log before sharing it, and never share dumps,
    keys or built ports.

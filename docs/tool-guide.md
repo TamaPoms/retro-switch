@@ -1,6 +1,6 @@
 # Using the tool
 
-Open it with **`3ds-nx.bat`**. The sections are on the left; the bottom bar always shows what is running, with
+Open it with **`retro-switch.bat`**. The sections are on the left; the bottom bar always shows what is running, with
 **Cancel** and **Show log**. The language (English or Spanish) is in **Settings**.
 
 ## 1. Home: requirements
@@ -8,7 +8,7 @@ Open it with **`3ds-nx.bat`**. The sections are on the left; the bottom bar alwa
 ![Home](images/en-home.png)
 
 The list shows what is ready and what is missing: Python, devkitPro (devkitA64), libnx and switch-tools, switch-mesa
-(OpenGL), deko3d and uam (they come with 3ds-nx as sources), a C++ compiler for this PC (g++, which makes the deko3d
+(OpenGL), deko3d and uam (they come with retro-switch as sources), a C++ compiler for this PC (g++, which makes the deko3d
 shaders; **Install the Switch packages** adds it to devkitPro's shell), and the optional items (hacBrewPack and `prod.keys` for the NSP forwarder, your 3DS keys for encrypted
 dumps). Optional items are only needed for what their row says. Use the button on a row to fix it, then
 **Check again**.
@@ -28,7 +28,7 @@ dumps). Optional items are only needed for what their row says. Use the button o
    game's own menu changes it later.
 5. **Build.** The steps and the percentage show at the bottom.
 
-The result is a folder ready for the card, with `switch/` and `3ds-nx/`. A second build of the same game, or of another
+The result is a folder ready for the card, with `switch/` and `retro-switch/`. A second build of the same game, or of another
 game, is much faster: everything already compiled is reused.
 
 Build time depends mostly on the CPU: more cores, faster builds (all cores are used by default).

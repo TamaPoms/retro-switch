@@ -1,5 +1,5 @@
 @echo off
-rem 3ds-nx: the build window. Double-click this file.
+rem retro-switch: the build window. Double-click this file.
 rem The Material one (tools/switch/gui_material.py, Flet), installing Flet the first time; the classic one (tools/switch/gui.py) if
 rem Flet can't be installed or started.
 cd /d "%~dp0"
@@ -9,7 +9,7 @@ if not defined PY where py >nul 2>nul && set "PY=py -3"
 if not defined PY goto nopython
 %PY% -c "import sys; sys.exit(sys.version_info < (3, 10))" >nul 2>nul || goto nopython
 %PY% -c "import flet, flet_desktop" >nul 2>nul && goto material
-echo Instalando la ventana de 3ds-nx (Flet 0.28.3), solo la primera vez...
+echo Instalando la ventana de retro-switch (Flet 0.28.3), solo la primera vez...
 %PY% -m pip install --user --disable-pip-version-check flet==0.28.3 flet-desktop==0.28.3
 %PY% -c "import flet, flet_desktop" >nul 2>nul && goto material
 echo No se pudo instalar Flet: se abre la ventana clasica.

@@ -250,7 +250,7 @@ struct RomfsPatch { u64 at; u8 bytes[16]; };
 static std::vector<RomfsPatch> romfs_patches;
 // RECOMP_ROMFS_REPLACE="<path>=<host file>,...": serve a host file in place of a RomFS file (for mods and tests).
 // Its data is placed past the end of the image, where reads are redirected to the host file.
-// RECOMP_MODS_DIR (the port sets it, e.g. sdmc:/3ds-nx/mods): <dir>/<title id>/romfs/<path> replaces that file of the RomFS the same
+// RECOMP_MODS_DIR (the port sets it, e.g. sdmc:/retro-switch/mods): <dir>/<title id>/romfs/<path> replaces that file of the RomFS the same
 // way, as Luma3DS's LayeredFS does (names matched without regard to case); one the update's RomFS has, in that one (update_layer).
 // A host file is opened when the game reads it, and only a few are kept open (romfs_extra_read).
 struct RomfsExtra {
@@ -872,12 +872,12 @@ static void sync_mii_db(const std::string &dir) {
         put_crc(0xC820, 0xE4BE);
     }
     const std::vector<u8> before(db.begin(), db.begin() + 0xC820);
-    // A Mii this port made from the console's own (frontend_switch.cpp names their maker "3dsnxMii") that the console no longer has
+    // A Mii this port made from the console's own (frontend_switch.cpp names their maker "retroswitchMii") that the console no longer has
     // leaves the database: deleted in the console's Mii editor, or a stock Mii once the player has made one (and the stock Miis of
     // the first build with them, which came with new ids at every start: 12 in the database after two starts, 2026-12-10)
     for (int i = 0; i < 100; i++) {
         u8 *s = &db[8 + i * 0x5C];
-        if (memcmp(s + 0x04, "3dsnxMii", 8)) continue;
+        if (memcmp(s + 0x04, "retroswitchMii", 8)) continue;
         bool still = false;
         for (const auto &m : miis) still |= !memcmp(s + 0x0C, &m[0x0C], 10);
         if (!still) memset(s, 0, 0x5C);

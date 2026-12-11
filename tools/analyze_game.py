@@ -43,7 +43,7 @@ for w in words:
         kinds['data processing'] += 1
 print('shape of the code, if it were all ARM:', dict(kinds.most_common()))
 
-# ---- RomFS: level 3 holds the file system. Extracted games keep level 3 alone (tools/extract_game.py, builder/dumps.py); an older
+# ---- RomFS: level 3 holds the file system. Extracted games keep level 3 alone (tools/extract_game.py, core/dumps.py); an older
 # extraction may still be the whole IVFC container, with level 3 inside it.
 r = open(os.path.join(d, 'romfs.bin'), 'rb')
 head = r.read(0x60)

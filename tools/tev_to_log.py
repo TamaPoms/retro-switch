@@ -177,7 +177,7 @@ def uses_tex(stages):
     return [any(s == 3 + u for t in stages for s in t['csrc'] + t['asrc']) for u in range(3)]
 
 
-# ---------------------------------------------------------------- keys: fs_key_words() in port/wiiu/fs_key.inc, and back
+# ---------------------------------------------------------------- keys: fs_key_words() in port/common/fs_key.inc, and back
 def decode(k):
     w = list(struct.unpack(f'<{len(k) // 4}I', k))
     it = iter(w)
@@ -460,7 +460,7 @@ def main():
     logs = game + '/shader_logs'
     # the game's own runs and console misses: settings around combiners, and what is already compiled
     # --holdout: leave the console's miss lists out and say how many of them this would have predicted; writes nothing
-    # A finished game's confirmed.bin (builder/shaderlogs.py) is left out: it holds an earlier build's guesses, and learning from them as if
+    # A finished game's confirmed.bin (core/shaderlogs.py) is left out: it holds an earlier build's guesses, and learning from them as if
     # runs had met them would change which states this one makes.
     holdout, held = '--holdout' in sys.argv, set()
     keys = set()

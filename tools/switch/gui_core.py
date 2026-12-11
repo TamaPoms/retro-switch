@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the 3ds-nx windows share, with no window in it: the settings (~/.3ds-nx/gui.json), the requirement checks, the downloads that fix
+"""What the retro-switch windows share, with no window in it: the settings (~/.retro-switch/gui.json), the requirement checks, the downloads that fix
 them, reading a game (a dump or an extracted folder: its name, icon, update and DLC beside it), the build's command line and what its
 output says, and the console's card reached as a drive, by FTP or by Toronja Transfer (console_link.py).
 
@@ -10,12 +10,12 @@ It also runs one step of a build on its own, so a window can run it as a process
     python tools/switch/gui_core.py extract <dump> <games/name> [--update U] [--dlc D] [--mod M ...] [--keys <3DS key folder>]
     python tools/switch/gui_core.py cardmods <games/name> --mod M ...
 
-extracts a dump (decrypting it first with your own 3DS's keys if it's encrypted, builder/decrypt.py), adds its update and DLC
-(builder/dumps.py) and puts mods in (builder/mods.py), as the PC builder does: a mod's code, exheader and RomFS go into the build; a
-texture pack goes to games/<name>/card/, which build_switch.py copies onto the card (3ds-nx/textures/<title id>/). cardmods does only that
+extracts a dump (decrypting it first with your own 3DS's keys if it's encrypted, core/decrypt.py), adds its update and DLC
+(core/dumps.py) and puts mods in (core/mods.py), as the PC builder does: a mod's code, exheader and RomFS go into the build; a
+texture pack goes to games/<name>/card/, which build_switch.py copies onto the card (retro-switch/textures/<title id>/). cardmods does only that
 second part, for a game already extracted.
 
-Your console's prod.keys go to ~/.3ds-nx/prod.keys and are only ever read by hacBrewPack: nothing here prints or copies them elsewhere."""
+Your console's prod.keys go to ~/.retro-switch/prod.keys and are only ever read by hacBrewPack: nothing here prints or copies them elsewhere."""
 import base64
 import ftplib
 import io
@@ -35,19 +35,19 @@ import zlib
 VERSION = '0.8.0-beta.1'  # the tool's release (0.x.y: y for small updates, x for larger ones)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-HOME = os.path.join(os.path.expanduser('~'), '.3ds-nx')
+HOME = os.path.join(os.path.expanduser('~'), '.retro-switch')
 SETTINGS = os.path.join(HOME, 'gui.json')
 NXTOOLS = os.path.join(ROOT, 'third_party', 'nxtools')  # hacBrewPack and nx-hbloader when the window downloads them (not in git)
 WIN = os.name == 'nt'
 ARCHIVES = os.path.join(ROOT, 'games', 'system_archives')  # the 3DS's shared font, Mii data...: build_switch.py puts them on the card
 BUILD_SWITCH = os.path.join(HERE, 'build_switch.py')
 DUMP_EXTS = ('.3ds', '.cci', '.cia', '.cxi', '.app')
-SHARE_EXT = '.3dsnx-shaders'
+SHARE_EXT = '.retroswitch-shaders'
 TTX_PORT = 28302
 
 # the language of the messages below: 'en' or 'es'. gui_material sets it from its m_lang setting; the steps it runs as processes
-# (extract, cardmods) get it through THREEDS_NX_LANG (build_env)
-LANG = 'es' if os.environ.get('THREEDS_NX_LANG') == 'es' else 'en'
+# (extract, cardmods) get it through RETRO_SWITCH_LANG (build_env)
+LANG = 'es' if os.environ.get('RETRO_SWITCH_LANG') == 'es' else 'en'
 
 
 def tr(en, es):
@@ -85,14 +85,14 @@ LINKS = {
     'ounce_install': 'https://raw.githubusercontent.com/ouncebrew/ounce-devkit/main/install.sh',
 }
 
-for _p in (HERE, os.path.join(ROOT, 'builder')):
+for _p in (HERE, os.path.join(ROOT, 'core')):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 
 def default_work():
-    """build_switch.py's own default: THREEDS_NX_WORK or build_switch/ in the repository"""
-    return (os.environ.get('THREEDS_NX_WORK') or os.path.join(ROOT, 'build_switch')).replace('\\', '/')
+    """build_switch.py's own default: RETRO_SWITCH_WORK or build_switch/ in the repository"""
+    return (os.environ.get('RETRO_SWITCH_WORK') or os.path.join(ROOT, 'build_switch')).replace('\\', '/')
 
 
 def find_devkitpro(given=None):
@@ -122,7 +122,7 @@ def find_devkitpro(given=None):
 def default_settings():
     return {
         'devkitpro': find_devkitpro(),
-        'work': os.path.join(os.path.expanduser('~'), '3ds-nx-build'),  # the classic window's (short: Windows keeps paths under 260 characters)
+        'work': os.path.join(os.path.expanduser('~'), 'retro-switch-build'),  # the classic window's (short: Windows keeps paths under 260 characters)
         'dump': '', 'name': '',
         'keys': os.path.join(HOME, 'prod.keys'),
         'hacbrewpack': os.path.join(NXTOOLS, 'hacbrewpack' + ('.exe' if WIN else '')),
@@ -201,14 +201,14 @@ def check_items(s):
     libs = ['libEGL.a', 'libglapi.a', 'libdrm_nouveau.a', 'libglad.a']
     miss = [l for l in libs if not os.path.isfile(dkp_path(s, 'portlibs', 'switch', 'lib', l))]
     items.append(('switch-mesa, libdrm_nouveau, glad (OpenGL)', build, not miss, missing + ', '.join(miss) if miss else 'ok', pkg_fix))
-    # deko3d (the Switch's own renderer): its library and its shader compiler come with 3ds-nx as sources, and the shaders are made on
+    # deko3d (the Switch's own renderer): its library and its shader compiler come with retro-switch as sources, and the shaders are made on
     # this PC by small programs the build compiles here
     need = [os.path.join(ROOT, 'third_party', 'deko3d', 'source'), os.path.join(ROOT, 'third_party', 'deko3d', 'include', 'deko3d.h'),
             os.path.join(ROOT, 'third_party', 'uam', 'sources.txt'), os.path.join(ROOT, 'third_party', 'uam', 'source')]
     miss = [p for p in need if not os.path.exists(p)]
-    items.append((tr('deko3d and uam (come with 3ds-nx)', 'deko3d y uam (vienen con 3ds-nx)'), tr('the deko3d renderer', 'el renderer deko3d'), not miss,
+    items.append((tr('deko3d and uam (come with retro-switch)', 'deko3d y uam (vienen con retro-switch)'), tr('the deko3d renderer', 'el renderer deko3d'), not miss,
                   missing + ', '.join(os.path.relpath(m, ROOT).replace(os.sep, '/') for m in miss) +
-                  tr(': download 3ds-nx again, whole', ': descarga 3ds-nx otra vez, completo') if miss else 'ok', []))
+                  tr(': download retro-switch again, whole', ': descarga retro-switch otra vez, completo') if miss else 'ok', []))
     cxx = host_compiler_path(s)
     items.append((tr('C++ compiler for this PC (g++)', 'Compilador de C++ para esta PC (g++)'), tr("deko3d's shaders", 'los shaders de deko3d'),
                   bool(cxx), cxx or tr("none on the path nor in devkitPro's shell", 'ninguno en el path ni en la consola de devkitPro'),
@@ -284,7 +284,7 @@ def ounce_command():
 
 # ---------------------------------------------------------------- downloads (each takes log(text) and status(text) callbacks)
 def fetch(url, dest, status=None):
-    req = urllib.request.Request(url, headers={'User-Agent': '3ds-nx-gui'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'retro-switch-gui'})
     with urllib.request.urlopen(req, timeout=60) as r, open(dest, 'wb') as f:
         total = int(r.headers.get('Content-Length') or 0)
         got = 0
@@ -302,7 +302,7 @@ def fetch(url, dest, status=None):
 
 
 def latest_asset(repo, pick):
-    req = urllib.request.Request(f'https://api.github.com/repos/{repo}/releases/latest', headers={'User-Agent': '3ds-nx-gui'})
+    req = urllib.request.Request(f'https://api.github.com/repos/{repo}/releases/latest', headers={'User-Agent': 'retro-switch-gui'})
     with urllib.request.urlopen(req, timeout=30) as r:
         rel = json.load(r)
     for a in rel.get('assets', []):
@@ -365,7 +365,7 @@ def ftp_connect(host, port):
 
 
 def get_keys(s, log):
-    """the console's prod.keys (Lockpick_RCM leaves them on its card) by FTP into s['keys'] (~/.3ds-nx/prod.keys): never printed"""
+    """the console's prod.keys (Lockpick_RCM leaves them on its card) by FTP into s['keys'] (~/.retro-switch/prod.keys): never printed"""
     ftp = ftp_connect(s['ftp_host'], s['ftp_port'])
     for p in ('/switch/prod.keys', '/switch/Lockpick_RCM/prod.keys', '/prod.keys'):
         buf = io.BytesIO()
@@ -388,7 +388,7 @@ def get_keys(s, log):
 
 def import_archives(src, log):
     import dumps  # the PC builder's importer: NCCH contents (.app), their RomFS, or <title id>.romfs files
-    got = dumps.import_system_archives(src, ARCHIVES, tempfile.mkdtemp(prefix='3ds-nx-sysarc-'))
+    got = dumps.import_system_archives(src, ARCHIVES, tempfile.mkdtemp(prefix='retro-switch-sysarc-'))
     log(tr(f'System files imported: {len(got)} ({", ".join(got) or "none: check the folder"}) in {ARCHIVES}\n'
            'Build the games again and send them: the files go with each game.\n',
            f'Archivos de sistema importados: {len(got)} ({", ".join(got) or "ninguno: revisa la carpeta"}) en {ARCHIVES}\n'
@@ -593,7 +593,7 @@ def ready_folder(work, name, target='switch'):
 
 def build_env(s):
     return dict(os.environ, DEVKITPRO=s['devkitpro'], RECOMP_CRO_BASE='0x1C000000', PYTHONUNBUFFERED='1', PYTHONIOENCODING='utf-8',
-                THREEDS_NX_LANG=LANG)
+                RETRO_SWITCH_LANG=LANG)
 
 
 class BuildProgress:
@@ -637,7 +637,7 @@ class BuildProgress:
         if m:
             self.shaders_done = (int(m.group(1)), int(m.group(2)))
             return self._set('shaders', 1.0)
-        m = re.match(r'^ready for the card: paste the switch and 3ds-nx folders in (.+) onto its root', t)
+        m = re.match(r'^ready for the card: paste the switch and retro-switch folders in (.+) onto its root', t)
         if m:
             self.ready = m.group(1).strip()
             out = self._set('ready', 1.0)
@@ -703,7 +703,7 @@ def open_link(kind, s):
 
 def console_missing(kind, s, game_dir):
     """The code the console met and had no translation for, taken into the game's functions.txt: the game writes each such address to
-    3ds-nx/saves/<title id>/missing_functions.txt on the card just before it stops, and the next build translates it. Read through
+    retro-switch/saves/<title id>/missing_functions.txt on the card just before it stops, and the next build translates it. Read through
     the connection chosen in Console (card, folder, FTP or Toronja Transfer). (the game's list was on the console, addresses new)."""
     import json
     import tempfile
@@ -711,12 +711,12 @@ def console_missing(kind, s, game_dir):
         tid = json.load(open(os.path.join(game_dir, 'info.json')))['program_id'].lower()
     except (OSError, KeyError, ValueError):
         raise RuntimeError(tr('this game has not been extracted yet: build it once first', 'este juego aún no se ha extraído: compílalo una vez primero'))
-    remote = f'/3ds-nx/saves/{tid}/missing_functions.txt'
+    remote = f'/retro-switch/saves/{tid}/missing_functions.txt'
     link = open_link(kind, s)
     try:
         if not link.exists(remote):
             return False, 0
-        tmp = os.path.join(tempfile.gettempdir(), '3ds-nx-tools', f'missing-{tid}.txt')
+        tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-tools', f'missing-{tid}.txt')
         os.makedirs(os.path.dirname(tmp), exist_ok=True)
         link.get(remote, tmp)
     finally:
@@ -784,7 +784,7 @@ def test_link(link):
             raise RuntimeError(tr(f'{link.root} does not exist', f'{link.root} no existe'))
         names = os.listdir(link.root)
         free = shutil.disk_usage(link.root).free
-        tail = tr(' (it has the 3ds-nx folder already)', ' (ya tiene la carpeta 3ds-nx)') if '3ds-nx' in names else ''
+        tail = tr(' (it has the retro-switch folder already)', ' (ya tiene la carpeta retro-switch)') if 'retro-switch' in names else ''
         return tr(f'{link.root}: {size_text(free)} free{tail}', f'{link.root}: {size_text(free)} libres{tail}')
     if isinstance(link, console_link.TtxLink):
         free, total, name = ttx_ping(link)
@@ -794,8 +794,8 @@ def test_link(link):
 
 
 def cache_titles(link):
-    """the title ids with a folder in the card's /3ds-nx/cache (games played or prepared there with deko3d)"""
-    return [n.lower() for n, is_dir in list_dir(link, '/3ds-nx/cache') if is_dir and re.fullmatch(r'[0-9a-fA-F]{16}', n)]
+    """the title ids with a folder in the card's /retro-switch/cache (games played or prepared there with deko3d)"""
+    return [n.lower() for n, is_dir in list_dir(link, '/retro-switch/cache') if is_dir and re.fullmatch(r'[0-9a-fA-F]{16}', n)]
 
 
 def folder_files(folder):
@@ -852,7 +852,7 @@ def nsp_for(work, name):
 def read_game_log(link, tid, lines=200):
     tmp = tempfile.mktemp(suffix='.txt')
     try:
-        link.get(f'/3ds-nx/saves/{tid}/log.txt', tmp)
+        link.get(f'/retro-switch/saves/{tid}/log.txt', tmp)
         with open(tmp, encoding='utf-8', errors='replace') as f:
             return f.read().splitlines()[-lines:]
     finally:
@@ -919,8 +919,8 @@ def mod_summary(path, title_id):
             out['built'].append(tr(f'{len(m.variants)} versions: the one made for your game is used',
                                    f'{len(m.variants)} versiones: se usa la hecha para tu juego'))
         if m.textures:
-            out['card'].append(tr(f'texture pack: {len(m.textures)} files → 3ds-nx/textures/{m.title_id:016X}',
-                                  f'texture pack: {len(m.textures)} archivos → 3ds-nx/textures/{m.title_id:016X}'))
+            out['card'].append(tr(f'texture pack: {len(m.textures)} files → retro-switch/textures/{m.title_id:016X}',
+                                  f'texture pack: {len(m.textures)} archivos → retro-switch/textures/{m.title_id:016X}'))
         out['ok'] = True
     finally:
         m.close()

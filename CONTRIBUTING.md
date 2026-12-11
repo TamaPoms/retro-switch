@@ -12,7 +12,7 @@ it that way, and don't add exceptions for any of these:
 |---|---|---|
 | Game files: code, RomFS, ExeFS, exheader, icons | `games/<name>/` | They're the game publisher's copyrighted work |
 | Generated C | `games/<name>/gen_abi/`, `gen_safe/` | It's the game's code, translated |
-| Shader logs with vertex programs (`vs_log.bin`, `dvlb.bin`) | `games/<name>/shader_logs/` | Vertex programs are the game's code. The builder ships fingerprints of them instead (`builder/shaderlogs.py`) |
+| Shader logs with vertex programs (`vs_log.bin`, `dvlb.bin`) | `games/<name>/shader_logs/` | Vertex programs are the game's code. The builder ships fingerprints of them instead (`core/shaderlogs.py`) |
 | Screenshots and contact sheets | `games/<name>/shots/` | The game's imagery |
 | 3DS system archives (shared font, Mii data) | `games/system_archives/` | They come from a 3DS |
 | Keys: `boot9.bin`, `seeddb.bin`, `otp.bin` | anywhere outside the repository | They're your consoles' secrets |
@@ -20,7 +20,7 @@ it that way, and don't add exceptions for any of these:
 | Logs and console captures | `games/<name>/console/`, `*.log` | Game output, memory contents and your network's addresses |
 | The console tools | `tools/console_*` | They hold one developer's console address and PC paths. They come back once those are arguments |
 | The old WSL environment | `env/` | It holds one developer's PC paths, and the build no longer uses it |
-| Third-party binaries | `third_party/cafeglsl*/`, `toolchain/aac_ppc/`, `builder/bin/makerom.exe` | Not this project's code. `tools/setup.py` fetches them from a release |
+| Third-party binaries | `third_party/cafeglsl*/`, `toolchain/aac_ppc/`, `core/bin/makerom.exe` | Not this project's code. `tools/setup.py` fetches them from a release |
 
 Machine-specific settings, such as paths and your console's address, belong in arguments or environment variables,
 never in the code.
@@ -56,7 +56,7 @@ This is what ends up installed:
 | CafeGLSL v0.2.0 for Windows | `third_party/cafeglsl/` | v0.2.0 | compiling shaders ahead of time |
 | CafeGLSL v1.0.0-rc1 for the Wii U | `third_party/cafeglsl_ppc/` | v1.0.0-rc1 | compiling missing shaders on the console |
 | FFmpeg's AAC decoder, built for the Wii U | `toolchain/aac_ppc/` | FFmpeg 4.4 | games with AAC music, and every untested game |
-| makerom | `builder/bin/makerom.exe` | v0.19.0 | turning a game's CIA into a `.3ds` before decrypting |
+| makerom | `core/bin/makerom.exe` | v0.19.0 | turning a game's CIA into a `.3ds` before decrypting |
 | Cemu, portable (only for `check_ports.py`, install it yourself) | `build_win/cemu/` | | `tools/check_ports.py` |
 
 **devkitPPC and wut** are installed with MSYS2's pacman, but with their own settings, database and keys under

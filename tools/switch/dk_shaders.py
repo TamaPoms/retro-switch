@@ -1,13 +1,13 @@
 """Shaders for the deko3d build (build_switch.py --backend deko3d), compiled on the PC: deko3d compiles nothing on the console.
 
-The console looks a shader up by the hash of its text in sdmc:/3ds-nx/dksh (<v|f>_<hash>.dksh). One it doesn't find it writes there as
+The console looks a shader up by the hash of its text in sdmc:/retro-switch/dksh (<v|f>_<hash>.dksh). One it doesn't find it writes there as
 <v|f>_<hash>.glsl, and draws meanwhile with the uber shader (a fragment state) or shades on the CPU (a vertex program): slower, but
 nothing stops. This tool compiles those texts with uam (devkitPro's switch-tools) so the next start has them.
 
     python tools/switch/dk_shaders.py fixed                      the shaders every game needs, into port/switch/dksh (the build ships
                                                                  them; again whenever shadergen.cpp or shader_text.h changes)
     python tools/switch/dk_shaders.py compile <folder>           every .glsl in a folder that has no .dksh yet
-    python tools/switch/dk_shaders.py sync --sd I:               the card's own folder (I:/3ds-nx/dksh)
+    python tools/switch/dk_shaders.py sync --sd I:               the card's own folder (I:/retro-switch/dksh)
     python tools/switch/dk_shaders.py sync --ftp 192.168.1.2:5000    the same over FTP (ftpd on the console)
     python tools/switch/dk_shaders.py pack --sd I:               the card's compiled shaders into pack.bin, which the console reads
                                                                  whole at start (sync and pregen with --sd do it too)
@@ -16,7 +16,7 @@ nothing stops. This tool compiles those texts with uam (devkitPro's switch-tools
                                                                  in what its runs on the console have met (the card's fs_keys.bin).
                                                                  --ftp host:port instead of --sd; --max N variants (2000)
     python tools/switch/dk_shaders.py prepare games/<game> [--sd I:]   every shader the game's files show, compiled here into the
-                                                                 game's own pack, 3ds-nx/cache/<title id>/shaders.bin (build_switch.py
+                                                                 game's own pack, retro-switch/cache/<title id>/shaders.bin (build_switch.py
                                                                  --backend deko3d does it): with --sd onto the card, else into a
                                                                  folder laid out as the card is, to paste onto its root
     python tools/switch/dk_shaders.py install games/<game> --sd I:     what prepare compiled, onto a card, compiling nothing
@@ -44,7 +44,7 @@ EXE = '.exe' if os.name == 'nt' else ''
 UAM = None  # uam_tool(): third_party/uam built for this PC (tools/switch/uam_host.cpp), not devkitPro's uam.exe
 UAM_ID = None  # what it says it is (uam_id() in uam_lib.cpp)
 FIXED = f'{ROOT}/port/switch/dksh'
-CARD = '3ds-nx/dksh'
+CARD = 'retro-switch/dksh'
 
 
 def compile_one(glsl, dksh):
@@ -157,11 +157,11 @@ def own_compiler(folder):
 
 
 def card_folder(root):
-    """the card's 3ds-nx/dksh under `root`, ready for this compiler's shaders: one another compiler filled (its uam_id.txt says another,
-    or there is none) is moved aside whole to 3ds-nx/dksh-old-<n>, as dkgl.cpp does at start, so neither its pack.bin nor a loose
+    """the card's retro-switch/dksh under `root`, ready for this compiler's shaders: one another compiler filled (its uam_id.txt says another,
+    or there is none) is moved aside whole to retro-switch/dksh-old-<n>, as dkgl.cpp does at start, so neither its pack.bin nor a loose
     .dksh is read again (the console's shaders made by uam's dual issue lost vertices: 2026-12-06). Nothing on the card is deleted."""
     uam_tool()
-    folder = os.path.join(root, '3ds-nx', 'dksh')
+    folder = os.path.join(root, 'retro-switch', 'dksh')
     mark = os.path.join(folder, 'uam_id.txt')
     try:
         was = open(mark, encoding='utf-8').read().strip()
@@ -169,10 +169,10 @@ def card_folder(root):
         was = None
     if was != UAM_ID and os.path.isdir(folder) and any(n.endswith(('.dksh', '.bin')) for n in os.listdir(folder)):
         n = 1
-        while os.path.exists(os.path.join(root, '3ds-nx', f'dksh-old-{n}')):
+        while os.path.exists(os.path.join(root, 'retro-switch', f'dksh-old-{n}')):
             n += 1
-        os.rename(folder, os.path.join(root, '3ds-nx', f'dksh-old-{n}'))
-        print(f'  the card\'s 3ds-nx/dksh was made by another compiler ({was or "devkitPro uam"}): moved to 3ds-nx/dksh-old-{n}', flush=True)
+        os.rename(folder, os.path.join(root, 'retro-switch', f'dksh-old-{n}'))
+        print(f'  the card\'s retro-switch/dksh was made by another compiler ({was or "devkitPro uam"}): moved to retro-switch/dksh-old-{n}', flush=True)
     os.makedirs(folder, exist_ok=True)
     if was != UAM_ID:
         with open(mark, 'w', encoding='utf-8') as f:
@@ -281,8 +281,8 @@ def cmd_fixed(_args):
     try:
         exe = f'{work}/fixed_shaders{EXE}'
         rt = f'{ROOT}/third_party/3dsrecomp/runtime'
-        r = host_compiler()(['-std=gnu++20', '-O1', '-w', f'-I{ROOT}/port/wiiu', f'-I{ROOT}/port/switch', f'-I{rt}', f'-I{rt}/gpu', f'-I{ROOT}/port',
-                             f'{ROOT}/tools/switch/fixed_shaders.cpp', f'{ROOT}/port/wiiu/shadergen.cpp', f'{ROOT}/port/wiiu/shaderkeys.cpp', '-o', exe], work)
+        r = host_compiler()(['-std=gnu++20', '-O1', '-w', f'-I{ROOT}/port/common', f'-I{ROOT}/port/switch', f'-I{rt}', f'-I{rt}/gpu', f'-I{ROOT}/port',
+                             f'{ROOT}/tools/switch/fixed_shaders.cpp', f'{ROOT}/port/common/shadergen.cpp', f'{ROOT}/port/common/shaderkeys.cpp', '-o', exe], work)
         if r.returncode or not os.path.exists(exe):
             sys.exit('fixed_shaders.cpp did not build:\n' + r.stdout[-3000:])
         r = subprocess.run([exe, work], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
@@ -302,7 +302,7 @@ def cmd_fixed(_args):
         shutil.rmtree(work, ignore_errors=True)
 
 
-TOOLS_CACHE = os.environ.get('THREEDS_NX_TOOLS') or os.path.join(tempfile.gettempdir(), '3ds-nx-tools')
+TOOLS_CACHE = os.environ.get('RETRO_SWITCH_TOOLS') or os.path.join(tempfile.gettempdir(), 'retro-switch-tools')
 
 
 def cached_tool(name, args, work):
@@ -360,9 +360,9 @@ def cached_tool_locked(name, args, work, h):
 def build_fixed_tool(work):
     """tools/switch/fixed_shaders.cpp, built for this PC. Returns its path"""
     rt = f'{ROOT}/third_party/3dsrecomp/runtime'
-    return cached_tool('fixed_shaders', ['-std=gnu++20', '-O1', '-w', f'-I{ROOT}/port/wiiu', f'-I{ROOT}/port/switch', f'-I{rt}', f'-I{rt}/gpu',
-                                         f'-I{ROOT}/port', f'{ROOT}/tools/switch/fixed_shaders.cpp', f'{ROOT}/port/wiiu/shadergen.cpp',
-                                         f'{ROOT}/port/wiiu/shaderkeys.cpp'], work)
+    return cached_tool('fixed_shaders', ['-std=gnu++20', '-O1', '-w', f'-I{ROOT}/port/common', f'-I{ROOT}/port/switch', f'-I{rt}', f'-I{rt}/gpu',
+                                         f'-I{ROOT}/port', f'{ROOT}/tools/switch/fixed_shaders.cpp', f'{ROOT}/port/common/shadergen.cpp',
+                                         f'{ROOT}/port/common/shaderkeys.cpp'], work)
 
 
 def cmd_pregen(args):
@@ -372,7 +372,7 @@ def cmd_pregen(args):
     tid = json.load(open(f'{game}/info.json'))['program_id'].lower()
     logs = f'{game}/shader_logs'
     os.makedirs(logs, exist_ok=True)
-    keys_card = f'3ds-nx/cache/{tid}/fs_keys.bin'
+    keys_card = f'retro-switch/cache/{tid}/fs_keys.bin'
     ftp = card = None
     if args.sd:
         card = args.sd.rstrip('/\\') + os.sep
@@ -538,9 +538,9 @@ def write_pack_locked(folder, more=None):
 def build_vertex_tool(work):
     """tools/switch/vertex_shaders.cpp, built for this PC with the console's own shader code. Returns its path"""
     rt = f'{ROOT}/third_party/3dsrecomp/runtime'
-    return cached_tool('vertex_shaders', ['-std=gnu++20', '-O1', '-w', '-include', 'algorithm', f'-I{ROOT}/port/wiiu', f'-I{ROOT}/port/switch',
+    return cached_tool('vertex_shaders', ['-std=gnu++20', '-O1', '-w', '-include', 'algorithm', f'-I{ROOT}/port/common', f'-I{ROOT}/port/switch',
                                           f'-I{ROOT}/port', f'-I{rt}', f'-I{rt}/gpu', f'{ROOT}/tools/switch/vertex_shaders.cpp',
-                                          f'{ROOT}/port/wiiu/shadergen.cpp', f'{ROOT}/port/wiiu/shaderkeys.cpp', f'{rt}/gpu/shader.cpp',
+                                          f'{ROOT}/port/common/shadergen.cpp', f'{ROOT}/port/common/shaderkeys.cpp', f'{rt}/gpu/shader.cpp',
                                           f'{ROOT}/tools/win/shadergen_stubs.cpp', '-static', '-lpthread'], work)
 
 
@@ -632,7 +632,7 @@ def prepare_inputs(game, tid, card, max_variants, programs):
             with open(f, 'rb') as fh:
                 h.update(fh.read())
     if card:
-        for f in sorted(glob.glob(os.path.join(card, '3ds-nx', 'cache', tid, 'vs_*.glsl'))):
+        for f in sorted(glob.glob(os.path.join(card, 'retro-switch', 'cache', tid, 'vs_*.glsl'))):
             add(os.path.basename(f), *stat(f))
     for f in tool_scripts(['dvlb_to_log', 'tev_to_log', 'fs_variants']):
         add(os.path.basename(f))
@@ -656,7 +656,7 @@ def prepare(game, out, jobs=8, max_variants=2000, card=None):
     os.makedirs(logs, exist_ok=True)
     os.makedirs(out, exist_ok=True)
     if card:
-        met = os.path.join(card, '3ds-nx', 'cache', tid, 'fs_keys.bin')
+        met = os.path.join(card, 'retro-switch', 'cache', tid, 'fs_keys.bin')
         if os.path.exists(met):
             shutil.copy2(met, f'{logs}/switch_fs.bin')
     work = tempfile.mkdtemp(prefix='dksh_').replace('\\', '/')
@@ -692,7 +692,7 @@ def prepare(game, out, jobs=8, max_variants=2000, card=None):
         vexe = build_vertex_tool(work)
         dvlb = f'{logs}/dvlb.bin'
         if os.path.exists(dvlb):
-            met_vs = os.path.join(card, '3ds-nx', 'cache', tid) if card else None  # (the card's vs_<key>.glsl: what its runs drew with)
+            met_vs = os.path.join(card, 'retro-switch', 'cache', tid) if card else None  # (the card's vs_<key>.glsl: what its runs drew with)
             more = ['--card', met_vs] if met_vs and os.path.isdir(met_vs) else []
             # Both forms of the position, with "precise" and without (dk_vertex_text.h's dk_precise): the screen before the game can
             # choose either. The game's own choice (games/<game>/render.txt, which the console reads too) last: its vertex_keys.txt.
@@ -796,8 +796,8 @@ def game_tid(game):
 
 def install(out, root, game):
     """what prepare compiled into `out`, as the game's own pack under `root` (a card, or a folder laid out as one):
-    root/3ds-nx/cache/<title id>/shaders.bin"""
-    write_game_pack(out, os.path.join(root, '3ds-nx', 'cache', game_tid(game)))
+    root/retro-switch/cache/<title id>/shaders.bin"""
+    write_game_pack(out, os.path.join(root, 'retro-switch', 'cache', game_tid(game)))
 
 
 STUTTER_NOTE = ("Shaders: what the game's files show is compiled into the game's own pack. A draw set up in a way the files don't show (another "
@@ -816,7 +816,7 @@ def cmd_prepare(args):
     root = card or out + '/sd'
     install(out, root, args.game)
     if not card:
-        print(f'laid out as the card is in {root}: paste its 3ds-nx folder onto the card\'s root')
+        print(f'laid out as the card is in {root}: paste its retro-switch folder onto the card\'s root')
     print(STUTTER_NOTE)
     return 1 if failed else 0
 
@@ -884,10 +884,10 @@ def cmd_sync(args):
 # ---------------------------------------------------------------- one file of a game's shaders, to carry to another console of yours
 # A game's shaders on a console are its own pack (cache/<title id>/shaders.bin, from the PC) and what the console compiled itself as it
 # played (dksh/pack.bin, every game's together: the game's dkmap.txt names which are its). export gathers both into one file,
-# <game>.3dsnx-shaders (a zip: shaders.bin, shaders.idx, and the game's fs_keys.bin, the states it met, for a PC's prepare); import
+# <game>.retroswitch-shaders (a zip: shaders.bin, shaders.idx, and the game's fs_keys.bin, the states it met, for a PC's prepare); import
 # adds one into another console's pack for the game, keeping what it had. Only for your own consoles: the vertex shaders are
 # translations of the game's own programs.
-SHARE_EXT = '.3dsnx-shaders'
+SHARE_EXT = '.retroswitch-shaders'
 
 
 def read_pack(bin_path, idx_path):
@@ -928,13 +928,13 @@ def export_shaders(link, tid, out_file, log=print):
                 return True
             except Exception:  # (not on this card: a game never played there, or played only with OpenGL)
                 return False
-        game = f'/3ds-nx/cache/{tid}'
+        game = f'/retro-switch/cache/{tid}'
         have = {}
         if fetch(f'{game}/shaders.bin', f'{work}/g.bin') and fetch(f'{game}/shaders.idx', f'{work}/g.idx'):
             have.update(read_pack(f'{work}/g.bin', f'{work}/g.idx'))
         from_pack = 0
-        if fetch(f'{game}/dkmap.txt', f'{work}/dkmap.txt') and fetch('/3ds-nx/dksh/pack.bin', f'{work}/p.bin') and \
-                fetch('/3ds-nx/dksh/pack.idx', f'{work}/p.idx'):
+        if fetch(f'{game}/dkmap.txt', f'{work}/dkmap.txt') and fetch('/retro-switch/dksh/pack.bin', f'{work}/p.bin') and \
+                fetch('/retro-switch/dksh/pack.idx', f'{work}/p.idx'):
             names = set()
             for line in open(f'{work}/dkmap.txt', errors='replace'):
                 parts = line.split()
@@ -963,7 +963,7 @@ def export_shaders(link, tid, out_file, log=print):
 
 
 def share_info(in_file):
-    """what a .3dsnx-shaders file holds: (title id, 16 hex lower; how many shaders). Raises ValueError for another kind of file"""
+    """what a .retroswitch-shaders file holds: (title id, 16 hex lower; how many shaders). Raises ValueError for another kind of file"""
     import zipfile
     try:
         with zipfile.ZipFile(in_file) as z:
@@ -983,11 +983,11 @@ def console_packs(link):
     out = {}
     work = tempfile.mkdtemp(prefix='dksh_list_')
     try:
-        for name, is_dir in gui_core.list_dir(link, '/3ds-nx/cache'):
+        for name, is_dir in gui_core.list_dir(link, '/retro-switch/cache'):
             if not is_dir or not re.fullmatch(r'[0-9a-fA-F]{16}', name):
                 continue
             try:
-                link.get(f'/3ds-nx/cache/{name}/shaders.idx', f'{work}/i')
+                link.get(f'/retro-switch/cache/{name}/shaders.idx', f'{work}/i')
                 out[name.lower()] = os.path.getsize(f'{work}/i') // 24
             except Exception:  # (a folder with only OpenGL's files, or none yet)
                 pass
@@ -1008,7 +1008,7 @@ def import_shaders(link, in_file, log=print, tid=None):
             z.extract('shaders.bin', work)
             z.extract('shaders.idx', work)
         entries = read_pack(f'{work}/shaders.bin', f'{work}/shaders.idx')
-        game = f'/3ds-nx/cache/{tid}'
+        game = f'/retro-switch/cache/{tid}'
         try:
             link.get(f'{game}/shaders.bin', f'{work}/old.bin')
             link.get(f'{game}/shaders.idx', f'{work}/old.idx')
@@ -1054,7 +1054,7 @@ def main():
     c = sub.add_parser('compile', help='every .glsl in a folder without a .dksh')
     c.add_argument('folder')
     s = sub.add_parser('sync', help="the console's own folder: compile what it wrote, put the results back")
-    s.add_argument('--sd', help='the card as a drive or folder (its 3ds-nx/dksh)')
+    s.add_argument('--sd', help='the card as a drive or folder (its retro-switch/dksh)')
     s.add_argument('--ftp', help='host[:port] of ftpd on the console (port 5000 by default)')
     k = sub.add_parser('pack', help="the card's compiled shaders into one file the console reads whole at start")
     k.add_argument('--sd', required=True)

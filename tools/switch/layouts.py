@@ -1,7 +1,7 @@
 """Your own screen layouts: where the 3DS's two screens go in the console's 1280x720 picture (the same on a Switch and a Switch 2).
 
-The window's Layouts section edits them; they are kept in ~/.3ds-nx/layouts.json. The ones marked to go with the games are written
-to each game's layouts.txt, which the build lays out on the card (3ds-nx/games/<name>/layouts.txt) and the game reads at start
+The window's Layouts section edits them; they are kept in ~/.retro-switch/layouts.json. The ones marked to go with the games are written
+to each game's layouts.txt, which the build lays out on the card (retro-switch/games/<name>/layouts.txt) and the game reads at start
 (port/switch/layouts_switch.h), after the five layouts every game has. Nothing is compiled: a layouts.txt put on the card later
 gives a game already there the new layouts.
 
@@ -22,7 +22,7 @@ MIN_W = 64
 MIN_OPACITY = 10   # per cent: a screen less opaque than this can't be found again in the editor or the game
 BUILT_IN = ('Side by side', 'Large top', 'Large bottom', 'Top only', 'Bottom only')
 
-HOME = os.path.join(os.path.expanduser('~'), '.3ds-nx')
+HOME = os.path.join(os.path.expanduser('~'), '.retro-switch')
 PATH = os.path.join(HOME, 'layouts.json')
 
 
@@ -176,7 +176,7 @@ def sent(lays):
 
 def text(lays):
     """the layouts.txt the console reads (layouts_switch.h)"""
-    lines = ['# your own screen layouts, after the five every game has: made in the 3ds-nx window (Layouts)',
+    lines = ['# your own screen layouts, after the five every game has: made in the retro-switch window (Layouts)',
              '# layout = name; then top = x y width height / bottom = x y width height, in 1280x720 pixels',
              '# a fifth number is the screen\'s opacity in per cent (10 to 99): what is behind it, drawn before it, shows through']
     for l in sent(lays):
@@ -208,20 +208,20 @@ def sync_game(game_dir):
 
 def games_on(link, names):
     """of these game folders, the ones the console has"""
-    return [n for n in names if link.exists(f'/3ds-nx/games/{n}/exheader.bin')]
+    return [n for n in names if link.exists(f'/retro-switch/games/{n}/exheader.bin')]
 
 
 def send(link, names, lays=None, log=print):
     """layouts.txt into each of these games on the console, with no build: they have the layouts at their next start"""
     import tempfile
     lays = load() if lays is None else lays
-    tmp = os.path.join(tempfile.gettempdir(), '3ds-nx-tools', 'layouts.txt')
+    tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-tools', 'layouts.txt')
     os.makedirs(os.path.dirname(tmp), exist_ok=True)
     with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text(lays))
     done = 0
     for n in names:
-        link.put(tmp, f'/3ds-nx/games/{n}/layouts.txt')
+        link.put(tmp, f'/retro-switch/games/{n}/layouts.txt')
         log(f'{n}: {len(sent(lays))} layouts')
         done += 1
     return done

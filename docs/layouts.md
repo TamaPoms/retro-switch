@@ -49,7 +49,7 @@ Your layouts come after the five in the game's menu and on R3.
 
 ## The file
 
-The layouts travel as `3ds-nx/games/<name>/layouts.txt` on the card, which you can also write by hand:
+The layouts travel as `retro-switch/games/<name>/layouts.txt` on the card, which you can also write by hand:
 
 ```
 layout = Stacked

@@ -31,7 +31,7 @@ right half of its value for the one before or after), **Start the game**, and **
 | | **Show this screen** | Turn it off to go straight into the game. |
 
 If you hid the screen, **hold B while opening the game** to see it again. Choices are kept per game in
-`sdmc:/3ds-nx/launch/<name>.txt`. If deko3d has trouble with a game, choose OpenGL here: no rebuild needed.
+`sdmc:/retro-switch/launch/<name>.txt`. If deko3d has trouble with a game, choose OpenGL here: no rebuild needed.
 
 ## Controls
 
@@ -49,7 +49,7 @@ If you hid the screen, **hold B while opening the game** to see it again. Choice
 
 ## Saves
 
-Saves are in `sdmc:/3ds-nx/saves/`, per title ID. Each game has 9 save slots, chosen in the start screen's options (slot 1 is
+Saves are in `sdmc:/retro-switch/saves/`, per title ID. Each game has 9 save slots, chosen in the start screen's options (slot 1 is
 the one every save made before slots is in; slots 2 to 9 are `slot2/` to `slot9/` there). The tool's **Console** section
 backs them up, restores, copies and deletes them. Two ports of the same game (for example with and without a code mod)
 share the same saves.
@@ -91,7 +91,7 @@ installed on both, or the Homebrew Menu opened over the same game on both. With 
 
 ![Local play between two consoles](images/local-play.png)
 
-It takes effect the next time the game starts. It works between consoles running 3ds-nx ports, not with a real 3DS.
+It takes effect the next time the game starts. It works between consoles running retro-switch ports, not with a real 3DS.
 
 ## Miis
 
@@ -113,7 +113,7 @@ and what the game saves to it is written there (hold it to the reader again when
 
 ## Shaders
 
-The PC leaves a pack with the game's shaders in `sdmc:/3ds-nx/cache/<title ID>/`. Shaders the console meets while
+The PC leaves a pack with the game's shaders in `sdmc:/retro-switch/cache/<title ID>/`. Shaders the console meets while
 playing are compiled once (a short stutter that one time) and kept. To take them to another of your consoles, see
 [Sharing shaders](shaders.md).
 
@@ -137,7 +137,7 @@ consoles).
 - The game closes by itself while you play: it may have reached code the translation did not find. The tool fixes it:
   see [When something goes wrong](troubleshooting.md#the-game-closes-by-itself-in-the-middle-of-playing).
 - The game freezes or looks wrong: try the other renderer in the start screen's options (Y) first.
-- The game's log is `sdmc:/3ds-nx/saves/<TITLE ID>/log.txt` (the previous run's is `log.txt.prev`). It is what to
+- The game's log is `sdmc:/retro-switch/saves/<TITLE ID>/log.txt` (the previous run's is `log.txt.prev`). It is what to
   attach when reporting a problem. Set **Advanced options > Log** to **Detailed** and do it again first, and check the
   log before sharing it.
 - Every case, step by step: [When something goes wrong](troubleshooting.md). More in the

@@ -28,7 +28,7 @@ DEPS_TAG = 'deps-1'
 DEPS_ZIP = '3dii-u-deps-1.zip'
 DEPS_SHA256 = '9cad1a44cfd2322cbc1c269e6774adb136cf57c5b1eb2d0273a4fa1c0a9caa0e'
 DEPS = ['third_party/cafeglsl/glslcompiler.exe', 'third_party/cafeglsl/libwinpthread-1.dll', 'third_party/cafeglsl/zlib1.dll',
-        'third_party/cafeglsl_ppc/cafeglsl-1.0.0-rc1-wiiu-ppc', 'toolchain/aac_ppc', 'builder/bin/makerom.exe']
+        'third_party/cafeglsl_ppc/cafeglsl-1.0.0-rc1-wiiu-ppc', 'toolchain/aac_ppc', 'core/bin/makerom.exe']
 NOTICE = 'third_party/DEPS-NOTICES.txt'
 NOTICES = """Build dependencies for 3Dii U, unpacked by tools/setup.py. Each is under its own licence.
 
@@ -40,7 +40,7 @@ third_party/cafeglsl_ppc/cafeglsl-1.0.0-rc1-wiiu-ppc: CafeGLSL v1.0.0-rc1's Wii 
   five trap instructions made no-ops by tools/win/patch_cafeglsl_traps.py.
 toolchain/aac_ppc: FFmpeg 4.4's libavcodec and libavutil with only the AAC decoder (LGPL-2.1 or later), built by
   tools/aac_build.sh. Source: https://ffmpeg.org/download.html
-builder/bin/makerom.exe: makerom v0.19.0 from Project_CTR by 3DSGuy (MIT). https://github.com/3DSGuy/Project_CTR
+core/bin/makerom.exe: makerom v0.19.0 from Project_CTR by 3DSGuy (MIT). https://github.com/3DSGuy/Project_CTR
 """
 
 

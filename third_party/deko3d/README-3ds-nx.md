@@ -1,4 +1,4 @@
-# deko3d in 3ds-nx
+# deko3d in retro-switch
 
 deko3d 0.5.0 (devkitPro, zlib: `LICENSE`), copied as it is from SwitchWaker
 (https://github.com/centollOS/SwitchWaker, `switch/deko3d` at commit `1080514`, 2026-11-03), which took it from
@@ -7,7 +7,7 @@ SwitchWakerHD with two fixes and the files upstream's Makefile generates with de
 
 The two fixes (marked `SwitchWakerHD patch N` in the source):
 
-1. `dkCmdBufBindBlendStates` sent the colour's destination factor as the alpha's. 3ds-nx drew such blends in two
+1. `dkCmdBufBindBlendStates` sent the colour's destination factor as the alpha's. retro-switch drew such blends in two
    passes (`port/switch/dkgl.cpp`, `draw_blended`); with this copy they go once (`dkgl_single_blend = 1`).
 2. `CmdBuf::clear` lost every control memory chunk but the newest: memory that grows with each frame that needs
    more than one chunk.

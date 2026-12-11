@@ -3,7 +3,7 @@ hacBrewPack and your own console's keys. Started this way the game has the appli
 
     python tools/switch/make_forwarder.py games/<name> --keys <prod.keys> --hbloader <nx-hbloader source> --hacbrewpack <hacbrewpack.exe> [--out dir]
 
-The NRO must be at sdmc:/switch/3ds-nx/<name>.nro (build_switch.py --sd lays it out so). The title ID is 01FF3D followed by the 3DS
+The NRO must be at sdmc:/switch/retro-switch/<name>.nro (build_switch.py --sd lays it out so). The title ID is 01FF3D followed by the 3DS
 title's own digits, so each game's forwarder has its own. A second folder of the same title (a copy built with a mod) gets the next ID. Installing it needs a CFW with signature patches (Atmosphere and its
 sigpatches); the keys are only read, by hacBrewPack, and never copied anywhere.
 """
@@ -75,7 +75,7 @@ def main():
     shutil.copytree(args.hbloader, src, ignore=shutil.ignore_patterns('.git', 'build', '*.nso', '*.npdm'))
     main_c = open(src + '/source/main.c', encoding='utf-8').read()
     assert '#define DEFAULT_NRO "sdmc:/hbmenu.nro"' in main_c, 'nx-hbloader has changed: DEFAULT_NRO is not where this expects it'
-    main_c = main_c.replace('#define DEFAULT_NRO "sdmc:/hbmenu.nro"', f'#define DEFAULT_NRO "sdmc:/switch/3ds-nx/{name}.nro"')
+    main_c = main_c.replace('#define DEFAULT_NRO "sdmc:/hbmenu.nro"', f'#define DEFAULT_NRO "sdmc:/switch/retro-switch/{name}.nro"')
     open(src + '/source/main.c', 'w', encoding='utf-8', newline='\n').write(main_c)
     # the title ID in place, in the text as it is (npdmtool's parser takes the file's own layout, not a rewritten one)
     text = open(src + '/hbl.json', encoding='utf-8').read()
@@ -98,7 +98,7 @@ def main():
     shutil.copy(f'{src}/{nso}', exefs + '/main')
     shutil.copy(f'{src}/{npdm_out}', exefs + '/main.npdm')
     # the HOME menu's name and icon (hacBrewPack puts the title ID and the names in every language)
-    r = subprocess.run([build_switch.TOOLS + 'nacptool' + build_switch.EXE, '--create', title, publisher or '3ds-nx', '1.0.0', control + '/control.nacp'],
+    r = subprocess.run([build_switch.TOOLS + 'nacptool' + build_switch.EXE, '--create', title, publisher or 'retro-switch', '1.0.0', control + '/control.nacp'],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r.returncode:
         sys.exit(r.stdout)
@@ -112,7 +112,7 @@ def main():
         shutil.copy(icon, control + '/icon_AmericanEnglish.dat')
 
     os.makedirs(args.out, exist_ok=True)
-    r = subprocess.run([args.hacbrewpack, '-k', args.keys, '--titleid', tid, '--titlename', title[:255], '--titlepublisher', (publisher or '3ds-nx')[:127],
+    r = subprocess.run([args.hacbrewpack, '-k', args.keys, '--titleid', tid, '--titlename', title[:255], '--titlepublisher', (publisher or 'retro-switch')[:127],
                         '--exefsdir', exefs, '--controldir', control, '--noromfs', '--nologo', '--nspdir', work + '/nsp', '--ncadir', work + '/nca',
                         '--tempdir', work + '/temp', '--backupdir', work + '/backup'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        errors='replace', cwd=work)

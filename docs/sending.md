@@ -7,7 +7,7 @@ The **Console**, **Textures** and **Shaders** sections share one connection sett
 | **SD card** | The console's card in a reader on this PC | The fastest |
 | **FTP** | An FTP server running on the console (ftpd, or the Homebrew Menu's own) | Type its IP address and port (usually 5000) |
 | **Toronja Transfer** | The Toronja Transfer app open on the console (port 28302) | Faster than FTP; every file is checked with a CRC |
-| **Local folder** | Any folder on this PC | Lays out `switch/`, `3ds-nx/` and the rest there, ready to copy to a card later |
+| **Local folder** | Any folder on this PC | Lays out `switch/`, `retro-switch/` and the rest there, ready to copy to a card later |
 
 **Test connection** says what was reached (free space on a card, the app's version over Toronja Transfer).
 
@@ -27,11 +27,11 @@ instantly through it, as with FTP.
 ## Layout on the card
 
 ```
-sdmc:/switch/3ds-nx/<name>.nro        the port (Homebrew Menu entry)
-sdmc:/3ds-nx/games/<name>/            the game's data
-sdmc:/3ds-nx/saves/<TITLE ID>/        saves
-sdmc:/3ds-nx/cache/<TITLE ID>/        shaders
-sdmc:/3ds-nx/textures/<TITLE ID>/     the active texture pack
-sdmc:/3ds-nx-mods/<TITLE ID>/         texture packs waiting to be turned on
-sdmc:/3ds-nx/mods/<TITLE ID>/romfs/   RomFS mods
+sdmc:/switch/retro-switch/<name>.nro        the port (Homebrew Menu entry)
+sdmc:/retro-switch/games/<name>/            the game's data
+sdmc:/retro-switch/saves/<TITLE ID>/        saves
+sdmc:/retro-switch/cache/<TITLE ID>/        shaders
+sdmc:/retro-switch/textures/<TITLE ID>/     the active texture pack
+sdmc:/retro-switch-mods/<TITLE ID>/         texture packs waiting to be turned on
+sdmc:/retro-switch/mods/<TITLE ID>/romfs/   RomFS mods
 ```

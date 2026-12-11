@@ -155,7 +155,7 @@ extern int shader_glsl_fail_line;  // why the last one came out empty: the line 
 extern u32 shader_glsl_fail_at;
 // A geometry shader's body for the GLSL vertex shader that draws what it emits, one corner of one triangle a vertex: its registers are named
 // with a "g" before them, its uniforms gf and gInt, and each EMIT keeps the registers of out_comps (the output components the output map
-// reads, register * 4 + component) for the corner wantJ of the triangle wantT (port/wiiu/shadergen.cpp, gen_gsx_glsl). in_regs: the input
+// reads, register * 4 + component) for the corner wantJ of the triangle wantT (port/common/shadergen.cpp, gen_gsx_glsl). in_regs: the input
 // registers a run is given. turns: the draw's topology turns a triangle round on the winding flag. *tris: the most triangles a run emits.
 // prim_lo to prim_hi: the float uniforms a fixed-primitive run's vertices fill (none where equal). A loop's read relative to aL that can't
 // reach them is written gs_ru, which reads the uniform block alone; gs_rel is the one that can.

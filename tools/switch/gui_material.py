@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""3ds-nx: the build window in Material Design 3 (Flet). The same work as the classic window (gui.py, Tkinter), which stays as the
+"""retro-switch: the build window in Material Design 3 (Flet). The same work as the classic window (gui.py, Tkinter), which stays as the
 fallback: the requirement checks with their fixes, building a port of your own 3DS game (its update, DLC and a mod too), sending it to
 the console (the SD card in this PC, FTP, or Toronja Transfer), and sharing a game's compiled shaders between your consoles.
 
-    python tools/switch/gui_material.py                      the window (3ds-nx.bat starts it)
+    python tools/switch/gui_material.py                      the window (retro-switch.bat starts it)
     python tools/switch/gui_material.py --dry-run [opts]     print the build's command lines from the saved settings, build nothing
     python tools/switch/gui_material.py --screenshot <section> <out.png> [--lang en|es]
                                                              open at a section with example state, save the window as a PNG, exit
@@ -11,7 +11,7 @@ the console (the SD card in this PC, FTP, or Toronja Transfer), and sharing a ga
 
 English by default; Spanish is chosen in Settings (Language / Idioma), and the window changes language right away.
 
-Settings are kept in ~/.3ds-nx/gui.json (shared with the classic window; this one's keys start with m_). Needs flet==0.28.3."""
+Settings are kept in ~/.retro-switch/gui.json (shared with the classic window; this one's keys start with m_). Needs flet==0.28.3."""
 import argparse
 import os
 import sys
@@ -30,7 +30,7 @@ LY_TOP, LY_BOTTOM = '#3B82F6', '#F59E0B'
 
 # ---------------------------------------------------------------- every word the window shows, in English and in Spanish
 STRINGS = {'en': {
-    'app_title': '3ds-nx',
+    'app_title': 'retro-switch',
     'app_tagline': 'Your 3DS games, as homebrew for Switch and Switch 2',
     'nav_inicio': 'Home', 'nav_juego': 'Game', 'nav_consola': 'Console', 'nav_shaders': 'Shaders', 'nav_ajustes': 'Settings',
     'nav_ayuda': 'Help',
@@ -46,7 +46,7 @@ STRINGS = {'en': {
     'busy': 'Wait for the running task to finish (or cancel it).',
     'step_error': '*** {what}: ended with an error ({code})',
     # home / requirements
-    'home_welcome': 'Welcome to 3ds-nx',
+    'home_welcome': 'Welcome to retro-switch',
     'home_intro': ('Turns your own 3DS dumps into native Switch homebrew (NRO) by static recompilation. '
                    'Three steps: check what is needed here, build your game and send it to the console.'),
     'home_go_game': 'Build a game', 'home_go_console': 'Send to the console',
@@ -114,7 +114,7 @@ STRINGS = {'en': {
     'adv_jobs': 'Build threads: {n}', 'adv_gen': 'Generated C code', 'adv_gen_auto': 'Automatic (gen_mixed)',
     'adv_opt': 'Optimization', 'adv_title_f': 'Title in the Homebrew Menu', 'adv_title_hint': 'the game\'s own if left empty',
     'adv_icon': 'Icon (JPEG or PNG, fitted to 256×256)', 'adv_icon_hint': 'the game\'s own if left empty',
-    'adv_work': 'Work folder', 'adv_work_hint': 'build_switch/ (or THREEDS_NX_WORK) if left empty: a short path',
+    'adv_work': 'Work folder', 'adv_work_hint': 'build_switch/ (or RETRO_SWITCH_WORK) if left empty: a short path',
     'adv_no_gen': 'Don\'t recompile to C', 'adv_no_gen_desc': 'uses the existing C even if the entries change (--no-gen)',
     'adv_entries': 'Find entries again', 'adv_entries_desc': 'find_entries.py and cro_entries.py before building',
     'adv_reextract': 'Extract the dump again', 'adv_reextract_desc': 'even if games/<name> already has code.bin',
@@ -127,14 +127,14 @@ STRINGS = {'en': {
     'learn_step': 'Reading the console\'s notes',
     'learn_title': 'When a game closes by itself',
     'learn_text': ('A game can reach code the translation did not find. It then closes, and writes that address to the SD card '
-                   '(3ds-nx/saves/<title ID>/missing_functions.txt).\n\nThis button reads that list through the connection chosen '
+                   '(retro-switch/saves/<title ID>/missing_functions.txt).\n\nThis button reads that list through the connection chosen '
                    'in Console (the card in this PC, FTP or Toronja Transfer) and adds it to the game. Then press Build: only what '
                    'changed is compiled, so it takes a few minutes, and send the port again. Your save is kept.\n\n'
                    'With the card in this PC, Build reads the list by itself.'),
     'learn_go': 'Read from the console',
     'learn_new': '{n} new addresses added. Press Build, then send the port again.',
     'learn_known': 'Nothing new: every address the console noted is already in the game. If it still closes, build with Advanced > Log on Detailed in the in-game menu and report it with the log.',
-    'learn_none': 'The console has noted no missing code for this game. If it closed, the cause is another: see its log (3ds-nx/saves/<title ID>/log.txt).',
+    'learn_none': 'The console has noted no missing code for this game. If it closed, the cause is another: see its log (retro-switch/saves/<title ID>/log.txt).',
     'learn_auto': 'the console noted missing code: {n} new addresses added to this build',
     'q_add': 'Add to queue', 'q_added': '{name} added to the queue', 'q_title': 'Build queue',
     'q_sub': 'Games built one after another, each with the options it had when it was added.',
@@ -154,7 +154,7 @@ STRINGS = {'en': {
     'phase_gen': 'Recompiling the game to C', 'phase_runtime': 'Building the runtime', 'phase_game': 'Building the game code',
     'phase_link': 'Making the NRO', 'phase_shaders': 'Compiling the shaders', 'phase_ready': 'Preparing the folder for the SD',
     'phase_extract': 'Extracting the dump', 'phase_entries': 'Finding entries',
-    'ready_title': 'Ready for the card', 'ready_desc': 'Paste the switch and 3ds-nx folders from here onto the root of the SD, or send them from here.',
+    'ready_title': 'Ready for the card', 'ready_desc': 'Paste the switch and retro-switch folders from here onto the root of the SD, or send them from here.',
     'ready_open': 'Open folder', 'ready_copy': 'Copy to the SD…', 'ready_send': 'Send to the console…', 'ready_nsp': 'NSP forwarder',
     'ready_shaders': '{n} game shaders compiled',
     'nsp_missing': 'The NSP needs: {what}. Get it in Home.',
@@ -165,8 +165,8 @@ STRINGS = {'en': {
     # console
     'console_title': 'Send to the console', 'console_sub': 'The SD card in this PC, FTP, Toronja Transfer or a local folder.',
     'conn_title': 'Connection', 'conn_sd': 'SD card', 'conn_ftp': 'FTP', 'conn_ttx': 'Toronja Transfer', 'conn_folder': 'Local folder',
-    'conn_folder_desc': ('Any folder on this PC: the port goes there with the card\'s folders (switch/3ds-nx/ with the NRO, '
-                         '3ds-nx/games/, 3ds-nx/textures/, 3ds-nx/nsp/...), ready to copy onto the card\'s root whenever you like.'),
+    'conn_folder_desc': ('Any folder on this PC: the port goes there with the card\'s folders (switch/retro-switch/ with the NRO, '
+                         'retro-switch/games/, retro-switch/textures/, retro-switch/nsp/...), ready to copy onto the card\'s root whenever you like.'),
     'conn_folder_pick': 'Choose folder…', 'conn_folder_none': 'No folder chosen',
     'conn_sd_desc': 'The console\'s card in a reader on this PC: the fastest.',
     'conn_ftp_desc': 'ftpd or sys-ftpd open on the console (port 5000 by default).',
@@ -182,7 +182,7 @@ STRINGS = {'en': {
     'send_progress': '{file} · {done} of {total}', 'send_done': '{n} files, {size}: sent to {where}.',
     'send_finish': 'On the console: Homebrew Menu (open a game holding R to run it as an application) or the installed NSP.',
     'gamelog_title': 'The game on the console', 'gamelog_tid': 'Title ID', 'gamelog_read': 'Read the game\'s log',
-    'gamelog_desc': 'sdmc:/3ds-nx/saves/<title id>/log.txt, the last 200 lines, into the log.',
+    'gamelog_desc': 'sdmc:/retro-switch/saves/<title id>/log.txt, the last 200 lines, into the log.',
     'gamelog_need_tid': 'Enter the title ID (16 hex digits).',
     'sv_title': 'Saves on the console', 'sv_sub': 'Each game has 9 save slots, chosen on the screen before it starts. Back them up, '
     'bring them back, copy one slot into another or delete one.',
@@ -204,12 +204,12 @@ STRINGS = {'en': {
     'sh_title': 'Shaders', 'sh_sub': 'Share them between your consoles: what one compiled, the other doesn\'t have to compile.',
     'sh_note': ('Only between your own consoles: the vertex shaders are translations of the game\'s own code. '
                 'Everyone makes their own with their copy of the game.'),
-    'sh_export_title': 'Export from a console', 'sh_export_desc': 'A game\'s shaders (from its /3ds-nx/cache/<title id> folder) into a .3dsnx-shaders file.',
+    'sh_export_title': 'Export from a console', 'sh_export_desc': 'A game\'s shaders (from its /retro-switch/cache/<title id> folder) into a .retroswitch-shaders file.',
     'sh_game': 'Game', 'sh_tid': 'Title ID', 'sh_scan': 'Look on the console', 'sh_scan_found': '{n} games with shaders on the console.',
     'sh_scan_none': 'The console has no shaders for any game yet.',
     'sh_export': 'Export…', 'sh_import_title': 'Import to a console',
-    'sh_import_desc': 'A .3dsnx-shaders file, added to what the game already has (close the game first).',
-    'sh_file': '.3dsnx-shaders file', 'sh_import': 'Import', 'sh_need_file': 'Choose the .3dsnx-shaders file.',
+    'sh_import_desc': 'A .retroswitch-shaders file, added to what the game already has (close the game first).',
+    'sh_file': '.retroswitch-shaders file', 'sh_import': 'Import', 'sh_need_file': 'Choose the .retroswitch-shaders file.',
     'sh_sync_title': 'Compile the new shaders (deko3d)',
     'sh_sync_desc': ('The ones the game asked for on the console and didn\'t have yet: they are fetched, compiled here and sent back. '
                      'The next time you open the game it uses them. By SD card or FTP.'),
@@ -218,7 +218,7 @@ STRINGS = {'en': {
     'sh_deko_only': ('deko3d only, and only between Switch 1 consoles: Switch 2 ports have no deko3d renderer, and these shaders are '
                      'compiled for the Switch 1\'s GPU. OpenGL keeps its own cache, which is not shared.'),
     'sh_count': '{n} shaders', 'sh_file_info': 'For {game} ({tid}): {n} shaders.',
-    'sh_file_bad': 'This is not a shader file from 3ds-nx: {err}', 'sh_target': 'Add them to',
+    'sh_file_bad': 'This is not a shader file from retro-switch: {err}', 'sh_target': 'Add them to',
     'sh_target_note': 'Another region of the same game can take them too: pick it here.',
     # your own screen layouts
     'nav_layouts': 'Layouts',
@@ -249,9 +249,9 @@ STRINGS = {'en': {
     # texture packs
     'nav_texturas': 'Textures',
     'tx_title': 'Texture mods', 'tx_sub': 'Citra or Azahar texture packs: sent once, then turned on or off without building again.',
-    'tx_note': ('The packs you send are kept in the card\'s 3ds-nx-mods folder. Turning one on moves it to '
-                '3ds-nx/textures/<title id>, where the game reads it; one active pack per game (turning on another sends the previous one back '
-                'to 3ds-nx-mods). They show with the OpenGL (GPU) renderer. Close the game before changing them.'),
+    'tx_note': ('The packs you send are kept in the card\'s retro-switch-mods folder. Turning one on moves it to '
+                'retro-switch/textures/<title id>, where the game reads it; one active pack per game (turning on another sends the previous one back '
+                'to retro-switch-mods). They show with the OpenGL (GPU) renderer. Close the game before changing them.'),
     'tx_add_title': 'Add a pack', 'tx_add_desc': 'A .zip, .7z or .rar, or its already unpacked folder.',
     'tx_pick_file': 'Archive…', 'tx_pick_dir': 'Folder…', 'tx_pick_title': 'Choose the texture pack',
     'tx_none': 'No pack chosen.', 'tx_reading': 'Checking the mod…',
@@ -282,7 +282,7 @@ STRINGS = {'en': {
     'set_look': 'Appearance', 'set_theme': 'Theme', 'theme_system': 'System', 'theme_light': 'Light', 'theme_dark': 'Dark',
     'set_lang': 'Language / Idioma', 'set_lang_desc': 'The window\'s language. It changes right away.',
     'set_defaults': 'Defaults', 'set_classic': 'Open the classic window', 'set_classic_desc': 'The previous window (Tkinter), with the same settings.',
-    'set_saved': 'Changes are saved by themselves in ~/.3ds-nx/gui.json.',
+    'set_saved': 'Changes are saved by themselves in ~/.retro-switch/gui.json.',
     # help
     'help_title': 'Help', 'help_sub': 'A short guide and about.',
     'help_steps_title': 'How to use it',
@@ -301,14 +301,14 @@ STRINGS = {'en': {
         ('Are my keys or games uploaded anywhere?', 'No. Everything stays on this PC and your console.'),
     ],
     'help_about_title': 'About',
-    'help_about': ('3ds-nx turns your own 3DS games into native Switch homebrew by static recompilation. It includes no games '
+    'help_about': ('retro-switch turns your own 3DS games into native Switch homebrew by static recompilation. It includes no games '
                    'and no keys: everything it builds comes from your dumps.'),
     'help_classic': 'Classic window',
     # dialogs
     'pick_dump_title': 'Choose your 3DS dump', 'pick_folder_title': 'Choose the extracted game\'s folder (games/<name>)',
     'save_shaders_title': 'Save the shaders', 'pick_shaders_title': 'Choose the shaders file',
 }, 'es': {
-    'app_title': '3ds-nx',
+    'app_title': 'retro-switch',
     'app_tagline': 'Tus juegos de 3DS, como homebrew para Switch y Switch 2',
     'nav_inicio': 'Inicio', 'nav_juego': 'Juego', 'nav_consola': 'Consola', 'nav_shaders': 'Shaders', 'nav_ajustes': 'Ajustes',
     'nav_ayuda': 'Ayuda',
@@ -324,7 +324,7 @@ STRINGS = {'en': {
     'busy': 'Espera a que termine lo que está corriendo (o cancélalo).',
     'step_error': '*** {what}: terminó con error ({code})',
     # home / requirements
-    'home_welcome': 'Bienvenido a 3ds-nx',
+    'home_welcome': 'Bienvenido a retro-switch',
     'home_intro': ('Convierte tus propios dumps de 3DS en homebrew nativo para Switch (NRO) por recompilación estática. '
                    'Tres pasos: revisa lo que hace falta aquí, compila tu juego y envíalo a la consola.'),
     'home_go_game': 'Compilar un juego', 'home_go_console': 'Enviar a la consola',
@@ -393,7 +393,7 @@ STRINGS = {'en': {
     'adv_jobs': 'Hilos de compilación: {n}', 'adv_gen': 'Código C generado', 'adv_gen_auto': 'Automático (gen_mixed)',
     'adv_opt': 'Optimización', 'adv_title_f': 'Título en el Homebrew Menu', 'adv_title_hint': 'el del juego si lo dejas vacío',
     'adv_icon': 'Ícono (JPEG o PNG, se ajusta a 256×256)', 'adv_icon_hint': 'el del juego si lo dejas vacío',
-    'adv_work': 'Carpeta de trabajo', 'adv_work_hint': 'build_switch/ (o THREEDS_NX_WORK) si la dejas vacía: una ruta corta',
+    'adv_work': 'Carpeta de trabajo', 'adv_work_hint': 'build_switch/ (o RETRO_SWITCH_WORK) si la dejas vacía: una ruta corta',
     'adv_no_gen': 'No recompilar a C', 'adv_no_gen_desc': 'usa el C que ya hay aunque cambien las entradas (--no-gen)',
     'adv_entries': 'Buscar entradas otra vez', 'adv_entries_desc': 'find_entries.py y cro_entries.py antes de compilar',
     'adv_reextract': 'Extraer el dump otra vez', 'adv_reextract_desc': 'aunque games/<nombre> ya tenga code.bin',
@@ -406,14 +406,14 @@ STRINGS = {'en': {
     'learn_step': 'Leyendo lo que anotó la consola',
     'learn_title': 'Cuando un juego se cierra solo',
     'learn_text': ('Un juego puede llegar a código que la traducción no encontró. Entonces se cierra y anota esa dirección en la SD '
-                   '(3ds-nx/saves/<title ID>/missing_functions.txt).\n\nEste botón lee esa lista por la conexión elegida en Consola '
+                   '(retro-switch/saves/<title ID>/missing_functions.txt).\n\nEste botón lee esa lista por la conexión elegida en Consola '
                    '(la tarjeta en esta PC, FTP o Toronja Transfer) y la agrega al juego. Luego pulsa Compilar: solo se compila lo que '
                    'cambió, así que tarda unos minutos, y envía el port de nuevo. Tu partida se conserva.\n\n'
                    'Con la tarjeta en esta PC, Compilar lee la lista por sí solo.'),
     'learn_go': 'Leer de la consola',
     'learn_new': 'Se agregaron {n} direcciones nuevas. Pulsa Compilar y envía el port de nuevo.',
     'learn_known': 'Nada nuevo: todo lo que anotó la consola ya está en el juego. Si se sigue cerrando, pon Avanzadas > Log en Detallado en el menú del juego y repórtalo con el log.',
-    'learn_none': 'La consola no ha anotado código faltante para este juego. Si se cerró, la causa es otra: revisa su log (3ds-nx/saves/<title ID>/log.txt).',
+    'learn_none': 'La consola no ha anotado código faltante para este juego. Si se cerró, la causa es otra: revisa su log (retro-switch/saves/<title ID>/log.txt).',
     'learn_auto': 'la consola anotó código faltante: {n} direcciones nuevas agregadas a esta compilación',
     'q_add': 'Agregar a la cola', 'q_added': '{name} se agregó a la cola', 'q_title': 'Cola de compilación',
     'q_sub': 'Juegos compilados uno tras otro, cada uno con las opciones que tenía al agregarlo.',
@@ -433,7 +433,7 @@ STRINGS = {'en': {
     'phase_gen': 'Recompilando el juego a C', 'phase_runtime': 'Compilando el runtime', 'phase_game': 'Compilando el código del juego',
     'phase_link': 'Creando el NRO', 'phase_shaders': 'Compilando los shaders', 'phase_ready': 'Preparando la carpeta para la SD',
     'phase_extract': 'Extrayendo el dump', 'phase_entries': 'Buscando entradas',
-    'ready_title': 'Listo para la tarjeta', 'ready_desc': 'Pega las carpetas switch y 3ds-nx de aquí en la raíz de la SD, o envíalas desde aquí.',
+    'ready_title': 'Listo para la tarjeta', 'ready_desc': 'Pega las carpetas switch y retro-switch de aquí en la raíz de la SD, o envíalas desde aquí.',
     'ready_open': 'Abrir carpeta', 'ready_copy': 'Copiar a la SD…', 'ready_send': 'Enviar a la consola…', 'ready_nsp': 'Forwarder NSP',
     'ready_shaders': '{n} shaders del juego compilados',
     'nsp_missing': 'Para el NSP falta: {what}. Consíguelo en Inicio.',
@@ -444,8 +444,8 @@ STRINGS = {'en': {
     # console
     'console_title': 'Enviar a la consola', 'console_sub': 'La tarjeta SD en esta PC, FTP, Toronja Transfer o una carpeta local.',
     'conn_title': 'Conexión', 'conn_sd': 'Tarjeta SD', 'conn_ftp': 'FTP', 'conn_ttx': 'Toronja Transfer', 'conn_folder': 'Carpeta local',
-    'conn_folder_desc': ('Una carpeta cualquiera de esta PC: el port queda ahí con las carpetas de la tarjeta (switch/3ds-nx/ con el NRO, '
-                         '3ds-nx/games/, 3ds-nx/textures/, 3ds-nx/nsp/...), listo para copiar a la raíz de la tarjeta cuando quieras.'),
+    'conn_folder_desc': ('Una carpeta cualquiera de esta PC: el port queda ahí con las carpetas de la tarjeta (switch/retro-switch/ con el NRO, '
+                         'retro-switch/games/, retro-switch/textures/, retro-switch/nsp/...), listo para copiar a la raíz de la tarjeta cuando quieras.'),
     'conn_folder_pick': 'Elegir carpeta…', 'conn_folder_none': 'Ninguna carpeta elegida',
     'conn_sd_desc': 'La tarjeta de la consola en un lector de esta PC: lo más rápido.',
     'conn_ftp_desc': 'ftpd o sys-ftpd abierto en la consola (puerto 5000 por defecto).',
@@ -461,7 +461,7 @@ STRINGS = {'en': {
     'send_progress': '{file} · {done} de {total}', 'send_done': '{n} archivos, {size}: enviado a {where}.',
     'send_finish': 'En la consola: Homebrew Menu (abre un juego con R para entrar como aplicación) o el NSP instalado.',
     'gamelog_title': 'El juego en la consola', 'gamelog_tid': 'Title ID', 'gamelog_read': 'Leer el log del juego',
-    'gamelog_desc': 'sdmc:/3ds-nx/saves/<title id>/log.txt, las últimas 200 líneas, al registro.',
+    'gamelog_desc': 'sdmc:/retro-switch/saves/<title id>/log.txt, las últimas 200 líneas, al registro.',
     'gamelog_need_tid': 'Escribe el title ID (16 cifras hexadecimales).',
     'sv_title': 'Partidas en la consola', 'sv_sub': 'Cada juego tiene 9 slots de guardado, que se eligen en la pantalla previa al juego. '
     'Respáldalos, regrésalos, copia un slot a otro o borra uno.',
@@ -483,12 +483,12 @@ STRINGS = {'en': {
     'sh_title': 'Shaders', 'sh_sub': 'Compártelos entre tus consolas: lo que una compiló, la otra ya no lo tiene que compilar.',
     'sh_note': ('Solo entre tus propias consolas: los vertex shaders son traducciones del código del propio juego. '
                 'Cada persona prepara los suyos con su copia del juego.'),
-    'sh_export_title': 'Exportar de una consola', 'sh_export_desc': 'Los shaders de un juego (de su carpeta /3ds-nx/cache/<title id>) a un archivo .3dsnx-shaders.',
+    'sh_export_title': 'Exportar de una consola', 'sh_export_desc': 'Los shaders de un juego (de su carpeta /retro-switch/cache/<title id>) a un archivo .retroswitch-shaders.',
     'sh_game': 'Juego', 'sh_tid': 'Title ID', 'sh_scan': 'Buscar en la consola', 'sh_scan_found': '{n} juegos con shaders en la consola.',
     'sh_scan_none': 'La consola no tiene shaders de ningún juego todavía.',
     'sh_export': 'Exportar…', 'sh_import_title': 'Importar a una consola',
-    'sh_import_desc': 'Un archivo .3dsnx-shaders, añadido a lo que el juego ya tenga (cierra el juego antes).',
-    'sh_file': 'Archivo .3dsnx-shaders', 'sh_import': 'Importar', 'sh_need_file': 'Elige el archivo .3dsnx-shaders.',
+    'sh_import_desc': 'Un archivo .retroswitch-shaders, añadido a lo que el juego ya tenga (cierra el juego antes).',
+    'sh_file': 'Archivo .retroswitch-shaders', 'sh_import': 'Importar', 'sh_need_file': 'Elige el archivo .retroswitch-shaders.',
     'sh_sync_title': 'Compilar los shaders nuevos (deko3d)',
     'sh_sync_desc': ('Los que el juego pidió en la consola y aún no tenía: se traen, se compilan aquí y se devuelven. '
                      'La próxima vez que abras el juego ya los usa. Por tarjeta SD o FTP.'),
@@ -497,7 +497,7 @@ STRINGS = {'en': {
     'sh_deko_only': ('Solo deko3d, y solo entre consolas Switch 1: los ports de Switch 2 no tienen el renderizador deko3d, y estos shaders '
                      'están compilados para la GPU del Switch 1. OpenGL tiene su propia caché, que no se comparte.'),
     'sh_count': '{n} shaders', 'sh_file_info': 'Para {game} ({tid}): {n} shaders.',
-    'sh_file_bad': 'No es un archivo de shaders de 3ds-nx: {err}', 'sh_target': 'Añadirlos a',
+    'sh_file_bad': 'No es un archivo de shaders de retro-switch: {err}', 'sh_target': 'Añadirlos a',
     'sh_target_note': 'Otra región del mismo juego también puede usarlos: elígela aquí.',
     # your own screen layouts
     'nav_layouts': 'Layouts',
@@ -528,9 +528,9 @@ STRINGS = {'en': {
     # texture packs
     'nav_texturas': 'Texturas',
     'tx_title': 'Mods de texturas', 'tx_sub': 'Packs de texturas de Citra o Azahar: se envían una vez y se activan o desactivan sin volver a compilar.',
-    'tx_note': ('Los packs que envías quedan guardados en la carpeta 3ds-nx-mods de la tarjeta. Al activar uno se mueve a '
-                '3ds-nx/textures/<title id>, de donde lo lee el juego; un pack activo por juego (al activar otro, el anterior regresa a '
-                '3ds-nx-mods). Se ven con el renderizado OpenGL (GPU). Cierra el juego antes de cambiarlos.'),
+    'tx_note': ('Los packs que envías quedan guardados en la carpeta retro-switch-mods de la tarjeta. Al activar uno se mueve a '
+                'retro-switch/textures/<title id>, de donde lo lee el juego; un pack activo por juego (al activar otro, el anterior regresa a '
+                'retro-switch-mods). Se ven con el renderizado OpenGL (GPU). Cierra el juego antes de cambiarlos.'),
     'tx_add_title': 'Agregar un pack', 'tx_add_desc': 'Un .zip, .7z o .rar, o su carpeta ya descomprimida.',
     'tx_pick_file': 'Archivo…', 'tx_pick_dir': 'Carpeta…', 'tx_pick_title': 'Elige el pack de texturas',
     'tx_none': 'Ningún pack elegido.', 'tx_reading': 'Revisando el mod…',
@@ -561,7 +561,7 @@ STRINGS = {'en': {
     'set_look': 'Apariencia', 'set_theme': 'Tema', 'theme_system': 'Sistema', 'theme_light': 'Claro', 'theme_dark': 'Oscuro',
     'set_lang': 'Language / Idioma', 'set_lang_desc': 'El idioma de la ventana. Cambia en el momento.',
     'set_defaults': 'Por defecto', 'set_classic': 'Abrir la ventana clásica', 'set_classic_desc': 'La ventana de antes (Tkinter), con los mismos ajustes.',
-    'set_saved': 'Los cambios se guardan solos en ~/.3ds-nx/gui.json.',
+    'set_saved': 'Los cambios se guardan solos en ~/.retro-switch/gui.json.',
     # help
     'help_title': 'Ayuda', 'help_sub': 'Guía corta y acerca de.',
     'help_steps_title': 'Cómo se usa',
@@ -580,7 +580,7 @@ STRINGS = {'en': {
         ('¿Se suben mis llaves o juegos a algún lado?', 'No. Todo se queda en esta PC y en tu consola.'),
     ],
     'help_about_title': 'Acerca de',
-    'help_about': ('3ds-nx convierte tus propios juegos de 3DS en homebrew nativo para Switch por recompilación estática. No incluye juegos '
+    'help_about': ('retro-switch convierte tus propios juegos de 3DS en homebrew nativo para Switch por recompilación estática. No incluye juegos '
                    'ni llaves: todo lo que compila sale de tus dumps.'),
     'help_classic': 'Ventana clásica',
     # dialogs
@@ -604,7 +604,7 @@ def t(key, **kw):
 
 
 def open_classic_window():
-    """the classic window (gui.py, Tkinter): what 3ds-nx.bat falls back on when this one can't start"""
+    """the classic window (gui.py, Tkinter): what retro-switch.bat falls back on when this one can't start"""
     import subprocess
     exe = sys.executable
     if os.name == 'nt' and exe.lower().endswith('python.exe') and os.path.isfile(exe[:-10] + 'pythonw.exe'):
@@ -732,7 +732,7 @@ class App:
             leading=ft.Container(ft.Column([
                 ft.Container(ft.Text('3DS', size=13, weight=ft.FontWeight.W_800, color=ft.Colors.ON_PRIMARY), width=48, height=48,
                              border_radius=14, bgcolor=ft.Colors.PRIMARY, alignment=ft.alignment.center),
-                ft.Text('3ds-nx', size=12, weight=ft.FontWeight.W_600)], spacing=4, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+                ft.Text('retro-switch', size=12, weight=ft.FontWeight.W_600)], spacing=4, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
                 padding=ft.padding.only(top=16, bottom=12)),
             trailing=ft.Container(self.theme_btn, padding=ft.padding.only(top=16)),
             destinations=[ft.NavigationRailDestination(icon=icons[k][0], selected_icon=icons[k][1], label=t('nav_' + k)) for k in SECTIONS],
@@ -2225,7 +2225,7 @@ class App:
         extra = []
         nsp = core.nsp_for(self.work_dir(), name)
         if nsp and self.s.get('m_nsp', True):
-            extra.append((nsp, f'/3ds-nx/nsp/{name}.nsp'))
+            extra.append((nsp, f'/retro-switch/nsp/{name}.nsp'))
 
         def go(task):
             link = core.open_link(kind, s)
@@ -2271,7 +2271,7 @@ class App:
             ft.Row([ft.OutlinedButton(t('sh_scan'), icon=ft.Icons.TRAVEL_EXPLORE, on_click=lambda e: self.sh_scan(conn)), ft.Container(expand=True),
                     ft.FilledButton(t('sh_export'), icon=ft.Icons.DOWNLOAD, on_click=lambda e: self.sh_export(conn))])],
             icon=ft.Icons.DOWNLOAD_OUTLINED, subtitle=t('sh_export_desc'))
-        file_row, self.sh_file = self.path_field(t('sh_file'), 'm_sh_file', 'file', ['3dsnx-shaders'], on_set=lambda p: self.sh_file_picked(p))
+        file_row, self.sh_file = self.path_field(t('sh_file'), 'm_sh_file', 'file', ['retroswitch-shaders'], on_set=lambda p: self.sh_file_picked(p))
         self.sh_file_info = soft('', size=13)
         self.sh_target = ft.Dropdown(label=t('sh_target'), dense=True, expand=True, text_size=13, options=[])
         self.sh_file_picked(self.sh_file.value, quiet=True)
@@ -2351,10 +2351,10 @@ class App:
                 finally:
                     link.close()
             self.run_task(t('step_export'), [(t('step_export'), 'fn', go)])
-        self.pick_file(save, t('save_shaders_title'), ['3dsnx-shaders'], save_name=tid + core.SHARE_EXT)
+        self.pick_file(save, t('save_shaders_title'), ['retroswitch-shaders'], save_name=tid + core.SHARE_EXT)
 
     def sh_file_picked(self, path, quiet=False):
-        """a .3dsnx-shaders file chosen: which game it is for and how many it holds, and that game as the one to add them to"""
+        """a .retroswitch-shaders file chosen: which game it is for and how many it holds, and that game as the one to add them to"""
         import dk_shaders
         known = self.sh_known()
         tid = None
@@ -3247,13 +3247,13 @@ def example_user():
 
 def example_settings():
     return {
-        'devkitpro': 'C:/devkitPro', 'm_games': 'C:/3ds-nx/games', 'm_work': '', 'm_3ds_keys': f'{example_user()}/.3ds',
-        'keys': f'{example_user()}/.3ds-nx/prod.keys', 'hacbrewpack': 'C:/3ds-nx/third_party/nxtools/hacbrewpack.exe',
-        'hbloader': 'C:/3ds-nx/third_party/nxtools/nx-hbloader', 'm_source': example_dump(), 'm_name': example_short(),
+        'devkitpro': 'C:/devkitPro', 'm_games': 'C:/retro-switch/games', 'm_work': '', 'm_3ds_keys': f'{example_user()}/.3ds',
+        'keys': f'{example_user()}/.retro-switch/prod.keys', 'hacbrewpack': 'C:/retro-switch/third_party/nxtools/hacbrewpack.exe',
+        'hbloader': 'C:/retro-switch/third_party/nxtools/nx-hbloader', 'm_source': example_dump(), 'm_name': example_short(),
         'm_update': core.tr('D:/3DS/my-game (update).cia', 'D:/3DS/mi-juego (update).cia'), 'm_dlc': '', 'm_mod': '',
         'm_target': 'switch', 'm_backend': 'both', 'm_shaders': True, 'm_jobs': os.cpu_count() or 8, 'm_link': 'sd', 'm_sd': 'I:',
         'ftp_host': '192.168.1.20', 'ftp_port': '5000', 'm_ttx_host': '192.168.1.20', 'm_ttx_port': '28302',
-        'm_ready': f'C:/3ds-nx/build_switch/{example_short()}/sd', 'm_log_open': True, 'm_theme': 'system', 'm_sh_file': '',
+        'm_ready': f'C:/retro-switch/build_switch/{example_short()}/sd', 'm_log_open': True, 'm_theme': 'system', 'm_sh_file': '',
     }
 
 
@@ -3265,15 +3265,15 @@ def example_requirements():
     return [ok(tr('Python 3.10 or newer', 'Python 3.10 o más nuevo'), tr('everything', 'todo'), sys.version.split()[0]),
             ok('devkitPro (devkitA64)', build, 'C:/devkitPro/devkitA64/bin/aarch64-none-elf-gcc.exe'),
             ok(tr('libnx and switch-tools', 'libnx y switch-tools'), build, 'ok'), ok('switch-mesa, libdrm_nouveau, glad (OpenGL)', build, 'ok'),
-            ok(tr('deko3d and uam (come with 3ds-nx)', 'deko3d y uam (vienen con 3ds-nx)'), tr('the deko3d renderer', 'el renderer deko3d'), 'ok'),
+            ok(tr('deko3d and uam (come with retro-switch)', 'deko3d y uam (vienen con retro-switch)'), tr('the deko3d renderer', 'el renderer deko3d'), 'ok'),
             ok(tr('C++ compiler for this PC (g++)', 'Compilador de C++ para esta PC (g++)'), tr("deko3d's shaders", 'los shaders de deko3d'),
                'C:/devkitPro/msys2/usr/bin/g++.exe'),
             ok('ounce-devkit' + opt, tr('the Switch 2 NRO', 'el NRO de Switch 2'), 'ok'),
             ok('Pillow' + opt, tr("the game's icon", 'el ícono del juego'), 'ok'),
-            ('hacBrewPack' + opt, nsp, False, 'C:/3ds-nx/third_party/nxtools/hacbrewpack.exe',
+            ('hacBrewPack' + opt, nsp, False, 'C:/retro-switch/third_party/nxtools/hacbrewpack.exe',
              [(tr('How to get it', 'Cómo obtenerlo'), ('none',)), (pick, ('none',)), (tr('Page', 'Página'), ('url', ''))]),
-            ok('nx-hbloader' + opt, nsp, 'C:/3ds-nx/third_party/nxtools/nx-hbloader'),
-            (tr("Your console's prod.keys", 'prod.keys de tu consola') + opt, nsp, False, f'{example_user()}/.3ds-nx/prod.keys',
+            ok('nx-hbloader' + opt, nsp, 'C:/retro-switch/third_party/nxtools/nx-hbloader'),
+            (tr("Your console's prod.keys", 'prod.keys de tu consola') + opt, nsp, False, f'{example_user()}/.retro-switch/prod.keys',
              [(tr('Get from the console by FTP', 'Traer de la consola por FTP'), ('none',)), (pick, ('none',)), ('Lockpick_RCM', ('url', ''))]),
             ok(tr('3DS system files', 'Archivos de sistema del 3DS') + opt,
                tr('games that use the shared font or Miis', 'los juegos que usan la fuente o los Mii'), tr('7 imported', '7 importados'))]
@@ -3345,8 +3345,8 @@ def apply_example_state(app, section):
                                             'built': ['code.bps', 'exheader', core.tr('3 versions: the one made for your game is used',
                                                                                       '3 versiones: se usa la hecha para tu juego')]}
     app.mod_info[(mods[1], EXAMPLE_TID)] = {'ok': True, 'error': '', 'built': [],
-                                            'card': [core.tr(f'texture pack: 1624 files → 3ds-nx/textures/{EXAMPLE_TID}',
-                                                             f'texture pack: 1624 archivos → 3ds-nx/textures/{EXAMPLE_TID}')]}
+                                            'card': [core.tr(f'texture pack: 1624 files → retro-switch/textures/{EXAMPLE_TID}',
+                                                             f'texture pack: 1624 archivos → retro-switch/textures/{EXAMPLE_TID}')]}
     app.ready = app.s['m_ready']
     app.last_shaders = (1843, 1843)
     for line in ['=== ' + t('build_what', name=short), '> python -u tools/switch/build_switch.py games/' + short + ' --backend both --target switch',
@@ -3369,7 +3369,7 @@ def apply_example_state(app, section):
         app.st_cancel.visible = True
         app.st_icon.name = ft.Icons.PENDING_OUTLINED
         app.pending.clear()
-        app.status_set(t('send_what', name=short) + '…', t('send_progress', file=f'3ds-nx/games/{short}/romfs.bin', done='412.6 MB', total='689.3 MB'),
+        app.status_set(t('send_what', name=short) + '…', t('send_progress', file=f'retro-switch/games/{short}/romfs.bin', done='412.6 MB', total='689.3 MB'),
                        412.6 / 689.3)
     else:
         app.pending.clear()
@@ -3505,7 +3505,7 @@ def main():
             if args.size:
                 w, h = (int(x) for x in args.size.lower().split('x'))
                 page.window.width, page.window.height = w, h
-            page.title = f'3ds-nx screenshot {os.getpid()}'
+            page.title = f'retro-switch screenshot {os.getpid()}'
             fit_screen(page)
             app.on_resize(None)
             page.update()

@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <set>
 
-#include "../wiiu/shaderkeys.cpp"
+#include "../common/shaderkeys.cpp"
 
 namespace gpu {
 void vs_log(const ShaderProgram *p, u32 entry, const ShaderSetup &s, const s8 *slot_src) {

@@ -1,13 +1,13 @@
 // The screen before the game starts: a few settings, and the renderer. Each build knows its own renderer (RENDERER_ID, which
 // tools/switch/build_switch.py passes to this file alone):
 //   Switch: deko3d (the faster) or OpenGL through Mesa (the more compatible). build_switch.py --backend both puts both in one NRO,
-//           <game>.nro (RENDERER_BOTH: chosen here, nx_renderer_dk). THREEDS_NX_TWO_NROS=1, or a build of one renderer, makes one NRO
+//           <game>.nro (RENDERER_BOTH: chosen here, nx_renderer_dk). RETRO_SWITCH_TWO_NROS=1, or a build of one renderer, makes one NRO
 //           each (<game>-dk.nro, <game>.nro): then the screen only says which one this is.
 //   Switch 2: the GPU (OpenGL through Mesa's Zink on OunceVK's Vulkan, <game>-switch2.nro: the console's only OpenGL driver) or the
 //           runtime's own software rasterizer on the CPU, a mode of this same NRO (Options::soft): chosen here.
 // "Show at start: No" skips this screen from then on; holding B while the game starts shows it again.
 //
-// Kept in sdmc:/3ds-nx/launch/<game>.txt ("renderer = deko3d|opengl" on a Switch, "zink|software" on a Switch 2; "show = 0|1") with
+// Kept in sdmc:/retro-switch/launch/<game>.txt ("renderer = deko3d|opengl" on a Switch, "zink|software" on a Switch 2; "show = 0|1") with
 // every other option of the game, the in-game menu's (+ and -) too: each game has its own. Drawn in software into the window's own
 // framebuffer, which is let go before the GPU renderer takes the window.
 #include <switch.h>
@@ -235,7 +235,7 @@ struct Saved {
     int renderer = -1;  // k_renderers' index; -1: none saved
     bool show = true;
 };
-std::string saved_path(const char *game) { return std::string("sdmc:/3ds-nx/launch/") + game + ".txt"; }
+std::string saved_path(const char *game) { return std::string("sdmc:/retro-switch/launch/") + game + ".txt"; }
 // the game's file over o (switch.txt's, for the keys it lacks); a value out of range counts as none
 Saved read_saved(const char *game, Options &o) {
     Saved s;
@@ -282,8 +282,8 @@ Saved read_saved(const char *game, Options &o) {
     return s;
 }
 void write_saved(const char *game, const Saved &s, const Options &o) {
-    mkdir("sdmc:/3ds-nx", 0777);
-    mkdir("sdmc:/3ds-nx/launch", 0777);
+    mkdir("sdmc:/retro-switch", 0777);
+    mkdir("sdmc:/retro-switch/launch", 0777);
     if (FILE *f = fopen(saved_path(game).c_str(), "w")) {
         fprintf(f, "# this game's options: the screen before it and the in-game menu (+ and -) write this file\n"
                    "# %s\nrenderer = %s\n# 1: the screen before the game shown at start (hold B while it starts to see it when it's off)\n"
@@ -817,7 +817,7 @@ struct Front {
         const std::string name = plain_name(title, (1280 - 96) / 32);
         c.text((1280 - text_w(name, 2)) / 2, 30, name.c_str(), F_TEXT, 2);
         // (the corner's label only where a long name leaves it room)
-        if ((1280 + text_w(name, 2)) / 2 + 24 < 1280 - 56 - text_w("3ds-nx")) c.text(1280 - 56 - text_w("3ds-nx"), 38, "3ds-nx", F_DIM);
+        if ((1280 + text_w(name, 2)) / 2 + 24 < 1280 - 56 - text_w("retro-switch")) c.text(1280 - 56 - text_w("retro-switch"), 38, "retro-switch", F_DIM);
         wanted.store(model && !icon_view && !gpu);
         if (gpu_banner) {
         } else if (model && !icon_view) draw_banner(c, k_bx, k_by, t);
@@ -882,7 +882,7 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
     // The screen: the GPU's where this build has it (banner_dk.cpp: the banner at the display's sixty frames a second), the display's
     // plain framebuffer otherwise, everything drawn by this program. A start that ended while the GPU's screen was being set up leaves
     // its mark on the card, and the next ones use the plain one.
-    static const char *const k_trying = "sdmc:/3ds-nx/launch/start-screen-gpu.trying";
+    static const char *const k_trying = "sdmc:/retro-switch/launch/start-screen-gpu.trying";
     Framebuffer fb;
     bool gpu = false;
     u32 gpu_frames = 0;
@@ -892,8 +892,8 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
             fclose(f);
             LOG("[launch] the start screen's GPU drawing did not get through its first frames the last time (%s is there): drawn in software\n", k_trying);
         } else {
-            mkdir("sdmc:/3ds-nx", 0777);
-            mkdir("sdmc:/3ds-nx/launch", 0777);
+            mkdir("sdmc:/retro-switch", 0777);
+            mkdir("sdmc:/retro-switch/launch", 0777);
             if (FILE *m = fopen(k_trying, "wb")) fclose(m);
             gpu = nx_banner_dk_open(nwindowGetDefault());
             if (!gpu) remove(k_trying);
@@ -1131,7 +1131,7 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
         };
         c.rect(0, 0, 1280, 720, S_BG);
         c.text(72, 30, title.c_str(), S_TEXT, 2);
-        if (72 + text_w(title, 2) + 24 < 1280 - 72 - text_w("3ds-nx")) c.text(1280 - 72 - text_w("3ds-nx"), 38, "3ds-nx", S_DIM);  // (where a long name leaves room)
+        if (72 + text_w(title, 2) + 24 < 1280 - 72 - text_w("retro-switch")) c.text(1280 - 72 - text_w("retro-switch"), 38, "retro-switch", S_DIM);  // (where a long name leaves room)
         c.rect(40, 88, 1200, 1, S_LINE);
         // the sections, and the start button under them
         for (int i = 0; i < n_sections; i++) {

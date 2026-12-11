@@ -158,7 +158,7 @@ bool ldn_host() {
     security.passphrase_size = sizeof LDN_PASSPHRASE;
     memcpy(security.passphrase, LDN_PASSPHRASE, sizeof LDN_PASSPHRASE);
     LdnUserConfig user{};
-    strncpy(user.user_name, "3ds-nx", sizeof user.user_name - 1);
+    strncpy(user.user_name, "retro-switch", sizeof user.user_name - 1);
     LdnNetworkConfig network{};
     network.intent_id.local_communication_id = -1;  // the title this runs as: the receiver's must be the same
     network.intent_id.scene_id = LDN_SCENE_ID;

@@ -1982,7 +1982,7 @@ static std::string glsl_text(std::string s, bool gs) {
     return s;
 }
 
-// The body of main() for GLSL (port/wiiu/shadergen.cpp declares the registers and helpers).
+// The body of main() for GLSL (port/common/shadergen.cpp declares the registers and helpers).
 int shader_glsl_fail_line;  // why the last shader_glsl_spec gave up: the line in this file, and the instruction
 u32 shader_glsl_fail_at;
 

@@ -1,4 +1,4 @@
-# 3ds-nx: juegos de 3DS → Nintendo Switch (1)
+# retro-switch: juegos de 3DS → Nintendo Switch (1)
 
 Port para Switch del pipeline de [3Dii U](https://github.com/J-Glitch2502/3dii-u): el código ARM del juego se recompila a C
 (`third_party/3dsrecomp`), y ese C se compila con **devkitA64 + libnx** a un `.nro` que corre desde el Homebrew Menu.
@@ -35,16 +35,16 @@ Los cambios al runtime compartido son pocos y van bajo `#ifdef __SWITCH__`:
 
 ## La ventana (lo más fácil)
 
-Doble clic en `3ds-nx.bat` (en la raíz del proyecto). Si falta Python, el archivo abre su página de descarga.
+Doble clic en `retro-switch.bat` (en la raíz del proyecto). Si falta Python, el archivo abre su página de descarga.
 
 1. **Requisitos**: revisa devkitPro y sus paquetes de Switch, Pillow, hacBrewPack, nx-hbloader y tus `prod.keys`. Cada cosa que
    falte tiene su botón: descarga e instala devkitPro, abre una consola con `pacman` para los paquetes, instala Pillow con pip,
-   baja hacBrewPack y nx-hbloader a `third_party/nxtools/`, o trae tus `prod.keys` de la consola por FTP (a `~/.3ds-nx/`, nunca al repo).
+   baja hacBrewPack y nx-hbloader a `third_party/nxtools/`, o trae tus `prod.keys` de la consola por FTP (a `~/.retro-switch/`, nunca al repo).
 2. **Juego**: elige el dump descifrado y un nombre corto; luego cada paso con su botón, o «Todo». Compilar ya traduce a C solo
    cuando hace falta.
 3. **Consola**: IP y puerto del FTP (ftpd), probar la conexión y leer el log del juego.
 
-Los ajustes se guardan en `~/.3ds-nx/gui.json`.
+Los ajustes se guardan en `~/.retro-switch/gui.json`.
 
 ## Compilar un juego (línea de comandos)
 
@@ -57,28 +57,28 @@ python tools/win/build3ds.py trial <nombre> 20000
 python tools/switch/build_switch.py games/<nombre> --sd out/sd
 ```
 
-En Windows, si el repo está en una ruta muy larga, usa `--work C:/nxb` (o la variable `THREEDS_NX_WORK`). Así los objetos
+En Windows, si el repo está en una ruta muy larga, usa `--work C:/nxb` (o la variable `RETRO_SWITCH_WORK`). Así los objetos
 quedan dentro del límite de 260 caracteres.
 
 `find_entries.py` y `cro_entries.py` encuentran el código que solo se alcanza a mano (decodificadores de video, tablas de saltos):
 sin ellos, game Z1 se detuvo al reproducir el video de una piedra. El `trial` en PC es opcional, pero se recomienda mucho. En la consola no se puede compilar al momento el código que se le escapó
 al análisis estático: ese código simplemente falta. El trial lo encuentra y lo agrega a `functions.txt`. Después vuelve a correr `gen`.
 
-Si aun así la consola llega a una dirección sin código, la guarda en `sdmc:/3ds-nx/saves/<title id>/missing_functions.txt`.
+Si aun así la consola llega a una dirección sin código, la guarda en `sdmc:/retro-switch/saves/<title id>/missing_functions.txt`.
 Compila otra vez con `--sd <la tarjeta>` y el build la suma sola a `functions.txt`. En la ventana: Juego > «¿Se cerró en la consola?» la lee
 también por FTP o Toronja Transfer. Cuando son pocas direcciones nuevas no se
 recompila el juego entero a C: solo se escriben esas funciones (`tools/switch/patch_entries.py`, en `code_patch_NNN.c`) y se
 vuelve a enlazar, unos minutos en lugar de la hora del juego más grande. `--full-gen` lo regenera todo.
 
-Luego copia `out/sd/switch/` y `out/sd/3ds-nx/` a la raíz de la SD:
+Luego copia `out/sd/switch/` y `out/sd/retro-switch/` a la raíz de la SD:
 
 ```
-sdmc:/switch/3ds-nx/<nombre>.nro
-sdmc:/3ds-nx/games/<nombre>/      exheader.bin code.bin romfs.bin exefs/ [update_romfs.bin dlc_*] [system_archives/]
-sdmc:/3ds-nx/saves/<title id>/    partidas guardadas y log.txt
+sdmc:/switch/retro-switch/<nombre>.nro
+sdmc:/retro-switch/games/<nombre>/      exheader.bin code.bin romfs.bin exefs/ [update_romfs.bin dlc_*] [system_archives/]
+sdmc:/retro-switch/saves/<title id>/    partidas guardadas y log.txt
 ```
 
-## Ajustes sin recompilar: `sdmc:/3ds-nx/switch.txt`
+## Ajustes sin recompilar: `sdmc:/retro-switch/switch.txt`
 
 El menú del juego (L3) escribe este archivo de nuevo al cerrarse. También se puede editar a mano:
 
@@ -92,9 +92,9 @@ uber = 1               # un shader nuevo se dibuja al instante con uno general (
 gpu_vs = 1             # vertex shaders: 0 en la CPU, 1 en la GPU, 2 en la GPU comparando cada uno con la CPU (diagnóstico)
 gpu_threads = 3        # hilos del rasterizador, contando el hilo de GPU (core 2): de 1 a 4
 worker_cores = 0,1     # el core de cada worker después del hilo de GPU
-textures = 1           # texture packs de sdmc:/3ds-nx/textures/<title id>/ (solo con renderer = gl)
+textures = 1           # texture packs de sdmc:/retro-switch/textures/<title id>/ (solo con renderer = gl)
 texture_mb = 256       # MB de imágenes de los packs que se guardan decodificadas (las menos usadas se sueltan)
-mods = 1               # archivos de sdmc:/3ds-nx/mods/<title id>/romfs/ en lugar de los del juego
+mods = 1               # archivos de sdmc:/retro-switch/mods/<title id>/romfs/ en lugar de los del juego
 shader_wait = 0        # qué hace un dibujo cuyo shader aún no está hecho (también en el menú: Avanzado > Shader compile):
                        #   0 como siempre; 1 se omite hasta que esté listo; 2 shader general donde sirve y si no se omite;
                        #   3 como 2, y donde no sirve el general usa el de un estado parecido ya listo (colores aproximados);
@@ -121,16 +121,16 @@ Las líneas van a la SD desde un hilo propio cada 100 ms, sin detener al juego, 
 
 ## Relojes (solo Switch 1)
 
-3ds-nx no cambia los relojes de la consola: solo los lee y recomienda. Para cambiarlos usa una herramienta de relojes como
+retro-switch no cambia los relojes de la consola: solo los lee y recomienda. Para cambiarlos usa una herramienta de relojes como
 sys-clk, bajo tu propio riesgo al pasar de los máximos oficiales (CPU 1785, GPU 460 en portátil y 768 en dock, memoria 1600 MHz).
 
 - Al abrir el menú, arriba a la izquierda sale una línea: «Recommended for this game: CPU 1785, GPU 460 MHz (now ...)», o que no
   hace falta cambiar nada, o que aún hay poco medido.
-- La recomendación sale de lo medido mientras jugaste ese juego (`sdmc:/3ds-nx/launch/<juego>.measured.txt`): CPU 1785 si el
+- La recomendación sale de lo medido mientras jugaste ese juego (`sdmc:/retro-switch/launch/<juego>.measured.txt`): CPU 1785 si el
   código del juego o el hilo de GPU lo tuvieron por debajo de su ritmo, GPU 460 y memoria 1600 en portátil si fue la GPU. Nunca
   recomienda pasar de los máximos oficiales. El `render.txt` de un juego puede fijar la suya (`clock_cpu = 1785`, ...).
 - Advanced > «Show resolution» y «Show clocks and load» ponen lecturas pequeñas bajo los fps mientras juegas: la resolución, y
-  CPU, GPU y memoria con su velocidad y su porcentaje de uso (`show_res`, `show_stats` en `sdmc:/3ds-nx/launch/<juego>.txt`).
+  CPU, GPU y memoria con su velocidad y su porcentaje de uso (`show_res`, `show_stats` en `sdmc:/retro-switch/launch/<juego>.txt`).
 
 Advanced tiene además: «Local play» (multijugador local entre consolas con su propio port del mismo juego: inalámbrico local,
 misma red, o apagado; `local_play`), «One eye (3D games)» (la pantalla superior se dibuja una vez por cuadro en juegos que la
@@ -147,10 +147,10 @@ un dispositivo propio que se cierra antes de que arranque el renderer del juego)
 hace con OpenGL (`banner_gl.cpp`: un contexto EGL propio sobre Zink, con los mismos shaders de `banner_dk_text.h` y los
 vértices y materiales de `banner_gpu.h`). En un build sin deko3d, o si
 la GPU rechaza algo, se dibuja por software (unos 45 cuadros por segundo en un Switch 1). Un arranque que termina durante los
-primeros 30 cuadros deja `sdmc:/3ds-nx/launch/start-screen-gpu.trying`, y mientras exista se usa el dibujo por software.
+primeros 30 cuadros deja `sdmc:/retro-switch/launch/start-screen-gpu.trying`, y mientras exista se usa el dibujo por software.
 
 En el menú: arriba/abajo elige, izquierda/derecha o A cambia, B regresa o cierra; + y − juntos también lo cierran. El juego no
-recibe botones mientras está abierto. Todas las opciones son de cada juego (`sdmc:/3ds-nx/launch/<juego>.txt`); "Restore
+recibe botones mientras está abierto. Todas las opciones son de cada juego (`sdmc:/retro-switch/launch/<juego>.txt`); "Restore
 default options" (A dos veces) las regresa a las de fábrica. "Advanced options" tiene solo lo que sirve para un juego no
 probado que se vea o corra mal con lo de fábrica: GPU effects, vertex shaders en CPU, exact vertex depth, shader compile,
 Show resolution, Show clocks and load, Log (normal, detallado o solo crashes) y Log one frame (para un reporte).
@@ -160,11 +160,11 @@ carpeta de partidas) y se aplica al reiniciar el juego. Un shader nuevo se dibuj
 ## Archivos de sistema del 3DS (fuente compartida, Mii)
 
 Algunos juegos los cargan de la consola misma: game P game P se detiene sin la fuente compartida (`0004009b00014002`) y game K
-game K sin los datos de Mii (`0004009b00010202`). Vienen de **tu** 3DS: copia `tools/switch/3ds-nx archivos de sistema.gm9` a `gm9/scripts/` de la SD del 3DS y córrelo en
-GodMode9 (HOME → Scripts): deja `0004009b` y `000400db` en `gm9/out/3ds-nx`. Pasa la SD a la PC e importa esa carpeta en la ventana
+game K sin los datos de Mii (`0004009b00010202`). Vienen de **tu** 3DS: copia `tools/switch/retro-switch archivos de sistema.gm9` a `gm9/scripts/` de la SD del 3DS y córrelo en
+GodMode9 (HOME → Scripts): deja `0004009b` y `000400db` en `gm9/out/retro-switch`. Pasa la SD a la PC e importa esa carpeta en la ventana
 («Requisitos» → «Archivos de sistema del 3DS»). Descifrarlos usa pyctr y el `boot9.bin` de tu 3DS (Luma deja uno en `luma/backups/`), en `~/.3ds/`.
 También sirve la carpeta de usuario de Azahar tras «Set Up System Files». Quedan en `games/system_archives/` y cada compilación los
-copia a `sdmc:/3ds-nx/games/<nombre>/system_archives/`.
+copia a `sdmc:/retro-switch/games/<nombre>/system_archives/`.
 
 ## Forwarder NSP (ícono en el HOME menu)
 
@@ -172,7 +172,7 @@ copia a `sdmc:/3ds-nx/games/<nombre>/system_archives/`.
 python tools/switch/make_forwarder.py games/<nombre> --keys <prod.keys> --hbloader <checkout de nx-hbloader> --hacbrewpack <hacbrewpack.exe>
 ```
 
-Genera `build_switch/nsp/<nombre> [01FF3D...].nsp`: nx-hbloader modificado para abrir `sdmc:/switch/3ds-nx/<nombre>.nro`, con el
+Genera `build_switch/nsp/<nombre> [01FF3D...].nsp`: nx-hbloader modificado para abrir `sdmc:/switch/retro-switch/<nombre>.nro`, con el
 nombre y el ícono del juego. Las `prod.keys` son las de tu consola (Lockpick_RCM); hacBrewPack solo las lee y nunca se copian
 (`*.keys` está en `.gitignore`). Se instala con DBI o Tinfoil, y necesita Atmosphère con *sigpatches*. Al abrirse desde el HOME
 menu, el juego tiene toda la memoria de una aplicación, sin tener que mantener R. El NRO sigue siendo el que se actualiza: un
@@ -182,13 +182,13 @@ build nuevo del juego no necesita otro NSP.
 
 En el menú del juego (L3) → **Share screens**: `Off`, `Wi-Fi network` (la red en la que ya está la consola) o `Local wireless`
 (esta consola crea una red local, LDN; mientras tanto se sale de su Wi-Fi, así que el FTP se corta). La otra consola abre
-**toronja-link.nro**, el receptor de [Toronja](https://github.com/Olmectron/toronja): 3ds-nx habla su mismo protocolo (GameShare,
+**toronja-link.nro**, el receptor de [Toronja](https://github.com/Olmectron/toronja): retro-switch habla su mismo protocolo (GameShare,
 UDP 28300), así que no hace falta otro programa. El receptor elige qué ver (pantalla de abajo, de arriba o las dos), y sus
 botones, palancas y toques llegan al juego como si fueran de esta consola; también puede pedir el sonido.
 
 - La imagen va como JPEG, a 30 cuadros por segundo como máximo y al tamaño nativo del 3DS (320×240, 400×240 o 400×480). Solo
   cuesta algo mientras hay un receptor conectado. Si el enlace pierde paquetes, baja sola la calidad y los cuadros por segundo.
-- En `Local wireless` las dos consolas tienen que correr **como el mismo título**: abre 3ds-nx y toronja-link con R sobre el
+- En `Local wireless` las dos consolas tienen que correr **como el mismo título**: abre retro-switch y toronja-link con R sobre el
   mismo juego en las dos (el sistema solo deja unirse a redes del mismo título). Con el forwarder NSP el título es otro: usa el
   NRO para esto.
 - Por qué video y no "mandar los gráficos": dibujar del otro lado pediría mandar cada textura, cada lista de vértices y cada
@@ -205,7 +205,7 @@ OpenGL de OunceVK en lugar de switch-mesa:
 python tools/switch/build_switch.py games/<nombre> --target switch2 --sd out/sd
 ```
 
-Sale `build_switch/switch2/<nombre>/<nombre>.nro`, y en la tarjeta `switch/3ds-nx/<nombre>-switch2.nro` al lado del de Switch; los
+Sale `build_switch/switch2/<nombre>/<nombre>.nro`, y en la tarjeta `switch/retro-switch/<nombre>-switch2.nro` al lado del de Switch; los
 archivos del juego son los mismos. En la ventana: pestaña Juego → **Consola**: Switch, Switch 2 o Las dos. Compila y enlaza; en una
 Switch 2 todavía no se ha probado.
 
@@ -218,12 +218,12 @@ Switch 2 todavía no se ha probado.
 python tools/switch/build_switch.py games/<nombre> --backend deko3d --sd out/sd
 ```
 
-Sale `build_switch/dk/<nombre>/<nombre>.nro`, en la tarjeta `switch/3ds-nx/<nombre>-dk.nro` (al lado del de OpenGL, con los mismos
-datos del juego) y `3ds-nx/dksh/` con los shaders base. En la ventana: pestaña Juego → **Gráficos (Switch)** → deko3d.
+Sale `build_switch/dk/<nombre>/<nombre>.nro`, en la tarjeta `switch/retro-switch/<nombre>-dk.nro` (al lado del de OpenGL, con los mismos
+datos del juego) y `retro-switch/dksh/` con los shaders base. En la ventana: pestaña Juego → **Gráficos (Switch)** → deko3d.
 
-Con `--backend both` sale un solo `switch/3ds-nx/<nombre>.nro` con los dos renderizadores: la mitad de deko3d se enlaza
+Con `--backend both` sale un solo `switch/retro-switch/<nombre>.nro` con los dos renderizadores: la mitad de deko3d se enlaza
 aparte (`ld -r`), sus funciones se renombran y un salto por función (`renderer_thunks.S`) elige cuál corre según lo que se
-escogió en la pantalla de inicio. `THREEDS_NX_TWO_NROS=1` vuelve a los dos NRO separados. Los dos renderizadores comparten la
+escogió en la pantalla de inicio. `RETRO_SWITCH_TWO_NROS=1` vuelve a los dos NRO separados. Los dos renderizadores comparten la
 carpeta de caché del juego: OpenGL salta los textos de shader que dejó deko3d (`#version 450`) y compila los suyos.
 
 Metadatos del NRO: nombre e ícono del juego (cambiables con `--title` e `--icon`, que acepta JPG, PNG, BMP o WebP y lo ajusta a
@@ -235,7 +235,7 @@ Mesa (50–100 µs). deko3d no compila nada en la consola y un draw son unas cua
 
 **Los shaders se compilan en la PC:**
 
-1. La consola busca cada shader por el hash de su texto en `sdmc:/3ds-nx/dksh/` (`v_<hash>.dksh`, `f_<hash>.dksh`).
+1. La consola busca cada shader por el hash de su texto en `sdmc:/retro-switch/dksh/` (`v_<hash>.dksh`, `f_<hash>.dksh`).
 2. El que no está lo escribe ahí mismo como `.glsl` y mientras tanto dibuja con el shader general («uber») si es de fragmentos, o
    sombrea los vértices en el CPU si es de vértices: más lento, pero nada se detiene ni tartamudea.
 3. En la PC, `python tools/switch/dk_shaders.py sync --ftp <ip>:5000` (o `--sd I:`; en la ventana, pestaña Consola → «Compilar
@@ -247,14 +247,14 @@ de este proyecto, compilados; nada del juego. Los 12 shaders que necesita cualqu
 
 **Estado:** compila y enlaza; **todavía no ha corrido en una consola**. Se enlaza con la versión de depuración de deko3d, que revisa
 cada llamada y escribe en el log (`[dk] error …`) lo que encuentre mal. Dos convenciones se pueden voltear sin recompilar en
-`sdmc:/3ds-nx/dkgl.txt` si algo sale al revés: `flip_winding = 1` (caras al revés) y `flip_present = 1` (imagen de cabeza). No
+`sdmc:/retro-switch/dkgl.txt` si algo sale al revés: `flip_winding = 1` (caras al revés) y `flip_present = 1` (imagen de cabeza). No
 tiene: la revisión de vértices de `gpu_vs = 2`.
 
 ## Si el juego se congela o se cierra
 
-- `sdmc:/3ds-nx/saves/<title id>/log.txt` (y `log.txt.prev`, la sesión anterior): cada 10 s los relojes del CPU y GPU, la
+- `sdmc:/retro-switch/saves/<title id>/log.txt` (y `log.txt.prev`, la sesión anterior): cada 10 s los relojes del CPU y GPU, la
   temperatura, y los tiempos del GPU. Para reportar un problema, pon Advanced > Log en «Detailed» y repítelo.
-- `sdmc:/3ds-nx/hang.txt`: si el vigilante deja de dar vueltas 8 s, otro hilo que no toma ningún candado escribe aquí quién tiene
+- `sdmc:/retro-switch/hang.txt`: si el vigilante deja de dar vueltas 8 s, otro hilo que no toma ningún candado escribe aquí quién tiene
   el candado del kernel y qué hace cada hilo del juego.
 - `sdmc:/atmosphere/crash_reports/`: el reporte de Atmosphère; con el `.elf` de ese mismo build (`build_switch/<nombre>/`) cada
   dirección se traduce a su función (`aarch64-none-elf-addr2line -f -C -e <nombre>.elf 0x...`).

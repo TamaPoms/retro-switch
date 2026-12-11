@@ -176,7 +176,7 @@ LdnSecurityConfig security() {
 }
 LdnUserConfig user() {
     LdnUserConfig u{};
-    strncpy(u.user_name, "3ds-nx", sizeof u.user_name - 1);
+    strncpy(u.user_name, "retro-switch", sizeof u.user_name - 1);
     return u;
 }
 
@@ -337,7 +337,7 @@ void identity(uint64_t *seed, uint16_t name[10], uint8_t mac[6]) {
     static bool made;
     if (!made) {
         made = true;
-        const char *path = "sdmc:/3ds-nx/localplay_id.bin";
+        const char *path = "sdmc:/retro-switch/localplay_id.bin";
         if (FILE *f = fopen(path, "rb")) {
             if (fread(&id, 1, 8, f) != 8) id = 0;
             fclose(f);

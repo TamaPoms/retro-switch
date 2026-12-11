@@ -8,14 +8,14 @@ code the static analysis missed is in functions.txt (there's no compiling on the
                                         [--target switch|switch2] [--backend gl|deko3d|both|zink]
 
 --target switch2 builds the same sources for the Switch 2 with ounce-devkit (https://github.com/ouncebrew/ounce-devkit: libounce in
-libnx's place, OunceVK's OpenGL in switch-mesa's): <work>/switch2/<name>/<name>.nro, and on the card switch/3ds-nx/<name>-switch2.nro.
+libnx's place, OunceVK's OpenGL in switch-mesa's): <work>/switch2/<name>/<name>.nro, and on the card switch/retro-switch/<name>-switch2.nro.
 The Switch 2 has one OpenGL, Mesa's Zink over OunceVK's Vulkan (portlibs/switch2's libEGL.a is INPUT(-louncevk-gl): no nouveau driver,
 and switch-mesa's goes through nvdrv, which a homebrew is refused there), and no deko3d (another GPU). So its one NRO holds both of its
 renderers, the GPU through Zink and the runtime's software rasterizer, and the screen before the game chooses between them: --backend
 gl, zink and both all build that NRO.
 
 <game folder> is games/<name> (exheader.bin, code.bin, romfs.bin, exefs/, and the gen_* folder). Out: build_switch/<name>/<name>.nro,
-and with --sd the card's layout: switch/3ds-nx/<name>.nro and 3ds-nx/games/<name>/ with the game's files (hard links where it can).
+and with --sd the card's layout: switch/retro-switch/<name>.nro and retro-switch/games/<name>/ with the game's files (hard links where it can).
 
 Needs devkitPro with devkitA64 and libnx (pacman: switch-dev). DEVKITPRO says where; C:/devkitPro is the default on Windows.
 """
@@ -45,7 +45,7 @@ import card_copy  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace('\\', '/')
 RT = ROOT + '/third_party/3dsrecomp/runtime'
 PORT = ROOT + '/port'
-WORK = (os.environ.get('THREEDS_NX_WORK') or ROOT + '/build_switch').replace('\\', '/')  # a short path keeps Windows under 260 characters
+WORK = (os.environ.get('RETRO_SWITCH_WORK') or ROOT + '/build_switch').replace('\\', '/')  # a short path keeps Windows under 260 characters
 
 
 def devkitpro():
@@ -70,7 +70,7 @@ BACKEND = 'gl'
 GL_LIBS = ['-lglad', '-lEGL', '-lglapi', '-ldrm_nouveau']  # Mesa (switch-mesa or OunceVK); with deko3d, none of them: port/switch/dkgl.cpp
 # port/wiiu last, for shadergen.h alone: the fragment shaders' GLSL is the Wii U build's
 INC = [f'-I{PORT}/switch', f'-I{PORT}', f'-I{RT}', f'-I{RT}/audio', f'-I{RT}/gpu', f'-I{RT}/services', '-isystem', f'{LIBNX}/include', '-isystem',
-       f'{PORTLIBS}/include', f'-I{PORT}/wiiu']
+       f'{PORTLIBS}/include', f'-I{PORT}/common']
 # what the runtime leaves for upstream's macOS frontend, the Wii U's GX2 side, or measuring
 
 
@@ -95,7 +95,7 @@ def set_target(target):
     ARCH = cpu.split() + ['-mtp=soft', '-fPIE']
     DEFS = ['-D__SWITCH__', '-D__SWITCH2__']
     INC = [f'-I{PORT}/switch', f'-I{PORT}', f'-I{RT}', f'-I{RT}/audio', f'-I{RT}/gpu', f'-I{RT}/services', '-isystem', f'{s2}/include', '-isystem',
-           f'{LIBNX}/include', '-isystem', f'{PORTLIBS}/include', f'-I{PORT}/wiiu']
+           f'{LIBNX}/include', '-isystem', f'{PORTLIBS}/include', f'-I{PORT}/common']
     LIBDIRS = [f'-L{s2}/lib', f'-L{PORTLIBS}/lib', f'-L{LIBNX}/lib']
     WORK = WORK + '/switch2'
 
@@ -221,7 +221,7 @@ def gcc_slot():
     files = getattr(_slots, 'files', None)
     if files is None:
         files = _slots.files = {}
-    d = os.path.join(tempfile.gettempdir(), '3ds-nx-tools')
+    d = os.path.join(tempfile.gettempdir(), 'retro-switch-tools')
     while True:
         for i in range(n):
             f = files.get(i)
@@ -351,7 +351,7 @@ def build_kind(game_dir, name):
     import time as _time
     said = _time.strftime('%Y-%m-%d %H:%M', _time.localtime(when))
     why = []
-    tool = [s for pat in (RT + '/*.cpp', RT + '/*.h', RT + '/*/*.cpp', RT + '/*/*.h', PORT + '/*.h', PORT + '/switch/*', PORT + '/wiiu/*')
+    tool = [s for pat in (RT + '/*.cpp', RT + '/*.h', RT + '/*/*.cpp', RT + '/*/*.h', PORT + '/*.h', PORT + '/switch/*', PORT + '/common/*')
             for s in glob.glob(pat)]
     if not glob.glob(f'{WORK}/rt/*.o'):
         why.append("the runtime's compiled files aren't in this folder: it is compiled in full")
@@ -373,7 +373,7 @@ def build_runtime(name, jobs):
     sources = []
     for pat in (RT + '/*.cpp', RT + '/services/*.cpp', RT + '/gpu/*.cpp', RT + '/audio/*.cpp', PORT + '/switch/*.cpp'):
         sources += [s.replace('\\', '/') for s in sorted(glob.glob(pat)) if os.path.basename(s) not in RUNTIME_SKIP]
-    sources += [PORT + '/wiiu/shadergen.cpp', PORT + '/wiiu/shaderkeys.cpp']  # the fragment shaders' GLSL (gl_backend.cpp)
+    sources += [PORT + '/common/shadergen.cpp', PORT + '/common/shaderkeys.cpp']  # the fragment shaders' GLSL (gl_backend.cpp)
     if BACKEND == 'deko3d':
         sources.append(write_fixed_shaders(f'{obj_dir}/dk_fixed_shaders.cpp'))
     # the frontend is the one file that knows the game's name; the rest is shared by every game
@@ -613,8 +613,8 @@ def game_icon(game_dir, out_jpg):
     try:
         from PIL import Image
         sys.path.insert(0, ROOT + '/tools')
-        import make_game_title
-        px = make_game_title.icon_pixels(smdh)
+        import smdh as smdh_mod
+        px = smdh_mod.icon_pixels(smdh)
     except Exception as e:  # no PIL: libnx's default icon
         print(f'no icon from the game ({e})', flush=True)
         return None
@@ -633,8 +633,8 @@ def game_names(game_dir):
     if not smdh:
         return '', ''
     sys.path.insert(0, ROOT + '/tools')
-    import make_game_title
-    return make_game_title.smdh_names(smdh)
+    import smdh as smdh_mod
+    return smdh_mod.smdh_names(smdh)
 
 
 def game_version(game_dir):
@@ -681,7 +681,7 @@ def own_icon(path, out_jpg):
     return out_jpg
 
 
-def make_nro(name, elf, title, icon, version, author='3ds-nx'):
+def make_nro(name, elf, title, icon, version, author='retro-switch'):
     out = f'{WORK}/{name}'
     nacp, nro = f'{out}/{name}.nacp', f'{out}/{name}.nro'
     icon = icon or (LIBNX + '/default_icon.jpg' if os.path.exists(LIBNX + '/default_icon.jpg') else None)
@@ -749,16 +749,16 @@ def link_or_copy(src, dst):
 
 def lay_out_sd(sd, name, nro, game_dir):
     """the card's folders: the NRO for the Homebrew Menu, and the game's own files where the frontend looks for them"""
-    os.makedirs(f'{sd}/switch/3ds-nx', exist_ok=True)
+    os.makedirs(f'{sd}/switch/retro-switch', exist_ok=True)
     # (the Switch 2's beside the Switch's, under its own name: the game's files are the same for both)
     # Only what changed is written (card_copy.py): the NRO is 20 to 200 MB, and a card takes that at a few MB a second
-    card_copy.copy(nro, f'{sd}/switch/3ds-nx/{name}{"-switch2" if TARGET == "switch2" else "-dk" if BACKEND == "deko3d" else ""}.nro')
+    card_copy.copy(nro, f'{sd}/switch/retro-switch/{name}{"-switch2" if TARGET == "switch2" else "-dk" if BACKEND == "deko3d" else ""}.nro')
     if BACKEND == 'deko3d' or ONE:
         import dk_shaders
-        dk_shaders.card_folder(sd)  # (one another compiler filled moved aside: 3ds-nx/dksh-old-<n>)
+        dk_shaders.card_folder(sd)  # (one another compiler filled moved aside: retro-switch/dksh-old-<n>)
         # The shaders every game needs (port/switch/dksh) are not copied to the card: they are in the NRO (write_fixed_shaders), where
         # dkgl.cpp looks before the card. Copied as loose files they were never read, and only grew the card's folder (2026-12-08).
-    gd = f'{sd}/3ds-nx/games/{name}'
+    gd = f'{sd}/retro-switch/games/{name}'
     os.makedirs(gd + '/exefs', exist_ok=True)
     # your own screen layouts (tools/switch/layouts.py, made in the window): the game's layouts.txt as they are now
     import layouts
@@ -790,7 +790,7 @@ def lay_out_sd(sd, name, nro, game_dir):
     if not os.path.exists(f'{gd}/exefs/banner.bin'):
         print("  no banner.bin among the game's files: the screen before the game shows its icon, without the jingle "
               '(extract the game again to get it)')
-    # what a mod gave for the card rather than the build (builder/mods.py: a texture pack under 3ds-nx/textures/<title id>/)
+    # what a mod gave for the card rather than the build (core/mods.py: a texture pack under retro-switch/textures/<title id>/)
     extra = 0
     for base, _dirs, files in os.walk(f'{game_dir}/card'):
         for f in files:
@@ -800,16 +800,16 @@ def lay_out_sd(sd, name, nro, game_dir):
             link_or_copy(src, dst)
             extra += 1
     if extra:
-        print(f'  mods for the card: {extra} files (texture packs: 3ds-nx/textures/)')
-    os.makedirs(f'{sd}/3ds-nx/saves', exist_ok=True)
-    print(f'SD card layout in {sd}: copy its switch/ and 3ds-nx/ folders to the card\'s root')
+        print(f'  mods for the card: {extra} files (texture packs: retro-switch/textures/)')
+    os.makedirs(f'{sd}/retro-switch/saves', exist_ok=True)
+    print(f'SD card layout in {sd}: copy its switch/ and retro-switch/ folders to the card\'s root')
     if not os.path.isdir(f'{gd}/system_archives'):
         print(f'  (no 3DS system files: games that load the shared font or Mii data stop without them. Import yours with the window\'s '
-              f'"3DS system files" (3ds-nx.bat), or put <title id>.romfs files in {shared})')
+              f'"3DS system files" (retro-switch.bat), or put <title id>.romfs files in {shared})')
 
 
 def learn_missing(game_dir, sd):
-    """the code the console met and had no recompiled code for (core.cpp's dispatch_miss writes <card>/3ds-nx/saves/<title id>/
+    """the code the console met and had no recompiled code for (core.cpp's dispatch_miss writes <card>/retro-switch/saves/<title id>/
     missing_functions.txt), added to the game's functions.txt: this build then recompiles to C with it, so each address costs one run.
     Returns how many were new."""
     import json
@@ -820,7 +820,7 @@ def learn_missing(game_dir, sd):
     except (OSError, KeyError, ValueError, struct.error):
         return 0
     root = os.path.abspath(sd + os.sep if len(sd) == 2 and sd[1] == ':' else sd)
-    return learn_missing_file(game_dir, os.path.join(root, '3ds-nx', 'saves', tid, 'missing_functions.txt'))
+    return learn_missing_file(game_dir, os.path.join(root, 'retro-switch', 'saves', tid, 'missing_functions.txt'))
 
 
 def learn_missing_file(game_dir, met):
@@ -838,7 +838,7 @@ def learn_missing_file(game_dir, met):
     if os.path.isfile(path):
         known = {int(x, 16) for x in open(path).read().split()}
     # the program's text (CRO code goes through cro_entries.py), and the code a mod added in the data segment (info.json's
-    # "extra_texts", builder/mods.py): an address there was dropped, and another code mod's 0x005c79f0 would have stopped the
+    # "extra_texts", core/mods.py): an address there was dropped, and another code mod's 0x005c79f0 would have stopped the
     # game at every build (2026-12-08). Two builds of one title (a game and its modded copy) share the card's list: each takes
     # only what lies in its own code
     code = [(0x100000, 0x100000 + size)] + [(e['addr'], e['addr'] + e['size']) for e in info.get('extra_texts', ())]
@@ -978,7 +978,7 @@ def main():
     ap.add_argument('--icon', help="a picture for the Homebrew Menu, JPEG, PNG, BMP or WebP of any size, made 256x256 (default: the game's own icon)")
     ap.add_argument('--version', help="(not for releases) the Homebrew Menu's version text instead of the game's: its version.txt, "
                                       "else its update's title version as major.minor.micro, else 1.0.0; and the renderer")
-    ap.add_argument('--work', help='where objects go (default build_switch/; THREEDS_NX_WORK too)')
+    ap.add_argument('--work', help='where objects go (default build_switch/; RETRO_SWITCH_WORK too)')
     ap.add_argument('--target', default='switch', choices=('switch', 'switch2'),
                     help='switch (the default), or switch2: an NRO for the Switch 2, built with ounce-devkit (objects in <work>/switch2)')
     ap.add_argument('--backend', default='gl', choices=('gl', 'deko3d', 'both', 'zink'),
@@ -1007,16 +1007,16 @@ def main():
         print('--backend both: the Switch 2 has one NRO, with both of its renderers in it (the GPU through Zink, and the software rasterizer)', flush=True)
         args.backend = 'gl'
     global ONE
-    if args.backend == 'both' and args.target == 'switch' and not os.environ.get('THREEDS_NX_TWO_NROS'):
+    if args.backend == 'both' and args.target == 'switch' and not os.environ.get('RETRO_SWITCH_TWO_NROS'):
         ONE = True  # one NRO with both renderers (one_nro_objects): the OpenGL build, deko3d's renderer added
         args.backend = 'gl'
-    if args.backend == 'both':  # (THREEDS_NX_TWO_NROS=1: each renderer's NRO, as before; the game's code compiled once for both)
+    if args.backend == 'both':  # (RETRO_SWITCH_TWO_NROS=1: each renderer's NRO, as before; the game's code compiled once for both)
         rest = [a for a in sys.argv[1:] if a != 'both']
         i = rest.index('--backend')
         del rest[i]
         for b in ('gl', 'deko3d'):
             print(f'==== {b}', flush=True)
-            r = subprocess.run([sys.executable, '-u', os.path.abspath(__file__)] + rest + ['--backend', b], env=dict(os.environ, THREEDS_NX_BOTH='1'))
+            r = subprocess.run([sys.executable, '-u', os.path.abspath(__file__)] + rest + ['--backend', b], env=dict(os.environ, RETRO_SWITCH_BOTH='1'))
             if r.returncode:
                 sys.exit(r.returncode)
         name = os.path.basename(os.path.abspath(args.game).rstrip('/').rstrip(chr(92)))
@@ -1045,7 +1045,7 @@ def main():
         # gigabytes, and three side by side filled 16 GB and ran ~100 times slower (2026-12-07). gcc's part still runs side by side.
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import build_lock
-        with build_lock.held(os.path.join(tempfile.gettempdir(), '3ds-nx-tools', 'recompiler.lock'),
+        with build_lock.held(os.path.join(tempfile.gettempdir(), 'retro-switch-tools', 'recompiler.lock'),
                              'waiting for another build to finish turning its game into C (one at a time: each takes every core)'):
             if args.sd:
                 learn_missing(game_dir, args.sd)
@@ -1076,7 +1076,7 @@ def main():
     # The version: the game's, and on the Switch which renderer this NRO is (each its own NRO there), so the Homebrew Menu tells them
     # apart. The author: the game's publisher as its icon names it, never changed (the title and icon can be).
     version = args.version or game_version(game_dir) + ('' if ONE or TARGET == 'switch2' else ' (deko3d)' if BACKEND == 'deko3d' else ' (OpenGL)')
-    nro = make_nro(name, elf, args.title or long_name or smdh_title(game_dir) or name, icon, version, publisher or '3ds-nx')
+    nro = make_nro(name, elf, args.title or long_name or smdh_title(game_dir) or name, icon, version, publisher or 'retro-switch')
     step_done('linked, the NRO made')
     def card(got):  # ("I:" alone would be that drive's current folder: a bare drive is its root)
         return os.path.abspath(got + os.sep if len(got) == 2 and got[1] == ':' else got).replace('\\', '/')
@@ -1092,15 +1092,15 @@ def main():
         dk_shaders.prepare(game_dir, shaders, jobs=max(args.jobs, 4), card=sd)  # (a card's runs add what they met: fs_keys.bin)
         step_done('shaders made and compiled')
     # Everything for the card, laid out as it is, on this PC: pasted onto the card's root it's ready. The game's files are hard links
-    # (no second copy of a romfs); the shaders are the game's own pack (3ds-nx/cache/<title id>/shaders.bin), so pasting it over a card
+    # (no second copy of a romfs); the shaders are the game's own pack (retro-switch/cache/<title id>/shaders.bin), so pasting it over a card
     # replaces nothing the console compiled itself, or another game's. One folder for both renderers' NROs (--backend both).
     # (the Switch 2's in the Switch's folder: its NRO is <name>-switch2.nro, the game's files the same, so one paste serves both consoles)
     ready = f'{(GAME_WORK or WORK)[:-len("/switch2")] if TARGET == "switch2" else GAME_WORK or WORK}/{name}/sd'
     lay_out_sd(ready, name, nro, game_dir)
     if shaders:
         dk_shaders.install(shaders, ready, game_dir)
-    print(f'ready for the card: paste the switch and 3ds-nx folders in {ready} onto its root', flush=True)
-    if not sd and sys.stdin.isatty() and not os.environ.get('THREEDS_NX_BOTH'):  # (both: asked once, after the second)
+    print(f'ready for the card: paste the switch and retro-switch folders in {ready} onto its root', flush=True)
+    if not sd and sys.stdin.isatty() and not os.environ.get('RETRO_SWITCH_BOTH'):  # (both: asked once, after the second)
         got = ask("Or type the SD card's drive or folder to copy them there now (Enter: leave them on this PC): ")
         if got:
             sd = card(got)

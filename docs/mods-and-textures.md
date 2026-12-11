@@ -5,7 +5,7 @@ A port is the game's code already translated and compiled. That decides where ea
 | Kind of mod | Files | Where it goes | Rebuild? |
 |---|---|---|---|
 | **Texture pack** | `tex1_*.png`, `pack.json` (Citra/Azahar format) | The card, from the **Textures** section | No |
-| **RomFS mod** (models, text, sounds, textures inside the game's files) | a `romfs/` folder | Built in from the **Game** section, or the card's `3ds-nx/mods/<title ID>/romfs/` | Not needed on the card |
+| **RomFS mod** (models, text, sounds, textures inside the game's files) | a `romfs/` folder | Built in from the **Game** section, or the card's `retro-switch/mods/<title ID>/romfs/` | Not needed on the card |
 | **Code mod** | `code.bin`, `code.ips`, `code.bps`, `exheader.bin` | Built in from the **Game** section | **Yes** |
 | Luma plugin | `.3gx` | Not supported: it changes the game in memory while it runs | — |
 | Cheats | Gateway / Action Replay codes | Not supported yet | — |
@@ -39,12 +39,12 @@ Close the game before changing packs. Texture packs need the OpenGL (GPU) render
 ### Folders on the card
 
 ```
-sdmc:/3ds-nx-mods/<TITLE ID>/<pack name>/   packs sent from the PC, waiting
-sdmc:/3ds-nx/textures/<TITLE ID>/           the pack that is on (the folder the game reads)
-sdmc:/3ds-nx/textures/<TITLE ID>/.3dsnx-pack  the active pack's name, so it can go back to storage
+sdmc:/retro-switch-mods/<TITLE ID>/<pack name>/   packs sent from the PC, waiting
+sdmc:/retro-switch/textures/<TITLE ID>/           the pack that is on (the folder the game reads)
+sdmc:/retro-switch/textures/<TITLE ID>/.retroswitch-pack  the active pack's name, so it can go back to storage
 ```
 
-One pack is on per game, as in Citra. A pack you copied by hand into `3ds-nx/textures/<TITLE ID>/` shows as
+One pack is on per game, as in Citra. A pack you copied by hand into `retro-switch/textures/<TITLE ID>/` shows as
 "set by hand"; turning it off stores it as `pack-anterior`.
 
 Over the SD card, a local folder and FTP, turning a pack on or off is an instant move. Over Toronja Transfer it is
@@ -68,13 +68,13 @@ recompiles it with the game.
 
 ## RomFS mods on the card (no rebuild)
 
-Files under `sdmc:/3ds-nx/mods/<TITLE ID>/romfs/<path>` replace that file of the game (or of its update) at run time.
-Only files the game already has. Turn it off with `mods = 0` in `sdmc:/3ds-nx/switch.txt`.
+Files under `sdmc:/retro-switch/mods/<TITLE ID>/romfs/<path>` replace that file of the game (or of its update) at run time.
+Only files the game already has. Turn it off with `mods = 0` in `sdmc:/retro-switch/switch.txt`.
 
-## Settings in `sdmc:/3ds-nx/switch.txt`
+## Settings in `sdmc:/retro-switch/switch.txt`
 
 | Key | Default | Meaning |
 |---|---|---|
 | `textures` | 1 | Load texture packs |
 | `texture_mb` | 256 | Memory for decoded texture pictures |
-| `mods` | 1 | Load RomFS mods from `3ds-nx/mods` |
+| `mods` | 1 | Load RomFS mods from `retro-switch/mods` |

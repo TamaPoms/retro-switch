@@ -5,10 +5,10 @@
 // guest memory, are converted to RGBA here and scaled to the chosen layout.
 //
 // Files on the SD card (RECOMP_GAME_NAME is set by tools/switch/build_switch.py):
-//   sdmc:/switch/3ds-nx/<game>.nro         this program, with the game's recompiled code linked in
-//   sdmc:/3ds-nx/games/<game>/             exheader.bin, code.bin, romfs.bin, exefs/ (the game's files, from your own dump), and
+//   sdmc:/switch/retro-switch/<game>.nro         this program, with the game's recompiled code linked in
+//   sdmc:/retro-switch/games/<game>/             exheader.bin, code.bin, romfs.bin, exefs/ (the game's files, from your own dump), and
 //                                          system_archives/ (the shared font, Mii data, bad-word list, from your own 3DS)
-//   sdmc:/3ds-nx/saves/<title id>/         saves and log.txt
+//   sdmc:/retro-switch/saves/<title id>/         saves and log.txt
 //
 // Controls: as on a 3DS (Plus = Start, Minus = Select); ZL/ZR as L/R, or as the Circle Pad Pro's when a game reads it; right stick =
 // C-stick. Touch the screen where the bottom screen is drawn. L-stick press: a pointer on the bottom screen (docked play), moved by the
@@ -69,7 +69,7 @@ using namespace std::chrono;
 // libnx: an application's exit goes through the applet manager (_appletSelfExit), even from an NRO, instead of back to the Homebrew loader
 extern "C" u32 __nx_applet_exit_mode = 1;
 
-std::string g_save_base = "sdmc:/3ds-nx/saves";
+std::string g_save_base = "sdmc:/retro-switch/saves";
 char **g_argv;
 std::string g_start_game;
 
@@ -84,8 +84,8 @@ void switch_guest_thread_started() {
     prof::register_current("guest");  // (always: the menu can start the profiler later)
 }
 
-// sdmc:/3ds-nx/switch.txt, "name = value" lines, read at start: settings no menu shows, and where a game's options start before it has
-// its own (launch_switch.cpp keeps those per game, in sdmc:/3ds-nx/launch/<game>.txt; no menu writes switch.txt)
+// sdmc:/retro-switch/switch.txt, "name = value" lines, read at start: settings no menu shows, and where a game's options start before it has
+// its own (launch_switch.cpp keeps those per game, in sdmc:/retro-switch/launch/<game>.txt; no menu writes switch.txt)
 static struct {
     int res_handheld = 3, res_docked = 4;  // internal resolution, times the 3DS's (1-5): gl_backend.cpp's gl_set_scale
     bool show_fps = false;
@@ -101,9 +101,9 @@ static struct {
     int transfer = 0;            // transfer = 1: a file server on the network while the game runs (transfer_switch.cpp)
     int gpu_threads = 3;         // the rasterizer's threads, the GPU thread included (gpu.cpp's GPU_THREADS)
     std::vector<int> worker_cores{0, 1};  // the core of each worker after the GPU thread (core 2)
-    bool textures = true;  // textures = 0|1: texture packs from sdmc:/3ds-nx/textures/<title id>/ (runtime/gpu/texpack.cpp; gl renderer only)
+    bool textures = true;  // textures = 0|1: texture packs from sdmc:/retro-switch/textures/<title id>/ (runtime/gpu/texpack.cpp; gl renderer only)
     int texture_mb = 256;  // texture_mb: the texture pack's decoded pictures kept in memory
-    bool mods = true;      // mods = 0|1: sdmc:/3ds-nx/mods/<title id>/romfs/ files over the game's (runtime/services/fs.cpp)
+    bool mods = true;      // mods = 0|1: sdmc:/retro-switch/mods/<title id>/romfs/ files over the game's (runtime/services/fs.cpp)
     bool shader_bar = true;  // shader_bar = 0|1: a bar at the bottom while shaders are made during the game (what a stutter then is)
     int auto_res = 0;    // auto_res = 0|1|2: the resolution a step down where the GPU can't keep the game's pace: never, handheld, docked too
     // Nothing here changes the console's clocks (the user, 2026-12-09: left to the tools that exist, sys-clk and the like; the menu had
@@ -126,7 +126,7 @@ static struct {
 } cfg;
 static int shader_wait_file;  // switch.txt's shader_wait: what "Restore default options" goes back to
 static void read_config() {
-    FILE *f = fopen("sdmc:/3ds-nx/switch.txt", "r");
+    FILE *f = fopen("sdmc:/retro-switch/switch.txt", "r");
     if (!f) return;
     char line[256];
     while (fgets(line, sizeof line, f)) {
@@ -439,7 +439,7 @@ static constexpr u32 OV_PANEL = 0xd8201810u, OV_TEXT = 0xffe8e8e8u, OV_DIM = 0xf
 static const char *k_language_names[] = {"Japanese", "English", "French", "German", "Italian", "Spanish", "Chinese (simplified)",
                                          "Korean", "Dutch", "Portuguese", "Russian", "Chinese (traditional)"};
 // The menu has three views: the main one, the layouts R3 goes through, and Advanced (options only for a game that misbehaves with the
-// defaults). Every option is the game's own (launch_switch.cpp keeps them in sdmc:/3ds-nx/launch/<game>.txt).
+// defaults). Every option is the game's own (launch_switch.cpp keeps them in sdmc:/retro-switch/launch/<game>.txt).
 enum MenuItem {
     M_RES_HANDHELD, M_RES_DOCKED, M_LAYOUT, M_R3_LAYOUTS, M_FPS, M_SHADER_BAR, M_LANGUAGE, M_SHARE, M_ADVANCED, M_RESTORE, M_CLOSE_GAME,
     M_BACK,
@@ -496,14 +496,14 @@ static std::atomic<int> quit_left{0};  // + and - held: seconds left before the 
 // The clocks recommended for this game (the user, 2026-12-08: the recommended ones said, per game; 2026-12-09: said in a line at the
 // top while the menu is open, for the player to set with a clock tool, as nothing here sets one). From what was
 // measured while it played, in this session and the ones before (gl_backend.cpp's 3 s windows, kept in
-// sdmc:/3ds-nx/launch/<game>.measured.txt): a CPU at 1785 MHz where the game's own code or our GPU thread held it under its pace, a GPU
+// sdmc:/retro-switch/launch/<game>.measured.txt): a CPU at 1785 MHz where the game's own code or our GPU thread held it under its pace, a GPU
 // at 460 MHz and memory at 1600 handheld where the GPU did, in 1% of the windows or more and 3 at least; the system's otherwise. Never
 // past the official maximums: those are the player's to choose. A game's render.txt can say its own (clock_cpu = 1785, ...; 0 the
 // system's), which come first. Docked, the GPU's official maximum is the system's own clock (768 MHz), so nothing past it is said.
 namespace gpu { void gl_limit_windows(u32 out[6]); }
 static u32 measured_base[6];          // the sessions before this one: windows handheld, docked; GPU slow handheld, docked; game code, GPU thread
 static int rec_game[clocks::COUNT] = {-1, -1, -1, -1};  // render.txt's, -1 none
-static std::string measured_path() { return std::string("sdmc:/3ds-nx/launch/") + RECOMP_GAME_NAME + ".measured.txt"; }
+static std::string measured_path() { return std::string("sdmc:/retro-switch/launch/") + RECOMP_GAME_NAME + ".measured.txt"; }
 static void measured_load() {
     if (FILE *f = fopen(measured_path().c_str(), "r")) {
         unsigned v[6];
@@ -884,7 +884,7 @@ static void build_overlay() {
         const int x = (1280 - w) / 2, y = std::max(0, std::min(std::max((720 - h) / 2, top_y + 6), 720 - h));
         ov_rect(x, y, w, h, OV_PANEL);
         ov_rect(x, y, w, 40, OV_BAR);
-        static const char *k_view_name[] = {"3ds-nx", "3ds-nx: layouts on R3", "3ds-nx: advanced"};
+        static const char *k_view_name[] = {"retro-switch", "retro-switch: layouts on R3", "retro-switch: advanced"};
         ov_text(x + 20, y + 12, k_view_name[menu_view], OV_TEXT);
         if (menu_view == V_MAIN) {
             char title[96];
@@ -1627,7 +1627,7 @@ static void show_fatal(const char *msg) {
     consoleInit(nullptr);
     PadState pad;
     padInitializeAny(&pad);
-    printf("\n  3ds-nx\n\n  %s\n\n  Press + to leave.\n", msg);
+    printf("\n  retro-switch\n\n  %s\n\n  Press + to leave.\n", msg);
     while (appletMainLoop()) {
         padUpdate(&pad);
         if (padGetButtonsDown(&pad) & HidNpadButton_Plus) break;
@@ -1650,7 +1650,7 @@ static const char *const k_watch_stages[] = {"sleeping", "freeing ended threads"
                                              "the clocks line", "the threads list (takes the kernel lock)"};
 
 // A watchdog that stops is a hang the log can't show (game P game P's log ended mid-game, 2026-11-22: the watchdog's next line never
-// came). This thread takes no lock: after 8 s without a round of the watchdog's it writes sdmc:/3ds-nx/hang.txt itself, with where the
+// came). This thread takes no lock: after 8 s without a round of the watchdog's it writes sdmc:/retro-switch/hang.txt itself, with where the
 // watchdog stopped, who holds the kernel's and the log's locks, and each guest thread's state; once a hang, again if another comes.
 static void hang_thread() {
     u64 last = 0, same = 0;
@@ -1666,12 +1666,12 @@ static void hang_thread() {
         reported = true;
         static char text[16384];
         const int st = watch_stage.load();
-        int at = snprintf(text, sizeof text, "3ds-nx hang report: the watchdog has made no round for %llu s, stopped at: %s\n"
+        int at = snprintf(text, sizeof text, "retro-switch hang report: the watchdog has made no round for %llu s, stopped at: %s\n"
                           "game VBlanks %llu, frames presented %llu; the log's lock: %s\n", (unsigned long long)same,
                           st >= 0 && st < 6 ? k_watch_stages[st] : "?", (unsigned long long)g_frame,
                           (unsigned long long)presented.load(), rt_log_busy() ? "held" : "free");
         if (at > 0 && at < (int)sizeof text) kernel::describe_hang(text + at, sizeof text - at);
-        if (FILE *f = fopen("sdmc:/3ds-nx/hang.txt", "w")) {
+        if (FILE *f = fopen("sdmc:/retro-switch/hang.txt", "w")) {
             fputs(text, f);
             fflush(f);
             fsync(fileno(f));
@@ -1757,10 +1757,10 @@ static void watchdog_thread() {
                 LOG("[watch] no GPU list for 6 s: sampling where the game's threads are for 20 s\n");
                 if (rt_log_level() == LOG_CRASHES) rt_log_crash("a freeze (no GPU list for 6 s)");
                 prof::start();
-                // (asked for with a file on the card, sdmc:/3ds-nx/freeze-dump.txt: the game's memory as it is now, beside its log, to
+                // (asked for with a file on the card, sdmc:/retro-switch/freeze-dump.txt: the game's memory as it is now, beside its log, to
                 // read on the PC what the loop is walking)
                 struct stat fst;
-                if (stat("sdmc:/3ds-nx/freeze-dump.txt", &fst) == 0) {
+                if (stat("sdmc:/retro-switch/freeze-dump.txt", &fst) == 0) {
                     kernel::dump_memory((kernel::save_root() + "/freeze").c_str());
                     LOG("[watch] the game's memory written to %s/freeze_<address>.bin\n", kernel::save_root().c_str());
                 }
@@ -1839,11 +1839,11 @@ void frontend_run() {
     _exit(0);
 }
 
-// sdmc:/3ds-nx/boot.txt: how far start-up got, opened and closed at each step so it reaches the card whatever happens next (it is there
+// sdmc:/retro-switch/boot.txt: how far start-up got, opened and closed at each step so it reaches the card whatever happens next (it is there
 // before log.txt is, and names the build, so it also shows which NRO ran)
 static void boot_stage(const char *what, bool first = false) {
-    mkdir("sdmc:/3ds-nx", 0777);
-    if (FILE *f = fopen("sdmc:/3ds-nx/boot.txt", first ? "w" : "a")) {
+    mkdir("sdmc:/retro-switch", 0777);
+    if (FILE *f = fopen("sdmc:/retro-switch/boot.txt", first ? "w" : "a")) {
         fprintf(f, "%s\n", what);
         fclose(f);
     }
@@ -1890,7 +1890,7 @@ static std::array<u8, 0x60> mii_as_3ds(const MiiCharInfo &c, int stock) {
     m[0x00] = 3;
     m[0x01] = (u8)(1 | (c.unk_x26 & 3) << 4);  // may be copied; the name's character set
     m[0x03] = 0x30;                            // made on a 3DS, as far as a game can tell (see mii_3ds)
-    memcpy(&m[0x04], "3dsnxMii", 8);           // the console that made it: one made-up id for all of them
+    memcpy(&m[0x04], "retroswitchMii", 8);           // the console that made it: one made-up id for all of them
     const u32 id = 0x90000000u | (h & 0x0FFFFFFFu);  // an ordinary Mii (not a special one), then what tells it from the others
     m[0x0C] = (u8)(id >> 24), m[0x0D] = (u8)(id >> 16), m[0x0E] = (u8)(id >> 8), m[0x0F] = (u8)id;
     static const u8 mac[6] = {0x40, 0xF4, 0x07, 0x3D, 0x5E, 0x01};
@@ -1958,7 +1958,7 @@ int launch::default_start_view = RECOMP_START_VIEW;
 
 int main(int argc, char **argv) {
     g_argv = argv;
-    boot_stage("3ds-nx " RECOMP_GAME_NAME ", built " __DATE__ " " __TIME__, true);
+    boot_stage("retro-switch " RECOMP_GAME_NAME ", built " __DATE__ " " __TIME__, true);
     // any of eight controllers (padInitializeAny reads them all as one): with one player only, a second controller beside the
     // console's own Joy-Con is put aside by the system, its HOME too
     padConfigureInput(8, HidNpadStyleSet_NpadStandard);
@@ -1968,7 +1968,7 @@ int main(int argc, char **argv) {
     if (at != AppletType_Application && at != AppletType_SystemApplication)
         early_error("This needs the console's full memory. Start it from a game's icon\n  while holding R (title takeover), not from the album.");
 
-    std::string dir = "sdmc:/3ds-nx/games/" RECOMP_GAME_NAME;
+    std::string dir = "sdmc:/retro-switch/games/" RECOMP_GAME_NAME;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         if (a == "-v") g_verbose = 1;
@@ -2050,10 +2050,10 @@ int main(int argc, char **argv) {
     setenv("GPU_THREADS", std::to_string(cfg.gpu_threads).c_str(), 0);
     // texture packs (Citra/Azahar/Toronja layout, also under load/) and RomFS mods: the runtime looks for the game's folder once
     if (cfg.textures && cfg.gl) {
-        setenv("RECOMP_TEXTURE_DIRS", "sdmc:/3ds-nx/textures;sdmc:/3ds-nx/load/textures", 0);
+        setenv("RECOMP_TEXTURE_DIRS", "sdmc:/retro-switch/textures;sdmc:/retro-switch/load/textures", 0);
         setenv("RECOMP_TEXTURE_MB", std::to_string(cfg.texture_mb).c_str(), 0);
     }
-    if (cfg.mods) setenv("RECOMP_MODS_DIR", "sdmc:/3ds-nx/mods", 0);
+    if (cfg.mods) setenv("RECOMP_MODS_DIR", "sdmc:/retro-switch/mods", 0);
     // vertex programs on the CPU: vertex.cpp would try Metal's compute kernels (metal_vs_kernel) with a GPU backend active
     setenv("GPU_CPU_VS", "1", 0);
     pin_to(0);
@@ -2077,14 +2077,14 @@ int main(int argc, char **argv) {
     layout_index = cfg.layout;
     std::set_terminate(on_terminate);
     atexit(on_exit);
-    LOG("[switch] 3ds-nx: %s, from %s, applet type %d\n", g_game.name.c_str(), dir.c_str(), (int)at);
+    LOG("[switch] retro-switch: %s, from %s, applet type %d\n", g_game.name.c_str(), dir.c_str(), (int)at);
     if (own_layouts || !layout_problems.empty())
         LOG("[switch] layouts: %d of the game's own (layouts.txt) after the %d built in%s%s\n", own_layouts, layouts::BUILT_IN,
             layout_problems.empty() ? "" : "; ", layout_problems.c_str());
     {
         std::string cores;
         for (int c : cfg.worker_cores) cores += (cores.empty() ? "" : ",") + std::to_string(c);
-        LOG("[switch] config: renderer %s, gpu_vs %d, gpu_threads %d, worker_cores %s (sdmc:/3ds-nx/switch.txt)\n", cfg.gl ? "gl" : "soft",
+        LOG("[switch] config: renderer %s, gpu_vs %d, gpu_threads %d, worker_cores %s (sdmc:/retro-switch/switch.txt)\n", cfg.gl ? "gl" : "soft",
             cfg.gpu_vs, cfg.gpu_threads, cores.c_str());
     }
     gpu::gl_precise_position(precise_position);

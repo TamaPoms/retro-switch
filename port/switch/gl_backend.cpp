@@ -4,7 +4,7 @@
 // vertex programs (vertex.cpp, with NEON) and hands over batches of shaded triangles (MBatch), and the GPU clips, rasterizes, textures,
 // combines (TEV), lights, fogs, tests and blends them. That last part was most of a core's work in the software rasterizer.
 //
-// Fragment shaders are port/wiiu/shadergen.cpp's GLSL, one per fragment state, compiled by Mesa the first time a state is met. The vertex
+// Fragment shaders are port/common/shadergen.cpp's GLSL, one per fragment state, compiled by Mesa the first time a state is met. The vertex
 // shader is its pass-through one. Three things differ from GX2 and are changed in the text: GL's window has y up, as the PICA's has (GX2's
 // goes down, so the Wii U's vertex shader negates y); GL's clip depth is -w..w, not 0..w; and GL's uniform block bindings are shared by
 // the stages, so the fragment shader's block moves to binding 1.
@@ -92,9 +92,9 @@ void APIENTRY gl_debug(GLenum source, GLenum type, GLuint id, GLenum severity, G
 void ring_init();  // below
 
 bool make_context() {
-    mkdir("sdmc:/3ds-nx/mesa_cache", 0777);  // Mesa's own shader cache, if this build of it has one
-    setenv("MESA_SHADER_CACHE_DIR", "sdmc:/3ds-nx/mesa_cache", 0);
-    setenv("MESA_GLSL_CACHE_DIR", "sdmc:/3ds-nx/mesa_cache", 0);
+    mkdir("sdmc:/retro-switch/mesa_cache", 0777);  // Mesa's own shader cache, if this build of it has one
+    setenv("MESA_SHADER_CACHE_DIR", "sdmc:/retro-switch/mesa_cache", 0);
+    setenv("MESA_GLSL_CACHE_DIR", "sdmc:/retro-switch/mesa_cache", 0);
     // (--backend zink: OpenGL over NXVK's Vulkan driver, which refuses its device without this; nothing to switch-mesa's nouveau)
     setenv("NVK_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 0);
     egl_display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -192,7 +192,7 @@ bool ensure_gl() {
     if (gl_failed) return false;
     if (!eglMakeCurrent(egl_display, egl_surface, egl_surface, egl_context)) {
         gl_failed = true;
-        LOG("[gl] the GPU thread can't take the context (%x): nothing will be drawn. Put  renderer = soft  in sdmc:/3ds-nx/switch.txt\n", eglGetError());
+        LOG("[gl] the GPU thread can't take the context (%x): nothing will be drawn. Put  renderer = soft  in sdmc:/retro-switch/switch.txt\n", eglGetError());
         return false;
     }
     gl_ready = true;
@@ -361,7 +361,7 @@ std::string passthrough_vs() {
 // sprites), and there's no shader cache either (no program binary formats). So:
 // - each stage is a separable program of its own (glCreateShaderProgramv), compiled once whatever it's paired with, and a pipeline object
 //   joins a vertex and a fragment stage at no cost: about half the compiling of linking every pair;
-// - each stage a session compiles is written down (sdmc:/3ds-nx/cache/<title>/stages.txt and the GLSL beside it), and the next start
+// - each stage a session compiles is written down (sdmc:/retro-switch/cache/<title>/stages.txt and the GLSL beside it), and the next start
 //   compiles all of them before the first frame, on the GPU thread: a longer black screen at the start, then no stutter where the game
 //   has been before.
 // Keys: a fragment state's (fs_key_words), a vertex program's (vs_variant_key; 0 the pass-through shader), and the pair's from the two.
@@ -384,7 +384,7 @@ std::unordered_map<u64, GLuint> vs_progs, fs_progs;  // separable stage programs
 std::unordered_map<u64, GLuint> pipes;               // pipelines by pair
 std::unordered_map<u64, std::string> fs_sources;     // the GLSL of each fragment state met
 std::unordered_set<u64> on_card_vs, on_card_fs;      // stages in the card's list
-std::string cache_dir;                               // sdmc:/3ds-nx/cache/<title id>
+std::string cache_dir;                               // sdmc:/retro-switch/cache/<title id>
 u32 skipped_draws, start_listed, start_done;         // for the log
 u64 start_ms;
 
@@ -1387,8 +1387,8 @@ GLuint program_for(const DrawState &ds) {
 // at start (metal_init): where the card's list is
 void prepare_cache() {
     char dir[64];
-    snprintf(dir, sizeof dir, "sdmc:/3ds-nx/cache/%016llx", (unsigned long long)g_game.program_id);
-    mkdir("sdmc:/3ds-nx/cache", 0777);
+    snprintf(dir, sizeof dir, "sdmc:/retro-switch/cache/%016llx", (unsigned long long)g_game.program_id);
+    mkdir("sdmc:/retro-switch/cache", 0777);
     mkdir(dir, 0777);
     cache_dir = dir;
 #ifdef DKGL
@@ -3107,7 +3107,7 @@ const VpShader &vp_shader(const Gx2Draw &d, u64 key) {
     vp_count = vps.size();
     if (switch_gpu_vs_mode() == 2) {  // on the card before Mesa sees it: a crash in the compiler leaves the shader it was
         char path[96];
-        snprintf(path, sizeof path, "sdmc:/3ds-nx/vs_%016llx.glsl", (unsigned long long)key);
+        snprintf(path, sizeof path, "sdmc:/retro-switch/vs_%016llx.glsl", (unsigned long long)key);
         if (FILE *f = fopen(path, "w")) {
             fputs(glsl.c_str(), f);
             fclose(f);
@@ -3197,7 +3197,7 @@ void check_vertices(const Gx2Draw &d, const DrawState &ds, VpShader &vp, u64 key
             at.stride, at.is_default ? " (default)" : "", in.v[0], in.v[1], in.v[2], in.v[3]);
     }
     char path[96];
-    snprintf(path, sizeof path, "sdmc:/3ds-nx/vs_%016llx.glsl", (unsigned long long)key);
+    snprintf(path, sizeof path, "sdmc:/retro-switch/vs_%016llx.glsl", (unsigned long long)key);
     if (FILE *f = fopen(path, "w")) {
         fputs(vp.glsl.c_str(), f);
         fclose(f);
@@ -4806,7 +4806,7 @@ void auto_scale_step(u64 swap_dt) {
         if (raised) hold = std::min<u64>(hold * 2, 960);
         auto_drop++, changed = calm_since = now, raised = false, skip = true;
         LOG("[gl] automatic resolution: %ux -> %ux, the GPU is the limit here (the last 3 s: %u%% of the time waiting in the swap, %u frames "
-            "in %llu VBlanks); back up after %llu calm seconds (auto_res = 0 in sdmc:/3ds-nx/switch.txt: never)\n",
+            "in %llu VBlanks); back up after %llu calm seconds (auto_res = 0 in sdmc:/retro-switch/switch.txt: never)\n",
             cur, cur - 1, pct, n, (unsigned long long)vblanks, (unsigned long long)hold);
     } else if (auto_drop) {
         if (!calm) calm_since = now;

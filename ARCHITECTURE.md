@@ -7,12 +7,12 @@ repository root. `3dsrecomp/` is short for `third_party/3dsrecomp/`.
 
 ```
  your dump (.3ds .cci .cia .cxi .app)
-   │  builder/decrypt.py     makerom + pyctr, with your own 3DS keys (only for encrypted dumps)
-   │  builder/dumps.py       checks every part against the hashes in its own header, then unpacks it
+   │  core/decrypt.py     makerom + pyctr, with your own 3DS keys (only for encrypted dumps)
+   │  core/dumps.py       checks every part against the hashes in its own header, then unpacks it
    │                         (tools/extract_game.py does the same from the command line)
    ▼
  games/<name>/               exheader.bin, code.bin, romfs.bin, exefs/, info.json
-   │  builder/mods.py        optional Luma-style mods: RomFS files, IPS/BPS code patches
+   │  core/mods.py        optional Luma-style mods: RomFS files, IPS/BPS code patches
    │  3dsrecomp/tools/recomp ARM and Thumb code to C, one C function per guest function
    ▼
  games/<name>/gen_abi/       the game as C (never committed: it's derived from the game's code)

@@ -1,16 +1,16 @@
-# 3ds-nx
+# retro-switch
 
 Turns **your own** 3DS games into native Nintendo Switch homebrew (NRO) by static recompilation: the game's ARM code
 is translated to C and compiled for the Switch, and the 3DS GPU, audio and services are reimplemented. It is not an
 emulator: each game becomes a program of its own.
 
 > [!WARNING]
-> **Use at your own risk.** 3ds-nx is unofficial software provided "as is", with no warranty of any kind. The authors
+> **Use at your own risk.** retro-switch is unofficial software provided "as is", with no warranty of any kind. The authors
 > are not responsible for any damage, data loss, lost saves, bricked consoles, bans or other consequences of using it.
 > **Back up your SD card and your saves before you start**, and only use dumps of games you own. See
 > [Disclaimer](#disclaimer).
 
-![The 3ds-nx window](docs/images/en-home.png)
+![The retro-switch window](docs/images/en-home.png)
 
 ## What it does
 
@@ -32,7 +32,7 @@ emulator: each game becomes a program of its own.
 
 ## Requirements
 
-3ds-nx **includes no games, keys or Nintendo files**. You need:
+retro-switch **includes no games, keys or Nintendo files**. You need:
 
 | What | For |
 |---|---|
@@ -47,7 +47,7 @@ On the console: a Switch or Switch 2 that runs homebrew.
 ## Quick start
 
 1. **Back up** your SD card and your saves.
-2. Double-click **`3ds-nx.bat`**. The first time it installs the window's library (Flet).
+2. Double-click **`retro-switch.bat`**. The first time it installs the window's library (Flet).
 3. **Home:** install whatever the list says is missing, then **Check again**.
 4. **Game:** choose your dump, optionally its update, DLC and mods, then **Build**.
 5. **Console:** choose how to reach the SD card and **Send port**.
@@ -72,7 +72,7 @@ when the game asks.
 ### Local multiplayer
 
 Games with local wireless multiplayer, Download Play rooms included, play between consoles that each run their own
-port of the same game. It works between consoles running 3ds-nx ports, not with a real 3DS. Two ways, chosen in the
+port of the same game. It works between consoles running retro-switch ports, not with a real 3DS. Two ways, chosen in the
 in-game menu (**Advanced options > Local play**):
 
 - **Local wireless** (the default): no router. Both consoles must open the game **as the same title**: the same
@@ -95,7 +95,7 @@ from the in-game menu (+ and −): **Share screens**.
 
 ### Companion apps
 
-Both come with each [release](https://github.com/Olmectron/3ds-nx/releases), for the Switch and the Switch 2, and are
+Both come with each [release](https://github.com/Olmectron/retro-switch/releases), for the Switch and the Switch 2, and are
 open source in [Olmectron/toronja](https://github.com/Olmectron/toronja):
 
 | App | What it is for |
@@ -154,11 +154,11 @@ Full notices are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 - **Your own games only.** Use only dumps you made yourself from games and consoles you own. A built port contains
   code from your game: it is for your own consoles, **do not share or distribute it**, and do not share keys, dumps or
   system files.
-- **Not affiliated with Nintendo.** 3ds-nx is an independent project, not affiliated with, endorsed or sponsored by
+- **Not affiliated with Nintendo.** retro-switch is an independent project, not affiliated with, endorsed or sponsored by
   Nintendo. "Nintendo Switch", "Nintendo 3DS" and other names are trademarks of their respective owners, used only to
   describe compatibility.
 - **Mods are third-party content.** Mods and texture packs belong to their authors and come with their own terms;
-  3ds-nx only applies them to your own copy.
+  retro-switch only applies them to your own copy.
 - **Network transfers** (FTP, Toronja Transfer) have no password: use them only on a local network you trust.
 
 ## License

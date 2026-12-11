@@ -5,7 +5,7 @@ Azahar (and so a cache someone shares for a game) keeps, for every fragment shad
 src/video_core/shader/generator/pica_fs_config.h in Azahar): the six combiner stages, the combiner buffer, fog, the alpha test, the
 lighting setup and its lookup tables. Its file (shaders/vulkan/transferable/<program id>_fs.vkch) is a list of entries, each a 16-byte
 header (0x42, flags with bit 0 zstd, type, size, id), the payload, and a 16-byte footer; FS_CONFIG entries (type 4) hold an 8-byte version
-and the 272-byte FSConfig. Each becomes the key fs_key() makes on a console (port/wiiu/fs_key.inc), normalized as fs_normal() does,
+and the 272-byte FSConfig. Each becomes the key fs_key() makes on a console (port/common/fs_key.inc), normalized as fs_normal() does,
 following runtime/gpu/raster.cpp's build_draw_state(): the texture units a combiner reads count as enabled and bound (Azahar keeps no
 record of which are), and every state as drawing colour. Writes records as fs_log.bin has them. --check says how many of a run's own
 logged states the cache has, to show the conversion matches the runtime's.

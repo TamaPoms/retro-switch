@@ -1,8 +1,8 @@
-// launch_switch.cpp: the screen before the game starts, and each game's own options (sdmc:/3ds-nx/launch/<game>.txt)
+// launch_switch.cpp: the screen before the game starts, and each game's own options (sdmc:/retro-switch/launch/<game>.txt)
 #pragma once
 
 namespace launch {
-// Every option the two menus show (this screen and the in-game one) is the game's own, kept in sdmc:/3ds-nx/launch/<game>.txt. A key a
+// Every option the two menus show (this screen and the in-game one) is the game's own, kept in sdmc:/retro-switch/launch/<game>.txt. A key a
 // game's file doesn't have yet starts from switch.txt's value (what every game started with before), else from defaults().
 struct Options {
     int res_handheld, res_docked, layout;
