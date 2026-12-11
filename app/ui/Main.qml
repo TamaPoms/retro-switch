@@ -183,6 +183,13 @@ ApplicationWindow {
         onAccepted: app.addRoms(retroSys, selectedFiles)
     }
     FileDialog {
+        id: biosDlg
+        title: "Le BIOS de la console (scph5502.bin pour une PlayStation européenne…)"
+        fileMode: FileDialog.OpenFiles
+        nameFilters: ["BIOS (*.bin *.BIN)", "Tous les fichiers (*)"]
+        onAccepted: app.installBios(retroSys, selectedFiles)
+    }
+    FileDialog {
         id: pickDlg
         property string key
         onAccepted: app.requirementPick(key, selectedFile)
@@ -635,6 +642,11 @@ ApplicationWindow {
                         Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
                         Btn { text: "Jaquettes"; enabled: !app.busy; onClicked: app.fetchCovers(retroSys) }
                         Btn { text: "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
+                        Btn {
+                            property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                            visible: sys !== null && sys.bios !== ""
+                            text: "BIOS (facultatif)…"; enabled: !app.busy; onClicked: biosDlg.open()
+                        }
                         Btn { text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendRoms(retroSys) }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                         Item { Layout.fillWidth: true }
@@ -645,7 +657,8 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         font.pixelSize: 12
                         property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                        text: sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core + " (RetroArch, téléchargé chez libretro) · sur la console : /retro-switch/roms/" + retroSys + "/") : ""
+                        text: sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core + " (RetroArch, téléchargé chez libretro) · sur la console : /retro-switch/roms/" + retroSys + "/" +
+                                     (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
                     }
                     GridView {
                         id: romGrid

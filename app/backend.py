@@ -78,6 +78,12 @@ SYSTEMS = [
      'thumbs': {'': 'Sega_-_Game_Gear'}, 'color': '#00A082'},
     {'id': 'md', 'name': 'Mega Drive', 'exts': ['.md', '.gen', '.smd', '.bin', '.zip'], 'cores': ['genesis_plus_gx', 'picodrive'],
      'thumbs': {'': 'Sega_-_Mega_Drive_-_Genesis'}, 'color': '#285ADC'},
+    {'id': 'nds', 'name': 'Nintendo DS', 'exts': ['.nds', '.zip'], 'cores': ['melonds', 'desmume'],
+     'thumbs': {'': 'Nintendo_-_Nintendo_DS'}, 'color': '#9698A5'},
+    # PlayStation: a game is a .cue (its tracks, the .bin files it names, come with it), a .chd or a .pbp; one on several discs gets an
+    # .m3u listing them (playlists), which the launcher shows in their place. 'parts': files taken in, not listed apart
+    {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp'], 'parts': ['.bin', '.img', '.sub'], 'cores': ['pcsx_rearmed'],
+     'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
 ]
 SYSTEM = {s['id']: s for s in SYSTEMS}
 CORES_URL = 'https://buildbot.libretro.com/nightly/nintendo/switch/libnx/latest/{core}_libretro_libnx.nro.zip'
@@ -115,14 +121,80 @@ def roms(s, sid):
     if not os.path.isdir(d):
         return out
     exts = SYSTEM[sid]['exts']
+    discs = {f.lower() for m in os.listdir(d) if m.lower().endswith('.m3u') for f in playlist(os.path.join(d, m))}
     for n in sorted(os.listdir(d), key=str.lower):
         p = os.path.join(d, n)
         base, ext = os.path.splitext(n)
-        if not os.path.isfile(p) or ext.lower() not in exts:
+        if not os.path.isfile(p) or ext.lower() not in exts or n.lower() in discs:
             continue
         cover = next((c for c in (os.path.join(d, 'covers', base + e) for e in ('.png', '.jpg')) if os.path.isfile(c)), '')
-        out.append({'file': n, 'title': base.replace('_', ' '), 'size': os.path.getsize(p), 'cover': cover})
+        size = sum(os.path.getsize(os.path.join(d, f)) for f in [n] + game_parts(d, n) if os.path.isfile(os.path.join(d, f)))
+        out.append({'file': n, 'title': base.replace('_', ' '), 'size': size, 'cover': cover})
     return out
+
+
+def playlist(path):
+    """the files an .m3u lists"""
+    try:
+        with open(path, encoding='utf-8', errors='replace') as f:
+            return [l.strip() for l in f if l.strip() and not l.startswith('#')]
+    except OSError:
+        return []
+
+
+def cue_tracks(path):
+    """the files a .cue names (its tracks: FILE "x.bin" BINARY)"""
+    try:
+        with open(path, encoding='utf-8', errors='replace') as f:
+            return re.findall(r'^\s*FILE\s+"([^"]+)"', f.read(), re.M | re.I)
+    except OSError:
+        return []
+
+
+def game_parts(d, file):
+    """the other files of a game in the library: an .m3u's discs (and their tracks), a .cue's tracks"""
+    ext = os.path.splitext(file)[1].lower()
+    if ext == '.m3u':
+        out = []
+        for disc in playlist(os.path.join(d, file)):
+            out.append(disc)
+            out += game_parts(d, disc)
+        return out
+    if ext == '.cue':
+        return cue_tracks(os.path.join(d, file))
+    return []
+
+
+DISC = re.compile(r'\s*\((?:Disc|Disque|CD|Disk)\s*(\d+)(?:\s*of\s*\d+)?\)', re.I)
+
+
+def make_playlists(d):
+    """an .m3u for each game on several discs ("... (Disc 1).cue", "(Disc 2)"...), named as the game without "(Disc n)", its discs in
+    order; one whose discs are all gone, taken away. Returns the playlists written"""
+    games = {}
+    for n in os.listdir(d):
+        base, ext = os.path.splitext(n)
+        if ext.lower() in ('.cue', '.chd', '.pbp') and DISC.search(base):
+            games.setdefault(DISC.sub('', base).strip(), []).append((int(DISC.search(base).group(1)), n))
+    written = []
+    for title, discs in games.items():
+        if len(discs) < 2:
+            continue
+        m3u = os.path.join(d, title + '.m3u')
+        text = ''.join(n + '\n' for _i, n in sorted(discs))
+        try:
+            with open(m3u, encoding='utf-8') as f:
+                if f.read() == text:
+                    continue
+        except OSError:
+            pass
+        with open(m3u, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        written.append(os.path.basename(m3u))
+    for n in os.listdir(d):
+        if n.lower().endswith('.m3u') and not any(os.path.isfile(os.path.join(d, x)) for x in playlist(os.path.join(d, n))):
+            os.remove(os.path.join(d, n))
+    return written
 
 
 def add_roms(s, sid, paths):
@@ -130,24 +202,33 @@ def add_roms(s, sid, paths):
     d = system_dir(s, sid)
     os.makedirs(d, exist_ok=True)
     added, refused = 0, []
+    parts = SYSTEM[sid].get('parts', [])
     for p in paths:
         ext = os.path.splitext(p)[1].lower()
-        if not os.path.isfile(p) or ext not in SYSTEM[sid]['exts']:
+        if not os.path.isfile(p) or ext not in SYSTEM[sid]['exts'] + parts:
             refused.append(os.path.basename(p))
             continue
-        dst = os.path.join(d, os.path.basename(p))
-        if not (os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(p)):
-            shutil.copy2(p, dst)
-        added += 1
+        # (a .cue: its tracks too, from beside it; an .m3u: its discs)
+        src_dir = os.path.dirname(p)
+        for f in [os.path.basename(p)] + game_parts(src_dir, os.path.basename(p)):
+            src, dst = os.path.join(src_dir, f), os.path.join(d, f)
+            if os.path.isfile(src) and not (os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src)):
+                shutil.copy2(src, dst)
+        added += ext not in parts
+    if sid == 'psx':
+        make_playlists(d)
     return added, refused
 
 
 def remove_rom(s, sid, file):
     d = system_dir(s, sid)
     base = os.path.splitext(file)[0]
-    for p in [os.path.join(d, file)] + [os.path.join(d, 'covers', base + e) for e in ('.png', '.jpg')]:
+    for p in ([os.path.join(d, file)] + [os.path.join(d, f) for f in game_parts(d, file)] +
+              [os.path.join(d, 'covers', base + e) for e in ('.png', '.jpg')]):
         if os.path.isfile(p):
             os.remove(p)
+    if sid == 'psx':
+        make_playlists(d)
 
 
 def fetch(url, dest, timeout=30):
@@ -290,6 +371,29 @@ def send_roms(s, sid, progress=None, stop=lambda: False):
         return len(files), total
     finally:
         link.close()
+
+
+CARD_SYSTEM = '/retroarch/system'
+
+
+def install_bios(s, sid, paths, log=print):
+    """a console's BIOS onto the card, where RetroArch's cores look (/retroarch/system/), named as the core wants it (PlayStation:
+    scph5502.bin...): without one, PCSX ReARMed uses its own, which most games take but a few don't"""
+    want = SYSTEM[sid].get('bios', [])
+    link = open_link(s)
+    sent = []
+    try:
+        for p in paths:
+            name = os.path.basename(p)
+            if want and name.lower() not in want:
+                log(f'{name} : pas un BIOS attendu ({", ".join(want)})\n')
+                continue
+            link.put(p, f'{CARD_SYSTEM}/{name.lower()}')
+            sent.append(name.lower())
+    finally:
+        link.close()
+    log(f'BIOS envoyé(s) dans {CARD_SYSTEM}/ : {", ".join(sent) or "aucun"}\n')
+    return sent
 
 
 def install_core(s, sid, log=print):

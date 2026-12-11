@@ -110,6 +110,27 @@ def main():
     win, be.core.WIN = be.core.WIN, True
     check(be.core.console_python(os.path.join(pd, 'pythonw.exe')) == os.path.join(pd, 'python.exe'), 'pythonw gives way to python.exe')
     be.core.WIN = win
+    # PlayStation: a game on several discs, one entry (its .m3u); a .cue brings its tracks
+    src_ps = os.path.join(src, 'ps')
+    os.makedirs(src_ps)
+    for n in (1, 2, 3, 4):
+        base = f'Legend of Dragoon, The (France) (Disc {n})'
+        open(os.path.join(src_ps, base + '.bin'), 'wb').write(b'\0' * 2352)
+        open(os.path.join(src_ps, base + '.cue'), 'w').write(f'FILE "{base}.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
+    open(os.path.join(src_ps, 'Ape Escape (France).chd'), 'wb').write(b'\0' * 100)
+    added, refused = be.add_roms(s, 'psx', [os.path.join(src_ps, f'Legend of Dragoon, The (France) (Disc {n}).cue') for n in (1, 2, 3, 4)] +
+                                 [os.path.join(src_ps, 'Ape Escape (France).chd')])
+    listed = [r['file'] for r in be.roms(s, 'psx')]
+    check(added == 5 and listed == ['Ape Escape (France).chd', 'Legend of Dragoon, The (France).m3u'], f'four discs: one game ({listed})')
+    lib_ps = be.system_dir(s, 'psx')
+    check(os.path.isfile(os.path.join(lib_ps, 'Legend of Dragoon, The (France) (Disc 3).bin')), "a .cue's track came with it")
+    check(be.playlist(os.path.join(lib_ps, 'Legend of Dragoon, The (France).m3u'))[0].endswith('(Disc 1).cue'), 'the discs in order')
+    lod = next(r for r in be.roms(s, 'psx') if r['file'].endswith('.m3u'))
+    check(lod['size'] == 4 * 2352 + sum(os.path.getsize(os.path.join(lib_ps, f'Legend of Dragoon, The (France) (Disc {n}).cue')) for n in (1, 2, 3, 4)) +
+          os.path.getsize(os.path.join(lib_ps, 'Legend of Dragoon, The (France).m3u')), 'its size: all its discs')
+    be.remove_rom(s, 'psx', 'Legend of Dragoon, The (France).m3u')
+    check(sorted(os.listdir(lib_ps)) == ['Ape Escape (France).chd'], f'taken away: all its discs ({os.listdir(lib_ps)})')
+    shutil.rmtree(lib_ps)
     # the retro consoles' boxes: the French one when libretro has it
     lib_gb = os.path.join(s['a_library'], 'gb')
     os.makedirs(os.path.join(lib_gb, 'covers'), exist_ok=True)

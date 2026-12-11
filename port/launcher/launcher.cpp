@@ -80,6 +80,9 @@ std::vector<System> systems() {
         {"sms", "Master System", "SMS", ui::rgb(0, 137, 204), ".sms .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
         {"gg", "Game Gear", "GG", ui::rgb(0, 160, 130), ".gg .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
         {"md", "Mega Drive", "MD", ui::rgb(40, 90, 220), ".md .gen .smd .bin .zip", {"genesis_plus_gx", "picodrive"}},
+        {"nds", "Nintendo DS", "DS", ui::rgb(150, 152, 165), ".nds .zip", {"melonds", "desmume"}},
+        // (a game on several discs: the .m3u the PC app writes for them, its discs then not listed apart; a .cue's tracks aren't)
+        {"psx", "PlayStation", "PS1", ui::rgb(70, 90, 160), ".m3u .cue .chd .pbp", {"pcsx_rearmed"}},
     };
 }
 
@@ -170,15 +173,39 @@ void find_3ds(const std::string &root, System &s) {
     closedir(d);
 }
 
+// the files a folder's .m3u lists (a game's discs: the game is its .m3u, not each disc)
+std::vector<std::string> in_playlists(const std::string &dir) {
+    std::vector<std::string> out;
+    if (DIR *d = opendir(dir.c_str())) {
+        while (dirent *e = readdir(d)) {
+            const std::string file = e->d_name;
+            if (file.size() < 5 || lower(file.substr(file.size() - 4)) != ".m3u") continue;
+            if (FILE *f = fopen((dir + "/" + file).c_str(), "rb")) {
+                char buf[512];
+                while (fgets(buf, sizeof buf, f)) {
+                    std::string l = buf;
+                    while (!l.empty() && (l.back() == '\n' || l.back() == '\r' || l.back() == ' ')) l.pop_back();
+                    if (!l.empty() && l[0] != '#') out.push_back(lower(l));
+                }
+                fclose(f);
+            }
+        }
+        closedir(d);
+    }
+    return out;
+}
+
 void find_roms(const std::string &root, System &s) {
     const std::string dir = root + "/retro-switch/roms/" + s.id;
     const std::string exts = std::string(" ") + s.exts + " ";
+    const std::vector<std::string> discs = in_playlists(dir);
     if (DIR *d = opendir(dir.c_str())) {
         while (dirent *e = readdir(d)) {
             const std::string file = e->d_name;
             const size_t dot = file.rfind('.');
             if (file.empty() || file[0] == '.' || dot == std::string::npos) continue;
             if (exts.find(" " + lower(file.substr(dot)) + " ") == std::string::npos) continue;
+            if (std::find(discs.begin(), discs.end(), lower(file)) != discs.end()) continue;  // (one disc of a game listed by its .m3u)
             Item g;
             g.key = file;
             g.rom = dir + "/" + file;
@@ -292,13 +319,19 @@ int hint(const ui::Canvas &cv, ui::Font &f, int x, int y, const char *button, co
 struct TabPlace {
     int x, w;
 };
-std::vector<TabPlace> tab_places(ui::Font &f, const std::vector<System> &all) {
-    std::vector<TabPlace> out;
+// a tab's text: the console's name, or its short tag (all but the chosen one) when the names don't fit between L and R
+const char *tab_text(ui::Font &f, const std::vector<System> &all, size_t i, int chosen) {
     int total = 0;
     for (const System &s : all) total += f.width(s.name, 22) + 40 + 12;
+    return total <= layout::OUT_W - 160 || (int)i == chosen ? all[i].name : all[i].tag;
+}
+std::vector<TabPlace> tab_places(ui::Font &f, const std::vector<System> &all, int chosen) {
+    std::vector<TabPlace> out;
+    int total = 0;
+    for (size_t i = 0; i < all.size(); i++) total += f.width(tab_text(f, all, i, chosen), 22) + 40 + 12;
     int x = std::max(64, (layout::OUT_W - total) / 2);
-    for (const System &s : all) {
-        const int w = f.width(s.name, 22) + 40;
+    for (size_t i = 0; i < all.size(); i++) {
+        const int w = f.width(tab_text(f, all, i, chosen), 22) + 40;
         out.push_back({x, w});
         x += w + 12;
     }
@@ -445,12 +478,12 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
         f.draw(cv, figure, bx - 12 - f.width(figure, 22), 46, 22, charging ? kAccent : kDim);
     }
     // the consoles' tabs, L and R at their ends
-    const auto tabs = tab_places(f, all);
+    const auto tabs = tab_places(f, all, v.sys);
     for (size_t i = 0; i < all.size(); i++) {
         const bool on = (int)i == v.sys;
         ui::round_rect(cv, tabs[i].x, kTabsY, tabs[i].w, kTabH, kTabH / 2, on ? all[i].accent : ui::rgb(56, 58, 66));
         if (on) ui::round_frame(cv, tabs[i].x, kTabsY, tabs[i].w, kTabH, kTabH / 2, 2, kText);
-        f.draw_centred(cv, all[i].name, tabs[i].x + tabs[i].w / 2, kTabsY + 10, 22, on ? kText : kDim);
+        f.draw_centred(cv, tab_text(f, all, i, v.sys), tabs[i].x + tabs[i].w / 2, kTabsY + 10, 22, on ? kText : kDim);
     }
     if (!tabs.empty()) {
         f.draw_centred(cv, "L", tabs.front().x - 30, kTabsY + 10, 22, kDim);
@@ -602,7 +635,7 @@ int main(int argc, char **argv) {
         }
         // a tap on a console's name
         if (in.screen_touch && !touching && in.sy >= kTabsY && in.sy < kTabsY + kTabH) {
-            const auto tabs = tab_places(font, all);
+            const auto tabs = tab_places(font, all, v.sys);
             for (size_t i = 0; i < tabs.size(); i++)
                 if (in.sx >= tabs[i].x && in.sx < tabs[i].x + tabs[i].w) switch_to((int)i);
         }

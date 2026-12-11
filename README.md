@@ -57,8 +57,9 @@ Sur la carte :
 /switch/retro-switch/<jeu>.nro                   les jeux 3DS
 /retro-switch/games/<jeu>/                       leurs fichiers (exheader.bin, code.bin, romfs.bin, exefs/)
 /retro-switch/saves/<title id>/                  leurs sauvegardes, log.txt et cheats.txt (codes de triche)
-/retro-switch/roms/<console>/                    les ROM : gb, nes, snes, sms, gg, md (jaquettes dans covers/)
-/retroarch/cores/<cœur>_libretro_libnx.nro       les émulateurs (RetroArch)
+/retro-switch/roms/<console>/                    les ROM : gb, nes, snes, sms, gg, md, nds, psx (jaquettes dans covers/)
+/retroarch/cores/<cœur>_libretro_libnx.nro       les émulateurs (RetroArch : melonDS pour la DS, PCSX ReARMed pour la PlayStation)
+/retroarch/system/                               les BIOS (PlayStation : scph5502.bin…, facultatif)
 /retro-switch/cores.txt                          facultatif : « md = sdmc:/retroarch/cores/picodrive_libretro_libnx.nro »
 ```
 

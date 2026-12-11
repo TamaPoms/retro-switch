@@ -105,8 +105,8 @@ class Bridge(QObject):
 
     @Property('QVariantList', constant=True)
     def systems(self):
-        return [{'id': s['id'], 'name': s['name'], 'color': s['color'], 'exts': ' '.join(e for e in s['exts']), 'core': s['cores'][0]}
-                for s in be.SYSTEMS]
+        return [{'id': s['id'], 'name': s['name'], 'color': s['color'], 'exts': ' '.join(e for e in s['exts'] + s.get('parts', [])),
+                 'core': s['cores'][0], 'bios': ' '.join(s.get('bios', []))} for s in be.SYSTEMS]
 
     @Slot(str, result='QVariantList')
     def roms(self, sid):
@@ -358,6 +358,11 @@ class Bridge(QObject):
     @Slot(str)
     def installCore(self, sid):
         self._bg(f'Émulateur {be.SYSTEM[sid]["name"]}', lambda log: be.install_core(self.s, sid, log) or 'Émulateur installé sur la console')
+
+    @Slot(str, 'QVariantList')
+    def installBios(self, sid, urls):
+        paths = [path_of(u) for u in urls]
+        self._bg('BIOS', lambda log: be.install_bios(self.s, sid, paths, log) and 'BIOS installé sur la console')
 
     @Slot(str)
     def sendRoms(self, sid):
