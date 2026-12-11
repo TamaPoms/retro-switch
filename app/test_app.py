@@ -2,6 +2,7 @@
 """The PC app without a console or devkitPro: its ROM library, sending to a card (a folder laid out as one), a job's steps and progress,
 a game's ready folder sent, and every page of the window drawn offscreen without a QML error. Exit code 0 if all passed."""
 import os
+import urllib.parse
 import shutil
 import subprocess
 import sys
@@ -109,6 +110,27 @@ def main():
     win, be.core.WIN = be.core.WIN, True
     check(be.core.console_python(os.path.join(pd, 'pythonw.exe')) == os.path.join(pd, 'python.exe'), 'pythonw gives way to python.exe')
     be.core.WIN = win
+    # the retro consoles' boxes: the French one when libretro has it
+    lib_gb = os.path.join(s['a_library'], 'gb')
+    os.makedirs(os.path.join(lib_gb, 'covers'), exist_ok=True)
+    for n in ('Tetris (USA).gb', 'Wario Land (USA).gb', 'Kirby (USA).gb'):
+        open(os.path.join(lib_gb, n), 'wb').write(b'\0' * 1024)
+    open(os.path.join(lib_gb, 'covers', 'Tetris (USA).png'), 'wb').write(b'old')   # (fetched by an older version)
+    open(os.path.join(lib_gb, 'covers', 'Kirby (USA).jpg'), 'wb').write(b'mine')   # (the player's)
+    idx0, fetch0, fetched = be.libretro_index, be.fetch, []
+    be.libretro_index = lambda repo='': {'tetris': ['Tetris (USA).png', 'Tetris (France).png'], 'wario land': ['Wario Land (Europe) (En,Fr,De).png', 'Wario Land (USA).png'],
+                                         'kirby': ['Kirby (France).png']} if repo == 'Nintendo_-_Game_Boy' else {}
+
+    def fake_fetch(url, dest, timeout=60):
+        fetched.append(urllib.parse.unquote(url.rsplit('/', 1)[1]))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        open(dest, 'wb').write(b'new')
+    be.fetch = fake_fetch
+    be.fetch_covers(s, 'gb', lambda l: None)
+    be.libretro_index, be.fetch = idx0, fetch0
+    check(sorted(fetched) == ['Tetris (France).png', 'Wario Land (Europe) (En,Fr,De).png'], f'French boxes, the old one changed, the player\'s kept ({fetched})')
+    check(open(os.path.join(lib_gb, 'covers', 'Kirby (USA).jpg'), 'rb').read() == b'mine', "the player's box untouched")
+    shutil.rmtree(lib_gb)  # (its pictures aren't pictures: the pages drawn later would say so)
     # covers by name: libretro's names compared with the game's
     check(be.plain_words('The Legend of Zelda: A Link Between Worlds') == be.plain_words('Legend of Zelda, The - A Link Between Worlds (Europe) (En,Fr,De,Es,It)'),
           'names compared without "the" and punctuation')

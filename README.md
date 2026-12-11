@@ -32,7 +32,7 @@ L'app a six pages :
 |---|---|
 | **Accueil** | où tu en es, et les trois étapes pour commencer |
 | **Jeux 3DS** | ajouter un dump (`.3ds`, `.cci`, `.cia`), le compiler pour la Switch, la Switch 2 ou les deux, l'envoyer ; lire le log d'un jeu sur la console ; « Code manquant » recompile ce que le jeu n'avait pas |
-| **Consoles rétro** | ta bibliothèque de ROM par console, leurs jaquettes (libretro-thumbnails), l'émulateur de chaque console (téléchargé chez libretro), l'envoi sur la carte |
+| **Consoles rétro** | ta bibliothèque de ROM par console, leurs jaquettes (libretro-thumbnails, la française quand elle existe), l'émulateur de chaque console (téléchargé chez libretro), l'envoi sur la carte |
 | **Console** | la connexion : **USB** (le menu Retro Switch ouvert, un câble), **Wi-Fi** (FTP), la carte SD dans le PC, ou un dossier ; l'installation du menu |
 | **Prérequis** | devkitPro et ses paquets Switch (seulement pour les jeux 3DS), et le reste, avec un bouton pour chaque chose qui manque |
 | **Réglages** | les dossiers (jeux, compilation, ROM, clés 3DS) |

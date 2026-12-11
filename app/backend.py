@@ -162,24 +162,60 @@ def fetch(url, dest, timeout=30):
     return dest
 
 
+def cover_choice(sid, base, ext):
+    """the box for a ROM (its file name without extension): of the boxes libretro has for that game (the same name, regions and
+    versions aside), the French one if there is, else Europe's... (region_rank); without the list, the one named as the ROM.
+    Returns (repository, file name)"""
+    thumbs = SYSTEM[sid]['thumbs']
+    repos = [thumbs.get(ext.lower(), thumbs[''])] + [r for r in thumbs.values() if r != thumbs.get(ext.lower(), thumbs[''])]
+    own = thumb_name(base) + '.png'
+    words = plain_words(base)
+    for repo in repos:  # (a .zip: Game Boy's, then Game Boy Color's)
+        try:
+            files = libretro_index(repo).get(words, [])
+        except Exception:
+            return repos[0], own
+        if files:
+            return repo, sorted(files, key=lambda f: (region_rank(f), f != own))[0]
+    return repos[0], own
+
+
 def fetch_covers(s, sid, log=print, stop=lambda: False):
-    """the boxes' pictures from libretro's thumbnails for the ROMs without one (by the ROM's name, as No-Intro names them)"""
-    got = missing = 0
+    """the boxes' pictures from libretro's thumbnails: the French box of each game when there is one (cover_choice), else the one of
+    its ROM's region. A box fetched before for a ROM is changed for a French one found since (covers/sources.json says which was
+    fetched); one the player put there stays"""
+    folder = os.path.join(system_dir(s, sid), 'covers')
+    record = os.path.join(folder, 'sources.json')
+    try:
+        with open(record, encoding='utf-8') as f:
+            sources = json.load(f)
+    except (OSError, ValueError):
+        sources = {}
+    got = missing = kept = 0
     for r in roms(s, sid):
         if stop():
             break
-        if r['cover']:
-            continue
         base, ext = os.path.splitext(r['file'])
-        thumbs = SYSTEM[sid]['thumbs']
-        repo = thumbs.get(ext.lower(), thumbs[''])
-        url = THUMBS_URL.format(repo=repo, name=urllib.parse.quote(thumb_name(base)))
+        repo, file = cover_choice(sid, base, ext)
+        was = sources.get(base)
+        if r['cover'] and (was == file or (was is None and file == thumb_name(base) + '.png') or
+                           (was is None and os.path.splitext(r['cover'])[1].lower() != '.png')):
+            kept += 1
+            continue
         try:
-            fetch(url, os.path.join(system_dir(s, sid), 'covers', base + '.png'))
+            fetch(THUMBS_URL.format(repo=repo, name=urllib.parse.quote(file[:-4])), os.path.join(folder, base + '.png'))
+            for other in ('.jpg', '.jpeg'):  # (the box fetched now is the one shown)
+                if os.path.isfile(os.path.join(folder, base + other)):
+                    os.remove(os.path.join(folder, base + other))
+            sources[base] = file
             got += 1
         except Exception:
             missing += 1
-    log(f'Jaquettes : {got} trouvées' + (f', {missing} introuvables (le nom de la ROM doit être celui de No-Intro)' if missing else '') + '\n')
+    os.makedirs(folder, exist_ok=True)
+    with open(record, 'w', encoding='utf-8') as f:
+        json.dump(sources, f, indent=1, ensure_ascii=False)
+    log(f'Jaquettes : {got} téléchargées' + (f', {kept} déjà là' if kept else '') +
+        (f', {missing} introuvables (le nom de la ROM doit être celui de No-Intro)' if missing else '') + '\n')
     return got, missing
 
 
@@ -638,9 +674,10 @@ def plain_words(name):
     return ' '.join(w for w in re.findall(r'[a-z0-9]+', n) if w != 'the')
 
 
-def libretro_index():
-    """libretro's 3DS boxes: {plain name: [file names]}, the list fetched once a month"""
-    path = os.path.join(covers_dir(), 'libretro_3ds.json')
+def libretro_index(repo='Nintendo_-_Nintendo_3DS'):
+    """libretro's boxes for a console (its thumbnails' repository): {plain name: [file names]}, the list fetched once a month from
+    GitHub. Without GitHub: the 3DS's as it was in December 2026 (app/data), for the others an error (their ROMs' own names then)"""
+    path = os.path.join(covers_dir(), ('libretro_3ds' if repo == 'Nintendo_-_Nintendo_3DS' else 'libretro_' + repo) + '.json')
     try:
         if time.time() - os.path.getmtime(path) < 30 * 86400:
             with open(path, encoding='utf-8') as f:
@@ -648,10 +685,13 @@ def libretro_index():
     except (OSError, ValueError):
         pass
     try:
-        req = urllib.request.Request(LIBRETRO_3DS, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
-        with urllib.request.urlopen(req, timeout=30) as r:
+        url = f'https://api.github.com/repos/libretro-thumbnails/{repo}/git/trees/master?recursive=1'
+        req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
+        with urllib.request.urlopen(req, timeout=60) as r:
             names = [e.get('path', '')[14:] for e in json.load(r).get('tree', []) if e.get('path', '').startswith('Named_Boxarts/')]
     except (OSError, ValueError):  # (GitHub's API refused, or no connection: the list as it was in December 2026)
+        if repo != 'Nintendo_-_Nintendo_3DS':
+            raise
         with open(os.path.join(HERE, 'data', 'libretro_3ds_boxarts.txt'), encoding='utf-8') as f:
             names = [l.strip() for l in f]
     index = {}
@@ -665,9 +705,16 @@ def libretro_index():
 
 
 def region_rank(file):
-    """French first, then Europe's, then the others"""
+    """the French box first: France's, then Europe's with French among its languages, Europe's, the world's, the USA's, the others; a
+    beta, prototype, demo or hack's last"""
     f = file.lower()
-    return 0 if '(france)' in f else 1 if '(europe)' in f or ',fr' in f or '(fr' in f else 2 if '(usa)' in f else 3
+
+    def region(r):  # (a region in a parenthesis of regions: "(USA, Europe)")
+        return re.search(r'\((?:[a-z ]+, )*' + r + r'(?:, [a-z ]+)*\)', f) is not None
+    french = re.search(r'\((?:[a-z]{2}(?:-[a-z]+)?,)*fr(?:,[a-z]{2}(?:-[a-z]+)?)*\)', f) is not None
+    rank = (0 if region('france') else 1 if region('europe') and french else 2 if region('europe') or french else 3 if region('world')
+            else 4 if region('usa') else 5)
+    return rank + (10 if re.search(r'\((beta|proto|demo|sample|hack|pirate|unl)[^)]*\)', f) else 0)
 
 
 def cover_3ds(s, key):
