@@ -586,6 +586,10 @@ int main(int argc, char **argv) {
         }
         const ftp::Status fs = ftp::status();
         const mtp::Status us = mtp::status();
+        {  // the FTP server's address on the card (launcher/address.txt): the PC app reads it over USB, to go on by Wi-Fi when USB fails
+            static std::string written;
+            if (fs.listening && fs.address != written) write_line(state + "/address.txt", fs.address), written = fs.address;
+        }
         // files came in or went: the lists again, once they've stopped coming (the chosen games stay chosen)
         if ((fs.changes != ftp_seen && fs.idle_s > 1.5 && fs.activity.empty()) || (us.changes != usb_seen && us.idle_s > 1.5 && us.activity.empty())) {
             ftp_seen = fs.changes;

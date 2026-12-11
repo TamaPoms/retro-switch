@@ -115,6 +115,12 @@ def main():
             check(not os.path.exists(os.path.join(sd, 'switch', 'new')), 'MKD, STOR, RNFR/RNTO, DELE, RMD')
             check(f.sendcmd('MDTM g_test.nro').startswith('213 '), 'MDTM')
             f.quit()
+            # the app's FTP link (the Wi-Fi a USB send falls back on): a file's size, to go on where a send stopped
+            sys.path.insert(0, os.path.join(ROOT, 'tools', 'switch'))
+            import console_link
+            link = console_link.FtpLink(f'127.0.0.1:{port}')
+            check(link.size_of('/switch/g_test/g_test.nro') == 3000 and link.size_of('/switch/g_test/none.bin') is None, 'size_of over FTP')
+            link.close()
         finally:
             srv.stdin.close()
             srv.wait(timeout=10)

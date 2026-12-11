@@ -92,6 +92,14 @@ class FtpLink:
         with open(local, 'rb') as f:
             self.ftp.storbinary('STOR ' + remote, f, 1 << 16, cb)
 
+    def size_of(self, remote):
+        """a file's size on the card (FTP's SIZE), None if it isn't there"""
+        try:
+            self.ftp.voidcmd('TYPE I')
+            return self.ftp.size(remote)
+        except ftplib.all_errors:
+            return None
+
     def get(self, remote, local):
         with open(local, 'wb') as f:
             self.ftp.retrbinary('RETR ' + remote, f.write)

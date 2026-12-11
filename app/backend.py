@@ -770,9 +770,35 @@ def card_folder(s, key):
     return ''
 
 
-def send_game_now(s, key, target, job, tries=3):
+def link_kinds(s, tries):
+    """the connections a send tries, in turn: the one chosen, then, for USB and Wi-Fi, the other one and back, as many as tries"""
+    kind = s['a_link']
+    if kind not in ('usb', 'ftp'):
+        return [kind] * tries
+    other = 'ftp' if kind == 'usb' else 'usb'
+    return [kind if n % 2 == 0 else other for n in range(tries)]
+
+
+def learn_address(s, link, log):
+    """the console's Wi-Fi address, from the card (launcher/address.txt, which the menu writes while its FTP server listens), kept in
+    the settings: the Wi-Fi a USB send falls back on goes there"""
+    try:
+        tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-address.txt')
+        link.get('/retro-switch/launcher/address.txt', tmp)
+        with open(tmp, encoding='utf-8') as f:
+            host, _, port = f.read().strip().partition(':')
+    except Exception:
+        return
+    if host and re.fullmatch(r'[0-9.]+', host) and (host, port or '5000') != (s.get('ftp_host'), str(s.get('ftp_port'))):
+        s['ftp_host'], s['ftp_port'] = host, port or '5000'
+        save(s)
+        log(f'Adresse Wi-Fi de la console : {host}:{port or 5000}\n')
+
+
+def send_game_now(s, key, target, job, tries=4):
     """a built game onto the card. The link lost on the way (the Switch not answering in time, USB's "délai de temporisation de
-    sémaphore"): opened again and the send goes on, what arrived already staying, a few times before giving up"""
+    sémaphore"): USB and Wi-Fi (FTP) take turns, the link closed and opened again between (which starts the console's side anew), and
+    the send goes on, what arrived already staying (sd.sent.json: the same for both)"""
     folder = core.ready_folder(s['work'], key, target)
     if not os.path.isdir(folder):
         raise RuntimeError(f"{key} n'est pas encore compilé pour {'la Switch 2' if target == 'switch2' else 'la Switch'}")
@@ -781,31 +807,38 @@ def send_game_now(s, key, target, job, tries=3):
     except Exception as e:
         job.on_line(f'{key} : fichiers système et jaquette non ajoutés ({e})\n')
     t0 = time.time()
-    for attempt in range(1, tries + 1):
-        job.on_progress({'phase': 'send', 'fraction': 0.0, 'label': f"Envoi ({LINK_NAMES.get(s['a_link'], s['a_link'])})"})
+    kinds = link_kinds(s, tries)
+    errors = []
+    for attempt, kind in enumerate(kinds, 1):
+        name = LINK_NAMES.get(kind, kind)
+        job.on_progress({'phase': 'send', 'fraction': 0.0, 'label': f"Envoi ({name})"})
         link = None
         try:
-            link = open_link(s)
+            link = core.open_link(kind, s)
+            if kind == 'usb':
+                learn_address(s, link, job.on_line)
 
             def prog(rel, sent, total):
-                job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi : {rel}' if rel else 'Envoi'})
+                job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi ({name}) : {rel}' if rel else f'Envoi ({name})'})
             n, total = core.send_folder(link, folder, prog, lambda: job.stopped)
-            job.on_line(f'{n} fichiers envoyés ({core.size_text(total)}) en {core.clock(time.time() - t0)}\n')
+            job.on_line(f'{n} fichiers envoyés ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
             return
         except core.Cancelled:
             raise
         except Exception as e:
-            if attempt == tries or job.stopped:
-                raise RuntimeError(f"compilé, mais pas envoyé : {e}. Relance Retro Switch sur la console puis « Envoyer » (ce qui est "
-                                   f"déjà arrivé n'est pas renvoyé). Ses fichiers pour la carte sont dans {folder}") from e
-            job.on_line(f"La console ne répond plus ({e}) : nouvel essai dans 10 s, ce qui est déjà arrivé reste\n")
+            errors.append(f'{name} : {e}')
+            if attempt == len(kinds) or job.stopped:
+                raise RuntimeError(f"compilé, mais pas envoyé ({' ; '.join(errors)}). Relance Retro Switch sur la console puis « Envoyer » "
+                                   f"(ce qui est déjà arrivé n'est pas renvoyé). Ses fichiers pour la carte sont dans {folder}") from e
+            nxt = LINK_NAMES.get(kinds[attempt], kinds[attempt])
+            job.on_line(f"{name} a échoué ({e}) : la connexion est réinitialisée, puis la suite par {nxt} dans 5 s (ce qui est déjà arrivé reste)\n")
         finally:
             if link is not None:
                 try:
                     link.close()
                 except Exception:
                     pass
-        for _ in range(100):
+        for _ in range(50):
             if job.stopped:
                 raise core.Cancelled()
             time.sleep(0.1)
