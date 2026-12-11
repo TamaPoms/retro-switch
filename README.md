@@ -67,17 +67,22 @@ nestopia, fceumm, quicknes ; Super Nintendo snes9x, snes9x2010, bsnes ; Master S
 gearsystem ; Mega Drive genesis_plus_gx, picodrive. L'app installe le premier de la liste ; RetroArch gère ensuite les
 overlays, les filtres et les sauvegardes d'état.
 
+### Langue et menu en jeu (jeux 3DS)
+
+Un jeu 3DS démarre **en français** s'il a le français (la version européenne ou américaine), sinon dans la langue de la console.
+Le menu en jeu (**+** et **−** ensemble) en propose une autre : « Langue du jeu », au prochain lancement. Ce menu est en français.
+
 ### Codes de triche (jeux 3DS)
 
-Dans le menu en jeu (**+** et **−** ensemble), **Cheat codes** liste les codes du jeu : **A** les active ou les coupe, **X** les
-modifie, **Y** deux fois les supprime, et « Add a code… » en ajoute un au clavier (un nom, puis les lignes `XXXXXXXX YYYYYYYY`). Ce
+Dans le menu en jeu (**+** et **−** ensemble), **Codes de triche** liste les codes du jeu : **A** les active ou les coupe, **X** les
+modifie, **Y** deux fois les supprime, et « Ajouter un code... » en ajoute un au clavier (un nom, puis les lignes `XXXXXXXX YYYYYYYY`). Ce
 sont des codes Action Replay au format Gateway, celui de Luma3DS, CTRPF et Citra ; les codes actifs tournent à chaque image.
 
 Ils sont gardés dans `/retro-switch/saves/<title id>/cheats.txt`, au format de Citra (`[Nom du code]` puis les lignes ;
 `*citra_enabled` pour ceux qui sont actifs). Un fichier de Luma, `/cheats/<title id>.txt`, est lu aussi, et les codes d'une
 version 3Dii U du jeu (`/switch/<jeu>/save/cheats.txt`) sont repris tant que le jeu n'a pas encore les siens.
 
-« Search the memory for a value… » trouve où le jeu garde un nombre (vies, rubis, argent) : une **valeur connue** (le nombre affiché)
+« Chercher une valeur dans la mémoire... » trouve où le jeu garde un nombre (vies, rubis, argent) : une **valeur connue** (le nombre affiché)
 ou **inconnue** (la mémoire copiée), puis, en jouant entre deux, garder ce qui vaut tel nombre, ce qui a changé, augmenté ou
 diminué ; une adresse restante reçoit une valeur et devient un code si on la nomme.
 

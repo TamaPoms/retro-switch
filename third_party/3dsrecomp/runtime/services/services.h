@@ -39,6 +39,8 @@ void apt_notify(u32 signal);
 extern int g_system_language;  // the console's own language: the frontend sets it before the game starts (-1: none)
 u32 cfg_languages();           // the languages the game's regions have, a bit each
 int cfg_language();            // the one the game is told, the same all run
+extern int g_preferred_language;  // the language a game takes with no choice of the player's, where it has it (Retro Switch: French)
+int default_language();           // that one if the game has it, else the console's (languages.h's rule)
 
 // gsp
 struct FramebufferInfo {

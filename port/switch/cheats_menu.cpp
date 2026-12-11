@@ -37,33 +37,6 @@ std::string get_note() {
     return note;
 }
 
-// the overlay's font is ASCII: accented letters (Citra's files are often French, Spanish...) without their accent, the rest as '?'
-std::string ascii(const std::string &s) {
-    static const char *const k_from[] = {"à", "â", "ä", "á", "ã", "å", "ç", "é", "è", "ê", "ë", "í", "ì", "î", "ï", "ñ", "ó", "ò", "ô", "ö",
-                                         "õ", "ú", "ù", "û", "ü", "ÿ", "À", "Â", "Ä", "Á", "Ç", "É", "È", "Ê", "Ë", "Î", "Ï", "Í", "Ñ", "Ô",
-                                         "Ö", "Ó", "Ù", "Û", "Ü", "Ú", "œ", "Œ", "æ", "Æ", "ß", "«", "»", "’", "‘", "“", "”", "…", "–", "—"};
-    static const char *const k_to[] = {"a", "a", "a", "a", "a", "a", "c", "e", "e", "e", "e", "i", "i", "i", "i", "n", "o", "o", "o", "o",
-                                       "o", "u", "u", "u", "u", "y", "A", "A", "A", "A", "C", "E", "E", "E", "E", "I", "I", "I", "N", "O",
-                                       "O", "O", "U", "U", "U", "U", "oe", "OE", "ae", "AE", "ss", "\"", "\"", "'", "'", "\"", "\"", "...", "-", "-"};
-    std::string out;
-    for (size_t i = 0; i < s.size();) {
-        const unsigned char c = (unsigned char)s[i];
-        if (c < 0x80) {
-            out += (char)c, i++;
-            continue;
-        }
-        bool done = false;
-        for (size_t k = 0; k < sizeof k_from / sizeof *k_from && !done; k++) {
-            const size_t n = strlen(k_from[k]);
-            if (!s.compare(i, n, k_from[k])) out += k_to[k], i += n, done = true;
-        }
-        if (done) continue;
-        out += '?', i++;
-        while (i < s.size() && ((unsigned char)s[i] & 0xC0) == 0x80) i++;
-    }
-    return out;
-}
-
 // a step on a thread of its own (the keyboard waits for the player; a copy of the memory takes a moment)
 template <typename F>
 void in_background(F fn) {
@@ -100,7 +73,7 @@ void edit_code(int index) {
         if (!ask("Nom du code", c.name, false, name)) return;
         if (!name.empty()) c.name = name;
         if (c.name.empty()) {
-            set_note("A code needs a name.");
+            set_note("Un code a besoin d'un nom.");
             return;
         }
         if (!ask("Le code : XXXXXXXX YYYYYYYY XXXXXXXX YYYYYYYY...", cheats::code_text(c.code), false, text, kCodeChars)) {
@@ -108,20 +81,20 @@ void edit_code(int index) {
         } else {
             cheats::Code code;
             if (!cheats::code_from_text(text, code)) {
-                set_note("That code doesn't read: pairs of 8-digit hex numbers, spaces between them.");
+                set_note("Ce code ne se lit pas : des paires de nombres hexadécimaux de 8 chiffres, séparées par des espaces.");
                 return;
             }
             c.code = std::move(code);
         }
         if (index >= 0) cheats::replace((size_t)index, c);
         else cheats::add(c);
-        set_note("Code \"" + ascii(c.name) + "\" " + (index >= 0 ? "changed." : "added, and on."));
+        set_note("Code « " + c.name + " » " + (index >= 0 ? "modifié." : "ajouté et actif."));
     });
 }
 
 std::string count_text(uint64_t n) {
     char b[64];
-    snprintf(b, sizeof b, n == 1 ? "%llu result" : "%llu results", (unsigned long long)n);
+    snprintf(b, sizeof b, n == 1 ? "%llu résultat" : "%llu résultats", (unsigned long long)n);
     return b;
 }
 
@@ -141,32 +114,32 @@ void search_step(int row) {
             uint32_t v;
             if (!ask("La valeur que tu vois en jeu", "", numbers, text)) return;
             if (!parse_value(t, text, v)) {
-                set_note("\"" + ascii(text) + "\" isn't a value.");
+                set_note("« " + text + " » n'est pas une valeur.");
                 return;
             }
             std::string err;
             if (row == S_KNOWN) {
                 if (!start(t, true, v, err)) {
-                    set_note(ascii(err));
+                    set_note(err);
                     return;
                 }
             } else {
                 filter(EQUAL, v);
             }
-            set_note(count_text(count()) + ". Play, then come back to keep what moved.");
+            set_note(count_text(count()) + ". Joue, puis reviens garder ce qui a bougé.");
         });
     } else if (row == S_UNKNOWN) {
         in_background([t] {
             std::string err;
-            if (!start(t, false, 0, err)) set_note(ascii(err));
-            else set_note("Memory copied: play to make the value change, then come back.");
+            if (!start(t, false, 0, err)) set_note(err);
+            else set_note("Mémoire copiée : joue pour faire changer la valeur, puis reviens.");
         });
     } else if (row >= S_CHANGED && row <= S_DECREASED) {
         static const Cmp cmps[] = {CHANGED, UNCHANGED, INCREASED, DECREASED};
         const Cmp c = cmps[row - S_CHANGED];
         in_background([c] {
             filter(c, 0);
-            set_note(count_text(count()) + (count() > kShownResults ? ". Keep narrowing it." : "."));
+            set_note(count_text(count()) + (count() > kShownResults ? ". Continue à affiner." : "."));
         });
     } else if (row >= S_FIRST_RESULT) {
         const auto rs = results(kShownResults);
@@ -180,16 +153,16 @@ void search_step(int row) {
             const std::string now = show_value(at, r.now);
             if (!ask("Nouvelle valeur", now.substr(0, now.find(' ')), at != F32, text)) return;
             if (!parse_value(at, text, v)) {
-                set_note("\"" + ascii(text) + "\" isn't a value.");
+                set_note("« " + text + " » n'est pas une valeur.");
                 return;
             }
             write_now(at, r.addr, v);
             if (!ask("Nom du code (vide : seulement cette fois)", "", false, name) || name.empty()) {
-                set_note("Value written once.");
+                set_note("Valeur écrite une fois.");
                 return;
             }
             cheats::add({name, code_for(at, r.addr, v), true});
-            set_note("Code \"" + ascii(name) + "\" made, and on.");
+            set_note("Code « " + name + " » créé et actif.");
         });
     }
 }
@@ -208,10 +181,10 @@ bool busy() { return running; }
 
 std::string summary() {
     const size_t n = cheats::count();
-    if (!n) return "none";
+    if (!n) return "Aucun";
     size_t on = 0;
     for (size_t i = 0; i < n; i++) on += cheats::get(i).on;
-    return std::to_string(on) + " of " + std::to_string(n) + " on";
+    return std::to_string(on) + " sur " + std::to_string(n) + (on > 1 ? " actifs" : " actif");
 }
 
 bool input(uint64_t down) {
@@ -254,10 +227,10 @@ bool input(uint64_t down) {
                     cheats::remove(i);
                     delete_armed = -1;
                     item = std::min(sel, page_rows() - 1);
-                    set_note("Code \"" + ascii(name) + "\" removed.");
+                    set_note("Code « " + name + " » supprimé.");
                 } else {
                     delete_armed = sel;
-                    set_note("Y once more to remove \"" + ascii(cheats::get(i).name) + "\".");
+                    set_note("Y encore une fois pour supprimer « " + cheats::get(i).name + " ».");
                 }
             }
         }
@@ -277,44 +250,44 @@ void content(std::vector<Row> &rows, std::string &title, std::string &help, int 
     rows.clear();
     const std::string said = get_note();
     if (page == CODES) {
-        title = "Cheat codes";
-        rows.push_back({"Search the memory for a value...", ""});
-        rows.push_back({"Add a code...", ""});
+        title = "Codes de triche";
+        rows.push_back({"Chercher une valeur dans la mémoire...", ""});
+        rows.push_back({"Ajouter un code...", ""});
         for (size_t i = 0, n = cheats::count(); i < n; i++) {
             const cheats::Cheat c = cheats::get(i);
-            rows.push_back({ascii(c.name), c.on ? "On" : "Off"});
+            rows.push_back({c.name, c.on ? "Oui" : "Non"});
         }
         sel = std::min<int>(item, (int)rows.size() - 1);
         if (!said.empty()) help = said;
         else if (sel == 0)
-            help = cheats::count() ? "Find where the game keeps a value (lives, rupees...) and make it a code."
-                                   : "No code yet: add one, or put them (Citra's format) in " + ascii(cheats::file_path()) + ".";
-        else if (sel == 1) help = "A name, then the Action Replay (Gateway) code: pairs XXXXXXXX YYYYYYYY.";
-        else help = "A: on or off  X: change it  Y: remove it. The codes: " + ascii(cheats::file_path());
+            help = cheats::count() ? "Trouver où le jeu garde une valeur (vies, rubis...) et en faire un code."
+                                   : "Aucun code : ajoute-en un, ou mets-les au format Citra dans " + cheats::file_path() + ".";
+        else if (sel == 1) help = "Un nom, puis le code Action Replay (Gateway) : des paires XXXXXXXX YYYYYYYY.";
+        else help = "A : activer ou couper · X : modifier · Y : supprimer. Les codes sont dans " + cheats::file_path();
         if (running) help = "...";
         return;
     }
     const Type t = (Type)search_type.load();
-    title = running ? "Search: wait..." : active() ? "Search: " + count_text(count()) : "Search";
-    rows.push_back({"Kind of value", type_name(t)});
-    rows.push_back({"New search: a value I know...", ""});
-    rows.push_back({"New search: a value I don't know", ""});
+    title = running ? "Recherche · patiente..." : active() ? "Recherche · " + count_text(count()) : "Recherche";
+    rows.push_back({"Type de valeur", type_name(t)});
+    rows.push_back({"Nouvelle recherche : valeur connue...", ""});
+    rows.push_back({"Nouvelle recherche : valeur inconnue", ""});
     static const char *const k_help[] = {
-        "8 bits for a small value (0 to 255), 32 bits most often. Changing it ends the search.",
-        "Type the value you see in the game (rupees, arrows...).",
-        "Copies the memory; play so the value changes, then come back.",
-        "Keeps what is now the value you type.",
-        "Keeps what changed since the step before.",
-        "Keeps what didn't change since the step before.",
-        "Keeps what went up since the step before.",
-        "Keeps what went down since the step before.",
+        "8 bits pour une petite valeur (0 à 255), 32 bits par défaut. La changer efface la recherche.",
+        "Entre la valeur que tu vois en jeu (rubis, flèches...).",
+        "Copie la mémoire ; joue pour faire changer la valeur, puis reviens.",
+        "Garde ce qui vaut maintenant la valeur que tu entres.",
+        "Garde ce qui a changé depuis l'étape d'avant.",
+        "Garde ce qui n'a pas changé depuis l'étape d'avant.",
+        "Garde ce qui a augmenté depuis l'étape d'avant.",
+        "Garde ce qui a diminué depuis l'étape d'avant.",
     };
     if (active()) {
-        rows.push_back({"Keep: equal to...", ""});
-        rows.push_back({"Keep: changed", ""});
-        rows.push_back({"Keep: didn't change", ""});
-        rows.push_back({"Keep: went up", ""});
-        rows.push_back({"Keep: went down", ""});
+        rows.push_back({"Garder : égale à...", ""});
+        rows.push_back({"Garder : a changé", ""});
+        rows.push_back({"Garder : n'a pas changé", ""});
+        rows.push_back({"Garder : a augmenté", ""});
+        rows.push_back({"Garder : a diminué", ""});
         const Type at = type();
         char addr[16];
         for (const cheats::search::Result &r : results(kShownResults)) {
@@ -323,7 +296,7 @@ void content(std::vector<Row> &rows, std::string &title, std::string &help, int 
         }
     }
     sel = std::min<int>(item, (int)rows.size() - 1);
-    help = !said.empty() ? said : sel < S_FIRST_RESULT ? k_help[std::min(sel, (int)S_DECREASED)] : "A: give it a value, and make it a code if you name it.";
+    help = !said.empty() ? said : sel < S_FIRST_RESULT ? k_help[std::min(sel, (int)S_DECREASED)] : "A : lui donner une valeur, et en faire un code si tu le nommes.";
     if (running) help = "...";
 }
 

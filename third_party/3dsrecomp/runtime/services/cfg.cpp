@@ -16,12 +16,20 @@ static u32 cfg_region() {
     return pick_region(g_game.regions, cfg_language());
 }
 
+// Retro Switch: with no choice of the player's, French where the game has it (the user, 2026-12-11), else the console's own
+int g_preferred_language = 2;
+int default_language() {
+    const u32 offered = cfg_languages();
+    if (g_preferred_language >= 0 && g_preferred_language < 12 && (offered >> g_preferred_language & 1)) return g_preferred_language;
+    return pick_language(offered, -1, g_system_language);
+}
+
 // The game's language, the same all run, as a game may ask more than once (languages.h): the one picked in the options menu
-// (settings.ini), else the console's own
+// (settings.ini), else the default (above)
 int cfg_language() {
     static const int language = [] {
         if (const char *l = getenv("RECOMP_LANGUAGE")) return atoi(l);
-        return pick_language(cfg_languages(), g_settings.language, g_system_language);
+        return pick_language(cfg_languages(), g_settings.language, default_language());
     }();
     return language;
 }

@@ -425,13 +425,61 @@ static void ov_rect(int x, int y, int w, int h, u32 c) {
     ov_x0 = std::min(ov_x0, std::max(0, x)), ov_y0 = std::min(ov_y0, std::max(0, y));
     ov_x1 = std::max(ov_x1, std::min(1280, x + w)), ov_y1 = std::max(ov_y1, std::min(720, y + h));
 }
+// The font is the IBM PC's (code page 437): the menu's French (é, è, à, ç, ô...) is UTF-8 here, turned into its glyphs; a character
+// it doesn't have shows as '?'
+static u32 utf8_next(const char *&s) {
+    const unsigned char c = (unsigned char)*s++;
+    if (c < 0x80) return c;
+    int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+    u32 cp = c & (0x3F >> more);
+    for (; more && (*s & 0xC0) == 0x80; more--) cp = cp << 6 | (*s++ & 0x3F);
+    return more ? '?' : cp;
+}
+static u8 cp437(u32 cp) {
+    if (cp < 0x80) return (u8)cp;
+    static const u16 k_high[128] = {
+        0xC7, 0xFC, 0xE9, 0xE2, 0xE4, 0xE0, 0xE5, 0xE7, 0xEA, 0xEB, 0xE8, 0xEF, 0xEE, 0xEC, 0xC4, 0xC5,
+        0xC9, 0xE6, 0xC6, 0xF4, 0xF6, 0xF2, 0xFB, 0xF9, 0xFF, 0xD6, 0xDC, 0xA2, 0xA3, 0xA5, 0x20A7, 0x192,
+        0xE1, 0xED, 0xF3, 0xFA, 0xF1, 0xD1, 0xAA, 0xBA, 0xBF, 0x2310, 0xAC, 0xBD, 0xBC, 0xA1, 0xAB, 0xBB,
+        0x2591, 0x2592, 0x2593, 0x2502, 0x2524, 0x2561, 0x2562, 0x2556, 0x2555, 0x2563, 0x2551, 0x2557, 0x255D, 0x255C, 0x255B, 0x2510,
+        0x2514, 0x2534, 0x252C, 0x251C, 0x2500, 0x253C, 0x255E, 0x255F, 0x255A, 0x2554, 0x2569, 0x2566, 0x2560, 0x2550, 0x256C, 0x2567,
+        0x2568, 0x2564, 0x2565, 0x2559, 0x2558, 0x2552, 0x2553, 0x256B, 0x256A, 0x2518, 0x250C, 0x2588, 0x2584, 0x258C, 0x2590, 0x2580,
+        0x3B1, 0xDF, 0x393, 0x3C0, 0x3A3, 0x3C3, 0xB5, 0x3C4, 0x3A6, 0x398, 0x3A9, 0x3B4, 0x221E, 0x3C6, 0x3B5, 0x2229,
+        0x2261, 0xB1, 0x2265, 0x2264, 0x2320, 0x2321, 0xF7, 0x2248, 0xB0, 0x2219, 0xB7, 0x221A, 0x207F, 0xB2, 0x25A0, 0xA0};
+    for (int i = 0; i < 128; i++)
+        if (k_high[i] == cp) return (u8)(0x80 + i);
+    switch (cp) {  // (what it hasn't, near enough)
+    case 0xC0: case 0xC2: return 'A';
+    case 0xC8: case 0xCA: case 0xCB: return 'E';
+    case 0xCE: case 0xCF: return 'I';
+    case 0xD4: return 'O';
+    case 0xD9: case 0xDB: return 'U';
+    case 0x2019: case 0x2018: return '\'';
+    case 0x201C: case 0x201D: return '"';
+    case 0x2013: case 0x2014: return '-';
+    case 0x2026: return '~';
+    case 0x202F: case 0x2009: return ' ';
+    }
+    return '?';
+}
+// a text's width in characters (its glyphs), and its first n of them
+static int ov_len(const std::string &t) {
+    int n = 0;
+    for (const char *p = t.c_str(); *p; n++) utf8_next(p);
+    return n;
+}
+static std::string ov_cut(const std::string &t, int n) {
+    const char *p = t.c_str();
+    for (int i = 0; i < n && *p; i++) utf8_next(p);
+    return t.substr(0, (size_t)(p - t.c_str()));
+}
 static void ov_text(int x, int y, const char *s, u32 c) {
     // the text's box counts in what the next picture clears too (a line wider than the menu's panel left "close" on screen after it)
-    const int n = (int)strlen(s);
+    const int n = ov_len(s);
     ov_x0 = std::min(ov_x0, std::max(0, x)), ov_y0 = std::min(ov_y0, std::max(0, y));
     ov_x1 = std::max(ov_x1, std::min(1280, x + 16 * n)), ov_y1 = std::max(ov_y1, std::min(720, y + 16));
-    for (; *s; s++, x += 16) {
-        const u16 *g = (const u16 *)default_font_bin + 16 * (u8)*s;
+    for (; *s; x += 16) {
+        const u16 *g = (const u16 *)default_font_bin + 16 * cp437(utf8_next(s));
         for (int j = 0; j < 16; j++)
             for (int i = 0; i < 16; i++)
                 if (g[j] & (0x8000 >> i) && x + i >= 0 && x + i < 1280 && y + j >= 0 && y + j < 720) overlay_px[(y + j) * 1280 + x + i] = c;
@@ -439,8 +487,8 @@ static void ov_text(int x, int y, const char *s, u32 c) {
 }
 static constexpr u32 OV_PANEL = 0xd8201810u, OV_TEXT = 0xffe8e8e8u, OV_DIM = 0xff909090u, OV_HI = 0xff40c8ffu, OV_BAR = 0xe0603020u;
 
-static const char *k_language_names[] = {"Japanese", "English", "French", "German", "Italian", "Spanish", "Chinese (simplified)",
-                                         "Korean", "Dutch", "Portuguese", "Russian", "Chinese (traditional)"};
+static const char *k_language_names[] = {"Japonais", "Anglais", "Français", "Allemand", "Italien", "Espagnol", "Chinois (simplifié)",
+                                         "Coréen", "Néerlandais", "Portugais", "Russe", "Chinois (traditionnel)"};
 // The menu has three views: the main one, the layouts R3 goes through, and Advanced (options only for a game that misbehaves with the
 // defaults). Every option is the game's own (launch_switch.cpp keeps them in sdmc:/retro-switch/launch/<game>.txt).
 enum MenuItem {
@@ -481,9 +529,9 @@ static void menu_layout_rows() {
 // what a view says above its rows
 static const std::vector<const char *> k_view_note[] = {
     {},
-    {"R3 switches the screen layout among the ones", "turned on here (this game's own choice)."},
-    {"Advanced: only for a game that doesn't look or", "run right with the defaults (one not tested yet).",
-     "Change one at a time; Restore default options", "in the main view undoes them all."},
+    {"R3 passe d'une disposition à l'autre parmi celles", "activées ici (le choix propre à ce jeu)."},
+    {"Avancé : seulement pour un jeu qui s'affiche ou", "tourne mal avec les réglages par défaut.",
+     "Changes-en un à la fois ; « Réglages par défaut »", "dans le menu principal les annule tous."},
     {},
 };
 static int menu_view;     // MenuView
@@ -553,7 +601,7 @@ static void recommended(int rec[clocks::COUNT], u32 *minutes) {
 
 static int precise_wanted() { return precise_choice < 0 ? precise_game : precise_choice; }
 static std::string menu_value(int item) {
-    if (item >= M_R3_BASE) return r3_layouts >> (item - M_R3_BASE) & 1 ? "On" : "Off";
+    if (item >= M_R3_BASE) return r3_layouts >> (item - M_R3_BASE) & 1 ? "Oui" : "Non";
     char b[64];
     switch (item) {
     case M_RES_HANDHELD:
@@ -563,53 +611,54 @@ static std::string menu_value(int item) {
         return b;
     }
     case M_LOG_LEVEL: {
-        static const char *const k[] = {"Crashes only", "Normal", "Detailed (bug report)"};
+        static const char *const k[] = {"Plantages seulement", "Normal", "Détaillé (rapport de bug)"};
         return k[std::clamp(cfg.log_level, 0, 2)];
     }
-    case M_SHOW_RES: return cfg.show_res ? "On" : "Off";
+    case M_SHOW_RES: return cfg.show_res ? "Oui" : "Non";
     case M_LOCAL_PLAY: {
-        static const char *const k[] = {"Off (next start)", "Local wireless (next start)", "Same network (next start)"};
-        static const char *const now[] = {"Off", "Local wireless", "Same network"};
+        static const char *const k[] = {"Non (au prochain lancement)", "Sans fil local (au prochain lancement)", "Même réseau (au prochain lancement)"};
+        static const char *const now[] = {"Non", "Sans fil local", "Même réseau"};
         return cfg.local_play == local_play_started ? now[std::clamp(cfg.local_play, 0, 2)] : k[std::clamp(cfg.local_play, 0, 2)];
     }
-    case M_SHOW_STATS: return cfg.show_stats ? "On" : "Off";
-    case M_ONE_EYE: return cfg.one_eye ? "On" : "Off";
-    case M_START_VIEW: return cfg.start_view ? "Game icon" : "3D banner";
-    case M_NEW_3DS: return cfg.new_3ds == new_3ds_started ? (cfg.new_3ds ? "On" : "Off") : (cfg.new_3ds ? "On (next start)" : "Off (next start)");
-    case M_FPS: return cfg.show_fps ? "On" : "Off";
+    case M_SHOW_STATS: return cfg.show_stats ? "Oui" : "Non";
+    case M_ONE_EYE: return cfg.one_eye ? "Oui" : "Non";
+    case M_START_VIEW: return cfg.start_view ? "L'icône du jeu" : "La bannière 3D";
+    case M_NEW_3DS: return cfg.new_3ds == new_3ds_started ? (cfg.new_3ds ? "Oui" : "Non") : (cfg.new_3ds ? "Oui (au prochain lancement)" : "Non (au prochain lancement)");
+    case M_FPS: return cfg.show_fps ? "Oui" : "Non";
     case M_LAYOUT: return layouts::at(layout_index).name.c_str();
     case M_R3_LAYOUTS: {
         const int n = __builtin_popcount(r3_layouts & layouts::all_bits()), all = layouts::count();
-        if (n == all) snprintf(b, sizeof b, "All %d  >", all);
-        else snprintf(b, sizeof b, "%d of %d  >", n, all);
+        if (n == all) snprintf(b, sizeof b, "Toutes (%d)  >", all);
+        else snprintf(b, sizeof b, "%d sur %d  >", n, all);
         return b;
     }
-    case M_EFFECTS: return cfg.gpu_effects ? "On" : "Off (slower, exact)";
-    case M_VSHADERS: return cfg.gpu_vs ? "GPU" : "CPU (slower)";
+    case M_EFFECTS: return cfg.gpu_effects ? "Oui" : "Non (plus lent, exact)";
+    case M_VSHADERS: return cfg.gpu_vs ? "GPU" : "CPU (plus lent)";
     case M_PRECISE: {
-        std::string s = precise_choice < 0 ? std::string("Game's choice (") + (precise_game ? "On" : "Off") + ")"
-                                           : precise_choice ? "On" : "Off";
-        if ((precise_wanted() != 0) != (precise_now != 0)) s += ", at next start";
+        std::string s = precise_choice < 0 ? std::string("Choix du jeu (") + (precise_game ? "oui" : "non") + ")"
+                                           : precise_choice ? "Oui" : "Non";
+        if ((precise_wanted() != 0) != (precise_now != 0)) s += ", au prochain lancement";
         return s;
     }
-    case M_SHADER_BAR: return cfg.shader_bar ? "On" : "Off";
+    case M_SHADER_BAR: return cfg.shader_bar ? "Oui" : "Non";
     case M_SHADER_WAIT: {  // (shader_wait: holds from the next draw; a test, with glitches while shaders are made)
-        static const char *k[] = {"Default", "1: skip the draw", "2: general shader or skip", "3: general or similar shader", "4: wait %d ms, then 3"};
+        static const char *k[] = {"Par défaut", "1 : sauter le dessin", "2 : shader général ou sauter", "3 : shader général ou proche", "4 : attendre %d ms, puis 3"};
         snprintf(b, sizeof b, k[cfg.shader_wait], cfg.shader_wait_ms);
         return b;
     }
     case M_ADVANCED: return ">";
-    case M_RESTORE: return restore_asked ? "press A again" : restored ? "done" : "press A";
-    case M_LOGFRAME: return frame_asked ? "asked" : "press A";
+    case M_RESTORE: return restore_asked ? "A encore une fois" : restored ? "fait" : "appuie sur A";
+    case M_LOGFRAME: return frame_asked ? "demandé" : "appuie sur A";
     case M_SHARE: {
-        static const char *k_mode[] = {"Off", "Wi-Fi network", "Local wireless"};
-        static const char *k_state[] = {"", " (waiting for toronja-link)", " (connected)", " (couldn't start)"};
+        static const char *k_mode[] = {"Non", "Réseau Wi-Fi", "Sans fil local"};
+        static const char *k_state[] = {"", " (attend toronja-link)", " (connecté)", " (impossible à lancer)"};
         return std::string(k_mode[share_mode]) + (share_mode ? k_state[share::state() & 3] : "");
     }
     case M_LANGUAGE: {
         const int l = g_settings.language;
-        std::string s = l < 0 || l > 11 ? "Console's" : k_language_names[l];
-        if (l != kernel::cfg_language()) s += " (at next start)";
+        // (-1: the default, French where the game has it, else the console's: services/cfg.cpp)
+        std::string s = l < 0 || l > 11 ? std::string("Par défaut (") + k_language_names[kernel::default_language()] + ")" : k_language_names[l];
+        if ((l < 0 ? kernel::default_language() : l) != kernel::cfg_language()) s += " (au prochain lancement)";
         return s;
     }
     case M_CHEATS: return cheats_menu::summary();
@@ -617,11 +666,13 @@ static std::string menu_value(int item) {
     }
 }
 static const char *menu_label(int item) {
-    static const char *k[M_COUNT] = {"Resolution (handheld)", "Resolution (docked)", "Screen layout", "Layouts on R3", "Show FPS",
-                                     "Shader compile bar", "Game language", "Share screens", "Advanced options", "Restore default options",
-                                     "Close the game", "Back to the game",
-                                     "GPU effects", "Vertex shaders", "Exact vertex depth", "Log one frame (bug report)",
-                                     "Shader compile", "Log", "Show resolution", "Show clocks and load", "Local play", "One eye (3D games)", "Start screen shows", "New 3DS (C-stick)", "Cheat codes", "Back"};
+    static const char *k[M_COUNT] = {"Résolution (portable)", "Résolution (sur la TV)", "Disposition des écrans", "Dispositions sur R3",
+                                     "Afficher les FPS", "Barre de compilation des shaders", "Langue du jeu", "Partager les écrans",
+                                     "Options avancées", "Réglages par défaut", "Quitter le jeu", "Retour au jeu",
+                                     "Effets GPU", "Vertex shaders", "Profondeur exacte des sommets", "Noter une image (rapport de bug)",
+                                     "Compilation des shaders", "Journal", "Afficher la résolution", "Afficher fréquences et charge",
+                                     "Jeu local", "Un seul oeil (jeux en 3D)", "L'écran de démarrage montre", "New 3DS (stick C)",
+                                     "Codes de triche", "Retour"};
     if (item >= M_R3_BASE) return layouts::at(item - M_R3_BASE).name.c_str();
     return k[item];
 }
@@ -659,11 +710,11 @@ static std::vector<std::string> menu_advice() {
     auto opt = [&](const std::string &l1, const char *l2 = nullptr, bool may_rec = true) {
         const bool rec = may_rec && !rec_given;
         rec_given |= rec;
-        a.push_back("  " + std::to_string(++n) + ". " + l1 + (rec && !l2 ? " (recommended)" : ""));
-        if (l2) a.push_back(std::string("     ") + l2 + (rec ? " (recommended)" : ""));
+        a.push_back("  " + std::to_string(++n) + ". " + l1 + (rec && !l2 ? " (conseillé)" : ""));
+        if (l2) a.push_back(std::string("     ") + l2 + (rec ? " (conseillé)" : ""));
     };
     auto res_step = [&] {
-        snprintf(b, sizeof b, "Resolution %dx -> %dx", s, s - 1);
+        snprintf(b, sizeof b, "Résolution %dx -> %dx", s, s - 1);
         if (s > 1) opt(b);
     };
 #ifndef __SWITCH2__
@@ -671,61 +722,61 @@ static std::vector<std::string> menu_advice() {
     console_clocks(hz);
     const u32 cpu_mhz = hz[0] / 1000000, gpu_mhz = hz[1] / 1000000;
     auto cpu_overclock = [&] {
-        if (!cpu_mhz || cpu_mhz < 1780) opt("A clock tool (sys-clk): CPU 1785 MHz,", "the official maximum");
+        if (!cpu_mhz || cpu_mhz < 1780) opt("Outil de fréquences (sys-clk) : CPU 1785 MHz,", "le maximum officiel");
     };
 #endif
     if (gpu_lim) {
-        snprintf(b, sizeof b, "! The GPU is the limit here (about %u fps).", fps);
+        snprintf(b, sizeof b, "! Ici, c'est le GPU qui limite (environ %u fps).", fps);
         a.push_back(b);
 #ifdef __SWITCH2__
         res_step();
 #else
         if (gpu_mhz) {
-            snprintf(b, sizeof b, "  GPU %u MHz, CPU %u MHz, %s.", gpu_mhz, cpu_mhz, docked ? "docked" : "handheld");
+            snprintf(b, sizeof b, "  GPU %u MHz, CPU %u MHz, %s.", gpu_mhz, cpu_mhz, docked ? "sur la TV" : "en portable");
             a.push_back(b);
         }
         if (docked) {
             res_step();
-            if (gpu_mhz && gpu_mhz < 760) opt("A clock tool (sys-clk): GPU docked 768 MHz", "(it runs under that now)");
-            else opt("A clock tool: GPU docked past 768 MHz,", "the official maximum: at your own risk", false);
+            if (gpu_mhz && gpu_mhz < 760) opt("Outil de fréquences (sys-clk) : GPU TV 768 MHz", "(il tourne en dessous en ce moment)");
+            else opt("Outil de fréquences : GPU TV au-delà de 768 MHz,", "le maximum officiel : à tes risques", false);
         } else if (gpu_mhz && gpu_mhz < 455) {
-            opt("A clock tool (sys-clk): GPU handheld 460", "MHz, the official maximum");
+            opt("Outil de fréquences (sys-clk) : GPU portable", "à 460 MHz, le maximum officiel");
             res_step();
         } else {
             res_step();
-            opt("A clock tool: GPU handheld past 460 MHz,", "the official maximum: at your own risk", false);
+            opt("Outil de fréquences : GPU portable > 460 MHz,", "le maximum officiel : à tes risques", false);
         }
 #endif
-        if (s <= 1) a.push_back("  The resolution is already 1x.");
+        if (s <= 1) a.push_back("  La résolution est déjà à 1x.");
     } else if (cpu_lim == 1) {
-        a.push_back("! The game's own code is the limit here:");
-        snprintf(b, sizeof b, "  its CPU core %u%% busy, about %u fps.", busy, fps);
+        a.push_back("! Ici, c'est le code du jeu lui-même qui limite :");
+        snprintf(b, sizeof b, "  son coeur CPU occupé à %u %%, environ %u fps.", busy, fps);
         a.push_back(b);
 #ifdef __SWITCH2__
-        a.push_back("  A lower resolution won't help.");
+        a.push_back("  Baisser la résolution n'y changera rien.");
 #else
-        if (cpu_mhz) snprintf(b, sizeof b, "  CPU %u MHz. A lower resolution won't help.", cpu_mhz);
-        else snprintf(b, sizeof b, "  A lower resolution won't help.");
+        if (cpu_mhz) snprintf(b, sizeof b, "  CPU %u MHz. Baisser la résolution n'aide pas.", cpu_mhz);
+        else snprintf(b, sizeof b, "  Baisser la résolution n'y changera rien.");
         a.push_back(b);
         cpu_overclock();
-        if (!n) a.push_back("  The CPU is at its official maximum already.");
+        if (!n) a.push_back("  Le CPU est déjà à son maximum officiel.");
 #endif
-        a.push_back("  No menu option takes work off that core.");
+        a.push_back("  Aucune option du menu n'allège ce coeur.");
     } else {
-        a.push_back("! Our render thread is the limit here:");
+        a.push_back("! Ici, c'est notre fil de rendu qui limite :");
 #ifdef __SWITCH2__
-        snprintf(b, sizeof b, "  %u%% busy, about %u fps.", busy, fps);
+        snprintf(b, sizeof b, "  occupé à %u %%, environ %u fps.", busy, fps);
 #else
-        if (cpu_mhz) snprintf(b, sizeof b, "  %u%% busy, about %u fps. CPU %u MHz.", busy, fps, cpu_mhz);
-        else snprintf(b, sizeof b, "  %u%% busy, about %u fps.", busy, fps);
+        if (cpu_mhz) snprintf(b, sizeof b, "  occupé à %u %%, environ %u fps. CPU %u MHz.", busy, fps, cpu_mhz);
+        else snprintf(b, sizeof b, "  occupé à %u %%, environ %u fps.", busy, fps);
 #endif
         a.push_back(b);
-        if (!cfg.gpu_vs) opt("Advanced > Vertex shaders: GPU");
-        if (!cfg.gpu_effects) opt("Advanced > GPU effects: On");
+        if (!cfg.gpu_vs) opt("Avancé > Vertex shaders : GPU");
+        if (!cfg.gpu_effects) opt("Avancé > Effets GPU : Oui");
 #ifndef __SWITCH2__
         cpu_overclock();
 #endif
-        if (!n) a.push_back("  No option here lightens that thread.");
+        if (!n) a.push_back("  Aucune option ici n'allège ce fil.");
     }
     return a;
 }
@@ -787,13 +838,13 @@ static void build_overlay() {
         char b[24];
         if (gpu::gl_test_mode() >= 0) snprintf(b, sizeof b, "%u FPS  TEST %d", fps_shown.load(), gpu::gl_test_mode());
         else snprintf(b, sizeof b, "%u FPS", fps_shown.load());
-        ov_rect(8, 8, (int)strlen(b) * 16 + 16, 24, 0xa0000000u);
+        ov_rect(8, 8, ov_len(b) * 16 + 16, 24, 0xa0000000u);
         ov_text(16, 12, b, fps_shown >= 29 ? 0xff60ff60u : fps_shown >= 20 ? 0xff60ffffu : 0xff6060ffu);
     }
     // under the frame rate, in the same corner: the readings asked for and, while the menu is open, the clocks recommended
     int top_y = cfg.show_fps ? 34 : 8;
     auto top_line = [&](const char *t, u32 c) {
-        ov_rect(8, top_y, (int)strlen(t) * 16 + 16, 22, 0x90000000u);
+        ov_rect(8, top_y, ov_len(t) * 16 + 16, 22, 0x90000000u);
         ov_text(16, top_y + 3, t, c);
         top_y += 22;
     };
@@ -821,16 +872,16 @@ static void build_overlay() {
         if (total && done < total) {
             char b[40];
             snprintf(b, sizeof b, "Shaders %u/%u", done, total);
-            const int tw = (int)strlen(b) * 16 + 16;
+            const int tw = ov_len(b) * 16 + 16;
             ov_rect(1280 - 8 - tw, 8, tw, 24, 0xa0000000u);
             ov_text(1280 - tw, 12, b, 0xffe8e8e8u);
         }
     }
     if (bar_shown) {  // the shaders being made during the game: a bar at the bottom
         char b[48];
-        if (bar_total) snprintf(b, sizeof b, "Compiling shaders %u/%u", bar_made, bar_total);
-        else snprintf(b, sizeof b, "Compiling shaders: %u", bar_made);
-        const int tw = (int)strlen(b) * 16, bw = 240, w = tw + bw + 48, x = (1280 - w) / 2, y = 720 - 8 - 28;
+        if (bar_total) snprintf(b, sizeof b, "Compilation des shaders %u/%u", bar_made, bar_total);
+        else snprintf(b, sizeof b, "Compilation des shaders : %u", bar_made);
+        const int tw = ov_len(b) * 16, bw = 240, w = tw + bw + 48, x = (1280 - w) / 2, y = 720 - 8 - 28;
         ov_rect(x, y, w, 28, 0xa0000000u);
         ov_text(x + 12, y + 6, b, 0xffe8e8e8u);
         const int bx = x + 12 + tw + 24, fill = bar_total ? (int)((u64)bw * std::min(bar_made, bar_total) / bar_total) : bw;
@@ -846,15 +897,20 @@ static void build_overlay() {
         cheats_menu::content(rows, title, help, sel);
         const int w = 880, pad = 24, max_chars = (w - 2 * pad) / 16, shown = 13;
         std::vector<std::string> lines;  // the help, cut into the panel's width
-        for (size_t at = 0; at < help.size() && lines.size() < 3;) {
-            size_t n = std::min<size_t>(help.size() - at, (size_t)max_chars);
-            if (at + n < help.size()) {
-                const size_t sp = help.rfind(' ', at + n);
-                if (sp != std::string::npos && sp > at) n = sp - at;
+        {
+            std::string line, word;
+            auto put = [&] {
+                if (word.empty()) return;
+                if (!line.empty() && ov_len(line) + 1 + ov_len(word) > max_chars) lines.push_back(line), line.clear();
+                line += (line.empty() ? "" : " ") + ov_cut(word, max_chars);
+                word.clear();
+            };
+            for (char ch : help + " ") {
+                if (ch == ' ') put();
+                else word += ch;
             }
-            lines.push_back(help.substr(at, n));
-            at += n;
-            while (at < help.size() && help[at] == ' ') at++;
+            if (!line.empty()) lines.push_back(line);
+            if (lines.size() > 3) lines.resize(3);
         }
         const int first = std::max(0, std::min(sel - shown / 2, (int)rows.size() - shown));
         const int count = std::min<int>(shown, (int)rows.size() - first);
@@ -862,25 +918,25 @@ static void build_overlay() {
         const int x = (1280 - w) / 2, y = std::max(0, (720 - h) / 2);
         ov_rect(x, y, w, h, OV_PANEL);
         ov_rect(x, y, w, 40, OV_BAR);
-        ov_text(x + 20, y + 12, ("retro-switch: " + title).substr(0, max_chars).c_str(), OV_TEXT);
+        ov_text(x + 20, y + 12, ov_cut("retro-switch : " + title, max_chars).c_str(), OV_TEXT);
         int ry = y + 56;
         for (int i = first; i < first + count; i++) {
             const bool on = i == sel;
             if (on) ov_rect(x + 8, ry - 6, w - 16, 30, 0xff503818u);
             std::string v = rows[i].value;
-            if ((int)v.size() > max_chars / 2) v = v.substr(0, max_chars / 2);
+            if (ov_len(v) > max_chars / 2) v = ov_cut(v, max_chars / 2);
             std::string l = rows[i].label;
-            const int room = max_chars - (int)v.size() - (v.empty() ? 0 : 2);
-            if ((int)l.size() > room) l = l.substr(0, std::max(0, room - 1)) + "~";
+            const int room = max_chars - ov_len(v) - (v.empty() ? 0 : 2);
+            if (ov_len(l) > room) l = ov_cut(l, std::max(0, room - 1)) + "~";
             ov_text(x + pad, ry, l.c_str(), on ? OV_HI : OV_TEXT);
-            if (!v.empty()) ov_text(x + w - pad - 16 * (int)v.size(), ry, v.c_str(), on ? OV_HI : OV_DIM);
+            if (!v.empty()) ov_text(x + w - pad - 16 * ov_len(v), ry, v.c_str(), on ? OV_HI : OV_DIM);
             ry += 34;
         }
         if (first > 0) ov_text(x + w - pad - 16, y + 56 - 20, "^", OV_DIM);
         if (first + count < (int)rows.size()) ov_text(x + w - pad - 16, ry - 12, "v", OV_DIM);
         ry += 12;
         for (const std::string &l : lines) ov_text(x + pad, ry, l.c_str(), OV_DIM), ry += 20;
-        ov_text(x + pad, y + h - 32, "Up/Down choose  A pick  B back", OV_DIM);
+        ov_text(x + pad, y + h - 32, "Haut/Bas choisir  A valider  B retour", OV_DIM);
     } else if (menu_open) {
         // A row is one line, its label left and its value right, while both fit; else two, the value under the label (a long value
         // once ran over its label). A value wider than the panel is cut.
@@ -914,11 +970,11 @@ static void build_overlay() {
             for (int i = 0; i < 3; i++)
                 if (want[i] && hz[i] && (int)(hz[i] / 1000000) + 5 < want[i])
                     line += (line.empty() ? "" : ", ") + std::string(k_name[i]) + " " + std::to_string(want[i]);
-            if (!line.empty()) line = "Recommended for this game: " + line + " MHz (now " + std::to_string(hz[0] / 1000000) + ", " +
+            if (!line.empty()) line = "Conseillé pour ce jeu : " + line + " MHz (actuel " + std::to_string(hz[0] / 1000000) + ", " +
                                       std::to_string(hz[1] / 1000000) + ", " + std::to_string(hz[2] / 1000000) + ")";
-            else if (minutes < 5) line = "Clocks: little measured yet, play a few minutes";
-            else line = "Clocks: no change recommended for this game";
-            top_line(line.c_str(), line[0] == 'R' ? OV_HI : OV_DIM);
+            else if (minutes < 5) line = "Fréquences : encore peu mesurées, joue quelques minutes";
+            else line = "Fréquences : aucun changement conseillé pour ce jeu";
+            top_line(line.c_str(), line[0] == 'C' ? OV_HI : OV_DIM);
         }
 #endif
         std::vector<std::string> values;
@@ -926,20 +982,19 @@ static void build_overlay() {
         int h = 56 + (int)note.size() * 20 + (note.empty() ? 0 : 12) + 44;
         for (int it : items) {
             std::string v = menu_value(it);
-            if ((int)v.size() > max_chars) v = v.substr(0, max_chars - 1) + "~";
-            const bool two = !v.empty() && 16 * ((int)strlen(menu_label(it)) + 2 + (int)v.size()) > w - 2 * pad;
+            if (ov_len(v) > max_chars) v = ov_cut(v, max_chars - 1) + "~";
+            const bool two = !v.empty() && 16 * (ov_len(menu_label(it)) + 2 + ov_len(v)) > w - 2 * pad;
             values.push_back(v), heights.push_back(two ? 54 : 34), h += heights.back();
         }
         // (under the lines at the top left, where there is room for it)
         const int x = (1280 - w) / 2, y = std::max(0, std::min(std::max((720 - h) / 2, top_y + 6), 720 - h));
         ov_rect(x, y, w, h, OV_PANEL);
         ov_rect(x, y, w, 40, OV_BAR);
-        static const char *k_view_name[] = {"retro-switch", "retro-switch: layouts on R3", "retro-switch: advanced", "retro-switch: cheat codes"};
+        static const char *k_view_name[] = {"retro-switch", "retro-switch : dispositions sur R3", "retro-switch : avancé", "retro-switch : codes de triche"};
         ov_text(x + 20, y + 12, k_view_name[menu_view], OV_TEXT);
         if (menu_view == V_MAIN) {
-            char title[96];
-            snprintf(title, sizeof title, "%.30s", g_game.name.c_str());
-            ov_text(x + w - 20 - 16 * (int)strlen(title), y + 12, title, OV_DIM);
+            const std::string title = ov_cut(g_game.name, 30);
+            ov_text(x + w - 20 - 16 * ov_len(title), y + 12, title.c_str(), OV_DIM);
         }
         int ry = y + 56;
         for (const std::string &l : note)
@@ -950,15 +1005,15 @@ static void build_overlay() {
             if (sel) ov_rect(x + 8, ry - 6, w - 16, heights[i] - 4, 0xff503818u);
             ov_text(x + pad, ry, menu_label(items[i]), sel ? OV_HI : OV_TEXT);
             const std::string &v = values[i];
-            if (!v.empty()) ov_text(x + w - pad - 16 * (int)v.size(), ry + (heights[i] > 34 ? 20 : 0), v.c_str(), sel ? OV_HI : OV_DIM);
+            if (!v.empty()) ov_text(x + w - pad - 16 * ov_len(v), ry + (heights[i] > 34 ? 20 : 0), v.c_str(), sel ? OV_HI : OV_DIM);
             ry += heights[i];
         }
-        ov_text(x + pad, y + h - 32, menu_view == V_MAIN ? "Up/Down choose  Left/Right/A change  B close" : "Up/Down choose  Left/Right/A change  B back",
+        ov_text(x + pad, y + h - 32, menu_view == V_MAIN ? "Haut/Bas choisir  Gauche/Droite/A changer  B fermer" : "Haut/Bas choisir  Gauche/Droite/A changer  B retour",
                 OV_DIM);
     }
     if (const int left = quit_left) {  // + and - held: the count before the game closes, over everything
         char b[64];
-        snprintf(b, sizeof b, "Closing the game in %d s (keep holding + and -)", left);
+        snprintf(b, sizeof b, "Le jeu se ferme dans %d s (garde + et - appuyés)", left);
         const int w = (int)strlen(b) * 16 + 40, x = (1280 - w) / 2, y = 720 - 120;
         ov_rect(x, y, w, 44, 0xf0102080u);
         ov_text(x + 20, y + 14, b, 0xffffffffu);

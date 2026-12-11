@@ -321,6 +321,7 @@ const char *k_languages[] = {"Japanese", "English", "French", "German", "Italian
 // what the game is told with no choice of the player's (services/languages.h's pick_language): the console's, if the game has it;
 // else English, or the region's one language
 int console_pick(const Options &o) {
+    if (o.languages >> 2 & 1) return 2;  // (French first, as services/cfg.cpp's default_language)
     if (o.console_language >= 0 && o.console_language < 12 && (o.languages >> o.console_language & 1)) return o.console_language;
     return o.languages & 2 ? 1 : o.languages ? __builtin_ctz(o.languages) : 1;
 }
@@ -970,7 +971,7 @@ Result run(const char *game, const char *game_dir, Options &o, int argc, char **
             break;
         case R_LANGUAGE:
             if (o.language_known && o.language >= 0) snprintf(v, size, "< %s >", k_languages[o.language]);
-            else if (o.language_known) snprintf(v, size, "< Console's (%s) >", k_languages[console_pick(o)]);
+            else if (o.language_known) snprintf(v, size, "< Default (%s) >", k_languages[console_pick(o)]);
             else snprintf(v, size, "< As the game last had it >");
             break;
         case R_NEW3DS:
