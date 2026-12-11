@@ -630,6 +630,32 @@ bool guest_readable(u32 a, u32 size) {
     return guest_readable_locked(a, size);
 }
 
+// the game's writable memory, for the cheats' search (port/switch/cheats.cpp): its data and bss, and every region mapped writable outside
+// the HLE's own, VRAM and the pages above it; merged where they touch
+void guest_data_ranges(std::vector<std::pair<u32, u32>> &out) {
+    out.clear();
+    std::vector<std::pair<u32, u32>> all;
+    all.push_back({g_game.data_addr, (g_game.data_size + g_game.bss_size + 0xFFF) & ~0xFFFu});
+    {
+        Lock lk(kmutex);
+        for (auto &[base, r] : regions) {
+            if (!(r.perm & 2) || !r.size) continue;
+            if (base >= mem::HLE_BASE && base < mem::HLE_BASE + mem::HLE_SIZE) continue;
+            if (base >= mem::VRAM_BASE) continue;  // VRAM, the DSP's memory, the config and shared pages, TLS
+            all.push_back({base, r.size});
+        }
+    }
+    std::sort(all.begin(), all.end());
+    for (auto &r : all) {
+        if (!out.empty() && out.back().first + out.back().second >= r.first) {
+            const u32 end = std::max(out.back().first + out.back().second, r.first + r.second);
+            out.back().second = end - out.back().first;
+        } else {
+            out.push_back(r);
+        }
+    }
+}
+
 bool guest_writable(u32 a, u32 size) {
     return guest_permitted(a, size, 2);
 }

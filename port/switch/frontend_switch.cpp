@@ -59,6 +59,8 @@ void stop();
 void register_current(const char *name);
 }
 #include "swkbd.h"
+#include "cheats.h"
+#include "cheats_menu.h"
 
 #ifndef RECOMP_GAME_NAME
 #define RECOMP_GAME_NAME "game"
@@ -398,6 +400,7 @@ static void keyboard_thread(swkbd::Request req) {
     kb_busy = false;
 }
 
+static std::atomic<u32> g_buttons{0};  // the 3DS's buttons last read, for the cheats' DD lines
 static std::atomic<bool> quit_requested{false};  // + and - held: the VBlank loop ends and the game closes
 // Closing: _exit closes hid (libnx's __appExit) while the controllers' thread still reads it, and padUpdate then aborts in a closed
 // shared memory: an Atmosphere fatal error at each close with + and - (2026-12-03). That thread stops first (hid_stop, hid_stopped).
@@ -450,16 +453,18 @@ enum MenuItem {
     M_ONE_EYE,  // a game that draws the top screen for each eye draws it once
     M_START_VIEW,  // what the screen before the game shows: the 3D banner, or the icon
     M_NEW_3DS,  // the game is told it runs on a New 3DS (next start)
+    M_CHEATS,  // the cheat codes' view (cheats_menu.cpp draws its rows)
     M_UP,  // back to the main view
     M_COUNT
 };
 constexpr int M_R3_BASE = 1000;  // M_R3_BASE + n: layout n, in or out of R3's turn (as many rows as the game has layouts)
-enum MenuView { V_MAIN, V_LAYOUTS, V_ADVANCED };
+enum MenuView { V_MAIN, V_LAYOUTS, V_ADVANCED, V_CHEATS };
 static std::vector<int> k_view_items[] = {
-    {M_RES_HANDHELD, M_RES_DOCKED, M_LAYOUT, M_R3_LAYOUTS, M_FPS, M_SHADER_BAR, M_LANGUAGE, M_SHARE, M_ADVANCED, M_RESTORE, M_CLOSE_GAME,
-     M_BACK},
+    {M_RES_HANDHELD, M_RES_DOCKED, M_LAYOUT, M_R3_LAYOUTS, M_FPS, M_SHADER_BAR, M_LANGUAGE, M_SHARE, M_CHEATS, M_ADVANCED, M_RESTORE,
+     M_CLOSE_GAME, M_BACK},
     {M_UP},  // (menu_layout_rows: a row a layout, once the game's own are read)
     {M_EFFECTS, M_VSHADERS, M_PRECISE, M_SHADER_WAIT, M_SHOW_RES, M_SHOW_STATS, M_LOG_LEVEL, M_LOGFRAME, M_LOCAL_PLAY, M_ONE_EYE, M_START_VIEW, M_NEW_3DS, M_UP},
+    {M_UP},  // (the cheats' view: its rows are cheats_menu.cpp's)
 };
 // the row an item is on in a view (the row a view goes back to)
 static int view_row(int view, int item) {
@@ -479,6 +484,7 @@ static const std::vector<const char *> k_view_note[] = {
     {"R3 switches the screen layout among the ones", "turned on here (this game's own choice)."},
     {"Advanced: only for a game that doesn't look or", "run right with the defaults (one not tested yet).",
      "Change one at a time; Restore default options", "in the main view undoes them all."},
+    {},
 };
 static int menu_view;     // MenuView
 static int share_mode;    // share::OFF, NETWORK or WIRELESS (the menu's; off at every start)
@@ -606,6 +612,7 @@ static std::string menu_value(int item) {
         if (l != kernel::cfg_language()) s += " (at next start)";
         return s;
     }
+    case M_CHEATS: return cheats_menu::summary();
     default: return "";
     }
 }
@@ -614,7 +621,7 @@ static const char *menu_label(int item) {
                                      "Shader compile bar", "Game language", "Share screens", "Advanced options", "Restore default options",
                                      "Close the game", "Back to the game",
                                      "GPU effects", "Vertex shaders", "Exact vertex depth", "Log one frame (bug report)",
-                                     "Shader compile", "Log", "Show resolution", "Show clocks and load", "Local play", "One eye (3D games)", "Start screen shows", "New 3DS (C-stick)", "Back"};
+                                     "Shader compile", "Log", "Show resolution", "Show clocks and load", "Local play", "One eye (3D games)", "Start screen shows", "New 3DS (C-stick)", "Cheat codes", "Back"};
     if (item >= M_R3_BASE) return layouts::at(item - M_R3_BASE).name.c_str();
     return k[item];
 }
@@ -831,7 +838,50 @@ static void build_overlay() {
         ov_rect(bx, y + 10, fill, 8, bar_total ? 0xff40c0ffu : 0xff808080u);
     }
     std::lock_guard<std::mutex> lk(menu_m);
-    if (menu_open) {
+    if (menu_open && menu_view == V_CHEATS) {
+        // the cheats' view: its rows (as many as fit, around the one chosen), the line that helps or says the last step's outcome
+        std::vector<cheats_menu::Row> rows;
+        std::string title, help;
+        int sel = 0;
+        cheats_menu::content(rows, title, help, sel);
+        const int w = 880, pad = 24, max_chars = (w - 2 * pad) / 16, shown = 13;
+        std::vector<std::string> lines;  // the help, cut into the panel's width
+        for (size_t at = 0; at < help.size() && lines.size() < 3;) {
+            size_t n = std::min<size_t>(help.size() - at, (size_t)max_chars);
+            if (at + n < help.size()) {
+                const size_t sp = help.rfind(' ', at + n);
+                if (sp != std::string::npos && sp > at) n = sp - at;
+            }
+            lines.push_back(help.substr(at, n));
+            at += n;
+            while (at < help.size() && help[at] == ' ') at++;
+        }
+        const int first = std::max(0, std::min(sel - shown / 2, (int)rows.size() - shown));
+        const int count = std::min<int>(shown, (int)rows.size() - first);
+        const int h = 56 + count * 34 + 12 + (int)lines.size() * 20 + 44;
+        const int x = (1280 - w) / 2, y = std::max(0, (720 - h) / 2);
+        ov_rect(x, y, w, h, OV_PANEL);
+        ov_rect(x, y, w, 40, OV_BAR);
+        ov_text(x + 20, y + 12, ("retro-switch: " + title).substr(0, max_chars).c_str(), OV_TEXT);
+        int ry = y + 56;
+        for (int i = first; i < first + count; i++) {
+            const bool on = i == sel;
+            if (on) ov_rect(x + 8, ry - 6, w - 16, 30, 0xff503818u);
+            std::string v = rows[i].value;
+            if ((int)v.size() > max_chars / 2) v = v.substr(0, max_chars / 2);
+            std::string l = rows[i].label;
+            const int room = max_chars - (int)v.size() - (v.empty() ? 0 : 2);
+            if ((int)l.size() > room) l = l.substr(0, std::max(0, room - 1)) + "~";
+            ov_text(x + pad, ry, l.c_str(), on ? OV_HI : OV_TEXT);
+            if (!v.empty()) ov_text(x + w - pad - 16 * (int)v.size(), ry, v.c_str(), on ? OV_HI : OV_DIM);
+            ry += 34;
+        }
+        if (first > 0) ov_text(x + w - pad - 16, y + 56 - 20, "^", OV_DIM);
+        if (first + count < (int)rows.size()) ov_text(x + w - pad - 16, ry - 12, "v", OV_DIM);
+        ry += 12;
+        for (const std::string &l : lines) ov_text(x + pad, ry, l.c_str(), OV_DIM), ry += 20;
+        ov_text(x + pad, y + h - 32, "Up/Down choose  A pick  B back", OV_DIM);
+    } else if (menu_open) {
         // A row is one line, its label left and its value right, while both fit; else two, the value under the label (a long value
         // once ran over its label). A value wider than the panel is cut.
         const int w = 880, pad = 24, max_chars = (w - 2 * pad) / 16;
@@ -884,7 +934,7 @@ static void build_overlay() {
         const int x = (1280 - w) / 2, y = std::max(0, std::min(std::max((720 - h) / 2, top_y + 6), 720 - h));
         ov_rect(x, y, w, h, OV_PANEL);
         ov_rect(x, y, w, 40, OV_BAR);
-        static const char *k_view_name[] = {"retro-switch", "retro-switch: layouts on R3", "retro-switch: advanced"};
+        static const char *k_view_name[] = {"retro-switch", "retro-switch: layouts on R3", "retro-switch: advanced", "retro-switch: cheat codes"};
         ov_text(x + 20, y + 12, k_view_name[menu_view], OV_TEXT);
         if (menu_view == V_MAIN) {
             char title[96];
@@ -987,6 +1037,11 @@ static void restore_defaults() {
 // one press while the menu is open (the hid thread). toggle: + and - pressed together (they close it too). true when it closed
 static bool menu_input(u64 down, bool toggle) {
     std::lock_guard<std::mutex> lk(menu_m);
+    if (menu_view == V_CHEATS && !toggle) {  // (its own rows; B leaves it for the main view, on its row)
+        if (!cheats_menu::input(down)) menu_view = V_MAIN, menu_sel = main_row(M_CHEATS);
+        overlay_dirty = true;
+        return false;
+    }
     const std::vector<int> &items = k_view_items[menu_view];
     const int n = (int)items.size();
     const int step = down & HidNpadButton_Left ? -1 : (down & (HidNpadButton_Right | HidNpadButton_A)) ? 1 : 0;
@@ -1034,6 +1089,9 @@ static bool menu_input(u64 down, bool toggle) {
             gpu::gl_set_shader_wait(cfg.shader_wait, cfg.shader_wait_ms);
             break;
         case M_ADVANCED: if (down & (HidNpadButton_A | HidNpadButton_Right)) go(V_ADVANCED, 0); break;
+        case M_CHEATS:
+            if (down & (HidNpadButton_A | HidNpadButton_Right)) cheats_menu::open(), go(V_CHEATS, 0);
+            break;
         case M_RESTORE:
             if (down & HidNpadButton_A) {
                 if (restore_asked) restore_defaults(), restored = true, restore_asked = false;
@@ -1109,6 +1167,13 @@ static bool overlay_tick() {  // true: the overlay's picture changed
         last_frame = g_frame;
         if (cfg.show_stats) stats_update();
         if (cfg.show_fps || cfg.show_stats || advice_shown) overlay_dirty = true;  // (the advice quotes the clocks: a change of the GPU clock row shows there)
+        if (menu_open && menu_view == V_CHEATS) overlay_dirty = true;  // (a search's results and its count change while the game plays)
+    }
+    {  // the cheats' view: drawn again when a step of its own (the keyboard, a search) ends
+        static bool was_busy;
+        const bool b = cheats_menu::busy();
+        if (b != was_busy) overlay_dirty = true;
+        was_busy = b;
     }
     {  // the shader count: redrawn twice a second while it runs, once more when it ends; and the console's fast-load mode for as long
         // (the system's own loading-screen mode, CPU at 1785 MHz: the compiling is this thread's, and a third shorter with it), off after
@@ -1281,6 +1346,7 @@ static void hid_thread() {
             }
         }
         if (in_menu) {  // the game gets nothing meanwhile
+            g_buttons = 0;
             menu_input(down, toggle);
             kernel::hid_extra_pad(0, 0, false, false, false);
             kernel::hid_update(0, 0, 0, false, 0, 0);
@@ -1298,6 +1364,7 @@ static void hid_thread() {
 
         const bool z_too = !kernel::extra_pad_connected();
         u32 buttons = map_buttons(held, z_too);
+        g_buttons = buttons;
         s16 cx = stick_axis(ls.x, 156.0f), cy = stick_axis(ls.y, 156.0f);
         float rx = stick_axis(rs.x, 1000.0f) / 1000.0f, ry = stick_axis(rs.y, 1000.0f) / 1000.0f;
 
@@ -1795,6 +1862,7 @@ void frontend_run() {
         if (steady_clock::now() - next_vblank > frame * 8) next_vblank = steady_clock::now();
         kernel::gsp_vblank();
         g_frame = ++frames;
+        cheats::run(g_buttons);  // (the codes that are on)
         if (!cfg.peek.empty()) {  // switch.txt's peek
             static u32 last[8], lines;
             for (size_t i = 0; i < cfg.peek.size() && lines < 500; i++)
@@ -2118,6 +2186,8 @@ int main(int argc, char **argv) {
     LOG("[switch] start: the game's first thread at %08x, stack %x, priority %d\n", g_game.text_addr, g_game.stack_size, g_game.priority);
     kernel::BootInfo bi{g_game.text_addr, g_game.stack_size, g_game.priority, g_game.program_id};
     kernel::start(bi);
+    cheats::also_from("sdmc:/switch/" RECOMP_GAME_NAME "/save/cheats.txt");  // (a 3Dii U build's codes for the game)
+    cheats::load();
     LOG("[switch] start: VBlank loop\n");
     frontend_run();
     return 0;
