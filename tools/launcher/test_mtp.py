@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The launcher's MTP server (port/switch/launcher/mtp_server.cpp) on a PC: built with tools/switch/mtp_usb_pc.cpp (a socket in place of USB),
+"""The launcher's MTP server (port/launcher/mtp_server.cpp) on a PC: built with tools/launcher/mtp_usb_pc.cpp (a socket in place of USB),
 it serves a temporary folder; this plays the PC, as Windows' MTP driver does it: the device's info, a session, the storage, folders made,
 files sent (SendObjectInfo and Windows' SendObjectPropList, small, of a whole number of packets, of several blocks), listed, read back
 whole and in part, renamed, moved and deleted. Every step is checked against the folder.
@@ -15,7 +15,7 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = [os.path.join(ROOT, 'port/switch/launcher/mtp_server.cpp'), os.path.join(ROOT, 'tools/switch/mtp_usb_pc.cpp')]
+SRC = [os.path.join(ROOT, 'port/launcher/mtp_server.cpp'), os.path.join(ROOT, 'tools/launcher/mtp_usb_pc.cpp')]
 STORAGE = 0x00010001
 fails = []
 
@@ -117,7 +117,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix='mtp_test_')
     exe = os.path.join(tmp, 'mtp_test')
     cxx = os.environ.get('CXX', 'g++')
-    r = subprocess.run([cxx, '-std=gnu++20', '-O1', '-g', '-DMTP_TEST_MAIN', '-I' + os.path.join(ROOT, 'port/switch/launcher')] + SRC +
+    r = subprocess.run([cxx, '-std=gnu++20', '-O1', '-g', '-DMTP_TEST_MAIN', '-I' + os.path.join(ROOT, 'port/launcher')] + SRC +
                        ['-lpthread', '-o', exe], capture_output=True, text=True)
     if r.returncode:
         print(r.stderr[-4000:])

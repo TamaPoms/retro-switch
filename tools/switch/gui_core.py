@@ -686,6 +686,8 @@ def link_target(kind, s):
             raise RuntimeError(tr('choose the local folder', 'elige la carpeta local'))
         os.makedirs(dest, exist_ok=True)
         return dest
+    if kind == 'usb':
+        return 'usb://'
     if kind == 'ftp':
         return f'ftp://{s["ftp_host"].strip()}:{str(s["ftp_port"]).strip() or 5000}'
     if kind == 'ttx':
@@ -742,6 +744,11 @@ def list_dir(link, path):
         if not os.path.isdir(p):
             return []
         return [(n, os.path.isdir(os.path.join(p, n))) for n in sorted(os.listdir(p))]
+    if isinstance(link, console_link.UsbLink):
+        try:
+            return sorted((n, d) for n, (d, _size) in link.sw.entries(path).items())
+        except Exception:
+            return []
     if isinstance(link, console_link.TtxLink):
         link._ask(1, path)
         try:
@@ -786,6 +793,9 @@ def test_link(link):
         free = shutil.disk_usage(link.root).free
         tail = tr(' (it has the retro-switch folder already)', ' (ya tiene la carpeta retro-switch)') if 'retro-switch' in names else ''
         return tr(f'{link.root}: {size_text(free)} free{tail}', f'{link.root}: {size_text(free)} libres{tail}')
+    if isinstance(link, console_link.UsbLink):
+        names = [n for n, _d in list_dir(link, '/')]
+        return f'{link.name}: ' + (', '.join(names[:8]) or tr('connected', 'conectado'))
     if isinstance(link, console_link.TtxLink):
         free, total, name = ttx_ping(link)
         return tr(f'{name}: {size_text(free)} free of {size_text(total)}', f'{name}: {size_text(free)} libres de {size_text(total)}')

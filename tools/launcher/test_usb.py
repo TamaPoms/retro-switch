@@ -1,5 +1,5 @@
-"""The launcher's MTP server (port/switch/launcher/mtp_server.cpp, built for this PC with tools/switch/mtp_usb_pc.cpp: a socket in place of the
-USB cable) with the Builder's USB client (builder/switch_usb.py, its PtpBackend: on Windows the WpdBackend talks to the same server): a game
+"""The launcher's MTP server (port/launcher/mtp_server.cpp, built for this PC with tools/launcher/mtp_usb_pc.cpp: a socket in place of the
+USB cable) with the Builder's USB client (core/switch_usb.py, its PtpBackend: on Windows the WpdBackend talks to the same server): a game
 sent, sent again with nothing changed, changed and sent again (a file gone from data/ removed, save/ untouched), the logs brought back by
 the game's name. As tools/switch/test_ftp.py does it over FTP. Needs g++."""
 import os
@@ -9,8 +9,8 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, 'builder'))
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'switch'))
+sys.path.insert(0, os.path.join(ROOT, 'core'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'launcher'))
 import switch_ftp  # noqa: E402
 import switch_usb  # noqa: E402
 from test_ftp import game  # noqa: E402
@@ -26,9 +26,9 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         exe = os.path.join(tmp, 'mtpd')
-        r = subprocess.run(['g++', '-std=gnu++20', '-O1', '-DMTP_TEST_MAIN', '-I' + os.path.join(ROOT, 'port', 'switch', 'launcher'),
-                            os.path.join(ROOT, 'port', 'switch', 'launcher', 'mtp_server.cpp'),
-                            os.path.join(ROOT, 'tools', 'switch', 'mtp_usb_pc.cpp'), '-lpthread', '-o', exe],
+        r = subprocess.run(['g++', '-std=gnu++20', '-O1', '-DMTP_TEST_MAIN', '-I' + os.path.join(ROOT, 'port', 'launcher'),
+                            os.path.join(ROOT, 'port', 'launcher', 'mtp_server.cpp'),
+                            os.path.join(ROOT, 'tools', 'launcher', 'mtp_usb_pc.cpp'), '-lpthread', '-o', exe],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if r.returncode:
             print(r.stdout)

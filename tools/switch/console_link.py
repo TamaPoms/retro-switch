@@ -1,9 +1,11 @@
-"""The console's SD card, reached three ways with the same calls: the card itself in this PC (a drive or folder), FTP (ftpd, or the
-Homebrew Menu's own FTP), or Toronja Transfer (TCP 28302: the Toronja Transfer app on the console, or a game built here with
+"""The console's SD card, reached four ways with the same calls: the card itself in this PC (a drive or folder), USB (the Retro Switch
+launcher open on the console, a cable to the PC: MTP, core/switch_usb.py), FTP (the launcher's, ftpd, or the Homebrew Menu's own), or
+Toronja Transfer (TCP 28302: the Toronja Transfer app on the console, or a game built here with
 "transfer = 1" in switch.txt; port/switch/transfer_switch.cpp has the protocol). The fastest is the card in the PC, then Toronja
 Transfer (one TCP stream, CRC-checked), then FTP.
 
     link = open_link('I:')                     a card or a folder laid out as one
+    link = open_link('usb://')                 the launcher, over a USB cable (Windows: no driver, the system's MTP)
     link = open_link('ftp://192.168.1.20:5000')
     link = open_link('ttx://192.168.1.20')
     link.put(local_file, '/retro-switch/cache/x/shaders.bin', progress)   link.get(remote, local_file)   link.exists(remote)
@@ -224,8 +226,40 @@ class TtxLink:
             pass
 
 
+class UsbLink:
+    """the Retro Switch launcher's card over USB (MTP): core/switch_usb.py's UsbSwitch, by paths"""
+
+    def __init__(self, backend=None):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'core'))
+        import switch_usb
+        self.sw = switch_usb.UsbSwitch(backend=backend)
+        self.name = self.sw.where
+
+    def exists(self, remote):
+        d, n = os.path.split(remote.rstrip('/'))
+        return n in self.sw.entries(d or '/')
+
+    def put(self, local, remote, progress=None):
+        size = os.path.getsize(local)
+        self.sw.progress = (lambda done, total, what: progress(done, size)) if progress else (lambda *a: None)
+        self.sw.put(local, remote, 0, size, os.path.basename(local))
+
+    def get(self, remote, local):
+        data = self.sw.read(remote, 1 << 31)
+        if data is None:
+            raise FileNotFoundError(remote)
+        with open(local, 'wb') as f:
+            f.write(data)
+
+    def close(self):
+        self.sw.close()
+
+
 def open_link(where):
-    """'ftp://host[:port]', 'ttx://host[:port]', or a drive/folder"""
+    """'usb://', 'ftp://host[:port]', 'ttx://host[:port]', or a drive/folder"""
+    if where.startswith('usb://'):
+        return UsbLink()
     if where.startswith('ftp://'):
         return FtpLink(where[6:].rstrip('/'))
     if where.startswith('ttx://'):
