@@ -618,28 +618,82 @@ def install_core(s, sid, log=print):
     log(f'{os.path.basename(local)} installé dans {CARD_CORES}/\n')
 
 
+def launcher_sources_digest():
+    """a digest of what the launcher is built from (port/launcher, its build script, stb): another version of Retro Switch over this
+    one changes it, whatever the files' dates say"""
+    import hashlib
+    h = hashlib.sha256()
+    files = [os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py')]
+    for d in (os.path.join(ROOT, 'port', 'launcher'), os.path.join(ROOT, 'third_party', 'stb')):
+        for base, _dirs, names in os.walk(d):
+            files += [os.path.join(base, n) for n in names]
+    for f in sorted(files):
+        try:
+            with open(f, 'rb') as fh:
+                h.update(os.path.relpath(f, ROOT).replace(os.sep, '/').encode() + b'\0' + fh.read())
+        except OSError:
+            pass
+    return h.hexdigest()
+
+
 def launcher_nro():
-    """the launcher's .nro built here (tools/launcher/build_launcher.py), or None"""
+    """the launcher's .nro built here (tools/launcher/build_launcher.py) from the sources as they are now, or None (none, or one built
+    from an older version's: its digest beside it differs)"""
     p = os.path.join(ROOT, 'build_launcher', 'sd', 'switch', 'retro-switch.nro')
-    return p if os.path.isfile(p) else None
+    try:
+        with open(p + '.sources', encoding='ascii') as f:
+            same = f.read().strip() == launcher_sources_digest()
+    except OSError:
+        same = False
+    return p if os.path.isfile(p) and same else None
 
 
 def install_launcher(s, log=print):
+    """the launcher built (when this version's isn't yet) and put on the card"""
     nro = launcher_nro()
     if not nro:
-        log('Compilation du menu Retro Switch…\n')
+        log('Compilation du menu Retro Switch (cette version)…\n')
+        digest = launcher_sources_digest()
         r = subprocess.run([core.PYTHON, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py')], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True, errors='replace', env=core.build_env(s))
         log(r.stdout)
-        nro = launcher_nro()
-        if not nro:
+        p = os.path.join(ROOT, 'build_launcher', 'sd', 'switch', 'retro-switch.nro')
+        if r.returncode != 0 or not os.path.isfile(p):
             raise RuntimeError("le menu n'a pas pu être compilé (devkitPro installé ?)")
+        with open(p + '.sources', 'w', encoding='ascii') as f:
+            f.write(digest)
+        nro = p
     link = open_link(s)
     try:
         link.put(nro, LAUNCHER_NRO)
+        tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-menu-version.txt')
+        with open(tmp, 'w', encoding='ascii') as f:
+            f.write(launcher_sources_digest())
+        link.put(tmp, MENU_VERSION)  # (what check_menu compares)
     finally:
         link.close()
     log(f'Menu Retro Switch installé : {LAUNCHER_NRO}\n')
+
+
+MENU_VERSION = '/retro-switch/launcher/version.txt'
+_menu_checked = set()
+
+
+def check_menu(s, link, log):
+    """the menu on the card: said when it's another version's than this app's (its consoles, its fixes missing), once a session"""
+    if id(s) in _menu_checked:
+        return
+    _menu_checked.add(id(s))
+    try:
+        tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-menu-on-card.txt')
+        link.get(MENU_VERSION, tmp)
+        with open(tmp, encoding='ascii', errors='replace') as f:
+            current = f.read().strip() == launcher_sources_digest()
+    except Exception:
+        current = False
+    if not current:
+        log("ⓘ Le menu Retro Switch sur la console n'est pas celui de cette version (des consoles ou des corrections y manquent) : "
+            "page Console → « Installer le menu », puis relance-le sur la console\n")
 
 
 # ---------------------------------------------------------------- 3DS games
@@ -1172,6 +1226,7 @@ def send_robust(s, folder, job, remote_root='/', tries=4, what=''):
             link = core.open_link(kind, s)
             if kind == 'usb':
                 learn_address(s, link, job.on_line)
+            check_menu(s, link, job.on_line)
 
             def prog(rel, sent, total):
                 job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi ({name}) : {rel}' if rel else f'Envoi ({name})'})

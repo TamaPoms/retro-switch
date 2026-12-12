@@ -112,6 +112,19 @@ def main():
     check(be.link_kinds(dict(s, a_link='usb'), 4) == ['usb', 'ftp', 'usb', 'ftp'] and be.link_kinds(dict(s, a_link='ftp'), 3) == ['ftp', 'usb', 'ftp']
           and be.link_kinds(dict(s, a_link='sd'), 2) == ['sd', 'sd'], 'USB and Wi-Fi take turns')
     check(be.targets(dict(s, a_target='both')) == ['switch', 'switch2'], 'both consoles: two builds')
+    # the menu built from an older version's sources is built again
+    root0, be.ROOT = be.ROOT, os.path.join(src, 'rootcopy')
+    os.makedirs(os.path.join(be.ROOT, 'port', 'launcher'))
+    open(os.path.join(be.ROOT, 'port', 'launcher', 'launcher.cpp'), 'w').write('v1')
+    nro = os.path.join(be.ROOT, 'build_launcher', 'sd', 'switch', 'retro-switch.nro')
+    os.makedirs(os.path.dirname(nro))
+    open(nro, 'wb').write(b'NRO')
+    check(be.launcher_nro() is None, 'a menu built without its sources digest: built again')
+    open(nro + '.sources', 'w').write(be.launcher_sources_digest())
+    check(be.launcher_nro() == nro, 'built from these sources: sent as it is')
+    open(os.path.join(be.ROOT, 'port', 'launcher', 'launcher.cpp'), 'w').write('v2')
+    check(be.launcher_nro() is None, 'another version over it: built again')
+    be.ROOT = root0
     # Windows: the steps run under python.exe, not pythonw.exe (or each compiler run opens a terminal)
     pd = os.path.join(src, 'py')
     os.makedirs(pd, exist_ok=True)
