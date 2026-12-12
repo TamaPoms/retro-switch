@@ -2,6 +2,7 @@
 """The PC app without a console or devkitPro: its ROM library, sending to a card (a folder laid out as one), a job's steps and progress,
 a game's ready folder sent, and every page of the window drawn offscreen without a QML error. Exit code 0 if all passed."""
 import os
+import time
 import urllib.parse
 import shutil
 import subprocess
@@ -257,6 +258,23 @@ def main():
           not any('données Mii' in l for l in said), 'imported since the build: it goes with the game')
     be.core.ARCHIVES = arch0
     shutil.rmtree(gm)
+    # a randomizer's seed made in Azahar: copied as a mod, a newer one in its place
+    home0 = os.environ.get('HOME')
+    os.environ['HOME'] = os.path.join(src, 'home')
+    seed = os.path.join(src, 'home', '.local', 'share', 'azahar-emu', 'sdmc', 'luma', 'titles', '0004000000033600')
+    os.makedirs(os.path.join(seed, 'romfs'))
+    open(os.path.join(seed, 'code.ips'), 'wb').write(b'PATCHEOF')
+    open(os.path.join(seed, 'exheader.bin'), 'wb').write(bytes(2048))
+    try:
+        first = be.import_emulator_mod(s, 'oot', '0004000000033600', lambda l: None)
+        open(os.path.join(seed, 'code.ips'), 'wb').write(b'PATCH\0\0\0\0\x01AEOF')
+        os.utime(os.path.join(seed, 'code.ips'), (time.time() + 120, time.time() + 120))
+        second = be.import_emulator_mod(s, 'oot', '0004000000033600', lambda l: None)
+        check(be.game_mods(s, 'oot') == [second] and first != second and not os.path.isdir(first) and
+              open(os.path.join(second, 'code.ips'), 'rb').read().endswith(b'AEOF'), f'a new seed in the old one\'s place ({be.game_mods(s, "oot")})')
+    finally:
+        os.environ['HOME'] = home0 or ''
+        be.set_game_mods(s, 'oot', [])
     # a dump added again for a game already here: remembered for its mods
     gdir = os.path.join(src, 'g1')
     os.makedirs(gdir, exist_ok=True)

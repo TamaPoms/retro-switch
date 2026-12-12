@@ -805,6 +805,60 @@ def set_game_mods(s, key, mods):
     save(s)
 
 
+def emulator_mod_folders(title_id):
+    """a game's mod in the 3DS emulators' folders, the newest first: what a 3DS homebrew run there wrote for it (a randomizer's seed:
+    sdmc/luma/titles/<title id>/, code.ips, exheader.bin, romfs/) or a mod put there for the emulator (load/mods/<title id>/)"""
+    home = os.path.expanduser('~')
+    base = os.environ.get('APPDATA', '') if os.name == 'nt' else os.path.join(home, '.local', 'share')
+    names = ('Azahar', 'Citra', 'Lime3DS') if os.name == 'nt' else ('azahar-emu', 'citra-emu', 'lime3ds-emu')
+    tid = title_id.upper()
+    found = []
+    for n in names:
+        for sub in (('sdmc', 'luma', 'titles'), ('load', 'mods')):
+            parent = os.path.join(base, n, *sub)
+            try:
+                hit = next((e.path for e in os.scandir(parent) if e.is_dir() and e.name.upper() == tid), None)
+            except OSError:
+                continue
+            if hit and any(os.scandir(hit)):
+                newest = max((os.path.getmtime(os.path.join(r, f)) for r, _d, fs in os.walk(hit) for f in fs), default=0)
+                found.append((newest, hit, n))
+    return [(p, n, t) for t, p, n in sorted(found, reverse=True)]
+
+
+def import_emulator_mod(s, key, title_id, log=print):
+    """the newest of a game's mods in the emulators' folders (emulator_mod_folders), copied as it is now into the app's mods folder
+    and put in the game's mods, in place of one taken from there before (a randomizer's new seed takes the old one's place: a copy,
+    so a seed made since doesn't change the game behind the player's back). Returns the copy's path"""
+    found = emulator_mod_folders(title_id)
+    if not found:
+        raise RuntimeError(f"aucun mod pour {title_id} dans Azahar, Citra ou Lime3DS (sdmc/luma/titles/{title_id} ou load/mods/{title_id})")
+    src, emu, when = found[0]
+    label = f'{emu} {time.strftime("%Y-%m-%d %Hh%M", time.localtime(when))}'
+    dest = os.path.join(core.HOME, 'mods', key, label)
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(src, dest)
+    keep = []
+    for m in game_mods(s, key):
+        if os.path.normcase(os.path.dirname(m)) == os.path.normcase(os.path.join(core.HOME, 'mods', key)):
+            shutil.rmtree(m, ignore_errors=True)  # (the one taken from the emulator before)
+        else:
+            keep.append(m)
+    set_game_mods(s, key, keep + [dest])
+    log(f'{key} : mod importé de {emu} ({src}) : {label}\n')
+    others = []
+    for m in keep:
+        try:
+            if core.mod_summary(m, title_id).get('built'):
+                others.append(m)
+        except Exception:
+            pass
+    if others:
+        log(f"⚠ {key} a aussi {len(others)} autre(s) mod(s) qui modifient son code : deux mods de code (un randomizer et un autre) écrivent "
+            "souvent au même endroit. Retire les autres si le jeu plante\n")
+    return dest
+
+
 def mod_info(path, title_id):
     """{'name', 'path', 'ok', 'error', 'built': [...], 'card': [...]}"""
     out = {'name': os.path.basename(os.path.normpath(path)), 'path': path, 'ok': False, 'error': '', 'built': [], 'card': []}

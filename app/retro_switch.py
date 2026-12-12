@@ -307,6 +307,17 @@ class Bridge(QObject):
         self._count_mods()
         self.toast.emit('Mods pris en compte à la prochaine compilation')
 
+    @Slot(str)
+    def importEmuMod(self, key):
+        g = next((g for g in self._games if g['key'] == key), None)
+        tid = (g or {}).get('title_id', '')
+
+        def go(log):
+            be.import_emulator_mod(self.s, key, tid, log)
+            self._refresh.emit()
+            return 'Mod importé : recompile le jeu pour l\'avoir'
+        self._bg('Mod depuis l\'émulateur', go)
+
     @Slot(str, str)
     def removeMod(self, key, path):
         be.set_game_mods(self.s, key, [m for m in be.game_mods(self.s, key) if m != path])

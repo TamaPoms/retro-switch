@@ -622,12 +622,13 @@ ApplicationWindow {
                                         Text { text: "Mods"; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.fillWidth: true }
                                         Btn { text: "Fichiers…"; implicitHeight: 34; onClicked: modFileDlg.open() }
                                         Btn { text: "Dossier…"; implicitHeight: 34; onClicked: modDirDlg.open() }
+                                        Btn { text: "Depuis Azahar/Citra"; implicitHeight: 34; enabled: !app.busy; onClicked: app.importEmuMod(selectedGame) }
                                     }
                                     Dim {
                                         visible: detail.mods.length === 0
                                         Layout.fillWidth: true
                                         font.pixelSize: 12
-                                        text: "Mods au format de Luma (un dossier avec romfs/, code.ips ou code.bps, exheader.bin), patchs .ips/.bps, archives .zip, et packs de textures (Citra/Azahar). Ce qui se compile dans le jeu demande son dump ; les packs de textures vont sur la carte."
+                                        text: "Mods au format de Luma (un dossier avec romfs/, code.ips ou code.bps, exheader.bin), patchs .ips/.bps, archives .zip, et packs de textures (Citra/Azahar). Ce qui se compile dans le jeu demande son dump ; les packs de textures vont sur la carte. Un randomizer (OoT3D Randomizer…) : lance son .3dsx dans Azahar, génère une graine, puis « Depuis Azahar/Citra »."
                                     }
                                     Repeater {
                                         model: detail.mods
