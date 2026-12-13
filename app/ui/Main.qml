@@ -717,7 +717,10 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         font.pixelSize: 12
                         property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                        text: sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core + " (RetroArch, téléchargé chez libretro) · sur la console : /retro-switch/roms/" + retroSys + "/" +
+                        text: sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core +
+                                     (app.settings.a_target === "switch2" ? " (RetroArch pour Switch 2, retroarch-s2)" : " (RetroArch, téléchargé chez libretro)") +
+                                     (sys.heavy && app.settings.a_target !== "switch2" ? " · console exigeante : bien plus fluide sur Switch 2" : "") +
+                                     " · sur la console : /retro-switch/roms/" + retroSys + "/" +
                                      (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
                     }
                     GridView {

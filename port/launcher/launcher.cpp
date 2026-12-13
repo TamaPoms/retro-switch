@@ -85,6 +85,16 @@ std::vector<System> systems() {
         {"nds", "Nintendo DS", "DS", ui::rgb(150, 152, 165), ".nds .zip", {"melonds", "desmume"}},
         // (a game on several discs: the .m3u the PC app writes for them, its discs then not listed apart; a .cue's tracks aren't)
         {"psx", "PlayStation", "PS1", ui::rgb(70, 90, 160), ".m3u .cue .chd .pbp .iso", {"pcsx_rearmed"}},
+        // (the consoles below are the heavier ones: at their best on a Switch 2, with RetroArch's port for it, retroarch-s2, whose
+        // cores have the same names and place)
+        {"n64", "Nintendo 64", "N64", ui::rgb(0, 150, 70), ".n64 .z64 .v64 .zip", {"mupen64plus_next", "parallel_n64"}},
+        {"dc", "Dreamcast", "DC", ui::rgb(240, 120, 20), ".chd .cdi .gdi .m3u", {"flycast"}},
+        {"32x", "Mega Drive 32X", "32X", ui::rgb(190, 40, 40), ".32x .zip", {"picodrive"}},
+        {"pce", "PC Engine", "PCE", ui::rgb(220, 90, 40), ".pce .sgx .cue .chd .zip", {"mednafen_pce_fast", "mednafen_supergrafx"}},
+        {"arcade", "Arcade", "ARC", ui::rgb(200, 170, 20), ".zip .7z", {"fbneo"}},
+        {"a2600", "Atari 2600", "2600", ui::rgb(160, 90, 50), ".a26 .bin .zip", {"stella", "stella2014"}},
+        {"a7800", "Atari 7800", "7800", ui::rgb(120, 70, 50), ".a78 .zip", {"prosystem"}},
+        {"lynx", "Atari Lynx", "LYNX", ui::rgb(240, 150, 30), ".lnx .zip", {"handy"}},
     };
 }
 
@@ -147,6 +157,14 @@ std::string rom_title(const std::string &file) {
     return t;
 }
 
+bool ends_with(const std::string &s, const char *end) {
+    const size_t n = strlen(end);
+    return s.size() >= n && !s.compare(s.size() - n, n, end);
+}
+
+// The 3DS games: their .nro in switch/retro-switch/. A game built for both consoles has two: <name>.nro (the Switch's; <name>-dk.nro
+// for its deko3d build) and <name>-switch2.nro, its files the same (retro-switch/games/<name>/). This menu lists the ones for the
+// console it was built for: on a Switch 2 the -switch2 ones, on a Switch the others.
 void find_3ds(const std::string &root, System &s) {
     const std::string dir = root + "/switch/retro-switch";
     DIR *d = opendir(dir.c_str());
@@ -154,8 +172,17 @@ void find_3ds(const std::string &root, System &s) {
     while (dirent *e = readdir(d)) {
         const std::string file = e->d_name;
         if (file.size() < 5 || file.compare(file.size() - 4, 4, ".nro")) continue;
+#ifdef __SWITCH2__
+        if (!ends_with(file, "-switch2.nro")) continue;
+        const std::string key = file.substr(0, file.size() - 12);
+#else
+        if (ends_with(file, "-switch2.nro")) continue;
+        const std::string key = file.substr(0, file.size() - 4);
+#endif
         Item g;
-        g.key = file.substr(0, file.size() - 4);
+        g.key = ends_with(key, "-dk") ? key.substr(0, key.size() - 3) : key;  // (its files: retro-switch/games/<name>/)
+        if (g.key != key && std::any_of(s.items.begin(), s.items.end(), [&](const Item &o) { return o.key == g.key; })) continue;
+        s.items.erase(std::remove_if(s.items.begin(), s.items.end(), [&](const Item &o) { return o.key == g.key; }), s.items.end());
         g.nro = dir + "/" + file;
         g.title = g.key;
         const std::string data = root + "/retro-switch/games/" + g.key;
@@ -242,8 +269,10 @@ void find_roms(const std::string &root, System &s) {
 // the plain boxes made so far, by their game's address (find_all drops them: a new list may put another game there)
 std::vector<std::pair<const Item *, std::vector<uint32_t>>> boxes;
 
+// The consoles with games on the card (the 3DS always), their games found
 void find_all(const std::string &root, std::vector<System> &all, const std::string &state) {
     boxes.clear();
+    all = systems();
     for (System &s : all) {
         s.items.clear();
         s.core_note.clear();
@@ -255,6 +284,7 @@ void find_all(const std::string &root, std::vector<System> &all, const std::stri
             return lower(a.title) < lower(b.title);
         });
     }
+    all.erase(std::remove_if(all.begin() + 1, all.end(), [](const System &s) { return s.items.empty(); }), all.end());
 }
 
 // ---------------------------------------------------------------- covers
@@ -631,8 +661,12 @@ int main(int argc, char **argv) {
             usb_seen = us.changes;
             for (size_t i = 0; i < all.size(); i++)
                 if (!all[i].items.empty()) write_line(state + "/last_" + all[i].id + ".txt", all[i].items[std::min<size_t>(v.sel[i], all[i].items.size() - 1)].key);
+            const std::string shown = all[v.sys].id;  // (a console whose games came or went: its tab comes or goes, the one shown stays)
             find_all(root, all, state);
-            std::fill(v.sel.begin(), v.sel.end(), 0);
+            v.sel.assign(all.size(), 0);
+            v.sys = 0;
+            for (size_t i = 0; i < all.size(); i++)
+                if (all[i].id == shown) v.sys = (int)i;
             v.pos = v.scroll = 0;
         }
         // a tap on a console's name

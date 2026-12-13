@@ -2,6 +2,9 @@
 """Retro Switch's launcher (port/launcher): retro-switch.nro, the menu of every game on the card, 3DS ports and older consoles' ROMs.
 
     python tools/launcher/build_launcher.py [--out <folder>]     the .nro, with devkitPro's Switch tools (switch-dev)
+    python tools/launcher/build_launcher.py --target switch2     the Switch 2's (ounce-devkit: libounce in libnx's place, its CPU's flags):
+                                                                 build_launcher_switch2/sd/switch/retro-switch.nro, which lists the 3DS
+                                                                 games' -switch2.nro
     python tools/launcher/build_launcher.py --host               a PC build to test it (tools/launcher/nx_host_pc.cpp stands in for
                                                                  the console): run it as  <exe> <a folder laid out as the card>
 
@@ -31,8 +34,8 @@ def run(argv, env=None):
     return r.stdout
 
 
-def build(host=False, out=None, jobs=4):
-    out = (out or f'{ROOT}/build_launcher' + ('_host' if host else '')).replace('\\', '/')
+def build(host=False, out=None, jobs=4, target='switch'):
+    out = (out or f'{ROOT}/build_launcher' + ('_host' if host else '_switch2' if target == 'switch2' else '')).replace('\\', '/')
     os.makedirs(out, exist_ok=True)
     srcs = [SRC + '/launcher.cpp', SRC + '/ftp_server.cpp', SRC + '/mtp_server.cpp', SRC + '/ui.cpp']
     if host:
@@ -44,13 +47,22 @@ def build(host=False, out=None, jobs=4):
         dkp = devkitpro()
         exe = '.exe' if os.name == 'nt' else ''
         cxx = f'{dkp}/devkitA64/bin/aarch64-none-elf-g++{exe}'
-        libnx = f'{dkp}/libnx'
+        libnx = f'{dkp}/libounce' if target == 'switch2' else f'{dkp}/libnx'
         for need in (cxx, libnx + '/include/switch.h', f'{dkp}/tools/bin/elf2nro{exe}'):
             if not os.path.exists(need):
-                sys.exit(f"devkitPro's Switch tools are missing ({need}): (dkp-)pacman -S switch-dev, and set DEVKITPRO")
+                sys.exit(f"devkitPro's Switch tools are missing ({need}): (dkp-)pacman -S switch-dev, and set DEVKITPRO" +
+                         (" ; for the Switch 2, ounce-devkit too (https://github.com/ouncebrew/ounce-devkit)" if target == 'switch2' else ''))
         srcs += [SRC + '/nx_host.cpp', SRC + '/mtp_usb.cpp']
-        flags = [cxx, '-std=gnu++20', '-O2', '-w', '-ffunction-sections', '-D__SWITCH__', '-march=armv8-a+crc+crypto', '-mtune=cortex-a57',
-                 '-mtp=soft', '-fPIE', f'-I{SRC}', '-isystem', libnx + '/include']
+        if target == 'switch2':  # (libounce's CPU flags: its switch2_cpu.mk)
+            cpu = ['-mcpu=cortex-a78c+crypto']
+            for line in open(f'{libnx}/switch2_cpu.mk', errors='replace'):
+                if line.startswith('SWITCH2_CPU') and ':=' in line:
+                    cpu = line.split(':=', 1)[1].split()
+            arch = cpu + ['-D__SWITCH2__']
+        else:
+            arch = ['-march=armv8-a+crc+crypto', '-mtune=cortex-a57']
+        flags = [cxx, '-std=gnu++20', '-O2', '-w', '-ffunction-sections', '-D__SWITCH__'] + arch + ['-mtp=soft', '-fPIE', f'-I{SRC}', '-isystem',
+                                                                                                    libnx + '/include']
         env = dict(os.environ, DEVKITPRO=dkp)
     objs = [f'{out}/{os.path.basename(s)}.o' for s in srcs]
     with ThreadPoolExecutor(jobs) as ex:
@@ -62,7 +74,7 @@ def build(host=False, out=None, jobs=4):
         print(f'{exe_path}: run it as  {exe_path} <a folder laid out as the card>')
         return exe_path
     elf, nacp = f'{out}/retro-switch.elf', f'{out}/retro-switch.nacp'
-    run([cxx, f'-specs={libnx}/switch.specs', '-march=armv8-a+crc+crypto', '-mtune=cortex-a57', '-mtp=soft', '-fPIE'] + objs +
+    run([cxx, f'-specs={libnx}/switch.specs'] + [a for a in arch if not a.startswith('-D')] + ['-mtp=soft', '-fPIE'] + objs +
         [f'-L{libnx}/lib', '-lnx', '-lm', '-o', elf], env)
     sd = f'{out}/sd/switch'
     os.makedirs(sd, exist_ok=True)
@@ -76,10 +88,11 @@ def build(host=False, out=None, jobs=4):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--host', action='store_true')
+    ap.add_argument('--target', default='switch', choices=('switch', 'switch2'))
     ap.add_argument('--out')
     ap.add_argument('--jobs', type=int, default=4)
     a = ap.parse_args()
-    build(a.host, a.out, a.jobs)
+    build(a.host, a.out, a.jobs, a.target)
 
 
 if __name__ == '__main__':

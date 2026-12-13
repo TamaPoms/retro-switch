@@ -57,7 +57,7 @@ Sur la carte :
 /switch/retro-switch/<jeu>.nro                   les jeux 3DS
 /retro-switch/games/<jeu>/                       leurs fichiers (exheader.bin, code.bin, romfs.bin, exefs/)
 /retro-switch/saves/<title id>/                  leurs sauvegardes, log.txt et cheats.txt (codes de triche)
-/retro-switch/roms/<console>/                    les ROM : gb, gbc, gba, nes, snes, sms, gg, md, nds, psx (jaquettes dans covers/)
+/retro-switch/roms/<console>/                    les ROM : gb, gbc, gba, nes, snes, sms, gg, md, 32x, pce, nds, n64, psx, dc, arcade, a2600, a7800, lynx (jaquettes dans covers/)
 /retroarch/cores/<cœur>_libretro_libnx.nro       les émulateurs (RetroArch : mGBA pour la GBA, melonDS pour la DS, PCSX ReARMed pour la PlayStation ; un .vcd de POPStarter devient un .bin/.cue)
 /retroarch/system/                               les BIOS (PlayStation : scph5502.bin… ; GBA : gba_bios.bin ; facultatifs)
 /retro-switch/cores.txt                          facultatif : « md = sdmc:/retroarch/cores/picodrive_libretro_libnx.nro »
@@ -67,6 +67,14 @@ Chaque console rétro prend le premier émulateur présent de sa liste : Game Bo
 nestopia, fceumm, quicknes ; Super Nintendo snes9x, snes9x2010, bsnes ; Master System et Game Gear genesis_plus_gx, picodrive,
 gearsystem ; Mega Drive genesis_plus_gx, picodrive. L'app installe le premier de la liste ; RetroArch gère ensuite les
 overlays, les filtres et les sauvegardes d'état.
+
+### Switch 2
+
+Avec « Pour quelle console ? » sur **Switch 2** (fiche d'un jeu 3DS), l'app fait tout pour la Switch 2 : les jeux 3DS en
+`<jeu>-switch2.nro`, le menu compilé avec ounce-devkit (il ne montre que les jeux de la Switch 2), et les émulateurs depuis
+**RetroArch pour Switch 2** ([retroarch-s2](https://github.com/NerdsMcGee/retroarch-s2)), installé en entier sur la carte au premier
+« Installer l'émulateur ». Les consoles exigeantes (Nintendo 64, Dreamcast) y sont bien plus fluides. Le menu n'affiche que les
+consoles qui ont des jeux sur la carte.
 
 ### Fichiers système 3DS et jaquettes
 

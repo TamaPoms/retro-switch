@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The PC app without a console or devkitPro: its ROM library, sending to a card (a folder laid out as one), a job's steps and progress,
 a game's ready folder sent, and every page of the window drawn offscreen without a QML error. Exit code 0 if all passed."""
+import json
 import os
 import time
 import urllib.parse
@@ -126,6 +127,24 @@ def main():
     open(os.path.join(be.ROOT, 'port', 'launcher', 'launcher.cpp'), 'w').write('v2')
     check(be.launcher_nro() is None, 'another version over it: built again')
     be.ROOT = root0
+    # a Switch 2's card: RetroArch's port for it, whole, from its latest release
+    import io
+    import zipfile as zf_
+    pkg = io.BytesIO()
+    with zf_.ZipFile(pkg, 'w') as z:
+        z.writestr('switch/retroarch/retroarch_switch.nro', b'FE')
+        z.writestr('retroarch/cores/mupen64plus_next_libretro_libnx.nro', b'N64')
+        z.writestr('retroarch/assets/x.png', b'A')
+    rel = json.dumps({'tag_name': 'v9', 'assets': [{'name': 'retroarch-switch2-v9.zip', 'browser_download_url': 'https://x/r.zip'}]}).encode()
+    open0, fetch0 = be.urllib.request.urlopen, be.fetch
+    be.urllib.request.urlopen = lambda req, timeout=30: io.BytesIO(rel)
+    be.fetch = lambda url, dest, timeout=60: (os.makedirs(os.path.dirname(dest), exist_ok=True), open(dest, 'wb').write(pkg.getvalue()))
+    try:
+        be.install_core(dict(s, a_target='switch2'), 'n64', lambda l: None)
+    finally:
+        be.urllib.request.urlopen, be.fetch = open0, fetch0
+    check(os.path.isfile(os.path.join(card, 'retroarch', 'cores', 'mupen64plus_next_libretro_libnx.nro')) and
+          os.path.isfile(os.path.join(card, 'switch', 'retroarch', 'retroarch_switch.nro')), 'Switch 2: RetroArch for it on the card')
     # Windows: the steps run under python.exe, not pythonw.exe (or each compiler run opens a terminal)
     pd = os.path.join(src, 'py')
     os.makedirs(pd, exist_ok=True)

@@ -87,6 +87,23 @@ SYSTEMS = [
     # PlayStation: a game is a .cue (its tracks, the .bin files it names, come with it), a .chd or a .pbp; one on several discs gets an
     # .m3u listing them (playlists), which the launcher shows in their place. 'parts': files taken in, not listed apart
     # (a POPStarter .vcd, the PS2's, is turned into a .bin and its .cue as it comes in: vcd_to_cue)
+    {'id': 'n64', 'name': 'Nintendo 64', 'exts': ['.n64', '.z64', '.v64', '.zip'], 'cores': ['mupen64plus_next'],
+     'thumbs': {'': 'Nintendo_-_Nintendo_64'}, 'color': '#009646', 'heavy': True},
+    {'id': 'dc', 'name': 'Dreamcast', 'exts': ['.chd', '.cdi', '.gdi', '.m3u'], 'parts': ['.bin', '.raw'], 'cores': ['flycast'],
+     'thumbs': {'': 'Sega_-_Dreamcast'}, 'color': '#F07814', 'heavy': True, 'bios': ['dc_boot.bin', 'dc_flash.bin']},
+    {'id': '32x', 'name': 'Mega Drive 32X', 'exts': ['.32x', '.zip'], 'cores': ['picodrive'],
+     'thumbs': {'': 'Sega_-_32X'}, 'color': '#BE2828'},
+    {'id': 'pce', 'name': 'PC Engine', 'exts': ['.pce', '.sgx', '.cue', '.chd', '.zip'], 'parts': ['.bin', '.iso', '.wav'],
+     'cores': ['mednafen_pce_fast', 'mednafen_supergrafx'], 'thumbs': {'': 'NEC_-_PC_Engine_-_TurboGrafx_16'}, 'color': '#DC5A28',
+     'bios': ['syscard3.pce']},
+    {'id': 'arcade', 'name': 'Arcade (FinalBurn Neo)', 'exts': ['.zip', '.7z'], 'cores': ['fbneo'],
+     'thumbs': {'': 'FBNeo_-_Arcade_Games'}, 'color': '#C8AA14'},
+    {'id': 'a2600', 'name': 'Atari 2600', 'exts': ['.a26', '.bin', '.zip'], 'cores': ['stella', 'stella2014'],
+     'thumbs': {'': 'Atari_-_2600'}, 'color': '#A05A32'},
+    {'id': 'a7800', 'name': 'Atari 7800', 'exts': ['.a78', '.zip'], 'cores': ['prosystem'],
+     'thumbs': {'': 'Atari_-_7800'}, 'color': '#784632'},
+    {'id': 'lynx', 'name': 'Atari Lynx', 'exts': ['.lnx', '.zip'], 'cores': ['handy'],
+     'thumbs': {'': 'Atari_-_Lynx'}, 'color': '#F0961E', 'bios': ['lynxboot.img']},
     {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp', '.iso'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
      'cores': ['pcsx_rearmed'],
      'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
@@ -607,8 +624,67 @@ def install_bios(s, sid, paths, log=print):
     return sent
 
 
+def card_console(s):
+    """the console the card is for: the Switch 2 when the games are built for it alone (Réglages, « Pour quelle console ? »)"""
+    return 'switch2' if s.get('a_target') == 'switch2' else 'switch'
+
+
+RETROARCH_S2 = 'https://api.github.com/repos/NerdsMcGee/retroarch-s2/releases/latest'
+
+
+class LogJob:
+    """what send_robust needs of a job, for a step that only has a log"""
+    stopped = False
+
+    def __init__(self, log):
+        self.on_line = log
+
+    def on_progress(self, p):
+        pass
+
+
+def retroarch_s2(log=print):
+    """RetroArch's port for the Switch 2 (github.com/NerdsMcGee/retroarch-s2), its latest release unzipped in the app's folder: its
+    frontend (switch/retroarch/), its cores (retroarch/cores/<core>_libretro_libnx.nro, the Switch's names) and their assets.
+    Returns the folder, laid out as the card"""
+    req = urllib.request.Request(RETROARCH_S2, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        rel = json.load(r)
+    tag = rel.get('tag_name', 'latest')
+    asset = next((a for a in rel.get('assets', []) if a.get('name', '').lower().endswith('.zip')), None)
+    if not asset:
+        raise RuntimeError(f'retroarch-s2 {tag} : pas de .zip dans la version')
+    base = os.path.join(core.HOME, 'retroarch-s2')
+    folder = os.path.join(base, tag)
+    if not os.path.isdir(os.path.join(folder, 'retroarch', 'cores')):
+        z = os.path.join(base, asset['name'])
+        if not os.path.isfile(z):
+            log(f"Téléchargement de RetroArch pour Switch 2 ({tag}, {asset['name']})…\n")
+            fetch(asset['browser_download_url'], z, timeout=600)
+        shutil.rmtree(folder + '.part', ignore_errors=True)
+        with zipfile.ZipFile(z) as zf:
+            zf.extractall(folder + '.part')
+        inner = folder + '.part'
+        while not os.path.isdir(os.path.join(inner, 'retroarch')) and len(os.listdir(inner)) == 1:  # (a zip holding one folder)
+            inner = os.path.join(inner, os.listdir(inner)[0])
+        if not os.path.isdir(os.path.join(inner, 'retroarch', 'cores')):
+            raise RuntimeError(f'retroarch-s2 {tag} : pas de retroarch/cores/ dans {asset["name"]}')
+        shutil.move(inner, folder)
+        shutil.rmtree(folder + '.part', ignore_errors=True)
+    return folder
+
+
 def install_core(s, sid, log=print):
-    """the console's core onto the card (downloaded first if this PC hasn't it)"""
+    """the console's core onto the card (downloaded first if this PC hasn't it). A Switch 2's card: RetroArch's port for it, whole
+    (its frontend, all its cores and their assets: a card has the one version), sent as a game is"""
+    if card_console(s) == 'switch2':
+        folder = retroarch_s2(log)
+        have = [c for c in SYSTEM[sid]['cores'] if os.path.isfile(os.path.join(folder, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'))]
+        if not have:
+            raise RuntimeError(f"RetroArch pour Switch 2 n'a pas encore d'émulateur pour {SYSTEM[sid]['name']} ({', '.join(SYSTEM[sid]['cores'])})")
+        send_robust(s, folder, LogJob(log), '/', what='RetroArch pour Switch 2 : ')
+        log(f'{have[0]} prêt sur la Switch 2 (et tous les émulateurs de RetroArch pour Switch 2)\n')
+        return
     local = download_core(sid, log=log)
     link = open_link(s)
     try:
@@ -636,10 +712,14 @@ def launcher_sources_digest():
     return h.hexdigest()
 
 
-def launcher_nro():
+def launcher_build_path(target='switch'):
+    return os.path.join(ROOT, 'build_launcher_switch2' if target == 'switch2' else 'build_launcher', 'sd', 'switch', 'retro-switch.nro')
+
+
+def launcher_nro(target='switch'):
     """the launcher's .nro built here (tools/launcher/build_launcher.py) from the sources as they are now, or None (none, or one built
-    from an older version's: its digest beside it differs)"""
-    p = os.path.join(ROOT, 'build_launcher', 'sd', 'switch', 'retro-switch.nro')
+    from an older version's: its digest beside it differs). target: switch, or switch2 (ounce-devkit's)"""
+    p = launcher_build_path(target)
     try:
         with open(p + '.sources', encoding='ascii') as f:
             same = f.read().strip() == launcher_sources_digest()
@@ -650,16 +730,17 @@ def launcher_nro():
 
 def install_launcher(s, log=print):
     """the launcher built (when this version's isn't yet) and put on the card"""
-    nro = launcher_nro()
+    target = card_console(s)
+    nro = launcher_nro(target)
     if not nro:
-        log('Compilation du menu Retro Switch (cette version)…\n')
+        log(f"Compilation du menu Retro Switch (cette version, pour la {'Switch 2' if target == 'switch2' else 'Switch'})…\n")
         digest = launcher_sources_digest()
-        r = subprocess.run([core.PYTHON, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py')], stdout=subprocess.PIPE,
+        r = subprocess.run([core.PYTHON, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py'), '--target', target], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True, errors='replace', env=core.build_env(s))
         log(r.stdout)
-        p = os.path.join(ROOT, 'build_launcher', 'sd', 'switch', 'retro-switch.nro')
+        p = launcher_build_path(target)
         if r.returncode != 0 or not os.path.isfile(p):
-            raise RuntimeError("le menu n'a pas pu être compilé (devkitPro installé ?)")
+            raise RuntimeError("le menu n'a pas pu être compilé (devkitPro installé ?" + (" et ounce-devkit pour la Switch 2 ?)" if target == 'switch2' else ")"))
         with open(p + '.sources', 'w', encoding='ascii') as f:
             f.write(digest)
         nro = p
