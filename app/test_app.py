@@ -457,7 +457,10 @@ def main():
 
     def fake_fetch(url, dest, timeout=0):
         fetched.append(url)
-        open(dest, 'w', encoding='utf-8').write(json.dumps(db) if 'titledb' in url else 'JPEG')
+        if 'titledb' in url:
+            open(dest, 'w', encoding='utf-8').write(json.dumps(db))
+        else:
+            open(dest, 'wb').write(b'\xff\xd8' + b'J' * 1000)
     be.fetch, home0 = fake_fetch, be.core.HOME
     be.core.HOME = os.path.join(tmp, 'home-titledb')
     try:
@@ -541,6 +544,35 @@ def main():
     check(ok1, f"Switch 2: a console's missing emulator put on the card, RetroArch offline and in French ({rows}, {lines[-4:]})")
     check(ok2, "RetroArch's own settings kept: only its start screen said seen")
     check(be.CARD_SYSTEM == '/retroarch/cores/system', "BIOS where RetroArch looks on a Switch (beside its cores)")
+    # discs read for their console: a GameCube .iso given to the PlayStation 2 goes to the GameCube; one already misfiled is moved
+    discs = os.path.join(tmp, 'discs')
+    os.makedirs(discs)
+    gcd = bytearray(0x440)
+    gcd[0x1C:0x20] = be.GC_MAGIC
+    open(os.path.join(discs, 'Zelda Master Quest.iso'), 'wb').write(gcd)
+    n, bad = be.add_roms(s, 'ps2', [os.path.join(discs, 'Zelda Master Quest.iso')])
+    check(n == 1 and [r['title'] for r in be.roms(s, 'gc')].count('Zelda Master Quest') == 1 and
+          'Zelda Master Quest' not in [r['title'] for r in be.roms(s, 'ps2')], 'a GameCube disc given to the PlayStation 2: to the GameCube')
+    wiid = bytearray(0x440)
+    wiid[0x18:0x1C] = be.WII_MAGIC
+    open(os.path.join(be.system_dir(s, 'ps2'), 'Mario Kart Wii.iso'), 'wb').write(wiid)
+    os.makedirs(os.path.join(be.system_dir(s, 'ps2'), 'covers'), exist_ok=True)
+    open(os.path.join(be.system_dir(s, 'ps2'), 'covers', 'Mario Kart Wii.png'), 'wb').write(b'PNG')
+    open(os.path.join(be.system_dir(s, 'ps2'), 'Stopped copy.iso.part'), 'wb').close()
+    moved = be.sort_library(s)
+    check(moved >= 1 and os.path.isfile(os.path.join(be.system_dir(s, 'wii'), 'Mario Kart Wii.iso')) and
+          os.path.isfile(os.path.join(be.system_dir(s, 'wii'), 'covers', 'Mario Kart Wii.png')) and
+          not os.path.exists(os.path.join(be.system_dir(s, 'ps2'), 'Stopped copy.iso.part')), 'a misfiled Wii disc moved with its cover, a stopped copy gone')
+    # no room on the card: said before anything goes
+    class Small:
+        def free(self):
+            return 10
+    try:
+        be.room_for(Small(), be.system_dir(s, 'wii'))
+        said = False
+    except be.NoRoom as e:
+        said = 'pas assez de place' in str(e)
+    check(said, 'a card without room for the send: said first')
     # the list of tasks: one runs, the others wait their turn
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))

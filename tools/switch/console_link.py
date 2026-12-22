@@ -34,6 +34,10 @@ class CardLink:
     def exists(self, remote):
         return os.path.exists(self._p(remote))
 
+    def free(self):
+        """the card's free bytes"""
+        return shutil.disk_usage(self.root).free
+
     def put(self, local, remote, progress=None):
         dst = self._p(remote)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -243,6 +247,10 @@ class UsbLink:
         import switch_usb
         self.sw = switch_usb.UsbSwitch(backend=backend)
         self.name = self.sw.where
+
+    def free(self):
+        """the card's free bytes, when Windows' portable devices tell it (None otherwise)"""
+        return self.sw.free()
 
     def exists(self, remote):
         d, n = os.path.split(remote.rstrip('/'))

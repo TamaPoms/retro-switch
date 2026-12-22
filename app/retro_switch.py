@@ -54,7 +54,9 @@ class Bridge(QObject):
         self._prog.connect(self._on_prog)
         self._done.connect(self._on_done)
         try:
-            be.sort_library(self.s)
+            moved = be.sort_library(self.s)
+            if moved:
+                self._log += (f'{moved} jeu(x) rangé(s) dans leur console (disques GameCube, Wii, PlayStation reconnus à leur contenu)\n')
         except OSError:
             pass
         self._refresh.connect(self.refresh)

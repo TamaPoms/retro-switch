@@ -317,10 +317,110 @@ def sort_library(s):
             if os.path.isfile(os.path.join(old, 'covers', c)):
                 shutil.move(os.path.join(old, 'covers', c), os.path.join(new, 'covers', c))
         moved += 1
+    return moved + sort_discs(s)
+
+
+def sort_discs(s, log=lambda line: None):
+    """the disc images of the consoles that share .iso, .bin and .cue (PlayStation, PlayStation 2, GameCube, Wii) put in the console read
+    in them (disc_console), with their parts and covers; and what a stopped copy left (.part) taken away. Returns the discs moved"""
+    moved = 0
+    for sid in ('psx', 'ps2', 'gc', 'wii'):
+        d = system_dir(s, sid)
+        if not os.path.isdir(d):
+            continue
+        for folder in (d, os.path.join(d, 'covers')):
+            for n in os.listdir(folder) if os.path.isdir(folder) else []:
+                if n.endswith('.part'):
+                    try:
+                        os.remove(os.path.join(folder, n))
+                    except OSError:
+                        pass
+        for n in sorted(os.listdir(d)):
+            p = os.path.join(d, n)
+            base, ext = os.path.splitext(n)
+            if not os.path.isfile(p) or ext.lower() not in DISC_EXTS:
+                continue
+            if ext.lower() == '.bin' and any(os.path.isfile(os.path.join(d, base + c)) for c in ('.cue', '.CUE')):
+                continue  # (its .cue moves it)
+            own = disc_console(p)
+            if not own or own == sid or own not in SYSTEM or ext.lower() not in SYSTEM[own]['exts'] + SYSTEM[own].get('parts', []):
+                continue
+            to = system_dir(s, own)
+            os.makedirs(os.path.join(to, 'covers'), exist_ok=True)
+            for f in [n] + game_parts(d, n):
+                if os.path.isfile(os.path.join(d, f)) and not os.path.exists(os.path.join(to, f)):
+                    shutil.move(os.path.join(d, f), os.path.join(to, f))
+            for c in (base + '.png', base + '.jpg'):
+                if os.path.isfile(os.path.join(d, 'covers', c)) and not os.path.exists(os.path.join(to, 'covers', c)):
+                    shutil.move(os.path.join(d, 'covers', c), os.path.join(to, 'covers', c))
+            log(f'{n} : disque de {SYSTEM[own]["name"]}, rangé là (il était dans {SYSTEM[sid]["name"]})\n')
+            moved += 1
     return moved
 
 
 ARCHIVES_NOT_READ = ('.7z', '.rar', '.ecm', '.ape')
+
+
+def is_picture(path):
+    """a whole PNG or JPEG (its first bytes, and more than an error page's few)"""
+    try:
+        with open(path, 'rb') as f:
+            head = f.read(8)
+        return os.path.getsize(path) > 512 and (head.startswith(b'\x89PNG') or head.startswith(b'\xff\xd8'))
+    except OSError:
+        return False
+
+
+GC_MAGIC, WII_MAGIC = b'\xc2\x33\x9f\x3d', b'\x5d\x1c\x9e\xa3'
+
+
+def disc_console(path):
+    """the console a disc image is for, read in it (None when it can't tell): a GameCube's or a Wii's by the magic word of their discs'
+    header (a .wbfs: the Wii's), a PlayStation's or a PlayStation 2's by the SYSTEM.CNF of their ISO 9660 (BOOT2 = PS2), in a .iso
+    of 2048-byte sectors or a .bin of raw ones (2352: the data 24 bytes in for mode 2, 16 for mode 1). A .cue: its first file's"""
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext == '.cue':
+            with open(path, encoding='utf-8', errors='replace') as f:
+                m = re.search(r'FILE\s+"([^"]+)"', f.read())
+            return disc_console(os.path.join(os.path.dirname(path), m.group(1))) if m else None
+        with open(path, 'rb') as f:
+            head = f.read(0x20)
+            if head[:4] == b'WBFS':
+                return 'wii'
+            if head[0x1C:0x20] == GC_MAGIC:
+                return 'gc'
+            if head[0x18:0x1C] == WII_MAGIC:
+                return 'wii'
+            for size, skip in ((2048, 0), (2352, 24), (2352, 16)):
+                def sector(n, size=size, skip=skip):
+                    f.seek(n * size + skip)
+                    return f.read(2048)
+                pvd = sector(16)
+                if pvd[1:6] != b'CD001':
+                    continue
+                root = pvd[156:156 + 34]
+                lba, length = int.from_bytes(root[2:6], 'little'), int.from_bytes(root[10:14], 'little')
+                data = b''.join(sector(lba + i) for i in range(min(8, (length + 2047) // 2048)))
+                i = 0
+                while i < len(data):
+                    n = data[i]
+                    if not n:
+                        i = (i // 2048 + 1) * 2048
+                        continue
+                    rec = data[i:i + n]
+                    name = rec[33:33 + rec[32]].split(b';')[0].upper()
+                    if name == b'SYSTEM.CNF':
+                        cnf = sector(int.from_bytes(rec[2:6], 'little'))[:int.from_bytes(rec[10:14], 'little')]
+                        return 'ps2' if b'BOOT2' in cnf.upper() else 'psx' if b'BOOT' in cnf.upper() else None
+                    i += n
+                return None
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+DISC_EXTS = ('.iso', '.gcm', '.wbfs', '.bin', '.cue')
 
 
 class Track:
@@ -362,6 +462,15 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
             refused.append(f'{name} (introuvable)')
             continue
         track.start(name)
+        # (a disc image read for its console: a GameCube .iso given to the PlayStation 2 goes to the GameCube)
+        if ext in DISC_EXTS and not (ext == '.bin' and os.path.isfile(os.path.splitext(p)[0] + '.cue')):
+            own = disc_console(p)
+            if own and own != sid and own in SYSTEM and ext in SYSTEM[own]['exts'] + SYSTEM[own].get('parts', []):
+                say(f'{name} : disque de {SYSTEM[own]["name"]} (lu dedans), rangé là\n')
+                track.n -= 1
+                n, bad = add_roms(s, own, [p], log, track=track)
+                added, refused = added + n, refused + bad
+                continue
         split = SPLIT.match(name)
         inner = os.path.splitext(split.group(1))[1].lower() if split else ''
         if split and (inner not in sysd['exts'] or not sysd.get('big')):
@@ -611,12 +720,18 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
         base, ext = os.path.splitext(r['file'])
         repo, file = cover_choice(sid, base, ext)
         was = sources.get(base)
+        if r['cover'] and not str(sources.get(base, 'manual')).startswith('manual') and not is_picture(r['cover']):
+            os.remove(r['cover'])  # (a box fetched before that wasn't one: an error page)
+            r['cover'] = ''
         if r['cover'] and (str(was).startswith('manual') or was == file or (was is None and file == thumb_name(base) + '.png') or
                            (was is None and os.path.splitext(r['cover'])[1].lower() != '.png')):
             kept += 1
             continue
         try:
             fetch(THUMBS_URL.format(repo=repo, name=urllib.parse.quote(file[:-4])), os.path.join(folder, base + '.png'))
+            if not is_picture(os.path.join(folder, base + '.png')):  # (an error page, or a box cut short: not a cover)
+                os.remove(os.path.join(folder, base + '.png'))
+                raise OSError('not a picture')
             for other in ('.jpg', '.jpeg'):  # (the box fetched now is the one shown)
                 if os.path.isfile(os.path.join(folder, base + other)):
                     os.remove(os.path.join(folder, base + other))
@@ -746,6 +861,10 @@ def fetch_titledb_covers(s, sid, log=print, stop=lambda: False):
             log(f"{r['title']} : pas trouvé dans titledb (mets son title id dans le nom, [0100…], ou choisis une image)\n")
             continue
         fetch(hit[1], os.path.join(folder, base + '.jpg'))
+        if not is_picture(os.path.join(folder, base + '.jpg')):
+            os.remove(os.path.join(folder, base + '.jpg'))
+            missing += 1
+            continue
         if os.path.isfile(os.path.join(folder, base + '.png')):
             os.remove(os.path.join(folder, base + '.png'))
         sources[base] = 'titledb:' + hit[0]
@@ -1883,6 +2002,39 @@ def learn_address(s, link, log):
         log(f'Adresse Wi-Fi de la console : {host}:{port or 5000}\n')
 
 
+class NoRoom(RuntimeError):
+    """the card hasn't room for what's to send: said before anything goes"""
+
+
+def to_send(folder):
+    """the bytes of a folder not on the card yet (its <folder>.sent.json says what arrived)"""
+    try:
+        with open(folder.rstrip('/\\') + '.sent.json', encoding='utf-8') as f:
+            sent = json.load(f)
+    except (OSError, ValueError):
+        sent = {}
+    need = 0
+    for base, _dirs, files in os.walk(folder):
+        for n in files:
+            p = os.path.join(base, n)
+            rel = os.path.relpath(p, folder).replace(os.sep, '/')
+            size = os.path.getsize(p)
+            if not (rel in sent and sent[rel][0] == size):
+                need += size
+    return need
+
+
+def room_for(link, folder):
+    """NoRoom when the card's free space, if the link tells it, is less than what's left to send"""
+    free = getattr(link, 'free', lambda: None)()
+    if free is None:
+        return
+    need = to_send(folder)
+    if need > free:
+        raise NoRoom(f"pas assez de place sur la carte : il faut {core.size_text(need)}, il reste {core.size_text(free)}. Retire des "
+                     f"jeux de la bibliothèque (ou de la carte), ou envoie-les en plusieurs fois")
+
+
 def send_robust(s, folder, job, remote_root='/', tries=4, what=''):
     """a folder onto the card (remote_root), surviving a lost link: USB and Wi-Fi (FTP) take turns, the link closed and opened again
     between (which starts the console's side anew), what arrived already staying (<folder>.sent.json: the same for both). Returns
@@ -1899,13 +2051,15 @@ def send_robust(s, folder, job, remote_root='/', tries=4, what=''):
             if kind == 'usb':
                 learn_address(s, link, job.on_line)
             check_menu(s, link, job.on_line)
+            if attempt == 1:
+                room_for(link, folder)
 
             def prog(rel, sent, total):
                 job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi ({name}) : {rel}' if rel else f'Envoi ({name})'})
             n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root)
             job.on_line(f'{what}{n} fichiers ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
             return n, total, name
-        except core.Cancelled:
+        except (core.Cancelled, NoRoom):
             raise
         except Exception as e:
             errors.append(f'{name} : {e}')

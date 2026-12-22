@@ -425,6 +425,15 @@ class WpdBackend:
         raise NotFound('No Switch on USB. Open the Retro Launcher on the Switch (NS2xUSBDirect on a Switch 2) and join it to this PC with a USB cable'
                        + (f' (devices here: {", ".join(seen)})' if seen else '') + '.')
 
+    STORAGE_PROPS = '{01A3057A-74D6-4E80-BEA7-DC4C212CE50A}'  # WPD_STORAGE_OBJECT_PROPERTIES_V1
+
+    def free(self):
+        """the card's free bytes (WPD_STORAGE_FREE_SPACE_IN_BYTES), or None"""
+        try:
+            return int(self._get(self.props, self.card, self.STORAGE_PROPS, 5, 'u64'))
+        except Exception:
+            return None
+
     def _get(self, props, oid, fmtid, pid, kind):
         keys = self._create(self.types, 'PortableDeviceKeyCollection', 'IPortableDeviceKeyCollection')
         self._call(keys, 'Add', fmtid, pid)
@@ -595,6 +604,11 @@ class UsbSwitch:
     """the Switch's card by paths ('/switch/x/x.nro'), as switch_ftp.Switch has it over FTP. The launcher runs the server, so a new launcher
     waits beside the one running (is_launcher)."""
     is_launcher = True
+
+    def free(self):
+        """the card's free bytes, when the link can tell (None otherwise)"""
+        f = getattr(self.b, 'free', None)
+        return f() if f else None
 
     def __init__(self, progress=None, stop=None, backend=None):
         self.progress = progress or (lambda done, total, what: None)
