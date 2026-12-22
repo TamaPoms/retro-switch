@@ -447,6 +447,22 @@ class Bridge(QObject):
         self._reqs = reqs
         self.changed.emit()
 
+    @Property(bool, notify=changed)
+    def ounceMissing(self):
+        """the Switch 2's devkit not on this PC (the build page offers to install it when the Switch 2 is chosen)"""
+        return bool(core.ounce_missing(self.s))
+
+    @Slot()
+    def installOunce(self):
+        """ounce-devkit installed by devkitPro's pacman, in a console of its own (its key fetched here first)"""
+        def go(log):
+            if not os.path.isfile(core.dkp_path(self.s, 'msys2', 'usr', 'bin', 'bash.exe' if os.name == 'nt' else 'bash')) and os.name == 'nt':
+                raise RuntimeError("devkitPro n'est pas installé : installe-le d'abord (Prérequis → devkitPro)")
+            line = core.open_dkp_console(self.s, core.ounce_command())
+            log(line or '')
+            return "Installation du kit Switch 2 lancée : suis-la dans la console qui s'est ouverte, puis « Vérifier à nouveau »"
+        self._bg('Kit Switch 2', go)
+
     @Slot('QVariantList')
     def requirementAction(self, action):
         kind = action[0] if action else ''
@@ -457,7 +473,7 @@ class Bridge(QObject):
         elif kind == 'pacman':
             core.open_dkp_console(self.s, core.pacman_command())
         elif kind == 'ounce':
-            core.open_dkp_console(self.s, core.ounce_command())
+            self.installOunce()
         elif kind == 'pip':
             self._bg(f'pip {action[1]}', lambda log: log(__import__('subprocess').run(
                 [be.core.PYTHON, '-m', 'pip', 'install', action[1]], capture_output=True, text=True).stdout) or f'{action[1]} installé')

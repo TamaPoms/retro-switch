@@ -733,6 +733,7 @@ def install_launcher(s, log=print):
     target = card_console(s)
     nro = launcher_nro(target)
     if not nro:
+        require_devkit(s, target)
         log(f"Compilation du menu Retro Switch (cette version, pour la {'Switch 2' if target == 'switch2' else 'Switch'})…\n")
         digest = launcher_sources_digest()
         r = subprocess.run([core.PYTHON, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py'), '--target', target], stdout=subprocess.PIPE,
@@ -867,6 +868,18 @@ class Job:
 
 def targets(s):
     return ['switch', 'switch2'] if s['a_target'] == 'both' else [s['a_target']]
+
+
+class DevkitMissing(RuntimeError):
+    """a build for a console whose devkit this PC hasn't: no game of the batch can be built, so the batch stops at the first"""
+
+
+def require_devkit(s, target):
+    """the Switch 2's devkit (ounce-devkit) there before a Switch 2 build, or what to do said once in place of an error a game"""
+    if target == 'switch2' and core.ounce_missing(s):
+        raise DevkitMissing("le kit Switch 2 (ounce-devkit) n'est pas installé sur ce PC. Clique « Installer le kit Switch 2 » "
+                            "(sous « Pour quelle console ? », ou dans Prérequis → ounce-devkit), attends la fin dans la console qui "
+                            "s'ouvre, puis recompile")
 
 
 # ---- mods: a game's list (settings a_mods: {game: [paths]}), each a file (.zip, .ips, .bps, a texture pack) or a folder (Luma's layout:
@@ -1010,6 +1023,7 @@ def build_steps(s, source, key=None, send=None):
     steps.append(prepare)
     for t in targets(s):
         def build(job, t=t):
+            require_devkit(s, t)
             need = archives_needed(game_dir)
             if need and not set(need) <= set(system_files()):
                 find_system_files(job.on_line)
@@ -1038,7 +1052,7 @@ def many_steps(s, items, make):
             try:
                 for step in make(item):
                     step(job)
-            except core.Cancelled:
+            except (core.Cancelled, DevkitMissing):
                 raise
             except Exception as e:
                 failed.append(f'{label} ({e})')

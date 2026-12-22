@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ['HOME'] = os.environ['USERPROFILE'] = tempfile.mkdtemp(prefix='rs-home-')  # (settings of its own: ~/.retro-switch/gui.json)
 import backend as be  # noqa: E402
+core = be.core
 
 failed = []
 
@@ -321,6 +322,36 @@ def main():
     job.start(be.many_steps(s, ['a', 'b', 'c'], make))
     done.wait(30)
     check(ran == ['a', 'b', 'c'] and result.get('ok') is False and '2/3' in result.get('msg', ''), f'several games, one failing ({result})')
+    # a Switch 2 build without its devkit: said once, the batch stops at the first game
+    ran.clear()
+
+    def make2(k):
+        def st(j):
+            ran.append(k)
+            be.require_devkit(dict(s, devkitpro=os.path.join(tmp, 'no-devkitpro')), 'switch2')
+        return [st]
+    done.clear()
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+    job.start(be.many_steps(s, ['a', 'b', 'c'], make2))
+    done.wait(30)
+    check(ran == ['a'] and result.get('ok') is False and 'ounce-devkit' in result.get('msg', ''), f'no Switch 2 devkit: the batch stops at once ({result})')
+    fake = os.path.join(tmp, 'dkp')
+    for f in (('libounce', 'lib', 'libnx.a'), ('libounce', 'switch2_rules'), ('portlibs', 'switch2', 'lib', 'libEGL.a')):
+        os.makedirs(os.path.join(fake, *f[:-1]), exist_ok=True)
+        open(os.path.join(fake, *f), 'w').close()
+    be.require_devkit(dict(s, devkitpro=fake), 'switch2')
+    be.require_devkit(dict(s, devkitpro=os.path.join(tmp, 'no-devkitpro')), 'switch')
+    check(not core.ounce_missing(dict(s, devkitpro=fake)), 'the Switch 2 devkit found where it is')
+    # its installer on Windows: install.sh's steps, the key fetched by the app
+    saved = core.WIN, core.fetch
+    core.WIN, core.fetch = True, lambda u, d, st=None: (open(d, 'w').write('key'), d)[1]
+    try:
+        cmd = core.ounce_command()
+        sh = open(os.path.join(tempfile.gettempdir(), 'retro-switch-ounce', 'install-ounce.sh'), encoding='utf-8').read()
+    finally:
+        core.WIN, core.fetch = saved
+    check(cmd.startswith('sh ') and core.OUNCE_KEY in sh and 'pacman -Sy --needed --noconfirm' in sh and '[ounce]' in sh and
+          subprocess.run(['bash', '-n', '-c', sh]).returncode == 0, 'the Switch 2 devkit installer script')
     # the window, every page
     for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')

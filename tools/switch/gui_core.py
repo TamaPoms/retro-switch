@@ -214,8 +214,7 @@ def check_items(s):
                   bool(cxx), cxx or tr("none on the path nor in devkitPro's shell", 'ninguno en el path ni en la consola de devkitPro', 'aucun dans le PATH ni dans la console de devkitPro'),
                   pkg_fix if WIN else []))
     # the Switch 2's devkit, beside devkitPro's: libounce (libnx's place) and OunceVK (OpenGL)
-    need2 = [dkp_path(s, 'libounce', 'lib', 'libnx.a'), dkp_path(s, 'libounce', 'switch2_rules'), dkp_path(s, 'portlibs', 'switch2', 'lib', 'libEGL.a')]
-    miss2 = [p for p in need2 if not os.path.isfile(p)]
+    miss2 = ounce_missing(s)
     opt, page, pick_file = tr(' (optional)', ' (opcional)', ' (facultatif)'), tr('Page', 'Página', 'Page'), tr('Choose file…', 'Elegir archivo…', 'Choisir le fichier…')
     items.append(('ounce-devkit' + opt, tr('the Switch 2 NRO', 'el NRO de Switch 2', 'le NRO Switch 2'), not miss2,
                   missing + ', '.join(os.path.basename(m) for m in miss2) if miss2 else 'ok',
@@ -265,13 +264,14 @@ def open_dkp_console(s, cmd):
     Returns a line for the log."""
     bash = dkp_path(s, 'msys2', 'usr', 'bin', 'bash.exe' if WIN else 'bash')
     if WIN and os.path.isfile(bash):
-        done = tr('Done. Press Enter to close', 'Listo. Enter para cerrar')
+        done = tr('Done. Press Enter to close', 'Listo. Enter para cerrar', 'Fini. Entrée pour fermer')
         subprocess.Popen([bash, '-lc', f'export DEVKITPRO=/opt/devkitpro; {cmd}; echo; read -p "{done}"'],
                          creationflags=subprocess.CREATE_NEW_CONSOLE)
         return tr(f'A console opened with: {cmd}\nWhen it finishes, press "Check again".\n',
-                  f'Se abrió una consola con: {cmd}\nCuando termine, pulsa «Volver a revisar».\n')
+                  f'Se abrió una consola con: {cmd}\nCuando termine, pulsa «Volver a revisar».\n',
+                  f'Une console s\'est ouverte avec : {cmd}\nQuand elle a fini, appuie sur « Vérifier à nouveau ».\n')
     if not WIN:
-        return tr(f'In a terminal:  {cmd}\n', f'En una terminal:  {cmd}\n')
+        return tr(f'In a terminal:  {cmd}\n', f'En una terminal:  {cmd}\n', f'Dans un terminal :  {cmd}\n')
     return None  # no devkitPro yet: its installer brings the shell
 
 
@@ -279,8 +279,51 @@ def pacman_command():
     return f'pacman -S --needed --noconfirm {DKP_PACKAGES}' if WIN else f'sudo dkp-pacman -S --needed {DKP_PACKAGES}'
 
 
-def ounce_command():
-    return f'curl -fsSL {LINKS["ounce_install"]} -o /tmp/ounce-install.sh && sh /tmp/ounce-install.sh'
+# The Switch 2's devkit (github.com/ouncebrew/ounce-devkit): three packages of the [ounce] pacman repository, which its install.sh adds
+# to devkitPro's pacman with its signing key (checked by this fingerprint)
+OUNCE_REPO = 'https://pkg.ouncebrew.org'
+OUNCE_KEY = 'DFEAE7FA965D1E6C0D41D4D75DB9FDBFA4A4DE29'
+OUNCE_PACKAGES = 'libounce ouncevk libkaihen'
+
+
+def ounce_missing(s):
+    """the files of the Switch 2's devkit that a build needs and this PC hasn't: libounce (in libnx's place) and OunceVK (OpenGL)"""
+    need = [dkp_path(s, 'libounce', 'lib', 'libnx.a'), dkp_path(s, 'libounce', 'switch2_rules'), dkp_path(s, 'portlibs', 'switch2', 'lib', 'libEGL.a')]
+    return [p for p in need if not os.path.isfile(p)]
+
+
+def msys_path(p):
+    """a Windows path as devkitPro's MSYS2 shell writes it (C:\\x -> /c/x)"""
+    p = os.path.abspath(p).replace('\\', '/')
+    return '/' + p[0].lower() + p[2:] if len(p) > 1 and p[1] == ':' else p
+
+
+def ounce_command(status=None):
+    """the command that installs the Switch 2's devkit. On Windows, install.sh's steps, with its key fetched here first: devkitPro's
+    MSYS2 shell may have neither curl nor wget, which install.sh needs (its key, then pacman as install.sh calls it there)"""
+    if not WIN:
+        return f'curl -fsSL {LINKS["ounce_install"]} -o /tmp/ounce-install.sh && sh /tmp/ounce-install.sh'
+    d = os.path.join(tempfile.gettempdir(), 'retro-switch-ounce')
+    os.makedirs(d, exist_ok=True)
+    key = fetch(f'{OUNCE_REPO}/ounce.gpg', os.path.join(d, 'ounce.gpg'), status)
+    olds = ' '.join(f"--overwrite '/opt/devkitpro/{g}'" for g in ('libounce/*', 'portlibs/switch2/*', 'switch2vars.sh'))
+    script = f"""set -eu
+echo "Kit Switch 2 (ounce-devkit) : la cle du depot [ounce]"
+pacman-key --add '{msys_path(key)}'
+pacman-key --lsign-key {OUNCE_KEY}
+if ! grep -q '^\\[ounce\\]' /etc/pacman.conf; then
+    printf '\\n[ounce]\\nServer = {OUNCE_REPO}\\n' >> /etc/pacman.conf
+fi
+echo "Installation de {OUNCE_PACKAGES}"
+pacman -Sy --needed --noconfirm {olds} {OUNCE_PACKAGES}
+pacman -Q {OUNCE_PACKAGES}
+echo
+echo "Kit Switch 2 installe : tu peux compiler pour la Switch 2."
+"""
+    path = os.path.join(d, 'install-ounce.sh')
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(script)
+    return f"sh '{msys_path(path)}'"
 
 
 # ---------------------------------------------------------------- downloads (each takes log(text) and status(text) callbacks)

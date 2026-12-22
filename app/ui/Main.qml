@@ -607,6 +607,19 @@ ApplicationWindow {
                                             delegate: Pill { required property var modelData; label: modelData.t; on: app.settings.a_target === modelData.k; onClicked: app.set("a_target", modelData.k) }
                                         }
                                     }
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        visible: app.ounceMissing && (app.settings.a_target === "switch2" || app.settings.a_target === "both")
+                                        spacing: 12
+                                        Text {
+                                            Layout.fillWidth: true
+                                            wrapMode: Text.WordWrap
+                                            color: c.warn
+                                            font.pixelSize: 13
+                                            text: "Le kit Switch 2 (ounce-devkit) n'est pas encore sur ce PC : il faut l'installer une fois pour compiler pour la Switch 2."
+                                        }
+                                        Btn { text: "Installer le kit Switch 2"; implicitHeight: 34; enabled: !app.busy; onClicked: app.installOunce() }
+                                    }
                                     Toggle { label: "L'envoyer à la console une fois compilé"; on: app.settings.a_send_after === true; onClicked: app.set("a_send_after", !on) }
                                 }
                             }
