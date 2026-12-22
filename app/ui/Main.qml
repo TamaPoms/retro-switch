@@ -714,7 +714,7 @@ ApplicationWindow {
                         spacing: 10
                         Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
                         Btn { text: "Jaquettes"; enabled: !app.busy; onClicked: app.fetchCovers(retroSys) }
-                        Btn { text: "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
+                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
                         Btn {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                             visible: sys !== null && sys.bios !== ""
@@ -730,10 +730,12 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         font.pixelSize: 12
                         property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                        text: sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core +
+                        text: sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
+                                     " · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                            : sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core +
                                      (app.settings.a_target === "switch2" ? " (RetroArch pour Switch 2, retroarch-s2)" : " (RetroArch, téléchargé chez libretro)") +
                                      (sys.heavy && app.settings.a_target !== "switch2" ? " · console exigeante : bien plus fluide sur Switch 2" : "") +
-                                     " · sur la console : /retro-switch/roms/" + retroSys + "/" +
+                                     " · sur la console : " + sys.card +
                                      (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
                     }
                     GridView {

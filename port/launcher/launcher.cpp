@@ -95,7 +95,19 @@ std::vector<System> systems() {
         {"a2600", "Atari 2600", "2600", ui::rgb(160, 90, 50), ".a26 .bin .zip", {"stella", "stella2014"}},
         {"a7800", "Atari 7800", "7800", ui::rgb(120, 70, 50), ".a78 .zip", {"prosystem"}},
         {"lynx", "Atari Lynx", "LYNX", ui::rgb(240, 150, 30), ".lnx .zip", {"handy"}},
+        // the player's Switch and Switch 2 dumps, in NX2 BreRun's library folder (SD:/Games/): BreRun starts them, on a Switch 2 under
+        // kaiHEN. Its only way to be told a game from outside is IZ2S's, so A opens BreRun and the game is chosen there
+        {"switch", "Switch / Switch 2", "NSW", ui::rgb(230, 0, 18), ".nsp .xci .nsz .xcz .nup", {}},
     };
+}
+
+constexpr const char *kBreRun = "/switch/nx2-brerun/nx2-brerun.nro";
+
+bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch"); }
+
+// where a console's ROMs are on the card
+std::string rom_dir(const std::string &root, const System &s) {
+    return is_switch_dumps(s) ? root + "/Games" : root + "/retro-switch/roms/" + s.id;
 }
 
 bool is_file(const std::string &p) {
@@ -225,29 +237,39 @@ std::vector<std::string> in_playlists(const std::string &dir) {
 }
 
 void find_roms(const std::string &root, System &s) {
-    const std::string dir = root + "/retro-switch/roms/" + s.id;
+    const std::string dir = rom_dir(root, s);
     const std::string exts = std::string(" ") + s.exts + " ";
     const std::vector<std::string> discs = in_playlists(dir);
+    const bool dumps = is_switch_dumps(s);
     if (DIR *d = opendir(dir.c_str())) {
         while (dirent *e = readdir(d)) {
             const std::string file = e->d_name;
-            const size_t dot = file.rfind('.');
+            size_t dot = file.rfind('.');
             if (file.empty() || file[0] == '.' || dot == std::string::npos) continue;
-            if (exts.find(" " + lower(file.substr(dot)) + " ") == std::string::npos) continue;
+            std::string name = file;  // (a dump in 7-Zip's parts, game.nup.001, .002...: its first part stands for it)
+            if (dumps && lower(file.substr(dot)) == ".001") name = file.substr(0, dot), dot = name.rfind('.');
+            if (dot == std::string::npos || exts.find(" " + lower(name.substr(dot)) + " ") == std::string::npos) continue;
             if (std::find(discs.begin(), discs.end(), lower(file)) != discs.end()) continue;  // (one disc of a game listed by its .m3u)
             Item g;
             g.key = file;
-            g.rom = dir + "/" + file;
-            g.title = rom_title(file);
-            const std::string base = file.substr(0, dot);
-            for (const char *c : {".png", ".jpg"})
-                if (is_file(dir + "/covers/" + base + c)) {
-                    g.art = dir + "/covers/" + base + c;
+            g.rom = dumps ? "" : dir + "/" + file;  // (BreRun is opened alone)
+            g.title = rom_title(name);
+            const std::string base = file.substr(0, file.rfind('.'));
+            for (const std::string &c : {dir + "/covers/" + base + ".png", dir + "/covers/" + base + ".jpg", dir + "/" + file + ".png",
+                                         dir + "/" + file + ".jpg"})  // (the app's covers, or BreRun's own beside the dump: game.nsp.jpg)
+                if (is_file(c)) {
+                    g.art = c;
                     break;
                 }
             s.items.push_back(std::move(g));
         }
         closedir(d);
+    }
+    if (dumps) {
+        s.core = is_file(root + kBreRun) ? root + kBreRun : "";
+        if (s.core.empty()) s.core_note = "NX2 BreRun n'est pas sur la carte : l'app PC l'installe (Consoles rétro → Switch / Switch 2 → Installer NX2 BreRun).";
+        for (Item &g : s.items) g.nro = s.core, g.detail = s.core.empty() ? "" : "s'ouvre dans NX2 BreRun, où tu choisis le jeu";
+        return;
     }
     // the emulator: cores.txt's, else the first of the list that is on the card
     s.core.clear();
@@ -532,7 +554,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
             f.draw_centred(cv, "/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/", cv.w / 2, 394, 22, kDim);
         } else {
             f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", cv.w / 2, 360, 22, kDim);
-            f.draw_centred(cv, std::string("/retro-switch/roms/") + s.id + "/", cv.w / 2, 394, 22, kDim);
+            f.draw_centred(cv, rom_dir("", s) + "/", cv.w / 2, 394, 22, kDim);
         }
     } else if (v.flow) {
         draw_flow(cv, f, s, v.pos, v.sel[v.sys]);
@@ -577,7 +599,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     hx = hint(cv, f, hx, cv.h - 52, "X", ftp_on ? "Couper FTP" : "FTP");
     if (!s.items.empty()) {
         hx = hint(cv, f, hx, cv.h - 52, "Y", v.flow ? "Icônes" : "Jaquettes");
-        hx = hint(cv, f, hx, cv.h - 52, "A", "Lancer");
+        hx = hint(cv, f, hx, cv.h - 52, "A", is_switch_dumps(s) ? "BreRun" : "Lancer");
     }
     hint(cv, f, hx, cv.h - 52, "+", "Quitter");
 }

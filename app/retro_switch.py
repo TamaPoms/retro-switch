@@ -110,7 +110,8 @@ class Bridge(QObject):
     @Property('QVariantList', constant=True)
     def systems(self):
         return [{'id': s['id'], 'name': s['name'], 'color': s['color'], 'exts': ' '.join(e for e in s['exts'] + s.get('parts', [])),
-                 'core': s['cores'][0], 'bios': ' '.join(s.get('bios', [])), 'heavy': bool(s.get('heavy'))} for s in be.SYSTEMS]
+                 'core': s['cores'][0], 'bios': ' '.join(s.get('bios', [])), 'heavy': bool(s.get('heavy')), 'app': s.get('app', ''),
+                 'card': be.card_rom_dir(s['id']) + '/'} for s in be.SYSTEMS]
 
     @Slot(str, result='QVariantList')
     def roms(self, sid):

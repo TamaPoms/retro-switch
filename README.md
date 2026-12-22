@@ -76,6 +76,14 @@ Avec « Pour quelle console ? » sur **Switch 2** (fiche d'un jeu 3DS), l'app fa
 « Installer l'émulateur ». Les consoles exigeantes (Nintendo 64, Dreamcast) y sont bien plus fluides. Le menu n'affiche que les
 consoles qui ont des jeux sur la carte.
 
+L'app sait pour quelle console est la carte en y regardant : le dossier de kaiHEN (ou NS2xUSBDirect par USB) dit Switch 2,
+celui d'Atmosphère dit Switch. Le kit Switch 2 (ounce-devkit) s'installe depuis l'app (« Installer le kit Switch 2 »).
+
+**Jeux Switch et Switch 2** : la console « Switch / Switch 2 » de l'app prend tes dumps (.nsp, .xci, .nsz, .nup, et les parties
+.001, .002… de 7-Zip), les met dans `SD:/Games/` et installe [NX2 BreRun](https://github.com/byizmysh/nx2-brerun) (« Installer NX2
+BreRun », vérifié par sa somme SHA-256). Le menu Retro Switch a alors un onglet **Switch / Switch 2** ; A ouvre BreRun, où l'on choisit
+le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer).
+
 ### Fichiers système 3DS et jaquettes
 
 Certains jeux (New Super Mario Bros. 2, Tomodachi Life, Miitopia…) ont besoin des **fichiers système de la 3DS** : les données

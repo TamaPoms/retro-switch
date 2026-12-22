@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The PC app without a console or devkitPro: its ROM library, sending to a card (a folder laid out as one), a job's steps and progress,
 a game's ready folder sent, and every page of the window drawn offscreen without a QML error. Exit code 0 if all passed."""
+import io
 import json
 import os
 import time
@@ -390,6 +391,62 @@ def main():
         core.WIN, core.fetch = saved
     check(cmd.startswith('sh ') and core.OUNCE_KEY in sh and 'pacman -Sy --needed --noconfirm' in sh and '[ounce]' in sh and
           subprocess.run(['bash', '-n', '-c', sh]).returncode == 0, 'the Switch 2 devkit installer script')
+    # the Switch's dumps for NX2 BreRun: a hard link into the library, a split dump as one game, SD:/Games/ on a Switch 2's card only
+    sw_in = os.path.join(tmp, 'switch-dumps')
+    os.makedirs(sw_in)
+    open(os.path.join(sw_in, 'Mario Kart 8 Deluxe.nsp'), 'wb').write(b'P' * 3000)
+    for part in ('001', '002', '003'):
+        open(os.path.join(sw_in, f'Donkey Kong Bananza.nup.{part}'), 'wb').write(b'N' * 1000)
+    n, bad = be.add_roms(s, 'gb', [os.path.join(sw_in, 'Mario Kart 8 Deluxe.nsp'), os.path.join(sw_in, 'Donkey Kong Bananza.nup.002')])
+    lib_sw = be.system_dir(s, 'switch')
+    got = {r['title']: r['size'] for r in be.roms(s, 'switch')}
+    check(n == 2 and not bad and got == {'Mario Kart 8 Deluxe': 3000, 'Donkey Kong Bananza': 3000} and
+          sorted(os.listdir(lib_sw)) == ['Donkey Kong Bananza.nup.001', 'Donkey Kong Bananza.nup.002', 'Donkey Kong Bananza.nup.003',
+                                         'Mario Kart 8 Deluxe.nsp'], f'Switch dumps: to their console, a split one whole ({n}, {bad}, {got})')
+    check(os.stat(os.path.join(lib_sw, 'Mario Kart 8 Deluxe.nsp')).st_nlink == 2, 'a dump comes in as a hard link (not copied)')
+    try:
+        be.send_roms(s, 'switch', FakeJob())
+        refused = False
+    except RuntimeError as e:
+        refused = 'Switch 2' in str(e)
+    check(refused, "Switch dumps refused for a Switch's card")
+    os.makedirs(os.path.join(card, 'kaihen'), exist_ok=True)
+    n, total = be.send_roms(s, 'switch', FakeJob())
+    check(n == 4 and os.path.isfile(os.path.join(card, 'Games', 'Donkey Kong Bananza.nup.003')) and
+          os.path.isfile(os.path.join(card, 'Games', 'Mario Kart 8 Deluxe.nsp')), f"Switch dumps sent to SD:/Games/ ({n})")
+    be.remove_rom(s, 'switch', 'Donkey Kong Bananza.nup.001')
+    check([r['title'] for r in be.roms(s, 'switch')] == ['Mario Kart 8 Deluxe'], 'a split dump removed whole')
+    # NX2 BreRun: its release's NRO, checked by GitHub's SHA-256, onto the card
+    import hashlib
+    body = b'NRO0' * 64
+    rel = {'tag_name': 'v9.9', 'assets': [{'name': 'nx2-brerun-v9.9.zip', 'browser_download_url': 'z'},
+                                          {'name': 'nx2-brerun-v9.9.nro', 'browser_download_url': 'n',
+                                           'digest': 'sha256:' + hashlib.sha256(body).hexdigest()}]}
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+    real_open, real_fetch, home0 = be.urllib.request.urlopen, be.fetch, be.core.HOME
+    be.urllib.request.urlopen = lambda req, timeout=0: Resp(json.dumps(rel).encode())
+    be.fetch = lambda url, dest, timeout=0: open(dest, 'wb').write(body if url == 'n' else b'bad')
+    be.core.HOME = os.path.join(tmp, 'home')
+    try:
+        be.install_core(s, 'switch', lines.append)
+        ok_install = open(os.path.join(card, 'switch', 'nx2-brerun', 'nx2-brerun.nro'), 'rb').read() == body
+        rel['assets'][1]['digest'] = 'sha256:' + '0' * 64
+        rel['tag_name'] = 'v9.10'
+        try:
+            be.brerun(lines.append)
+            spoiled = False
+        except RuntimeError as e:
+            spoiled = 'SHA-256' in str(e)
+    finally:
+        be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
+    check(ok_install and spoiled, 'NX2 BreRun installed from its release, a download that fails its SHA-256 refused')
+    shutil.rmtree(os.path.join(card, 'kaihen'))
     # the window, every page
     for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')

@@ -104,6 +104,11 @@ SYSTEMS = [
      'thumbs': {'': 'Atari_-_7800'}, 'color': '#784632'},
     {'id': 'lynx', 'name': 'Atari Lynx', 'exts': ['.lnx', '.zip'], 'cores': ['handy'],
      'thumbs': {'': 'Atari_-_Lynx'}, 'color': '#F0961E', 'bios': ['lynxboot.img']},
+    # Switch and Switch 2 games, the player's dumps (.nsp, .xci, .nsz, .nup; 7-Zip's parts of a big one: .001, .002...), for NX2 BreRun
+    # (github.com/byizmysh/nx2-brerun) on a Switch 2 under kaiHEN: on the card in SD:/Games/, its library's shared folder. A dump comes
+    # into the library as a hard link when it can (one of 20 GB isn't copied on the same drive)
+    {'id': 'switch', 'name': 'Switch / Switch 2', 'exts': ['.nsp', '.xci', '.nsz', '.xcz', '.nup'], 'cores': ['nx2-brerun'], 'thumbs': {},
+     'color': '#E60012', 'app': 'brerun', 'card': '/Games', 'only': 'switch2'},
     {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp', '.iso'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
      'cores': ['pcsx_rearmed'],
      'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
@@ -148,11 +153,16 @@ def roms(s, sid):
     for n in sorted(os.listdir(d), key=str.lower):
         p = os.path.join(d, n)
         base, ext = os.path.splitext(n)
-        if not os.path.isfile(p) or ext.lower() not in exts or n.lower() in discs:
+        split = SPLIT.match(n)
+        if split and os.path.splitext(split.group(1))[1].lower() in exts:  # (a split dump: its first part stands for it)
+            if split.group(2) != '001' or not os.path.isfile(p):
+                continue
+        elif not os.path.isfile(p) or ext.lower() not in exts or n.lower() in discs:
             continue
         cover = next((c for c in (os.path.join(d, 'covers', base + e) for e in ('.png', '.jpg')) if os.path.isfile(c)), '')
         size = sum(os.path.getsize(os.path.join(d, f)) for f in [n] + game_parts(d, n) if os.path.isfile(os.path.join(d, f)))
-        out.append({'file': n, 'title': base.replace('_', ' '), 'size': size, 'cover': cover})
+        title = os.path.splitext(split.group(1))[0] if split else base
+        out.append({'file': n, 'title': title.replace('_', ' '), 'size': size, 'cover': cover})
     return out
 
 
@@ -174,8 +184,22 @@ def cue_tracks(path):
         return []
 
 
+SPLIT = re.compile(r'^(.+\.(?:nsp|xci|nsz|xcz|nup))\.(\d{3})$', re.I)  # (7-Zip's parts of a big dump: game.nup.001, game.nup.002...)
+
+
+def split_parts(d, file):
+    """a split dump's other parts (its .001 named), in order"""
+    m = SPLIT.match(file)
+    if not m or not os.path.isdir(d):
+        return []
+    stem = m.group(1).lower()
+    return sorted(n for n in os.listdir(d) if n != file and (lambda x: x and x.group(1).lower() == stem)(SPLIT.match(n)))
+
+
 def game_parts(d, file):
-    """the other files of a game in the library: an .m3u's discs (and their tracks), a .cue's tracks"""
+    """the other files of a game in the library: an .m3u's discs (and their tracks), a .cue's tracks, a split dump's parts"""
+    if SPLIT.match(file):
+        return split_parts(d, file)
     ext = os.path.splitext(file)[1].lower()
     if ext == '.m3u':
         out = []
@@ -300,6 +324,26 @@ def add_roms(s, sid, paths, log=None):
         if not os.path.isfile(p):
             refused.append(f'{name} (introuvable)')
             continue
+        split = SPLIT.match(name)
+        if split and sid != 'switch':
+            n, bad = add_roms(s, 'switch', [p], log)
+            added, refused = added + n, refused + bad
+            continue
+        if split:
+            # a split dump: its parts together (any of them given brings all), the game counted once
+            src_dir = os.path.dirname(p)
+            first = SPLIT.sub(lambda m: m.group(1) + '.001', name)
+            if split.group(2) != '001' and any(os.path.basename(q) == first for q in paths):
+                continue
+            try:
+                for f in [first] + split_parts(src_dir, first):
+                    if os.path.isfile(os.path.join(src_dir, f)):
+                        link_or_copy(os.path.join(src_dir, f), os.path.join(d, f))
+                say(f'{first} : ses {1 + len(split_parts(src_dir, first))} parties\n')
+                added += 1
+            except OSError as e:
+                refused.append(f'{name} ({e})')
+            continue
         if ext not in known:
             # (a ROM of another console, by its own extension: a .gbc in Game Boy's goes to Game Boy Color's)
             other = next((x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin')), None)
@@ -343,6 +387,10 @@ def add_roms(s, sid, paths, log=None):
             if ext == '.cue':
                 added += add_cue(p, d, say)
                 continue
+            if sid == 'switch':
+                link_or_copy(p, os.path.join(d, name))
+                added += 1
+                continue
             # (an .m3u: its discs, each with its tracks)
             for f in [name] + game_parts(src_dir, name):
                 if os.path.isfile(os.path.join(src_dir, f)):
@@ -357,6 +405,18 @@ def add_roms(s, sid, paths, log=None):
         for m in make_playlists(d):
             say(f'{m} : ses disques en une seule entrée\n')
     return added, refused
+
+
+def link_or_copy(src, dst):
+    """a big file into the library: a hard link on the same drive (nothing copied), else a copy (copy_if_changed)"""
+    if os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src):
+        return
+    try:
+        if os.path.exists(dst):
+            os.remove(dst)
+        os.link(src, dst)
+    except OSError:
+        copy_if_changed(src, dst)
 
 
 def copy_if_changed(src, dst):
@@ -458,6 +518,10 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
     its ROM's region. A box fetched before for a ROM is changed for a French one found since (covers/sources.json says which was
     fetched); one the player put there stays"""
     folder = os.path.join(system_dir(s, sid), 'covers')
+    if not SYSTEM[sid]['thumbs']:
+        log(f"Jaquettes : libretro n'en a pas pour {SYSTEM[sid]['name']}. NX2 BreRun montre celles des dumps ; "
+            "pour le menu Retro Switch, choisis-en une à la main (clic sur un jeu)\n")
+        return 0, 0
     record = os.path.join(folder, 'sources.json')
     try:
         with open(record, encoding='utf-8') as f:
@@ -597,8 +661,16 @@ def send_roms(s, sid, job):
     d = system_dir(s, sid)
     if not os.path.isdir(d):
         return 0, 0
-    n, total, _name = send_robust(s, d, job, f'{CARD_ROMS}/{sid}', what=f'{SYSTEM[sid]["name"]} : ')
+    if SYSTEM[sid].get('only') and card_console(s) != SYSTEM[sid]['only']:
+        raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec NX2 BreRun, sur une Switch 2 (kaiHEN) ; cette carte est "
+                           f"celle d'une {console_name(card_console(s))}")
+    n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ')
     return n, total
+
+
+def card_rom_dir(sid):
+    """where a console's ROMs go on the card: /retro-switch/roms/<id>/, the Switch's dumps SD:/Games/ (NX2 BreRun's library)"""
+    return SYSTEM[sid].get('card') or f'{CARD_ROMS}/{sid}'
 
 
 CARD_SYSTEM = '/retroarch/system'
@@ -697,9 +769,56 @@ def retroarch_s2(log=print):
     return folder
 
 
+BRERUN = 'https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest'
+BRERUN_NRO = '/switch/nx2-brerun/nx2-brerun.nro'
+
+
+def brerun(log=print):
+    """NX2 BreRun's latest release (github.com/byizmysh/nx2-brerun): its NRO, nx2-brerun-v<version>.nro, which holds all it needs,
+    checked by the SHA-256 GitHub gives for it, kept in the app's folder. Returns (its path, the version)"""
+    import hashlib
+    req = urllib.request.Request(BRERUN, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        rel = json.load(r)
+    tag = rel.get('tag_name', 'latest')
+    asset = next((a for a in rel.get('assets', []) if re.fullmatch(r'nx2-brerun-v[\w.-]+\.nro', a.get('name', ''))), None)
+    if not asset:
+        raise RuntimeError(f'NX2 BreRun {tag} : pas de nx2-brerun-v….nro dans la version')
+    folder = os.path.join(core.HOME, 'brerun', tag)
+    nro = os.path.join(folder, 'nx2-brerun.nro')
+    want = str(asset.get('digest') or '').removeprefix('sha256:').lower()
+
+    def digest(p):
+        h = hashlib.sha256()
+        with open(p, 'rb') as f:
+            for b in iter(lambda: f.read(1 << 20), b''):
+                h.update(b)
+        return h.hexdigest()
+    if not (os.path.isfile(nro) and (not want or digest(nro) == want)):
+        os.makedirs(folder, exist_ok=True)
+        log(f"Téléchargement de NX2 BreRun ({tag}, {asset['name']})…\n")
+        fetch(asset['browser_download_url'], nro + '.part', timeout=600)
+        if want and digest(nro + '.part') != want:
+            os.remove(nro + '.part')
+            raise RuntimeError(f"NX2 BreRun {tag} : le fichier téléchargé n'a pas la somme SHA-256 de la version (téléchargement abîmé ?)")
+        os.replace(nro + '.part', nro)
+    return nro, tag
+
+
 def install_core(s, sid, log=print):
     """the console's core onto the card (downloaded first if this PC hasn't it). A Switch 2's card: RetroArch's port for it, whole
-    (its frontend, all its cores and their assets: a card has the one version), sent as a game is"""
+    (its frontend, all its cores and their assets: a card has the one version), sent as a game is. The Switch's dumps: NX2 BreRun"""
+    if SYSTEM[sid].get('app') == 'brerun':
+        if card_console(s) != 'switch2':
+            raise RuntimeError("NX2 BreRun ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
+        nro, tag = brerun(log)
+        link = open_link(s)
+        try:
+            link.put(nro, BRERUN_NRO)
+        finally:
+            link.close()
+        log(f'NX2 BreRun {tag} installé : {BRERUN_NRO}. Le menu Retro Switch a un onglet Switch qui l\'ouvre\n')
+        return
     if card_console(s) == 'switch2':  # (send_robust opens its own link)
         folder = retroarch_s2(log)
         have = [c for c in SYSTEM[sid]['cores'] if os.path.isfile(os.path.join(folder, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'))]
