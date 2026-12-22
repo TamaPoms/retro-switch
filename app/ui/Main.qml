@@ -763,7 +763,16 @@ ApplicationWindow {
                         Layout.rightMargin: 36
                         spacing: 10
                         Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
-                        Btn { text: "Jaquettes"; onClicked: app.fetchCovers(retroSys) }
+                        Btn {
+                            text: "Jaquettes"; onClicked: app.fetchCovers(retroSys)
+                            ToolTip.text: "Celles de Skraper d'abord (s'il est passé sur ce dossier), puis celles de libretro pour les jeux sans jaquette"
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                        }
+                        Btn {
+                            text: "Jaquettes de Skraper"; onClicked: app.scraperCovers()
+                            ToolTip.text: "Reprend pour toutes les consoles les boîtes que Skraper a mises dans la bibliothèque (media/box2dfront, gamelist.xml)"
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                        }
                         Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : retroSys === "gc" || retroSys === "wii" ? "Installer Dolphin" : retroSys === "ps2" ? "Installer SW2PS2" : "Installer l'émulateur"; onClicked: app.installCore(retroSys) }
                         Btn {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }

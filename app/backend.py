@@ -701,8 +701,10 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
     its ROM's region. A box fetched before for a ROM is changed for a French one found since (covers/sources.json says which was
     fetched); one the player put there stays"""
     folder = os.path.join(system_dir(s, sid), 'covers')
+    taken = scraper_covers(s, sid, log, stop)  # (a scraper's first: Skraper's boxes are ScreenScraper's, French ones included)
     if SYSTEM[sid].get('covers') == 'titledb':
-        return fetch_titledb_covers(s, sid, log, stop)
+        got, missing = fetch_titledb_covers(s, sid, log, stop)
+        return got + taken, missing
     if not SYSTEM[sid]['thumbs']:
         log(f"Jaquettes : libretro n'en a pas pour {SYSTEM[sid]['name']}. NX2 BreRun montre celles des dumps ; "
             "pour le menu Retro Switch, choisis-en une à la main (clic sur un jeu)\n")
@@ -723,7 +725,7 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
         if r['cover'] and not str(sources.get(base, 'manual')).startswith('manual') and not is_picture(r['cover']):
             os.remove(r['cover'])  # (a box fetched before that wasn't one: an error page)
             r['cover'] = ''
-        if r['cover'] and (str(was).startswith('manual') or was == file or (was is None and file == thumb_name(base) + '.png') or
+        if r['cover'] and (str(was).startswith(('manual', 'skraper')) or was == file or (was is None and file == thumb_name(base) + '.png') or
                            (was is None and os.path.splitext(r['cover'])[1].lower() != '.png')):
             kept += 1
             continue
@@ -742,6 +744,7 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
     os.makedirs(folder, exist_ok=True)
     with open(record, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
+    got += taken
     log(f'Jaquettes : {got} téléchargées' + (f', {kept} déjà là' if kept else '') +
         (f', {missing} introuvables (le nom de la ROM doit être celui de No-Intro)' if missing else '') + '\n')
     return got, missing
@@ -778,6 +781,156 @@ def set_cover_file(s, sid, file, picture):
     if os.path.splitext(picture)[1].lower() not in ('.png', '.jpg', '.jpeg'):
         raise ValueError('une image .png ou .jpg')
     _set_cover(s, sid, file, picture, 'manual:' + os.path.basename(picture))
+
+
+# ---- a scraper's pictures (Skraper, with a ScreenScraper account...): what it left in a console's folder taken as its covers.
+# Skraper writes each game's pictures under media/<kind>/ beside the ROMs, named after the ROM (plus its MD5 with its default
+# naming), and a gamelist.xml that lists them. Its covers are made smaller JPEGs (the menu shows ~500 pixels); its folders and
+# gamelist.xml aren't sent to the card (send_roms)
+SCRAPER_DIRS = {'media', 'images', 'videos', 'manuals', 'downloaded_images', 'downloaded_media', 'downloaded_videos'}
+SCRAPER_FILES = {'gamelist.xml', 'gamelist.xml.old', 'gamelist.xml.bak'}
+SCRAPER_KINDS = [  # (the picture taken first: a box's front, then its 3D view, a composed picture, any other image, a screenshot)
+    ('box2dfront', 'box-2d', 'box2d', 'boxfront', 'box-front', 'covers', 'cover', 'boxart', 'boxarts'),
+    ('box3d', 'box-3d', 'boxart3d'),
+    ('mixrbv2', 'mixrbv1', 'mix', 'miximage', 'miximages'),
+    ('images', 'image', 'thumbnails', 'thumbnail'),
+    ('screenshots', 'screenshot', 'ss', 'snap', 'snaps', 'titlescreens', 'sstitle'),
+]
+MD5_TAIL = re.compile(r'\s+[0-9A-Fa-f]{32}$')
+COVER_SIZE = 600  # (pixels, the longer side)
+
+
+def scraper_rank(kind):
+    kind = kind.lower()
+    return next((i for i, names in enumerate(SCRAPER_KINDS) if kind in names), None)
+
+
+def scraper_skip(rel):
+    """a file a scraper left in a console's folder (not sent to the card)"""
+    first = rel.split('/')[0]
+    return (first.lower() in SCRAPER_DIRS and '/' in rel) or rel.lower() in SCRAPER_FILES
+
+
+def scraped_pictures(folder):
+    """{a ROM's name without extension, lower case: [(rank, picture)]}: gamelist.xml's pictures for each game, and those in the scraper's
+    folders named after a ROM"""
+    out = {}
+
+    def add(key, rank, path):
+        if rank is not None and os.path.isfile(path) and os.path.splitext(path)[1].lower() in ('.png', '.jpg', '.jpeg'):
+            out.setdefault(key.lower(), []).append((rank, path))
+    gl = os.path.join(folder, 'gamelist.xml')
+    if os.path.isfile(gl):
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.parse(gl).getroot()
+        except ET.ParseError:
+            root = None
+        for g in (root.iter('game') if root is not None else []):
+            rom = (g.findtext('path') or '').strip()
+            if not rom:
+                continue
+            key = os.path.splitext(os.path.basename(rom.replace('\\', '/')))[0]
+            for tag in ('image', 'thumbnail', 'cover', 'boxart', 'box'):
+                v = (g.findtext(tag) or '').strip()
+                if v:
+                    pic = os.path.normpath(os.path.join(folder, v.replace('\\', '/')))
+                    rank = scraper_rank(os.path.basename(os.path.dirname(pic)))
+                    add(key, rank if rank is not None else (3 if tag == 'thumbnail' else 2), pic)
+    for d in os.listdir(folder) if os.path.isdir(folder) else []:
+        if d.lower() not in SCRAPER_DIRS or not os.path.isdir(os.path.join(folder, d)):
+            continue
+        for base, _dirs, files in os.walk(os.path.join(folder, d)):
+            rank = scraper_rank(os.path.basename(base))
+            if rank is None:
+                continue
+            for f in files:
+                add(MD5_TAIL.sub('', os.path.splitext(f)[0]), rank, os.path.join(base, f))
+    return out
+
+
+def small_cover(src, dest):
+    """a picture as a cover the menu loads fast: a JPEG at most COVER_SIZE pixels on its longer side (Pillow, or Qt's QImage; else
+    copied as it is). Returns the file written"""
+    try:
+        from PIL import Image
+        with Image.open(src) as im:
+            im.load()
+            if im.mode in ('RGBA', 'LA', 'P'):
+                im = im.convert('RGBA')
+                ground = Image.new('RGB', im.size, (24, 25, 29))
+                ground.paste(im, mask=im.split()[-1])
+                im = ground
+            im = im.convert('RGB')
+            im.thumbnail((COVER_SIZE, COVER_SIZE), Image.LANCZOS)
+            im.save(dest, 'JPEG', quality=88)
+        return dest
+    except ImportError:
+        pass
+    try:
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QColor, QImage, QPainter
+        img = QImage(src)
+        if not img.isNull():
+            img = img.scaled(COVER_SIZE, COVER_SIZE, Qt.KeepAspectRatio, Qt.SmoothTransformation) \
+                if max(img.width(), img.height()) > COVER_SIZE else img
+            out = QImage(img.size(), QImage.Format_RGB32)
+            out.fill(QColor(24, 25, 29))
+            p = QPainter(out)
+            p.drawImage(0, 0, img)
+            p.end()
+            if out.save(dest, 'JPG', 88):
+                return dest
+    except ImportError:
+        pass
+    dest = os.path.splitext(dest)[0] + os.path.splitext(src)[1].lower().replace('.jpeg', '.jpg')
+    shutil.copyfile(src, dest)
+    return dest
+
+
+def scraper_covers(s, sid, log=print, stop=lambda: False):
+    """the covers a scraper left in a console's folder (Skraper's...) taken as its games' covers, a cover chosen by hand kept, one
+    taken before made again only when the scraper's picture changed. Returns how many were taken"""
+    folder = system_dir(s, sid)
+    pics = scraped_pictures(folder)
+    if not pics:
+        return 0
+    path, sources = _sources(sid, s)
+    covers = os.path.join(folder, 'covers')
+    os.makedirs(covers, exist_ok=True)
+    got = kept = 0
+    for r in roms(s, sid):
+        if stop():
+            break
+        base = os.path.splitext(r['file'])[0]
+        cands = pics.get(base.lower()) or pics.get(os.path.splitext(base)[0].lower())  # (a dump in parts: game.nsp.001)
+        if not cands:
+            continue
+        src = min(cands)[1]
+        was = str(sources.get(base, ''))
+        if was.startswith('manual') and r['cover']:
+            continue
+        tag = f"skraper:{os.path.relpath(src, folder).replace(os.sep, '/')}:{int(os.path.getmtime(src))}"
+        if was == tag and r['cover']:
+            kept += 1
+            continue
+        try:
+            made = small_cover(src, os.path.join(covers, base + '.jpg.part'))
+            final = os.path.join(covers, base + ('.png' if made.endswith('.png') else '.jpg'))
+            for e in ('.png', '.jpg', '.jpeg'):
+                if os.path.isfile(os.path.join(covers, base + e)):
+                    os.remove(os.path.join(covers, base + e))
+            os.replace(made, final)
+        except Exception as e:
+            log(f'Jaquette de Skraper illisible ({os.path.basename(src)}) : {e}\n')
+            continue
+        sources[base] = tag
+        got += 1
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(sources, f, indent=1, ensure_ascii=False)
+    if got or kept:
+        log(f"Jaquettes de Skraper : {got} reprises" + (f', {kept} déjà là' if kept else '') + '\n')
+    return got
 
 
 # ---- the Switch's covers: the eShop's pictures of each game, as titledb (github.com/blawar/titledb) lists them, French names first
@@ -848,7 +1001,7 @@ def fetch_titledb_covers(s, sid, log=print, stop=lambda: False):
         if stop():
             break
         base = os.path.splitext(r['file'])[0]
-        if r['cover'] and str(sources.get(base, 'manual')).startswith(('manual', 'titledb')):
+        if r['cover'] and str(sources.get(base, 'manual')).startswith(('manual', 'titledb', 'skraper')):
             kept += 1
             continue
         try:
@@ -970,7 +1123,7 @@ def send_roms(s, sid, job):
     if SYSTEM[sid].get('only') and card_console(s) != SYSTEM[sid]['only']:
         raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec NX2 BreRun, sur une Switch 2 (kaiHEN) ; cette carte est "
                            f"celle d'une {console_name(card_console(s))}")
-    n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ')
+    n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ', skip=scraper_skip)
     try:  # (their emulator there too, put there if not: the games must start from the menu)
         check_emulators(s, job.on_line, only=[sid])
     except Exception as e:

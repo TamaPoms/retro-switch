@@ -430,6 +430,19 @@ class Bridge(QObject):
             return f'Jaquettes : {got} trouvées, {missing} introuvables'
         self._bg(f'Jaquettes {be.SYSTEM[sid]["name"]}', go)
 
+    @Slot()
+    def scraperCovers(self):
+        """every console's covers taken from what Skraper left in the library (media/, gamelist.xml)"""
+        def go(log):
+            total = 0
+            for sysd in be.SYSTEMS:
+                if os.path.isdir(be.system_dir(self.s, sysd['id'])):
+                    n = be.scraper_covers(self.s, sysd['id'], lambda m, name=sysd['name']: log(f'{name} : {m}'))
+                    total += n
+            self._refresh.emit()
+            return f'Jaquettes de Skraper : {total} reprises' if total else "Pas de nouvelle jaquette de Skraper dans la bibliothèque"
+        self._bg('Jaquettes de Skraper', go)
+
     @Slot(str, str, result='QVariantList')
     def coverSearch(self, sid, query):
         try:

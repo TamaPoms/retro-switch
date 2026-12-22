@@ -591,6 +591,38 @@ def main():
     except be.NoRoom as e:
         said = 'pas assez de place' in str(e)
     check(said, 'a card without room for the send: said first')
+    # a scraper's covers (Skraper): its media/box2dfront/<ROM> <MD5>.png and gamelist.xml's pictures taken as small JPEG covers, a chosen
+    # cover kept, its folders not sent to the card
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-skraper'), s['a_library']
+    sn = be.system_dir(s, 'snes')
+    os.makedirs(os.path.join(sn, 'media', 'box2dfront'))
+    os.makedirs(os.path.join(sn, 'media', 'screenshot'))
+    os.makedirs(os.path.join(sn, 'media', 'manual'))
+    os.makedirs(os.path.join(sn, 'media', 'images'))
+    for n in ('Secret of Mana (F).smc', 'Tin Star (F).smc', 'Pinocchio.smc', 'Mine.sfc'):
+        open(os.path.join(sn, n), 'wb').write(b'x' * 1024)
+    from PIL import Image as PILImage
+    PILImage.new('RGB', (1000, 1400), (200, 30, 30)).save(os.path.join(sn, 'media', 'box2dfront', 'Secret of Mana (F) 8526DA4BA940EFAC170CBDEEC8CB140F.png'))
+    PILImage.new('RGB', (640, 480), (30, 200, 30)).save(os.path.join(sn, 'media', 'screenshot', 'Secret of Mana (F) 8526DA4BA940EFAC170CBDEEC8CB140F.png'))
+    PILImage.new('RGBA', (800, 1100), (30, 30, 200, 255)).save(os.path.join(sn, 'media', 'images', 'tin.png'))
+    PILImage.new('RGB', (900, 1200), (90, 90, 90)).save(os.path.join(sn, 'media', 'box2dfront', 'Mine 00000000000000000000000000000000.png'))
+    open(os.path.join(sn, 'media', 'manual', 'Pinocchio.pdf'), 'wb').write(b'%PDF')
+    open(os.path.join(sn, 'gamelist.xml'), 'w', encoding='utf-8').write(
+        '<?xml version="1.0"?>\n<gameList><game><path>./Tin Star (F).smc</path><name>Tin Star</name><image>./media/images/tin.png</image>'
+        '<manual>./media/manual/x.pdf</manual></game></gameList>\n')
+    be.set_cover_file(s, 'snes', 'Mine.sfc', os.path.join(sn, 'media', 'box2dfront', 'Mine 00000000000000000000000000000000.png'))
+    got = be.scraper_covers(s, 'snes', lines.append)
+    covers = {r['file']: r['cover'] for r in be.roms(s, 'snes')}
+    with PILImage.open(covers['Secret of Mana (F).smc']) as im:
+        mana = (im.format, im.size, im.getpixel((10, 10)))
+    again = be.scraper_covers(s, 'snes', lines.append)
+    sent = [rel for _p, rel, _n in be.core.folder_files(sn, be.scraper_skip)]
+    check(got == 2 and again == 0 and mana[0] == 'JPEG' and max(mana[1]) == be.COVER_SIZE and mana[2][0] > 150
+          and covers['Tin Star (F).smc'].endswith('.jpg') and covers['Pinocchio.smc'] == '' and covers['Mine.sfc'].endswith('.png')
+          and not any(r.startswith('media/') or r == 'gamelist.xml' for r in sent) and 'Pinocchio.smc' in sent
+          and any(r.startswith('covers/') for r in sent),
+          f"Skraper's boxes as small covers (the box before the screenshot, gamelist.xml's too), a chosen cover kept, its files not sent ({got}, {again}, {mana}, {covers}, {sent})")
+    s['a_library'] = lib0
     # the Ocarina of Time randomizer: OOTRR (its stand-in here) driven over its pipe, its options in French, seeds made, built, put on the
     # card one at a time, each kept on this PC
     import randomizer as rando

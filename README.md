@@ -112,6 +112,12 @@ version 1.1.1), ou celui que tu choisis. « Créer la seed et l'installer » fai
 fois : la nouvelle prend la place de l'ancienne, et chaque seed reste sur le PC (`~/.retro-switch/randomizer/seeds/`, avec sa solution)
 pour être remise d'un clic. Commence une nouvelle partie pour chaque seed.
 
+**Jaquettes de Skraper** : si tu passes [Skraper](https://www.skraper.net) (compte ScreenScraper) sur les dossiers de la
+bibliothèque, l'app reprend ses boîtes : `media/box2dfront/` (ou la boîte 3D, l'image composée, à défaut une capture) et les images de
+`gamelist.xml`, même avec le MD5 que Skraper ajoute aux noms. Elles sont réduites en JPEG de 600 pixels pour le menu, passent avant
+celles de libretro (« Jaquettes », ou « Jaquettes de Skraper » pour toutes les consoles d'un coup), et une jaquette choisie à la main
+reste. Les dossiers de Skraper (`media/`, manuels, vidéos) et `gamelist.xml` ne sont jamais envoyés sur la carte.
+
 ### Fichiers système 3DS et jaquettes
 
 Certains jeux (New Super Mario Bros. 2, Tomodachi Life, Miitopia…) ont besoin des **fichiers système de la 3DS** : les données
