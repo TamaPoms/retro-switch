@@ -1430,7 +1430,7 @@ def games(s):
         out.append({'key': key, 'name': info['name'] or name, 'publisher': info['publisher'], 'title_id': tid.upper(), 'icon': info['icon'] or '',
                     'folder': folder, 'source': folder, 'pending': False, 'mods': len(game_mods(s, key)),
                     'missing_sys': [t for t in needed_cached(folder) if t not in system_files()],
-                    'built': {t: os.path.isdir(core.ready_folder(s['work'], key, t)) for t in ('switch', 'switch2')}})
+                    'built': {t: core.built_for(s['work'], key, t) for t in ('switch', 'switch2')}})
     return sorted(out, key=lambda g: g['name'].lower())
 
 
@@ -1971,9 +1971,8 @@ def card_extras(s, key, folder, log=print):
 def card_folder(s, key):
     """where a built game's files for the card are on this PC (its .nro in switch/retro-switch/), for the first target it's built for"""
     for t in targets(s) + ['switch', 'switch2']:
-        f = core.ready_folder(s['work'], key, t)
-        if os.path.isdir(f):
-            return f
+        if core.built_for(s['work'], key, t):
+            return core.ready_folder(s['work'], key, t)
     return ''
 
 
@@ -2006,8 +2005,8 @@ class NoRoom(RuntimeError):
     """the card hasn't room for what's to send: said before anything goes"""
 
 
-def to_send(folder):
-    """the bytes of a folder not on the card yet (its <folder>.sent.json says what arrived)"""
+def to_send(folder, skip=None):
+    """the bytes of a folder not on the card yet (its <folder>.sent.json says what arrived; skip(rel): left out)"""
     try:
         with open(folder.rstrip('/\\') + '.sent.json', encoding='utf-8') as f:
             sent = json.load(f)
@@ -2019,23 +2018,23 @@ def to_send(folder):
             p = os.path.join(base, n)
             rel = os.path.relpath(p, folder).replace(os.sep, '/')
             size = os.path.getsize(p)
-            if not (rel in sent and sent[rel][0] == size):
+            if not (rel in sent and sent[rel][0] == size) and not (skip and skip(rel)):
                 need += size
     return need
 
 
-def room_for(link, folder):
+def room_for(link, folder, skip=None):
     """NoRoom when the card's free space, if the link tells it, is less than what's left to send"""
     free = getattr(link, 'free', lambda: None)()
     if free is None:
         return
-    need = to_send(folder)
+    need = to_send(folder, skip)
     if need > free:
         raise NoRoom(f"pas assez de place sur la carte : il faut {core.size_text(need)}, il reste {core.size_text(free)}. Retire des "
                      f"jeux de la bibliothèque (ou de la carte), ou envoie-les en plusieurs fois")
 
 
-def send_robust(s, folder, job, remote_root='/', tries=4, what=''):
+def send_robust(s, folder, job, remote_root='/', tries=4, what='', skip=None):
     """a folder onto the card (remote_root), surviving a lost link: USB and Wi-Fi (FTP) take turns, the link closed and opened again
     between (which starts the console's side anew), what arrived already staying (<folder>.sent.json: the same for both). Returns
     (files, bytes, the link's name)"""
@@ -2052,11 +2051,11 @@ def send_robust(s, folder, job, remote_root='/', tries=4, what=''):
                 learn_address(s, link, job.on_line)
             check_menu(s, link, job.on_line)
             if attempt == 1:
-                room_for(link, folder)
+                room_for(link, folder, skip)
 
             def prog(rel, sent, total):
                 job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi ({name}) : {rel}' if rel else f'Envoi ({name})'})
-            n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root)
+            n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root, skip=skip)
             job.on_line(f'{what}{n} fichiers ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
             return n, total, name
         except (core.Cancelled, NoRoom):
@@ -2083,8 +2082,9 @@ def send_robust(s, folder, job, remote_root='/', tries=4, what=''):
 def send_game_now(s, key, target, job, tries=4):
     """a built game onto the card (send_robust), with what goes beside it (card_extras)"""
     folder = core.ready_folder(s['work'], key, target)
-    if not os.path.isdir(folder):
+    if not core.built_for(s['work'], key, target):
         raise RuntimeError(f"{key} n'est pas encore compilé pour la {console_name(target)}")
+    other = {f'switch/retro-switch/{n}' for t in ('switch', 'switch2') if t != target for n in core.nro_names(key, t)}
     card = card_console(s)
     if card != target and s.get('a_target') == 'both':
         job.on_line(f"{key} : version {console_name(target)} gardée sur ce PC (la carte est pour la {console_name(card)})\n")
@@ -2097,7 +2097,7 @@ def send_game_now(s, key, target, job, tries=4):
     except Exception as e:
         job.on_line(f'{key} : fichiers système et jaquette non ajoutés ({e})\n')
     try:
-        send_robust(s, folder, job, '/', tries, 'envoyés : ')
+        send_robust(s, folder, job, '/', tries, 'envoyés : ', skip=lambda rel: rel in other)  # (the other console's NRO stays here)
     except RuntimeError as e:
         raise RuntimeError(f"compilé, mais {e}. Ses fichiers pour la carte sont dans {folder}") from e
 

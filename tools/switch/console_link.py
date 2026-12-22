@@ -292,7 +292,7 @@ def open_link(where):
     return CardLink(where)
 
 
-def copy_tree(link, folder, remote_root='/', progress=None, skip_same=True, sent=None):
+def copy_tree(link, folder, remote_root='/', progress=None, skip_same=True, sent=None, skip=None):
     """every file under `folder` to the same place under remote_root. skip_same: on a card, a file of the same size and no older
     stays (the game's romfs is gigabytes). sent: {file: [size, mtime]} of what was sent before through a link that can't give a file's
     date (USB): a file unchanged since, of the same size on the card, stays too (a send cut short goes on where it stopped); it's
@@ -301,6 +301,8 @@ def copy_tree(link, folder, remote_root='/', progress=None, skip_same=True, sent
     # the icons leaves the emulators there)
     every = [os.path.join(base, f) for base, _dirs, files in os.walk(folder) for f in sorted(files)]
     every.sort(key=lambda p: '/assets/' in '/' + os.path.relpath(p, folder).replace(os.sep, '/'))
+    if skip:  # (skip(rel): a file left out, another console's NRO)
+        every = [p for p in every if not skip(os.path.relpath(p, folder).replace(os.sep, '/'))]
     for local in every:
         if True:
             rel = os.path.relpath(local, folder).replace(os.sep, '/')

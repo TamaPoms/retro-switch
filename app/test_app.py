@@ -96,6 +96,21 @@ def main():
     done.wait(30)
     check(result.get('ok') and os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')) and
           os.path.isfile(os.path.join(card, 'retro-switch', 'games', 'mygame', 'code.bin')), 'a built game sent to the card')
+    # built for the Switch 2 too: one card folder, the Switch 2's NRO beside the Switch's; a Switch 2's card gets its own only
+    open(os.path.join(ready, 'switch', 'retro-switch', 'mygame-switch2.nro'), 'wb').write(b'NRO2' * 100)
+    check(be.core.built_for(s['work'], 'mygame', 'switch2') and be.core.built_for(s['work'], 'mygame', 'switch'),
+          'built for both consoles: seen in the one card folder')
+    shutil.rmtree(os.path.join(card, 'switch'))
+    os.makedirs(os.path.join(card, 'kaihen'))
+    done.clear()
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+    job.start([lambda j: be.send_game_now(dict(s, a_target='switch2'), 'mygame', 'switch2', j)])
+    done.wait(30)
+    shutil.rmtree(os.path.join(card, 'kaihen'))
+    check(result.get('ok') and os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame-switch2.nro')) and
+          not os.path.isfile(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')),
+          f"a game built for the Switch 2 sent to its card, the Switch's NRO left here ({result})")
+    os.remove(os.path.join(ready, 'switch', 'retro-switch', 'mygame-switch2.nro'))
     # the link lost once on the way: opened again, and the send goes on
     shutil.rmtree(os.path.join(card, 'switch'))
     real, tries = be.core.open_link, []

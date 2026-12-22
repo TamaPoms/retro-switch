@@ -640,9 +640,21 @@ def nsp_argv(s, game_dir, out_dir, work, python=None):
 
 
 def ready_folder(work, name, target='switch'):
-    """where build_switch.py leaves the card's folders for a game (it says so too: "ready for the card: ...")"""
+    """where build_switch.py leaves the card's folders for a game (it says so too: "ready for the card: ..."): one folder for both
+    consoles, the Switch 2's NRO beside the Switch's as <name>-switch2.nro (the game's files are the same)"""
     w = (work or default_work()).replace('\\', '/')
-    return f'{w}/switch2/{name}/sd' if target == 'switch2' else f'{w}/{name}/sd'
+    return f'{w}/{name}/sd'
+
+
+def nro_names(name, target):
+    """the names a game's NRO has in the card's folder for a console (the Switch's: OpenGL's, or deko3d's -dk)"""
+    return [f'{name}-switch2.nro'] if target == 'switch2' else [f'{name}.nro', f'{name}-dk.nro']
+
+
+def built_for(work, name, target):
+    """the game built for the console: its NRO in the card's folder"""
+    d = f'{ready_folder(work, name, target)}/switch/retro-switch'
+    return any(os.path.isfile(f'{d}/{n}') for n in nro_names(name, target))
 
 
 def build_env(s):
@@ -862,13 +874,15 @@ def cache_titles(link):
     return [n.lower() for n, is_dir in list_dir(link, '/retro-switch/cache') if is_dir and re.fullmatch(r'[0-9a-fA-F]{16}', n)]
 
 
-def folder_files(folder):
-    """[(local, remote relative path, size)] under a folder"""
+def folder_files(folder, skip=None):
+    """[(local, remote relative path, size)] under a folder (skip(rel): a file left out)"""
     out = []
     for base, _dirs, files in os.walk(folder):
         for f in sorted(files):
             p = os.path.join(base, f)
-            out.append((p, os.path.relpath(p, folder).replace(os.sep, '/'), os.path.getsize(p)))
+            rel = os.path.relpath(p, folder).replace(os.sep, '/')
+            if not (skip and skip(rel)):
+                out.append((p, rel, os.path.getsize(p)))
     return out
 
 
@@ -876,11 +890,11 @@ class Cancelled(Exception):
     pass
 
 
-def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=(), remote_root='/'):
+def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=(), remote_root='/', skip=None):
     """every file under `folder` onto the card's root, or remote_root (console_link.copy_tree), then `extra` [(local, remote)]: progress(file, sent, total)
     with the bytes of the whole lot. A file the card has already, the same size and no older, stays (CardLink: the romfs is gigabytes)."""
     import console_link
-    files = folder_files(folder)
+    files = folder_files(folder, skip)
     total = sum(sz for _l, _r, sz in files) + sum(os.path.getsize(l) for l, _r in extra)
     state = {'base': 0, 'file': None, 'last': 0}
 
@@ -911,7 +925,7 @@ def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=(), 
                     json.dump(self, f)
             except OSError:
                 pass
-    console_link.copy_tree(link, folder, remote_root, each, sent=Kept(sent) if sent is not None else None)
+    console_link.copy_tree(link, folder, remote_root, each, sent=Kept(sent) if sent is not None else None, skip=skip)
     state['base'] = sum(sz for _l, _r, sz in files)  # (what was skipped as already there counts as sent)
     for local, remote in extra:
         state['file'], state['last'] = None, 0
