@@ -188,6 +188,46 @@ ApplicationWindow {
         nameFilters: ["Images (*.png *.jpg *.jpeg)"]
         onAccepted: { app.coverFromFile(retroSys, coverPop.rom.file, selectedFile); coverPop.close() }
     }
+    // the list of tasks: the one running, then those waiting their turn (each starts by itself when the one before ends)
+    Popup {
+        id: queuePop
+        anchors.centerIn: Overlay.overlay
+        width: 640; height: 480
+        modal: true
+        padding: 20
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+            Text { text: "File des tâches"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Dim { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "Chaque tâche démarre toute seule quand celle d'avant est finie, même si elle a échoué. Tu peux en ajouter à tout moment : compilations, ROM, envois…" }
+            Rectangle {
+                Layout.fillWidth: true; height: 40; radius: 8; color: c.card2; visible: app.busy
+                Text { anchors.verticalCenter: parent.verticalCenter; x: 12; width: parent.width - 24; text: "En cours : " + app.progressLabel; color: c.accent; font.pixelSize: 13; elide: Text.ElideRight }
+            }
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 4
+                model: app.queue
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width; height: 40; radius: 8; color: c.card
+                    Text { anchors.verticalCenter: parent.verticalCenter; x: 12; width: parent.width - 70; text: (index + 1) + ". " + modelData; color: c.text; font.pixelSize: 13; elide: Text.ElideRight }
+                    Btn { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; text: "✕"; implicitHeight: 30; onClicked: app.removeQueued(index) }
+                }
+                Dim { anchors.centerIn: parent; visible: app.queue.length === 0; text: "Rien en attente." }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Btn { text: "Vider la file"; visible: app.queue.length > 0; onClicked: app.clearQueue() }
+                Item { Layout.fillWidth: true }
+                Btn { text: "Fermer"; onClicked: queuePop.close() }
+            }
+        }
+    }
     // a ROM's cover by hand: libretro's boxes searched by name, or a picture of the player's
     Popup {
         id: coverPop
@@ -448,8 +488,8 @@ ApplicationWindow {
                                 onClicked: app.selectAll(!(app.selection.length === app.games.length))
                             }
                             Item { Layout.fillWidth: true }
-                            Btn { text: "Compiler"; implicitHeight: 34; enabled: app.selection.length > 0 && !app.busy; onClicked: app.buildSelected() }
-                            Btn { text: "Envoyer"; implicitHeight: 34; enabled: app.selection.length > 0 && !app.busy; onClicked: app.sendSelected() }
+                            Btn { text: "Compiler"; implicitHeight: 34; enabled: app.selection.length > 0; onClicked: app.buildSelected() }
+                            Btn { text: "Envoyer"; implicitHeight: 34; enabled: app.selection.length > 0; onClicked: app.sendSelected() }
                         }
                         ListView {
                             Layout.fillWidth: true
@@ -618,7 +658,7 @@ ApplicationWindow {
                                             font.pixelSize: 13
                                             text: "Le kit Switch 2 (ounce-devkit) n'est pas encore sur ce PC : il faut l'installer une fois pour compiler pour la Switch 2."
                                         }
-                                        Btn { text: "Installer le kit Switch 2"; implicitHeight: 34; enabled: !app.busy; onClicked: app.installOunce() }
+                                        Btn { text: "Installer le kit Switch 2"; implicitHeight: 34; onClicked: app.installOunce() }
                                     }
                                     Toggle { label: "L'envoyer à la console une fois compilé"; on: app.settings.a_send_after === true; onClicked: app.set("a_send_after", !on) }
                                 }
@@ -635,7 +675,7 @@ ApplicationWindow {
                                         Text { text: "Mods"; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.fillWidth: true }
                                         Btn { text: "Fichiers…"; implicitHeight: 34; onClicked: modFileDlg.open() }
                                         Btn { text: "Dossier…"; implicitHeight: 34; onClicked: modDirDlg.open() }
-                                        Btn { text: "Depuis Azahar/Citra"; implicitHeight: 34; enabled: !app.busy; onClicked: app.importEmuMod(selectedGame) }
+                                        Btn { text: "Depuis Azahar/Citra"; implicitHeight: 34; onClicked: app.importEmuMod(selectedGame) }
                                     }
                                     Dim {
                                         visible: detail.mods.length === 0
@@ -675,10 +715,10 @@ ApplicationWindow {
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 10
-                                Btn { text: "Compiler"; primary: true; enabled: !app.busy; onClicked: app.buildGame(selectedGame) }
-                                Btn { visible: !detail.isDump; text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendGame(selectedGame) }
-                                Btn { visible: !detail.isDump; text: "Code manquant (console)"; enabled: !app.busy; onClicked: app.missingCode(selectedGame) }
-                                Btn { visible: !detail.isDump; text: "Log de la console"; enabled: !app.busy; onClicked: { app.gameLog(selectedGame); logOpen = true } }
+                                Btn { text: "Compiler"; primary: true; onClicked: app.buildGame(selectedGame) }
+                                Btn { visible: !detail.isDump; text: "Envoyer à la console"; onClicked: app.sendGame(selectedGame) }
+                                Btn { visible: !detail.isDump; text: "Code manquant (console)"; onClicked: app.missingCode(selectedGame) }
+                                Btn { visible: !detail.isDump; text: "Log de la console"; onClicked: { app.gameLog(selectedGame); logOpen = true } }
                                 Btn { visible: !detail.isDump; text: "Le .nro (sur ce PC)"; onClicked: app.openCardFolder(selectedGame) }
                                 Btn { visible: !detail.isDump; text: "Dossier du jeu"; onClicked: app.openGameFolder(selectedGame) }
                                 Btn { visible: detail.isDump; text: "Retirer de la liste"; onClicked: app.forgetPending(selectedGame) }
@@ -713,14 +753,14 @@ ApplicationWindow {
                         Layout.rightMargin: 36
                         spacing: 10
                         Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
-                        Btn { text: "Jaquettes"; enabled: !app.busy; onClicked: app.fetchCovers(retroSys) }
-                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : retroSys === "gc" || retroSys === "wii" ? "Installer Dolphin" : retroSys === "ps2" ? "Installer SW2PS2" : "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
+                        Btn { text: "Jaquettes"; onClicked: app.fetchCovers(retroSys) }
+                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : retroSys === "gc" || retroSys === "wii" ? "Installer Dolphin" : retroSys === "ps2" ? "Installer SW2PS2" : "Installer l'émulateur"; onClicked: app.installCore(retroSys) }
                         Btn {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                             visible: sys !== null && sys.bios !== ""
-                            text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; enabled: !app.busy; onClicked: biosDlg.open()
+                            text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
                         }
-                        Btn { text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendRoms(retroSys) }
+                        Btn { text: "Envoyer à la console"; onClicked: app.sendRoms(retroSys) }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                         Item { Layout.fillWidth: true }
                     }
@@ -863,7 +903,7 @@ ApplicationWindow {
                                 Field { visible: app.settings.a_link === "folder"; label: "Un dossier rangé comme la carte, à copier plus tard"; key: "m_dest" }
                                 RowLayout {
                                     spacing: 10
-                                    Btn { text: "Tester la connexion"; enabled: !app.busy; onClicked: app.testLink() }
+                                    Btn { text: "Tester la connexion"; onClicked: app.testLink() }
                                     Text { text: app.linkInfo; color: c.ok; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
                                 }
                             }
@@ -881,7 +921,7 @@ ApplicationWindow {
                                     Text { text: "Le menu Retro Switch"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
                                     Dim { Layout.fillWidth: true; text: "Tous tes jeux, console par console, sur la Switch : /switch/retro-switch.nro. La première fois, copie-le sur la carte SD (ou par le FTP du menu Homebrew)."; font.pixelSize: 13 }
                                 }
-                                Btn { text: "Installer le menu"; primary: true; enabled: !app.busy; onClicked: app.installLauncher() }
+                                Btn { text: "Installer le menu"; primary: true; onClicked: app.installLauncher() }
                             }
                         }
                     }
@@ -994,6 +1034,12 @@ ApplicationWindow {
                                 indeterminate: app.progress < 0
                                 background: Rectangle { implicitHeight: 4; radius: 2; color: c.card2 }
                             }
+                        }
+                        Btn {
+                            visible: app.queue.length > 0
+                            text: "File (" + app.queue.length + ")"
+                            implicitHeight: 34
+                            onClicked: queuePop.open()
                         }
                         Btn { visible: app.busy; text: "Arrêter"; implicitHeight: 34; onClicked: app.stop() }
                         Btn { text: logOpen ? "Masquer le journal" : "Journal"; implicitHeight: 34; onClicked: logOpen = !logOpen }

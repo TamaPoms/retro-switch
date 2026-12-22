@@ -49,6 +49,7 @@ class Bridge(QObject):
         self._busy, self._progress, self._label, self._log = False, -1.0, '', ''
         self._link_info = ''
         self.job = None
+        self._queue = []  # the tasks asked for while another runs: [(label, start)], each started when the one before ends
         self._line.connect(self._on_line)
         self._prog.connect(self._on_prog)
         self._done.connect(self._on_done)
@@ -178,6 +179,47 @@ class Bridge(QObject):
         self.jobChanged.emit()
         self.toast.emit(msg)
         self.refresh()
+        if self._queue:  # (the next task of the list, whether this one went well or not)
+            label, start = self._queue.pop(0)
+            self._on_line(f'\n(file d\'attente : {label}, {len(self._queue)} après)\n')
+            start()
+
+    # ---- the list of tasks: one runs, the others wait their turn
+    @Property('QVariantList', notify=jobChanged)
+    def queue(self):
+        return [label for label, _start in self._queue]
+
+    @Slot(int)
+    def removeQueued(self, i):
+        if 0 <= i < len(self._queue):
+            label, _ = self._queue.pop(i)
+            self.toast.emit(f'Retiré de la file : {label}')
+            self.jobChanged.emit()
+
+    @Slot()
+    def clearQueue(self):
+        self._queue.clear()
+        self.jobChanged.emit()
+
+    def _wait_turn(self, label, start):
+        """a task asked for while one runs: put at the list's end (True), else False and it starts now"""
+        if not self._busy:
+            return False
+        self._queue.append((label, start))
+        self.toast.emit(f'Ajouté à la file ({len(self._queue)}) : {label}')
+        self._on_line(f'(en file d\'attente : {label})\n')
+        self.jobChanged.emit()
+        return True
+
+    def _quick(self, label, fn):
+        """a small task that doesn't wait for the list (a cover chosen by hand): beside the one running, in a thread"""
+        def go():
+            try:
+                self.toast.emit(fn(self._line.emit) or f'{label} : fait')
+            except Exception as e:
+                self._line.emit(traceback.format_exc())
+                self.toast.emit(f'{label} : {e}')
+        threading.Thread(target=go, daemon=True).start()
 
     def _start(self, label):
         if self._busy:
@@ -189,14 +231,14 @@ class Bridge(QObject):
         return True
 
     def _steps(self, label, steps):
-        if not self._start(label):
+        if self._wait_turn(label, lambda: self._steps(label, steps)) or not self._start(label):
             return
         self.job = be.Job(self.s, self._line.emit, self._prog.emit, self._done.emit)
         self.job.start(steps)
 
     def _bg(self, label, fn):
-        """fn(log) in a thread, as a job of its own"""
-        if not self._start(label):
+        """fn(log) in a thread, as a job of its own (in the list when another runs)"""
+        if self._wait_turn(label, lambda: self._bg(label, fn)) or not self._start(label):
             return
 
         def go():
@@ -395,7 +437,7 @@ class Bridge(QObject):
             be.pick_cover(self.s, sid, file, repo, name)
             self._refresh.emit()
             return f'Jaquette choisie : {name}'
-        self._bg('Jaquette', go)
+        self._quick('Jaquette', go)
 
     @Slot(str, str, 'QVariant')
     def coverFromFile(self, sid, file, url):

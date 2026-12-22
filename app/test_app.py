@@ -506,6 +506,10 @@ def main():
         shutil.rmtree(os.path.join(card, 'kaihen'))
     check(os.path.isfile(os.path.join(card, 'bios', 'ps2', 'SCPH-70004_BIOS_V12_EUR_200.BIN')) and
           os.path.isfile(os.path.join(card, 'roms', 'ps2', 'Final Fantasy X (France).iso.002')), "PlayStation 2: BIOS and games in SW2PS2's folders")
+    # the list of tasks: one runs, the others wait their turn
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                       timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))
+    check(r.stdout.strip().endswith('PASS'), f'tasks wait their turn in a list ({r.stdout.strip()[-300:]})')
     # the window, every page
     for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')
