@@ -289,9 +289,12 @@ def copy_tree(link, folder, remote_root='/', progress=None, skip_same=True, sent
     stays (the game's romfs is gigabytes). sent: {file: [size, mtime]} of what was sent before through a link that can't give a file's
     date (USB): a file unchanged since, of the same size on the card, stays too (a send cut short goes on where it stopped); it's
     updated as files go. progress(file, done, size)"""
-    for base, _dirs, files in os.walk(folder):
-        for f in sorted(files):
-            local = os.path.join(base, f)
+    # (the folders named assets last: RetroArch's thousands of menu icons, its cores and frontend before them, so a send cut short among
+    # the icons leaves the emulators there)
+    every = [os.path.join(base, f) for base, _dirs, files in os.walk(folder) for f in sorted(files)]
+    every.sort(key=lambda p: '/assets/' in '/' + os.path.relpath(p, folder).replace(os.sep, '/'))
+    for local in every:
+        if True:
             rel = os.path.relpath(local, folder).replace(os.sep, '/')
             remote = remote_root.rstrip('/') + '/' + rel
             st = os.stat(local)

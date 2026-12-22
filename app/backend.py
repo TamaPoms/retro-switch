@@ -875,7 +875,21 @@ def install_core(s, sid, log=print):
         have = [c for c in SYSTEM[sid]['cores'] if os.path.isfile(os.path.join(folder, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'))]
         if not have:
             raise RuntimeError(f"RetroArch pour Switch 2 n'a pas encore d'émulateur pour {SYSTEM[sid]['name']} ({', '.join(SYSTEM[sid]['cores'])})")
-        send_robust(s, folder, LogJob(log), '/', what='RetroArch pour Switch 2 : ')
+        try:
+            send_robust(s, folder, LogJob(log), '/', what='RetroArch pour Switch 2 : ')
+        except RuntimeError as e:
+            # (its menu icons go last: the emulators there, a send stopped among them is said, not failed)
+            link = open_link(s)
+            try:
+                there = all(link.exists(f'{CARD_CORES}/{f}') for f in os.listdir(os.path.join(folder, 'retroarch', 'cores')))
+            except Exception:
+                there = False
+            finally:
+                link.close()
+            if not there:
+                raise
+            log(f"⚠ Les émulateurs de RetroArch pour Switch 2 sont sur la carte, mais pas toutes les icônes de son menu ({e}). "
+                "Les jeux se lancent ; pour les icônes, renvoie plus tard (ce qui est arrivé reste) ou passe par la carte dans le PC\n")
         log(f'{have[0]} prêt sur la Switch 2 (et tous les émulateurs de RetroArch pour Switch 2)\n')
         return
     local = download_core(sid, log=log)
