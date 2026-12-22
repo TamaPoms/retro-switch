@@ -899,7 +899,8 @@ def scraper_covers(s, sid, log=print, stop=lambda: False):
     covers = os.path.join(folder, 'covers')
     os.makedirs(covers, exist_ok=True)
     got = kept = 0
-    for r in roms(s, sid):
+    games = roms(s, sid)
+    for r in games:
         if stop():
             break
         base = os.path.splitext(r['file'])[0]
@@ -928,8 +929,10 @@ def scraper_covers(s, sid, log=print, stop=lambda: False):
         got += 1
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
-    if got or kept:
-        log(f"Jaquettes de Skraper : {got} reprises" + (f', {kept} déjà là' if kept else '') + '\n')
+    have = got + kept
+    log(f"{have} jeux sur {len(games)} ont une jaquette de Skraper" +
+        (f" ({got} nouvelle{'s' if got > 1 else ''})" if got else " (rien de nouveau depuis la dernière fois)") +
+        ("" if have >= len(games) else " : les autres viendront quand Skraper les aura faits") + '\n')
     return got
 
 
@@ -1123,6 +1126,10 @@ def send_roms(s, sid, job):
     if SYSTEM[sid].get('only') and card_console(s) != SYSTEM[sid]['only']:
         raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec NX2 BreRun, sur une Switch 2 (kaiHEN) ; cette carte est "
                            f"celle d'une {console_name(card_console(s))}")
+    try:  # (the covers Skraper made since: taken before the send)
+        scraper_covers(s, sid, job.on_line)
+    except Exception as e:
+        job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
     n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ', skip=scraper_skip)
     try:  # (their emulator there too, put there if not: the games must start from the menu)
         check_emulators(s, job.on_line, only=[sid])

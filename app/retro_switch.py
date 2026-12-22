@@ -437,10 +437,10 @@ class Bridge(QObject):
             total = 0
             for sysd in be.SYSTEMS:
                 if os.path.isdir(be.system_dir(self.s, sysd['id'])):
-                    n = be.scraper_covers(self.s, sysd['id'], lambda m, name=sysd['name']: log(f'{name} : {m}'))
-                    total += n
+                    if be.scraped_pictures(be.system_dir(self.s, sysd['id'])):
+                        total += be.scraper_covers(self.s, sysd['id'], lambda m, name=sysd['name']: log(f'{name} : {m}'))
             self._refresh.emit()
-            return f'Jaquettes de Skraper : {total} reprises' if total else "Pas de nouvelle jaquette de Skraper dans la bibliothèque"
+            return f'Jaquettes de Skraper : {total} nouvelles' if total else "Pas de nouvelle jaquette de Skraper depuis la dernière fois"
         self._bg('Jaquettes de Skraper', go)
 
     @Slot(str, str, result='QVariantList')
