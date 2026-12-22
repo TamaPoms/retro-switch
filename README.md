@@ -134,7 +134,8 @@ clés, objectifs, départ, difficulté ; « Montrer aussi les options avancées 
 grisée avec la raison. Le premier chargement télécharge OOTRR depuis sa page GitHub et le vérifie (SHA256SUMS.txt) ; l'app le pilote
 ensuite par `ootrr serve --stdio`, sans ouvrir de port. Le jeu : ton .nup de la bibliothèque Switch (`[0400486024dec000]` dans le nom,
 version 1.1.1), ou celui que tu choisis. « Créer la seed et l'installer » fait la seed, son mod, et le met dans
-`/switch/nx2-brerun/contents/0400486024DEC000/romfs/`, que NX2 BreRun applique tout seul au lancement. La console n'a qu'une seed à la
+`/switch/nx2-brerun/contents/0400486024DEC000/mods/OOTRR/romfs/`, un pack de mods de NX2 BreRun, et l'active dans sa sélection
+(`profiles/selection.txt`, tes autres packs gardés) : Y sur le jeu → Mods le montre sur On. La console n'a qu'une seed à la
 fois : la nouvelle prend la place de l'ancienne, et chaque seed reste sur le PC (`~/.retro-switch/randomizer/seeds/`, avec sa solution)
 pour être remise d'un clic. Commence une nouvelle partie pour chaque seed.
 

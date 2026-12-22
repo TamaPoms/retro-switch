@@ -867,16 +867,20 @@ def main():
     sol = open(os.path.join(rando.entry_dir(first), 'solution.txt'), encoding='utf-8').read()
     check('Étape 1' in sol and "Mido's top left chest : Boomerang" in sol and os.path.isfile(os.path.join(rando.entry_dir(first), 'seed.ootrr')),
           'a seed made: its file and its solution, in French words, kept on this PC')
-    rando.install(s, first, job)
     on_card = os.path.join(card, 'switch', 'nx2-brerun', 'contents', rando.TITLE)
-    ok1 = (open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Premiere' and
+    os.makedirs(os.path.join(on_card, 'profiles'), exist_ok=True)
+    with open(os.path.join(on_card, 'profiles', 'selection.txt'), 'w') as f:
+        f.write('/slot=2\nHD Textures\n')  # (the player's own pack and slot binding: kept)
+    rando.install(s, first, job)
+    sel_on = open(os.path.join(on_card, 'profiles', 'selection.txt')).read()
+    ok1 = (open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere' and
            open(os.path.join(on_card, 'retro-switch-rando.txt')).read().strip() == first and rando.current() == first)
     time.sleep(1.1)  # (a second seed, a second later: its own folder)
     second = rando.generate(s, vals2, 'Deuxieme', True, False, 'default', lines.append)
-    with open(os.path.join(on_card, 'romfs', 'left-over.txt'), 'w') as f:
+    with open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'left-over.txt'), 'w') as f:
         f.write('old')
     rando.install(s, second, job)
-    ok2 = (open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Deuxieme' and not os.path.exists(os.path.join(on_card, 'romfs', 'left-over.txt'))
+    ok2 = (open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Deuxieme' and not os.path.exists(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'left-over.txt'))
            and [h['id'] for h in rando.history()] == [second, first] and rando.history()[0]['current'])
     try:
         rando.forget(second)
@@ -885,7 +889,7 @@ def main():
         kept = True
     shutil.rmtree(rando.card_folder(first))  # (an old seed whose mod was let go: built again from its file)
     rando.install(s, first, job)
-    ok3 = open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Premiere' and rando.current() == first and rando.built(first)
+    ok3 = open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere' and rando.current() == first and rando.built(first)
     # a mod an older Retro Switch left in the seed's build folder (OOTRR 0.9.1 puts it under the title id): found and sent, its .zip
     # let go; and one that came only as a .zip
     shutil.rmtree(rando.card_folder(second))
@@ -895,7 +899,7 @@ def main():
     open(os.path.join(rando.entry_dir(second), 'build', rando.TITLE, 'OOTRR.zip'), 'wb').write(b'PK')
     adopted = rando.built(second) and not os.path.exists(os.path.join(rando.entry_dir(second), 'build'))
     rando.install(s, second, job)
-    ok4 = open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Deuxieme'
+    ok4 = open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Deuxieme'
     shutil.rmtree(rando.card_folder(second))
     zdir = os.path.join(rando.entry_dir(second), 'build', rando.TITLE)
     os.makedirs(zdir)
@@ -905,9 +909,24 @@ def main():
     zipped = rando.built(second) and open(os.path.join(rando.card_folder(second) + rando.CARD_ROMFS, 'seed.txt')).read() == 'Zippee'
     check(adopted and ok4 and zipped, "a mod OOTRR 0.9.1 left under the title id (or only in its .zip): taken up and sent, not built again")
     rando.install(s, first, job)
+    # a seed Retro Switch 0.1 put in the game's loose romfs/ (beside our mark): moved into the pack, the loose folder gone
+    lost_card = rando.card_folder(first) + rando.CARD_ROMFS.replace('/', os.sep)
+    old_layout = rando.card_folder(first) + rando.OLD_ROMFS.replace('/', os.sep)
+    os.makedirs(os.path.dirname(old_layout), exist_ok=True)
+    os.replace(lost_card, old_layout)
+    shutil.rmtree(os.path.join(on_card, 'mods'))
+    shutil.copytree(old_layout, os.path.join(on_card, 'romfs'))
+    rando.install(s, first, job)
+    migrated = (not os.path.exists(os.path.join(on_card, 'romfs')) and
+                open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere')
     rando.forget(second)
     rando.uninstall(s, job)
-    check(ok1 and ok2 and kept and ok3 and [h['id'] for h in rando.history()] == [first] and not os.path.exists(os.path.join(on_card, 'romfs'))
+    sel_off = open(os.path.join(on_card, 'profiles', 'selection.txt')).read()
+    check(sel_on == '/slot=2\nHD Textures\nOOTRR\n' and sel_off == '/slot=2\nHD Textures\n' and migrated and
+          not os.path.exists(os.path.join(on_card, 'mods', 'OOTRR')),
+          f"the seed as BreRun's mod pack OOTRR, turned on in its selection (the player's packs and slot kept), off once taken away; "
+          f"one in the old loose romfs/ moved into the pack ({sel_on!r}, {sel_off!r}, {migrated})")
+    check(ok1 and ok2 and kept and ok3 and [h['id'] for h in rando.history()] == [first] and not os.path.exists(os.path.join(on_card, 'mods', 'OOTRR', 'romfs'))
           and rando.current() is None, 'a seed on the card in the old one\'s place, the old one kept here and put back, the card cleared on demand')
     rando.stop_server()
     shutil.rmtree(os.path.join(card, 'kaihen'))

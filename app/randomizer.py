@@ -27,12 +27,18 @@ core = be.core
 REPO = 'ootrando/ootrr'
 TITLE = '0400486024DEC000'
 UPDATE = '0400486024DEC800'  # (an update's title: the game's + 0x800)
+MOD_NAME = 'OOTRR'
+# NX2 BreRun's folder for the game: the seed goes in as one of its mod packs (mods/OOTRR/romfs/), listed in its Mods screen (Y → Mods)
+# and turned on in profiles/selection.txt (the packs on, one name a line, by priority). Retro Switch 0.1 put it in the game's loose
+# romfs/ folder, which BreRun applies too but doesn't list: taken off when found beside our mark
 CARD_DATA = f'/switch/nx2-brerun/contents/{TITLE}'
-CARD_ROMFS = CARD_DATA + '/romfs'
+CARD_PACK = f'{CARD_DATA}/mods/{MOD_NAME}'
+CARD_ROMFS = CARD_PACK + '/romfs'
+OLD_ROMFS = CARD_DATA + '/romfs'
+CARD_SELECTION = CARD_DATA + '/profiles/selection.txt'
 CARD_MARK = CARD_DATA + '/retro-switch-rando.txt'  # (which seed the card holds: a send cut short goes on, a new seed clears first)
 GAME_EXTS = ('.nup', '.nx')
 KEEP_BUILT = 5  # (the newest seeds keep their built mod; an older one is built again from its .ootrr when put back)
-MOD_NAME = 'OOTRR'
 FR = {}
 
 
@@ -736,6 +742,13 @@ def adopt(eid):
     folder. True when it did"""
     card = card_folder(eid)
     dest = card + CARD_ROMFS.replace('/', os.sep)
+    old = card + OLD_ROMFS.replace('/', os.sep)
+    if not os.path.isdir(dest) and os.path.isdir(old):  # (laid out by Retro Switch 0.1: the game's loose romfs/)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.replace(old, dest)
+        if os.path.exists(card + '.sent.json'):
+            os.remove(card + '.sent.json')
+        return True
     work = os.path.join(entry_dir(eid), 'build')
     if os.path.isdir(dest) or not os.path.isdir(work):
         return False
@@ -943,11 +956,16 @@ def prune(keep=None, n=KEEP_BUILT):
 
 def card_mark(link):
     """the seed the card holds (CARD_MARK), None if none"""
+    return (_read_card(link, CARD_MARK) or '').strip() or None
+
+
+def _read_card(link, remote):
+    """a small text file of the card, None if it isn't there"""
     tmp = tempfile.mktemp(suffix='.txt')
     try:
-        link.get(CARD_MARK, tmp)
-        with open(tmp, encoding='utf-8') as f:
-            return f.read().strip() or None
+        link.get(remote, tmp)
+        with open(tmp, encoding='utf-8', errors='replace') as f:
+            return f.read()
     except Exception:
         return None
     finally:
@@ -955,13 +973,45 @@ def card_mark(link):
             os.remove(tmp)
 
 
-def clear_card(link, log, on=None):
-    """the seed on the card taken off (its romfs folder and mark). on: the seed it held (None: a romfs folder there isn't ours)"""
+def _write_card(link, remote, text):
+    tmp = tempfile.mktemp(suffix='.txt')
     try:
-        there = link.exists(CARD_ROMFS)
+        with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        link.put(tmp, remote)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def selection_with(text, on):
+    """BreRun's profiles/selection.txt with the pack OOTRR on (last: it wins over the other packs) or off; its first line kept when it
+    binds a save slot (/slot=N), the other packs as they were"""
+    lines = [x.rstrip('\r') for x in (text or '').split('\n')]
+    head = lines[:1] if lines and re.fullmatch(r'/slot=[1-9]', lines[0]) else []
+    packs = [x for x in lines[len(head):] if x and x != MOD_NAME]
+    out = head + packs + ([MOD_NAME] if on else [])
+    return '\n'.join(out) + '\n' if out else ''
+
+
+def set_pack(link, on):
+    """the pack OOTRR turned on (or off) in BreRun's selection for the game"""
+    now = _read_card(link, CARD_SELECTION)
+    want = selection_with(now, on)
+    if want != (now or ''):
+        if want or now is not None:
+            _write_card(link, CARD_SELECTION, want)
+
+
+def clear_card(link, log, on=None):
+    """the seed on the card taken off (its pack, its line in BreRun's selection, its mark). on: the seed it held (None: none of ours)"""
+    link.rmtree(CARD_PACK)
+    if on:  # (Retro Switch 0.1 put the seed in the game's loose romfs/: ours when our mark is there)
+        link.rmtree(OLD_ROMFS)
+    try:
+        set_pack(link, False)
     except Exception:
-        there = False
-    link.rmtree(CARD_ROMFS)
+        pass
     try:
         link.rmtree(CARD_MARK)
     except Exception:
@@ -972,8 +1022,6 @@ def clear_card(link, log, on=None):
             os.remove(p)
     if on:
         log(f"Seed {on} retirée de la carte (elle reste sur ce PC)\n")
-    elif there:
-        log(f"⚠ Le dossier {CARD_ROMFS} de la carte ne venait pas de Retro Switch (un autre mod ?) : il est remplacé par le randomizer\n")
 
 
 def install(s, eid, job):
@@ -987,22 +1035,30 @@ def install(s, eid, job):
         on = card_mark(link)
         if on != eid:
             clear_card(link, job.on_line, on)
-            tmp = tempfile.mktemp(suffix='.txt')
-            with open(tmp, 'w', encoding='utf-8') as f:
-                f.write(eid + '\n')
-            try:
-                link.put(tmp, CARD_MARK)
-            finally:
-                os.remove(tmp)
+            _write_card(link, CARD_MARK, eid + '\n')
+        elif link.exists(OLD_ROMFS):  # (this seed, sent by Retro Switch 0.1 to the loose romfs/: moved to its pack)
+            link.rmtree(OLD_ROMFS)
+            if os.path.exists(card_folder(eid) + '.sent.json'):
+                os.remove(card_folder(eid) + '.sent.json')
+        try:
+            if link.exists(OLD_ROMFS):
+                job.on_line(f"ⓘ Il y a aussi un dossier {OLD_ROMFS} sur la carte (un autre mod ?) : NX2 BreRun l'applique avant le pack OOTRR\n")
+        except Exception:
+            pass
     finally:
         link.close()
     be.send_robust(s, card_folder(eid), job, '/', what='Randomizer : ')
+    link = be.open_link(s)
+    try:
+        set_pack(link, True)
+    finally:
+        link.close()
     set_current(eid)
     i = info(eid)
     i['installed'] = time.strftime('%Y-%m-%d %H:%M')
     write_info(eid, i)
-    job.on_line(f"Seed « {i.get('seed')} » sur la console. Lance Ocarina of Time depuis NX2 BreRun : le mod s'applique tout seul. "
-                f"Commence une nouvelle partie pour cette seed.\n")
+    job.on_line(f"Seed « {i.get('seed')} » sur la console : dans NX2 BreRun, Y sur Ocarina of Time → Mods montre « {MOD_NAME} » sur On. "
+                f"Lance le jeu et commence une nouvelle partie pour cette seed.\n")
 
 
 def uninstall(s, job):
