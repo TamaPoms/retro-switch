@@ -219,6 +219,16 @@ def check_items(s):
     items.append(('ounce-devkit' + opt, tr('the Switch 2 NRO', 'el NRO de Switch 2', 'le NRO Switch 2'), not miss2,
                   missing + ', '.join(os.path.basename(m) for m in miss2) if miss2 else 'ok',
                   [(tr('Install (libounce, OunceVK)', 'Instalar (libounce, OunceVK)', 'Installer (libounce, OunceVK)'), ('ounce',)), (page, ('url', LINKS['ounce']))]))
+    if WIN:  # (USB: Windows' portable devices through comtypes; the first USB link installs it too)
+        try:
+            import comtypes  # noqa: F401
+            ct = True
+        except ImportError:
+            ct = False
+        items.append(('comtypes', tr('sending by USB', 'enviar por USB', "l'envoi par USB"), ct,
+                      'ok' if ct else tr('missing: USB installs it the first time', 'falta: el USB lo instala la primera vez',
+                                         "manque : l'USB l'installe la première fois"),
+                      [(tr('Install with pip', 'Instalar con pip', 'Installer avec pip'), ('pip', 'comtypes'))]))
     try:
         import PIL  # noqa: F401
         pil = True

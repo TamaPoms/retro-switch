@@ -29,6 +29,43 @@ class NotFound(Exception):
     """no Switch on USB with the Retro Launcher open"""
 
 
+def _comtypes():
+    """comtypes, Windows' COM for Python (its portable devices: MTP), installed with pip the first time it's needed: a Python freshly
+    installed hasn't it. pip's own window stays hidden; a user install where the Python's folder is read-only"""
+    try:
+        import comtypes
+        return comtypes
+    except ImportError:
+        pass
+    import importlib
+    import site
+    import subprocess
+    import sys
+    py = sys.executable
+    if py.lower().endswith('pythonw.exe') and os.path.isfile(py[:-len('pythonw.exe')] + 'python.exe'):
+        py = py[:-len('pythonw.exe')] + 'python.exe'
+    hide = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+    out = ''
+    for extra in ([], ['--user']):
+        r = subprocess.run([py, '-m', 'pip', 'install', '--disable-pip-version-check', *extra, 'comtypes'], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, errors='replace', creationflags=hide)
+        out = r.stdout
+        if r.returncode == 0:
+            break
+    try:
+        site.addsitedir(site.getusersitepackages())  # (a user install's folder, which may not have existed when Python started)
+    except Exception:
+        pass
+    importlib.invalidate_caches()
+    try:
+        import comtypes
+        return comtypes
+    except ImportError:
+        tail = ' | '.join(out.strip().splitlines()[-3:])
+        raise NotFound("USB needs Python's comtypes module, and pip couldn't install it (" + tail + "): in a terminal, "
+                       f'"{py}" -m pip install comtypes') from None
+
+
 class Entry:
     __slots__ = ('name', 'id', 'is_dir', 'size')
 
@@ -226,11 +263,8 @@ class WpdBackend:
     FORMAT_FOLDER = '{30010000-AE6C-4804-98BA-C57B46965FE7}'  # MTP's 0x3001 (WPD_OBJECT_FORMAT_PROPERTIES_ONLY)
 
     def __init__(self):
-        try:
-            import comtypes
-            import comtypes.client
-        except ImportError:
-            raise NotFound('USB needs the comtypes module (pip install comtypes), or Windows\' Explorer: the Switch is in it.')
+        comtypes = _comtypes()
+        import comtypes.client
         import ctypes
         self.ct, self.comtypes = ctypes, comtypes
         try:
