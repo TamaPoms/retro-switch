@@ -688,7 +688,73 @@ def card_folder(eid):
 
 
 def built(eid):
+    adopt(eid)
     return os.path.isdir(os.path.join(card_folder(eid) + CARD_ROMFS.replace('/', os.sep)))
+
+
+def found_romfs(work):
+    """the mod's romfs OOTRR wrote under work: <name>/romfs, or (OOTRR 0.9.1: it adds the title id) <title id>/<name>/romfs, or any
+    <name>/romfs deeper; None if there's none"""
+    for p in (os.path.join(work, MOD_NAME, 'romfs'), os.path.join(work, TITLE, MOD_NAME, 'romfs')):
+        if os.path.isdir(p):
+            return p
+    for base, dirs, _files in os.walk(work):
+        if 'romfs' in dirs and os.path.basename(base) == MOD_NAME:
+            return os.path.join(base, 'romfs')
+    return None
+
+
+def _romfs_from_zip(work):
+    """the romfs taken out of the .zip OOTRR also makes (when it made only that), under work/_zip; None if there's none"""
+    zips = [os.path.join(b, f) for b, _d, fs in os.walk(work) for f in fs if f.lower().endswith('.zip')]
+    for z in zips:
+        out = os.path.join(work, '_zip')
+        shutil.rmtree(out, ignore_errors=True)
+        with zipfile.ZipFile(z) as zf:
+            names = [n for n in zf.namelist() if '/romfs/' in '/' + n.replace('\\', '/')]
+            if not names:
+                continue
+            for n in names:
+                rel = n.replace('\\', '/')
+                rel = rel[rel.index('romfs/') if rel.startswith('romfs/') else rel.index('/romfs/') + 1:]
+                dest = os.path.join(out, *rel.split('/'))
+                if '..' in rel.split('/'):
+                    continue
+                if n.endswith('/'):
+                    os.makedirs(dest, exist_ok=True)
+                    continue
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with zf.open(n) as src, open(dest, 'wb') as f:
+                    shutil.copyfileobj(src, f)
+        if os.path.isdir(os.path.join(out, 'romfs')):
+            return os.path.join(out, 'romfs')
+    return None
+
+
+def adopt(eid):
+    """a mod OOTRR finished, still in the seed's build folder (laid out where an older Retro Switch didn't look): moved into its card
+    folder. True when it did"""
+    card = card_folder(eid)
+    dest = card + CARD_ROMFS.replace('/', os.sep)
+    work = os.path.join(entry_dir(eid), 'build')
+    if os.path.isdir(dest) or not os.path.isdir(work):
+        return False
+    romfs = found_romfs(work) or _romfs_from_zip(work)
+    if not romfs:
+        return False
+    shutil.rmtree(card, ignore_errors=True)
+    os.makedirs(os.path.dirname(dest))
+    os.replace(romfs, dest)
+    shutil.rmtree(work, ignore_errors=True)  # (the .zip OOTRR makes as well: 130 Mo not needed)
+    if os.path.exists(card + '.sent.json'):
+        os.remove(card + '.sent.json')
+    try:
+        i = info(eid)
+        i['size'] = sum(os.path.getsize(os.path.join(b, f)) for b, _d, fs in os.walk(card) for f in fs)
+        write_info(eid, i)
+    except (OSError, ValueError, KeyError):
+        pass
+    return True
 
 
 def current():
@@ -839,9 +905,9 @@ def build(s, eid, job):
     job.proc = None
     if j.get('state') != 'done':
         raise OotrrError(f"le mod n'a pas pu être fabriqué : {j.get('message') or j.get('state')}")
-    romfs = os.path.join(work, MOD_NAME, 'romfs')
-    if not os.path.isdir(romfs):
-        raise OotrrError(f'OOTRR a fini sans romfs dans {os.path.join(work, MOD_NAME)}')
+    romfs = found_romfs(work) or _romfs_from_zip(work)
+    if not romfs:
+        raise OotrrError(f'OOTRR a fini sans dossier romfs dans {work}')
     card = card_folder(eid)
     shutil.rmtree(card, ignore_errors=True)
     dest = card + CARD_ROMFS.replace('/', os.sep)

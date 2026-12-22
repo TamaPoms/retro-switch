@@ -98,13 +98,21 @@ def handle(method, path, head, body):
             return 422, {'error': 'Game folder: That path is a file, not a folder, a .nup or a .nx.'}
         if body.get('host') != 'eden' or not body.get('install'):
             return 422, {'error': 'unexpected host'}
-        root = os.path.join(body['mod_dir'], body['mod_name'])
+        # (as OOTRR 0.9.1 does: under the title id, a .zip of the mod beside it; FAKE_OOTRR_FLAT: the mod right in mod_dir)
+        flat = os.environ.get('FAKE_OOTRR_FLAT')
+        root = os.path.join(body['mod_dir'], *([] if flat else ['0400486024DEC000']), body['mod_name'])
         os.makedirs(os.path.join(root, 'romfs', 'System', 'Resource'), exist_ok=True)
         os.makedirs(os.path.join(root, 'exefs'), exist_ok=True)
         with open(os.path.join(root, 'romfs', 'System', 'Resource', 'ResourceSizeTable.Product.rsizetable.zs'), 'w') as f:
             f.write(body['seed_text'])
         with open(os.path.join(root, 'romfs', 'seed.txt'), 'w') as f:
             f.write(json.loads(body['seed_text'])['seed'])
+        if not flat:
+            import zipfile
+            with zipfile.ZipFile(root + '.zip', 'w') as z:
+                for base, _d, files in os.walk(root):
+                    for f in files:
+                        z.write(os.path.join(base, f), os.path.relpath(os.path.join(base, f), os.path.dirname(root)))
         JOBS[1] = 0
         return 200, {'job_id': 1, 'target': root, 'writes_files': True}
     if method == 'GET' and path.startswith('/api/jobs/'):

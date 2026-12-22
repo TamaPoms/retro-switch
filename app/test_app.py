@@ -886,6 +886,25 @@ def main():
     shutil.rmtree(rando.card_folder(first))  # (an old seed whose mod was let go: built again from its file)
     rando.install(s, first, job)
     ok3 = open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Premiere' and rando.current() == first and rando.built(first)
+    # a mod an older Retro Switch left in the seed's build folder (OOTRR 0.9.1 puts it under the title id): found and sent, its .zip
+    # let go; and one that came only as a .zip
+    shutil.rmtree(rando.card_folder(second))
+    lost = os.path.join(rando.entry_dir(second), 'build', rando.TITLE, rando.MOD_NAME, 'romfs')
+    os.makedirs(lost)
+    open(os.path.join(lost, 'seed.txt'), 'w').write('Deuxieme')
+    open(os.path.join(rando.entry_dir(second), 'build', rando.TITLE, 'OOTRR.zip'), 'wb').write(b'PK')
+    adopted = rando.built(second) and not os.path.exists(os.path.join(rando.entry_dir(second), 'build'))
+    rando.install(s, second, job)
+    ok4 = open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Deuxieme'
+    shutil.rmtree(rando.card_folder(second))
+    zdir = os.path.join(rando.entry_dir(second), 'build', rando.TITLE)
+    os.makedirs(zdir)
+    with zipfile.ZipFile(os.path.join(zdir, 'OOTRR.zip'), 'w') as z:
+        z.writestr('OOTRR/romfs/seed.txt', 'Zippee')
+        z.writestr('OOTRR/mod.toml', 'x')
+    zipped = rando.built(second) and open(os.path.join(rando.card_folder(second) + rando.CARD_ROMFS, 'seed.txt')).read() == 'Zippee'
+    check(adopted and ok4 and zipped, "a mod OOTRR 0.9.1 left under the title id (or only in its .zip): taken up and sent, not built again")
+    rando.install(s, first, job)
     rando.forget(second)
     rando.uninstall(s, job)
     check(ok1 and ok2 and kept and ok3 and [h['id'] for h in rando.history()] == [first] and not os.path.exists(os.path.join(on_card, 'romfs'))
