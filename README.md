@@ -91,6 +91,17 @@ celui d'Atmosphère dit Switch. Le kit Switch 2 (ounce-devkit) s'installe depuis
 BreRun », vérifié par sa somme SHA-256). Le menu Retro Switch a alors un onglet **Switch / Switch 2** ; A ouvre BreRun, où l'on choisit
 le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer).
 
+**Sauvegardes Switch 1** (console Switch / Switch 2, « Sauvegarde Switch 1… ») : une sauvegarde faite par JKSV sur la Switch 1
+(son dossier `/JKSV/<jeu>/<sauvegarde>/`, ou son .zip, copié sur le PC) part vers la Switch 2. Pour un jeu lancé par NX2 BreRun, elle
+va dans un emplacement libre du jeu (`/switch/nx2-brerun/contents/<title id>/saves/direct/slot-N/`, le title id lu dans le nom du dump),
+sans toucher aux autres : il suffit de choisir cet emplacement dans BreRun (Y → Données sauvegardées → Y). Pour un jeu installé, elle va
+à côté des sauvegardes de [JKSV-NS2](https://github.com/Aster145/JKSV-NS2) (« Installer JKSV-NS2 ») dans `/JKSV/<jeu>/`, où on la
+restaure ; JKSV-NS2 doit avoir déjà fait une sauvegarde du jeu, pour que son dossier existe.
+
+**Ce qui est déjà sur la console** : « Voir ce qui est sur la console » lit la carte (USB, FTP ou carte dans le PC) et marque chaque
+jeu (« ✓ sur la console », ou « à renvoyer » s'il manque un morceau). On coche des jeux (un par un, tous, aucun, ou ceux absents) et
+« Envoyer la sélection » n'envoie qu'eux, avec leurs jaquettes ; « Envoyer tout » envoie toute la console comme avant.
+
 **GameCube et Wii** : Dolphin, un émulateur à part. « Installer Dolphin » met dans `/switch/dolphin/dolphin.nro`
 [dolphin-nx2](https://github.com/MegaCadeDev/dolphin-nx2) pour une carte de Switch 2 (kaiHEN), ou
 [dolphin-nx](https://github.com/NaGaa95/dolphin-nx) pour une carte de Switch. Les jeux (.iso, .rvz, .gcz, .wbfs, .wia, .wad…) vont

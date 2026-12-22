@@ -644,6 +644,37 @@ def main():
           and os.path.isfile(os.path.join(on_card, 'covers', 'B.jpg')) and not os.path.exists(os.path.join(on_card, 'media')),
           f"the card's games seen (one cut short told apart), one game sent alone with its cover ({before}, {after})")
     s['a_library'] = lib0
+    # a Switch 1 save onto the Switch 2: into a free BreRun slot (the one used left alone), or beside JKSV-NS2's backups
+    import saves
+    import zipfile as zf
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-saves'), s['a_library']
+    sw = be.system_dir(s, 'switch')
+    os.makedirs(sw)
+    open(os.path.join(sw, 'Super Mario Odyssey [0100000000010800][v0].nsp'), 'wb').write(b'x')
+    back = os.path.join(tmp, 'sw1', 'JKSV', 'Super Mario Odyssey', 'Joueur - 2025')
+    os.makedirs(os.path.join(back, 'slot_00'))
+    open(os.path.join(back, 'common.bin'), 'w').write('sw1')
+    open(os.path.join(back, 'slot_00', 'f.bin'), 'w').write('game')
+    zpath = os.path.join(tmp, 'sw1', 'Joueur - 2025.zip')
+    with zf.ZipFile(zpath, 'w') as z:  # (JKSV's .zip: the folder inside)
+        z.write(os.path.join(back, 'common.bin'), 'Joueur - 2025/common.bin')
+        z.write(os.path.join(back, 'slot_00', 'f.bin'), 'Joueur - 2025/slot_00/f.bin')
+    card = s['m_dest']
+    slot1 = os.path.join(card, 'switch', 'nx2-brerun', 'contents', '0100000000010000', 'saves', 'direct', 'slot-1')
+    os.makedirs(slot1)
+    open(os.path.join(slot1, 'common.bin'), 'w').write('switch2')
+    n1 = saves.to_brerun(s, 'Super Mario Odyssey [0100000000010800][v0].nsp', back, be.LogJob(lines.append))
+    n2 = saves.to_brerun(s, 'Super Mario Odyssey [0100000000010800][v0].nsp', zpath, be.LogJob(lines.append))
+    base = os.path.dirname(slot1)
+    os.makedirs(os.path.join(card, 'JKSV', 'Super Mario Odyssey', 'Joueur - 2026'))
+    games = saves.jksv_games(s)
+    name = saves.to_jksv(s, 'Super Mario Odyssey', zpath, be.LogJob(lines.append))
+    check(n1 == 2 and n2 == 3 and open(os.path.join(slot1, 'common.bin')).read() == 'switch2'
+          and open(os.path.join(base, 'slot-3', 'slot_00', 'f.bin')).read() == 'game'
+          and games == [{'folder': 'Super Mario Odyssey', 'backups': ['Joueur - 2026']}]
+          and open(os.path.join(card, 'JKSV', 'Super Mario Odyssey', name, 'common.bin')).read() == 'sw1',
+          f'a Switch 1 save into free BreRun slots (the update id read as the game\'s, a .zip opened) and beside JKSV-NS2\'s ({n1}, {n2}, {games}, {name})')
+    s['a_library'] = lib0
     # the Ocarina of Time randomizer: OOTRR (its stand-in here) driven over its pipe, its options in French, seeds made, built, put on the
     # card one at a time, each kept on this PC
     import randomizer as rando

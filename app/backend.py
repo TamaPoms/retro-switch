@@ -1306,6 +1306,9 @@ APPS = {
                 'asset': r'dolphin[\w.-]*\.nro', 'card': '/switch/dolphin/dolphin.nro'},
     'sw2ps2': {'name': 'SW2PS2', 'repos': {'switch2': 'Rodpad/SW2PS2'}, 'asset': r'sw2ps2[\w.-]*\.nro',
                'card': '/switch/sw2ps2/sw2ps2.nro'},
+    # the save manager (JKSV for Switch 2, kaiHEN): an installed game's saves restored from a backup in sdmc:/JKSV/ (saves.py)
+    'jksv': {'name': 'JKSV-NS2', 'repos': {'switch2': 'Aster145/JKSV-NS2'}, 'asset': r'JKSV-NS2[\w.-]*\.nro',
+             'card': '/switch/JKSV-NS2/JKSV-NS2.nro'},
 }
 BRERUN = 'https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest'
 BRERUN_NRO = APPS['brerun']['card']
@@ -1359,21 +1362,30 @@ def install_core(s, sid, log=print):
     (its frontend, all its cores and their assets: a card has the one version), sent as a game is. The Switch's dumps: NX2 BreRun"""
     app = SYSTEM[sid].get('app')
     if app:
-        target = card_console(s)
-        if target not in APPS[app]['repos']:
-            raise RuntimeError(f"{APPS[app]['name']} ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
-        nro, tag = release_nro(app, target, log)
-        link = open_link(s)
-        try:
-            link.put(nro, APPS[app]['card'])
-        finally:
-            link.close()
-        a = APPS[app]
-        log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {a['card']}. "
-            + ("Le menu Retro Switch a un onglet Switch qui l'ouvre\n" if app == 'brerun' else
-               "Le menu Retro Switch lui donne le jeu choisi\n")
-            + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else ''))
-        return
+        return install_app(s, app, log)
+    return _install_retroarch_core(s, sid, log)
+
+
+def install_app(s, app, log=print):
+    """a program of its own (APPS) onto the card, its latest release for the card's console"""
+    target = card_console(s)
+    if target not in APPS[app]['repos']:
+        raise RuntimeError(f"{APPS[app]['name']} ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
+    nro, tag = release_nro(app, target, log)
+    link = open_link(s)
+    try:
+        link.put(nro, APPS[app]['card'])
+    finally:
+        link.close()
+    a = APPS[app]
+    log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {a['card']}. "
+        + ("Le menu Retro Switch a un onglet Switch qui l'ouvre\n" if app == 'brerun' else
+           "Il s'ouvre depuis le menu homebrew (R sur un jeu) ; ses sauvegardes sont dans /JKSV/\n" if app == 'jksv' else
+           "Le menu Retro Switch lui donne le jeu choisi\n")
+        + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else ''))
+
+
+def _install_retroarch_core(s, sid, log=print):
     if card_console(s) == 'switch2':  # (send_robust opens its own link)
         folder = retroarch_s2(log)
         have = [c for c in SYSTEM[sid]['cores'] if os.path.isfile(os.path.join(folder, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'))]

@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import backend as be  # noqa: E402
 import randomizer as rando  # noqa: E402
+import saves  # noqa: E402
 core = be.core
 
 
@@ -38,6 +39,7 @@ class Bridge(QObject):
     logChanged = Signal()
     toast = Signal(str)         # a short message at the bottom
     randoChanged = Signal()     # the randomizer's page: its options, its seeds
+    jksvChanged = Signal()      # the games' folders JKSV-NS2 has on the card
     _line = Signal(str)
     _prog = Signal('QVariantMap')
     _done = Signal(bool, str)
@@ -54,6 +56,7 @@ class Bridge(QObject):
         self.job = None
         self._rando = {'schema': None, 'loading': False, 'error': ''}
         self._card = {}  # (each console: what its card was seen to hold, checkCard)
+        self._jksv = {'games': [], 'error': '', 'read': False}
         self._rando_view = {}
         self._queue = []  # the tasks asked for while another runs: [(label, start)], each started when the one before ends
         self._line.connect(self._on_line)
@@ -550,6 +553,46 @@ class Bridge(QObject):
         d = be.system_dir(self.s, sid)
         os.makedirs(d, exist_ok=True)
         core.open_folder(d)
+
+    # ---------------------------------------------------------------- a Switch 1 save onto the Switch 2 (saves.py)
+    @Slot(result='QVariantList')
+    def saveDumps(self):
+        """the library's Switch dumps, with the title id their name gives"""
+        return [dict(g, tid=g['tid'] or '') for g in saves.switch_games(self.s)]
+
+    @Property('QVariantMap', notify=jksvChanged)
+    def jksv(self):
+        return self._jksv
+
+    @Slot()
+    def readJksv(self):
+        """the games' folders JKSV-NS2 made on the card"""
+        def go(log):
+            try:
+                games = saves.jksv_games(self.s)
+                self._jksv = {'games': games, 'error': '', 'read': True}
+            except Exception as e:
+                self._jksv = {'games': [], 'error': str(e), 'read': True}
+                self.jksvChanged.emit()
+                raise
+            self.jksvChanged.emit()
+            return f'JKSV-NS2 : {len(games)} jeu(x) sur la console' if games else \
+                "JKSV-NS2 n'a encore aucun dossier de jeu sur la console : fais-y d'abord une sauvegarde du jeu"
+        self._bg('Jeux de JKSV-NS2 sur la console', go)
+
+    @Slot()
+    def installJksv(self):
+        self._bg('Installation de JKSV-NS2', lambda log: be.install_app(self.s, 'jksv', log) or 'JKSV-NS2 installé')
+
+    @Slot(str, 'QVariant')
+    def sendSaveBrerun(self, dump, url):
+        src = path_of(url)
+        self._steps('Sauvegarde Switch 1 → BreRun', [lambda job: saves.to_brerun(self.s, dump, src, job)])
+
+    @Slot(str, 'QVariant')
+    def sendSaveJksv(self, folder, url):
+        src = path_of(url)
+        self._steps('Sauvegarde Switch 1 → JKSV-NS2', [lambda job: saves.to_jksv(self.s, folder, src, job)])
 
     # ---------------------------------------------------------------- the Ocarina of Time randomizer
     @Property('QVariantMap', notify=randoChanged)

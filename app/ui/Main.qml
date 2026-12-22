@@ -207,6 +207,96 @@ ApplicationWindow {
         onAccepted: { app.coverFromFile(retroSys, coverPop.rom.file, selectedFile); coverPop.close() }
     }
     // the list of tasks: the one running, then those waiting their turn (each starts by itself when the one before ends)
+    // a Switch 1 save onto the Switch 2: into a BreRun slot of a dump's game, or beside JKSV-NS2's backups of an installed game
+    FolderDialog { id: saveDirDlg; title: "La sauvegarde Switch 1 (son dossier, fait par JKSV)"; onAccepted: savePop.src = selectedFolder }
+    FileDialog { id: saveZipDlg; title: "La sauvegarde Switch 1 (.zip de JKSV)"; nameFilters: ["Sauvegarde JKSV (*.zip)", "Tous les fichiers (*)"]; onAccepted: savePop.src = selectedFile }
+    Popup {
+        id: savePop
+        property var src: ""
+        property string mode: "brerun"
+        property string target: ""
+        property var dumps: []
+        function openIt() { dumps = app.saveDumps(); target = ""; open() }
+        anchors.centerIn: Overlay.overlay
+        width: 760; height: 600
+        modal: true
+        padding: 22
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+            Text { text: "Sauvegarde Switch 1 → Switch 2"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+            Dim {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12
+                text: "Sur la Switch 1, JKSV range ses sauvegardes dans /JKSV/<le jeu>/<la sauvegarde>/ (un dossier, ou un .zip). Copie-la sur le PC (carte de la Switch 1 dans le PC, ou FTP de JKSV), puis choisis-la ici. Le même jeu, dans sa version Switch 1."
+            }
+            RowLayout {
+                spacing: 8
+                Text { text: "1."; color: c.accent; font.pixelSize: 15; font.weight: Font.DemiBold }
+                Btn { text: "Son dossier…"; onClicked: saveDirDlg.open() }
+                Btn { text: "Son .zip…"; onClicked: saveZipDlg.open() }
+                Dim { Layout.fillWidth: true; font.pixelSize: 12; elide: Text.ElideMiddle; text: savePop.src ? decodeURIComponent(String(savePop.src).replace("file:///", "").replace("file://", "")) : "Pas encore choisie" }
+            }
+            RowLayout {
+                spacing: 8
+                Text { text: "2."; color: c.accent; font.pixelSize: 15; font.weight: Font.DemiBold }
+                Pill { label: "Jeu lancé par NX2 BreRun (dump)"; on: savePop.mode === "brerun"; onClicked: { savePop.mode = "brerun"; savePop.target = "" } }
+                Pill { label: "Jeu installé (JKSV-NS2)"; on: savePop.mode === "jksv"; onClicked: { savePop.mode = "jksv"; savePop.target = "" } }
+            }
+            Dim {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12
+                text: savePop.mode === "brerun"
+                      ? "La sauvegarde va dans un emplacement libre de BreRun pour ce jeu (contents/[title id]/saves/direct/slot-N/) : rien n'est écrasé. Il suffira de choisir cet emplacement dans BreRun."
+                      : "JKSV-NS2 doit déjà avoir un dossier pour ce jeu : ouvre-le une fois sur la Switch 2 et fais une sauvegarde du jeu. La sauvegarde Switch 1 va à côté, tu la restaures dans JKSV-NS2."
+            }
+            Btn { visible: savePop.mode === "jksv"; text: app.jksv.read ? "Relire les jeux de JKSV-NS2 sur la console" : "Lire les jeux de JKSV-NS2 sur la console"; onClicked: app.readJksv() }
+            Dim { visible: savePop.mode === "jksv" && !!app.jksv.error; color: c.warn; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: app.jksv.error || "" }
+            Flickable {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentHeight: targetFlow.implicitHeight
+                ScrollBar.vertical: ScrollBar {}
+                Flow {
+                    id: targetFlow
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: savePop.mode === "brerun" ? savePop.dumps : (app.jksv.games || [])
+                        delegate: Pill {
+                            required property var modelData
+                            property string key: savePop.mode === "brerun" ? modelData.file : modelData.folder
+                            label: savePop.mode === "brerun" ? (modelData.title + (modelData.tid ? "" : "  (sans title id)")) : (modelData.folder + "  (" + modelData.backups.length + ")")
+                            on: savePop.target === key
+                            opacity: savePop.mode === "brerun" && !modelData.tid ? 0.4 : 1
+                            onClicked: if (savePop.mode !== "brerun" || modelData.tid) savePop.target = key
+                        }
+                    }
+                }
+                Dim {
+                    anchors.centerIn: parent
+                    visible: targetFlow.children.length <= 1
+                    text: savePop.mode === "brerun" ? "Aucun dump Switch dans la bibliothèque." : app.jksv.read ? "Aucun dossier de jeu de JKSV-NS2 sur la console." : ""
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Btn { text: "Installer JKSV-NS2"; visible: savePop.mode === "jksv"; onClicked: app.installJksv() }
+                Item { Layout.fillWidth: true }
+                Btn { text: "Fermer"; onClicked: savePop.close() }
+                Btn {
+                    primary: true
+                    enabled: !!savePop.src && savePop.target !== ""
+                    text: "Envoyer la sauvegarde"
+                    onClicked: {
+                        if (savePop.mode === "brerun") app.sendSaveBrerun(savePop.target, savePop.src)
+                        else app.sendSaveJksv(savePop.target, savePop.src)
+                        savePop.close(); logOpen = true
+                    }
+                }
+            }
+        }
+    }
     Popup {
         id: queuePop
         anchors.centerIn: Overlay.overlay
@@ -796,6 +886,7 @@ ApplicationWindow {
                             visible: sys !== null && sys.bios !== ""
                             text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
                         }
+                        Btn { visible: retroSys === "switch"; text: "Sauvegarde Switch 1…"; onClicked: savePop.openIt() }
                         Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                         Item { Layout.fillWidth: true }
