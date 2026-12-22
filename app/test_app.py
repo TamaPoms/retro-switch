@@ -588,12 +588,141 @@ def main():
     except be.NoRoom as e:
         said = 'pas assez de place' in str(e)
     check(said, 'a card without room for the send: said first')
+    # the Ocarina of Time randomizer: OOTRR (its stand-in here) driven over its pipe, its options in French, seeds made, built, put on the
+    # card one at a time, each kept on this PC
+    import randomizer as rando
+    s['a_ootrr'] = os.path.join(HERE, 'fake_ootrr.py')
+    be.save(s)
+    sch = rando.schema(s, lines.append, fresh=True)
+    labels = {x['id']: x['label'] for x in sch['settings']}
+    check(labels['starting_age'] == 'Âge de départ' and sch['groups'][0]['label'] == 'Monde' and sch['presets'][1]['name'] == 'Facile'
+          and sch['english'] == ['Brand new option', 'Secret'], f"the randomizer\'s options in French, a text OOTRR gained later kept in English ({sch['english']})")
+    vals = rando.preset_values(sch, 'default')
+    rows = {r['id']: r for g in rando.view(sch, vals) for r in g['settings']}
+    adult = next(ch for ch in rows['starting_age']['choices'] if ch['id'] == 'adult')
+    vals2 = rando.set_value(sch, vals, 'door_of_time', 'open')
+    adult2 = next(ch for g in rando.view(sch, vals2) for r in g['settings'] if r['id'] == 'starting_age' for ch in r['choices'] if ch['id'] == 'adult')
+    check(not adult['ok'] and 'Porte du Temps' in adult['why'] and adult2['ok'] and 'secret' not in [c['id'] for c in rows['starting_age']['choices']],
+          'a choice another option rules out: greyed with why, free once it is changed; a hidden choice not shown')
+    vals3 = rando.set_value(sch, vals, 'triforce_hunt', True)
+    vals3 = rando.set_value(sch, vals3, 'triforce_goal', 80)
+    goal_held = vals3['triforce_goal'] == 30  # (not over the 30 pieces in the pool)
+    vals3 = rando.set_value(sch, vals3, 'triforce_count', 20)
+    rows3 = {r['id'] for g in rando.view(sch, vals3) for r in g['settings']}
+    check('triforce_count' not in rows and 'triforce_goal' in rows3 and goal_held and vals3['triforce_goal'] == 20 and 'location_names' not in rows3
+          and 'location_names' in {r['id'] for g in rando.view(sch, vals3, niche=True) for r in g['settings']} and 'old_one' not in rows3,
+          f'options shown when they apply, a number held under another, the advanced ones on demand, the retired ones never ({sorted(rows3)}, {vals3})')
+    vals4 = rando.set_value(sch, vals, 'enemy_health', 612.4)
+    vals4 = rando.set_value(sch, vals4, 'disabled_locations', 'A\n\n B \nC\nD')
+    vals4 = rando.set_value(sch, vals4, 'starting_items', rando.toggle_choice(vals4, 'starting_items', 'bow'))
+    check(vals4['enemy_health'] == 500 and vals4['disabled_locations'] == ['A', 'B', 'C'] and vals4['starting_items'] == ['bow'],
+          'a number kept in its range, a list from its lines, a box ticked')
+    code = rando.encode(s, vals4, lines.append)
+    check(rando.decode(s, code, lines.append) == vals4, 'the settings string, and back')
+    try:
+        rando.server(s).token = 'wrong' * 4
+        rando.encode(s, vals4)
+        refused = False
+    except rando.OotrrError as e:
+        refused = 'token' in str(e)
+    rando.stop_server()
+    check(refused, 'OOTRR refuses a request without its token, and says so')
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-oot'), s['a_library']  # (a library of its own)
+    lib_sw = be.system_dir(s, 'switch')
+    os.makedirs(lib_sw, exist_ok=True)
+    try:
+        rando.find_game(s)
+        none = False
+    except RuntimeError as e:
+        none = 'bibliothèque Switch' in str(e)
+    for n in ('The Legend of Zelda Ocarina of Time [0400486024dec000][v131072].nup.001', 'The Legend of Zelda Ocarina of Time [0400486024dec000][v131072].nup.002'):
+        with open(os.path.join(lib_sw, n), 'wb') as f:
+            f.write(n[-3:].encode())
+    game, upd = rando.find_game(s)
+    joined = open(game, 'rb').read() == b'001002' and game.endswith('.nup') and upd is None
+    for n in os.listdir(lib_sw):
+        os.remove(os.path.join(lib_sw, n))
+    with open(os.path.join(lib_sw, 'Ocarina [0400486024DEC000].nsp'), 'wb') as f:
+        f.write(b'x')
+    try:
+        rando.find_game(s)
+        nsp = False
+    except RuntimeError as e:
+        nsp = '.nup' in str(e)
+    os.remove(os.path.join(lib_sw, 'Ocarina [0400486024DEC000].nsp'))
+    nup = os.path.join(lib_sw, 'The Legend of Zelda Ocarina of Time [0400486024dec000][v131072].nup')
+    with open(nup, 'wb') as f:
+        f.write(b'NUP')
+    check(none and joined and nsp and rando.find_game(s) == (nup, None), 'the game found in the Switch library by its title id, its 7-Zip parts joined, an .nsp refused with why')
+    card = s['m_dest']
+    os.makedirs(os.path.join(card, 'kaihen'), exist_ok=True)
+    job = be.LogJob(lines.append)
+    first = rando.generate(s, vals, 'Premiere', True, False, 'default', lines.append)
+    sol = open(os.path.join(rando.entry_dir(first), 'solution.txt'), encoding='utf-8').read()
+    check('Étape 1' in sol and "Mido's top left chest : Boomerang" in sol and os.path.isfile(os.path.join(rando.entry_dir(first), 'seed.ootrr')),
+          'a seed made: its file and its solution, in French words, kept on this PC')
+    rando.install(s, first, job)
+    on_card = os.path.join(card, 'switch', 'nx2-brerun', 'contents', rando.TITLE)
+    ok1 = (open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Premiere' and
+           open(os.path.join(on_card, 'retro-switch-rando.txt')).read().strip() == first and rando.current() == first)
+    time.sleep(1.1)  # (a second seed, a second later: its own folder)
+    second = rando.generate(s, vals2, 'Deuxieme', True, False, 'default', lines.append)
+    with open(os.path.join(on_card, 'romfs', 'left-over.txt'), 'w') as f:
+        f.write('old')
+    rando.install(s, second, job)
+    ok2 = (open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Deuxieme' and not os.path.exists(os.path.join(on_card, 'romfs', 'left-over.txt'))
+           and [h['id'] for h in rando.history()] == [second, first] and rando.history()[0]['current'])
+    try:
+        rando.forget(second)
+        kept = False
+    except RuntimeError:
+        kept = True
+    shutil.rmtree(rando.card_folder(first))  # (an old seed whose mod was let go: built again from its file)
+    rando.install(s, first, job)
+    ok3 = open(os.path.join(on_card, 'romfs', 'seed.txt')).read() == 'Premiere' and rando.current() == first and rando.built(first)
+    rando.forget(second)
+    rando.uninstall(s, job)
+    check(ok1 and ok2 and kept and ok3 and [h['id'] for h in rando.history()] == [first] and not os.path.exists(os.path.join(on_card, 'romfs'))
+          and rando.current() is None, 'a seed on the card in the old one\'s place, the old one kept here and put back, the card cleared on demand')
+    rando.stop_server()
+    shutil.rmtree(os.path.join(card, 'kaihen'))
+    s['a_library'] = lib0
+    # OOTRR's release for this PC: downloaded once, checked by its SHA256SUMS.txt, a spoiled download refused
+    import tarfile
+    pack = os.path.join(tmp, 'ootrr.tar.gz')
+    exe_src = os.path.join(tmp, 'ootrr-bin')
+    with open(exe_src, 'w') as f:
+        f.write('#!/bin/sh\n')
+    with tarfile.open(pack, 'w:gz') as z:
+        z.add(exe_src, arcname='OOTRR-9.9.9-linux-x86_64/ootrr')
+    blob = open(pack, 'rb').read()
+    name = rando.asset_name('v9.9.9')
+    sums = f'{hashlib.sha256(blob).hexdigest()}  {name}\n'.encode()
+    rel = {'tag_name': 'v9.9.9', 'assets': [{'name': name, 'browser_download_url': 'a'}, {'name': 'SHA256SUMS.txt', 'browser_download_url': 's'}]}
+    real_open, real_fetch, home0 = be.urllib.request.urlopen, be.fetch, be.core.HOME
+    be.urllib.request.urlopen = lambda req, timeout=0: Resp(json.dumps(rel).encode())
+    be.fetch = lambda url, dest, timeout=0: open(dest, 'wb').write(blob if url == 'a' else sums)
+    be.core.HOME = os.path.join(tmp, 'home-ootrr')
+    try:
+        s2 = dict(s, a_ootrr='')
+        exe = rando.ootrr_exe(s2, lines.append) if os.name != 'nt' else ''
+        got = os.name == 'nt' or (exe.endswith(os.path.join('v9.9.9', 'OOTRR-9.9.9-linux-x86_64', 'ootrr')) and os.access(exe, os.X_OK))
+        rel['tag_name'] = 'v9.9.10'
+        rel['assets'][0]['name'] = rando.asset_name('v9.9.10')
+        try:
+            rando.ootrr_exe(s2, lines.append)
+            spoiled = False
+        except RuntimeError as e:
+            spoiled = 'SHA-256' in str(e)
+    finally:
+        be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
+    check(got and spoiled, 'OOTRR downloaded from its release and checked, a download that fails its SHA256SUMS.txt refused')
     # the list of tasks: one runs, the others wait their turn
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))
     check(r.stdout.strip().endswith('PASS'), f'tasks wait their turn in a list ({r.stdout.strip()[-300:]})')
     # the window, every page
-    for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
+    for page in ('home', 'games', 'retro', 'rando', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')
         r = subprocess.run([sys.executable, os.path.join(HERE, 'retro_switch.py'), '--screenshot', page, out], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True, timeout=120, env=dict(os.environ, QT_QPA_PLATFORM='offscreen'))

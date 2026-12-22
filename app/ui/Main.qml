@@ -82,6 +82,7 @@ ApplicationWindow {
         property string label
         property bool on: false
         property color tone: c.accent
+        readonly property bool hovered: ma.containsMouse
         signal clicked
         implicitHeight: 36
         implicitWidth: pt.implicitWidth + 32
@@ -299,6 +300,13 @@ ApplicationWindow {
         onAccepted: app.requirementPick(key, selectedFolder)
     }
 
+    FileDialog {
+        id: ootDlg
+        title: "Ocarina of Time (Switch 2) : son .nup"
+        nameFilters: ["Ocarina of Time (*.nup *.nx)", "Tous les fichiers (*)"]
+        onAccepted: app.randoPickGame(selectedFile)
+    }
+
     // ---------------------------------------------------------------- layout: sidebar, page, job bar
     RowLayout {
         anchors.fill: parent
@@ -335,6 +343,7 @@ ApplicationWindow {
                         { id: "home", label: "Accueil", glyph: "◆" },
                         { id: "games", label: "Jeux 3DS", glyph: "▲" },
                         { id: "retro", label: "Consoles rétro", glyph: "●" },
+                        { id: "rando", label: "Randomizer OoT", glyph: "✦" },
                         { id: "console", label: "Console", glyph: "⇄" },
                         { id: "setup", label: "Prérequis", glyph: "✓" },
                         { id: "settings", label: "Réglages", glyph: "≡" }
@@ -358,7 +367,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: { page = modelData.id; if (page === "setup") app.checkRequirements() }
+                            onClicked: { page = modelData.id; if (page === "setup") app.checkRequirements(); if (page === "rando") app.randoLoad(false) }
                         }
                     }
                 }
@@ -390,7 +399,8 @@ ApplicationWindow {
             StackLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                currentIndex: ["home", "games", "retro", "console", "setup", "settings"].indexOf(page)
+                currentIndex: ["home", "games", "retro", "rando", "console", "setup", "settings"].indexOf(page)
+                Component.onCompleted: if (page === "rando") app.randoLoad(false)
 
                 // ---------------------------------------------------------------- home
                 Flickable {
@@ -860,6 +870,310 @@ ApplicationWindow {
                             visible: romGrid.count === 0
                             horizontalAlignment: Text.AlignHCenter
                             text: "Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer à la console » les met sur la carte."
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------------------- the Ocarina of Time randomizer
+                RowLayout {
+                    id: randoPage
+                    property var rv: app.rando
+                    spacing: 0
+                    // its options, group by group, those that apply now
+                    Flickable {
+                        id: randoFlick
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        contentHeight: rCol.implicitHeight + 64
+                        clip: true
+                        ScrollBar.vertical: ScrollBar {}
+                        Connections {  // (the options drawn again after a change: the page stays where it was)
+                            target: app
+                            function onRandoChanged() { var y = randoFlick.contentY; Qt.callLater(function () { randoFlick.contentY = Math.min(y, Math.max(0, randoFlick.contentHeight - randoFlick.height)) }) }
+                        }
+                        ColumnLayout {
+                            id: rCol
+                            x: 36; y: 28
+                            width: parent.width - 72
+                            spacing: 14
+                            Heading { text: "Randomizer Ocarina of Time" }
+                            Dim {
+                                Layout.fillWidth: true
+                                text: "Le remake Switch 2 avec ses objets mélangés selon tes options. OOTRR (github.com/ootrando/ootrr) fait la seed et son mod à partir de ton .nup ; Retro Switch met le mod sur la console à la place de l'ancien, et garde chaque seed sur ce PC pour la remettre plus tard."
+                            }
+                            Card {
+                                visible: !randoPage.rv.ready
+                                Layout.fillWidth: true
+                                implicitHeight: ldCol.implicitHeight + 36
+                                ColumnLayout {
+                                    id: ldCol
+                                    x: 20; y: 18; width: parent.width - 40
+                                    spacing: 10
+                                    Text {
+                                        text: randoPage.rv.loading ? "Chargement d'OOTRR et de ses options…" : randoPage.rv.error ? "OOTRR n'a pas pu être chargé" : "Les options d'OOTRR ne sont pas encore chargées"
+                                        color: randoPage.rv.error && !randoPage.rv.loading ? c.warn : c.text; font.pixelSize: 16; font.weight: Font.DemiBold
+                                    }
+                                    Dim {
+                                        Layout.fillWidth: true
+                                        text: randoPage.rv.loading ? "La première fois, OOTRR est téléchargé depuis sa page GitHub et vérifié (SHA-256) : il faut Internet sur le PC, pas sur la console."
+                                                                   : (randoPage.rv.error || "")
+                                    }
+                                    Btn { visible: !randoPage.rv.loading; text: "Charger les options"; primary: true; onClicked: app.randoLoad(true) }
+                                }
+                            }
+                            Text { visible: randoPage.rv.ready; text: "Préréglages"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+                            Flow {
+                                visible: randoPage.rv.ready
+                                Layout.fillWidth: true
+                                spacing: 10
+                                Repeater {
+                                    model: randoPage.rv.presets || []
+                                    delegate: Pill {
+                                        required property var modelData
+                                        label: modelData.name
+                                        on: randoPage.rv.preset === modelData.id
+                                        onClicked: app.randoPreset(modelData.id)
+                                        ToolTip.text: modelData.tip
+                                        ToolTip.visible: hovered && modelData.tip !== ""
+                                        ToolTip.delay: 300
+                                    }
+                                }
+                            }
+                            Dim {
+                                visible: randoPage.rv.ready && text !== ""
+                                Layout.fillWidth: true
+                                font.pixelSize: 13
+                                text: {
+                                    var ps = randoPage.rv.presets || []
+                                    for (var i = 0; i < ps.length; i++) if (ps[i].id === randoPage.rv.preset) return ps[i].tip
+                                    return randoPage.rv.preset === "" ? "Réglages importés d'un code." : ""
+                                }
+                            }
+                            Toggle {
+                                visible: randoPage.rv.ready
+                                label: "Montrer aussi les options avancées"
+                                on: !!randoPage.rv.niche
+                                onClicked: app.randoOption("niche", !randoPage.rv.niche)
+                            }
+                            Repeater {
+                                model: randoPage.rv.groups || []
+                                delegate: Card {
+                                    id: grp
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    implicitHeight: gCol.implicitHeight + 36
+                                    ColumnLayout {
+                                        id: gCol
+                                        x: 20; y: 18; width: parent.width - 40
+                                        spacing: 16
+                                        ColumnLayout {
+                                            spacing: 2
+                                            Layout.fillWidth: true
+                                            Text { text: grp.modelData.label; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+                                            Dim { visible: grp.modelData.tip !== ""; text: grp.modelData.tip; Layout.fillWidth: true; font.pixelSize: 13 }
+                                        }
+                                        Repeater {
+                                            model: grp.modelData.settings
+                                            delegate: ColumnLayout {
+                                                id: opt
+                                                required property var modelData
+                                                Layout.fillWidth: true
+                                                spacing: 6
+                                                RowLayout {
+                                                    Layout.fillWidth: true
+                                                    spacing: 12
+                                                    Text { text: opt.modelData.label; color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                                                    Toggle {
+                                                        visible: opt.modelData.kind === "toggle"
+                                                        label: opt.modelData.value ? "Oui" : "Non"
+                                                        on: opt.modelData.value === true
+                                                        onClicked: app.randoSet(opt.modelData.id, !opt.modelData.value)
+                                                    }
+                                                    SpinBox {
+                                                        id: num
+                                                        visible: opt.modelData.kind === "number"
+                                                        from: opt.modelData.min !== undefined && opt.modelData.min !== null ? opt.modelData.min : 0
+                                                        to: opt.modelData.max !== undefined && opt.modelData.max !== null ? opt.modelData.max : 100
+                                                        stepSize: opt.modelData.step || 1
+                                                        value: opt.modelData.kind === "number" ? opt.modelData.value : 0
+                                                        editable: true
+                                                        implicitWidth: 170
+                                                        implicitHeight: 36
+                                                        textFromValue: function (v, locale) {
+                                                            if (v === from && opt.modelData.min_label) return opt.modelData.min_label
+                                                            return opt.modelData.times ? Number(v / opt.modelData.times).toLocaleString(Qt.locale("fr_FR"), "f", v % opt.modelData.times ? 2 : 0) + " ×" : String(v)
+                                                        }
+                                                        valueFromText: function (text, locale) {
+                                                            if (opt.modelData.min_label && text === opt.modelData.min_label) return from
+                                                            var x = Number(String(text).replace("×", "").replace(",", ".").trim())
+                                                            return isNaN(x) ? value : Math.round(opt.modelData.times ? x * opt.modelData.times : x)
+                                                        }
+                                                        onValueModified: app.randoSet(opt.modelData.id, value)
+                                                        contentItem: TextInput {
+                                                            text: num.displayText
+                                                            color: c.text; font.pixelSize: 14
+                                                            horizontalAlignment: Qt.AlignHCenter; verticalAlignment: Qt.AlignVCenter
+                                                            readOnly: !num.editable; validator: num.validator
+                                                            inputMethodHints: Qt.ImhFormattedNumbersOnly
+                                                        }
+                                                        background: Rectangle { radius: 10; color: c.bg; border.color: c.line }
+                                                        up.indicator: Rectangle {
+                                                            x: num.width - width; height: num.height; implicitWidth: 36; implicitHeight: 36; radius: 10
+                                                            color: num.up.pressed ? c.line : c.card2
+                                                            Text { anchors.centerIn: parent; text: "+"; color: c.text; font.pixelSize: 18 }
+                                                        }
+                                                        down.indicator: Rectangle {
+                                                            height: num.height; implicitWidth: 36; implicitHeight: 36; radius: 10
+                                                            color: num.down.pressed ? c.line : c.card2
+                                                            Text { anchors.centerIn: parent; text: "−"; color: c.text; font.pixelSize: 18 }
+                                                        }
+                                                    }
+                                                }
+                                                Dim { visible: !!opt.modelData.tip; text: opt.modelData.tip || ""; Layout.fillWidth: true; font.pixelSize: 12 }
+                                                Flow {
+                                                    visible: opt.modelData.kind === "choice" || opt.modelData.kind === "multi"
+                                                    Layout.fillWidth: true
+                                                    spacing: 8
+                                                    Repeater {
+                                                        model: opt.modelData.choices || []
+                                                        delegate: Pill {
+                                                            required property var modelData
+                                                            label: (opt.modelData.kind === "multi" ? (modelData.on ? "✓ " : "") : "") + modelData.label
+                                                            on: modelData.on
+                                                            opacity: modelData.ok || modelData.on ? 1 : 0.4
+                                                            implicitHeight: 32
+                                                            onClicked: if (modelData.ok || modelData.on) { if (opt.modelData.kind === "choice") app.randoSet(opt.modelData.id, modelData.id); else app.randoTick(opt.modelData.id, modelData.id) }
+                                                            ToolTip.text: modelData.ok ? modelData.tip : ("Pas possible : " + modelData.why)
+                                                            ToolTip.visible: hovered && ToolTip.text !== ""
+                                                            ToolTip.delay: 300
+                                                        }
+                                                    }
+                                                }
+                                                TextArea {
+                                                    visible: opt.modelData.kind === "list"
+                                                    Layout.fillWidth: true
+                                                    Layout.preferredHeight: 90
+                                                    text: opt.modelData.text || ""
+                                                    placeholderText: "Un emplacement par ligne, avec le nom qu'OOTRR lui donne (ex. KF Midos Top Left Chest)"
+                                                    placeholderTextColor: c.dim
+                                                    color: c.text; font.pixelSize: 13; wrapMode: TextEdit.NoWrap
+                                                    background: Rectangle { radius: 10; color: c.bg; border.color: c.line }
+                                                    onEditingFinished: app.randoSet(opt.modelData.id, text)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Dim {
+                                visible: randoPage.rv.ready && randoPage.rv.english > 0
+                                Layout.fillWidth: true; font.pixelSize: 12
+                                text: randoPage.rv.english + " texte(s) d'une version plus récente d'OOTRR restent en anglais."
+                            }
+                        }
+                    }
+                    // the seed made and sent, the seeds kept
+                    Rectangle {
+                        Layout.preferredWidth: 390
+                        Layout.fillHeight: true
+                        color: c.side
+                        Flickable {
+                            anchors.fill: parent
+                            contentHeight: aCol.implicitHeight + 48
+                            clip: true
+                            ScrollBar.vertical: ScrollBar {}
+                            ColumnLayout {
+                                id: aCol
+                                x: 20; y: 24
+                                width: parent.width - 40
+                                spacing: 12
+                                Text { text: "Le jeu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Dim {
+                                    Layout.fillWidth: true; font.pixelSize: 12
+                                    color: randoPage.rv.game ? c.ok : c.warn
+                                    text: randoPage.rv.game ? ("✓ " + randoPage.rv.game.split(/[\\/]/).pop() + (randoPage.rv.update ? "\n+ " + randoPage.rv.update.split(/[\\/]/).pop() : ""))
+                                                            : (randoPage.rv.gameError || "")
+                                }
+                                Btn { text: "Choisir le .nup du jeu…"; onClicked: ootDlg.open() }
+                                Rectangle { Layout.fillWidth: true; height: 1; color: c.line }
+                                Text { text: "Nouvelle seed"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Text { text: "Texte de la seed (vide : au hasard)"; color: c.dim; font.pixelSize: 12 }
+                                TextField {
+                                    Layout.fillWidth: true
+                                    text: randoPage.rv.seed || ""
+                                    color: c.text; font.pixelSize: 14
+                                    placeholderText: "au hasard"; placeholderTextColor: c.dim
+                                    background: Rectangle { radius: 10; color: c.bg; border.color: parent.activeFocus ? c.accent : c.line }
+                                    onEditingFinished: app.randoOption("seed", text)
+                                }
+                                Toggle { label: "Garder la solution (spoiler) sur ce PC"; on: !!randoPage.rv.spoiler; onClicked: app.randoOption("spoiler", !randoPage.rv.spoiler) }
+                                Toggle { label: "Seed de course (pas de solution)"; on: !!randoPage.rv.race; onClicked: app.randoOption("race", !randoPage.rv.race) }
+                                Btn {
+                                    Layout.fillWidth: true
+                                    primary: true
+                                    enabled: randoPage.rv.ready && !!randoPage.rv.game
+                                    text: "Créer la seed et l'installer"
+                                    onClicked: { app.randoMake(true); logOpen = true }
+                                }
+                                Btn {
+                                    Layout.fillWidth: true
+                                    enabled: randoPage.rv.ready && !!randoPage.rv.game
+                                    text: "Créer sans l'envoyer"
+                                    onClicked: { app.randoMake(false); logOpen = true }
+                                }
+                                Text { text: "Code des réglages (pour les partager)"; color: c.dim; font.pixelSize: 12 }
+                                TextField {
+                                    id: codeField
+                                    Layout.fillWidth: true
+                                    color: c.text; font.pixelSize: 12
+                                    placeholderText: "colle un code ici pour l'importer"; placeholderTextColor: c.dim
+                                    background: Rectangle { radius: 10; color: c.bg; border.color: codeField.activeFocus ? c.accent : c.line }
+                                }
+                                RowLayout {
+                                    spacing: 8
+                                    Btn { text: "Obtenir le code"; enabled: randoPage.rv.ready; onClicked: { codeField.text = app.randoString(); codeField.selectAll(); codeField.copy() } }
+                                    Btn { text: "Importer"; enabled: randoPage.rv.ready && codeField.text !== ""; onClicked: app.randoImport(codeField.text) }
+                                }
+                                Rectangle { Layout.fillWidth: true; height: 1; color: c.line }
+                                Text { text: "Mes seeds (" + (randoPage.rv.history || []).length + ")"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Dim { visible: (randoPage.rv.history || []).length === 0; Layout.fillWidth: true; font.pixelSize: 12; text: "Aucune pour l'instant. Chaque seed créée reste ici : la console n'en a qu'une, les autres attendent sur ce PC." }
+                                Repeater {
+                                    model: randoPage.rv.history || []
+                                    delegate: Card {
+                                        id: sd
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        implicitHeight: sdCol.implicitHeight + 24
+                                        color: modelData.current ? c.card2 : c.card
+                                        border.color: modelData.current ? c.accent : c.line
+                                        ColumnLayout {
+                                            id: sdCol
+                                            x: 14; y: 12; width: parent.width - 28
+                                            spacing: 6
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                Text { text: sd.modelData.seed; color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                                                Text { visible: sd.modelData.current; text: "Sur la console"; color: c.accent; font.pixelSize: 12 }
+                                            }
+                                            Dim {
+                                                Layout.fillWidth: true; font.pixelSize: 11
+                                                text: sd.modelData.date + (sd.modelData.race ? " · course" : "") + (sd.modelData.built ? "" : " · mod refait à l'installation")
+                                            }
+                                            RowLayout {
+                                                spacing: 6
+                                                Btn { visible: !sd.modelData.current; text: "Installer"; implicitHeight: 32; onClicked: { app.randoInstall(sd.modelData.id); logOpen = true } }
+                                                Btn { text: sd.modelData.spoiler_file ? "Solution" : "Dossier"; implicitHeight: 32; onClicked: app.randoOpen(sd.modelData.id) }
+                                                Btn { visible: !sd.modelData.current; text: "✕"; implicitHeight: 32; onClicked: app.randoForget(sd.modelData.id) }
+                                            }
+                                        }
+                                    }
+                                }
+                                Btn { visible: !!randoPage.rv.current; text: "Retirer le randomizer de la console"; onClicked: { app.randoUninstall(); logOpen = true } }
+                                Dim {
+                                    Layout.fillWidth: true; font.pixelSize: 12
+                                    text: "Sur la Switch 2 : lance Ocarina of Time depuis NX2 BreRun, le mod s'applique tout seul (dossier /switch/nx2-brerun/contents/0400486024DEC000/romfs/). Commence une nouvelle partie pour chaque seed. Il faut la version 1.1.1 du jeu."
+                                }
+                            }
                         }
                     }
                 }

@@ -95,6 +95,16 @@ dans `/retro-switch/roms/gc/` et `/retro-switch/roms/wii/`, avec leurs jaquettes
 `/roms/ps2/` et le BIOS de ta console (« BIOS PS2… ») dans `/bios/ps2/`, les dossiers où SW2PS2 regarde lui-même. Le menu lance le
 jeu choisi : il l'écrit dans `/switch/sw2ps2/launch.json`, que SW2PS2 lit à son démarrage.
 
+**Randomizer Ocarina of Time** (Switch 2) : la page « Randomizer OoT » crée des seeds du remake Switch 2 avec
+[OOTRR](https://github.com/ootrando/ootrr) (GPL-3), quand tu veux. Toutes ses options sont en français (préréglages, monde, mélanges,
+clés, objectifs, départ, difficulté ; « Montrer aussi les options avancées » pour les plus rares), et une option qu'une autre empêche est
+grisée avec la raison. Le premier chargement télécharge OOTRR depuis sa page GitHub et le vérifie (SHA256SUMS.txt) ; l'app le pilote
+ensuite par `ootrr serve --stdio`, sans ouvrir de port. Le jeu : ton .nup de la bibliothèque Switch (`[0400486024dec000]` dans le nom,
+version 1.1.1), ou celui que tu choisis. « Créer la seed et l'installer » fait la seed, son mod, et le met dans
+`/switch/nx2-brerun/contents/0400486024DEC000/romfs/`, que NX2 BreRun applique tout seul au lancement. La console n'a qu'une seed à la
+fois : la nouvelle prend la place de l'ancienne, et chaque seed reste sur le PC (`~/.retro-switch/randomizer/seeds/`, avec sa solution)
+pour être remise d'un clic. Commence une nouvelle partie pour chaque seed.
+
 ### Fichiers système 3DS et jaquettes
 
 Certains jeux (New Super Mario Bros. 2, Tomodachi Life, Miitopia…) ont besoin des **fichiers système de la 3DS** : les données

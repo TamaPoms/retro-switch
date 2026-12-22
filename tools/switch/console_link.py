@@ -57,6 +57,14 @@ class CardLink:
     def get(self, remote, local):
         shutil.copy2(self._p(remote), local)
 
+    def rmtree(self, remote):
+        """a folder of the card and all it holds gone (nothing if it isn't there)"""
+        p = self._p(remote)
+        if os.path.isdir(p):
+            shutil.rmtree(p)
+        elif os.path.exists(p):
+            os.remove(p)
+
     def close(self):
         pass
 
@@ -107,6 +115,24 @@ class FtpLink:
     def get(self, remote, local):
         with open(local, 'wb') as f:
             self.ftp.retrbinary('RETR ' + remote, f.write)
+
+    def rmtree(self, remote):
+        """a folder of the card and all it holds gone (nothing if it isn't there)"""
+        try:
+            self.ftp.delete(remote)  # (a file)
+            return
+        except ftplib.all_errors:
+            pass
+        try:
+            names = [n for n in self.ftp.nlst(remote) if os.path.basename(n) not in ('.', '..')]
+        except ftplib.all_errors:
+            return
+        for n in names:
+            self.rmtree(n if n.startswith('/') else remote.rstrip('/') + '/' + os.path.basename(n))
+        try:
+            self.ftp.rmd(remote)
+        except ftplib.all_errors:
+            pass
 
     def close(self):
         try:
@@ -269,6 +295,23 @@ class UsbLink:
         size = os.path.getsize(local)
         self.sw.progress = (lambda done, total, what: progress(done, size)) if progress else (lambda *a: None)
         self.sw.put(local, remote, 0, size, os.path.basename(local))
+
+    def rmtree(self, remote):
+        """a folder of the card and all it holds gone (MTP deletes a folder with what it holds; a console that won't: file by file,
+        then the folders from the deepest)"""
+        try:
+            self.sw.delete(remote)
+            return
+        except Exception:
+            pass
+        root = remote.rstrip('/')
+        files = self.sw.walk(root)
+        for rel in files:
+            self.sw.delete(root + '/' + rel)
+        dirs = {root + '/' + rel.rsplit('/', 1)[0] for rel in files if '/' in rel}
+        dirs |= {d.rsplit('/', i)[0] for d in list(dirs) for i in range(1, d[len(root):].count('/'))}
+        for d in sorted(dirs, key=lambda d: -d.count('/')) + [root]:
+            self.sw.delete(d)
 
     def get(self, remote, local):
         data = self.sw.read(remote, 1 << 31)

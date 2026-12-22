@@ -4,7 +4,7 @@ everything sent to the console by USB, Wi-Fi or the SD card. The window is ui/Ma
 
     python app/retro_switch.py                                the window (retro-switch.bat starts it)
     python app/retro_switch.py --screenshot <page> <out.png>  open at a page with the saved settings, save the window as a PNG, quit
-                                                              (pages: home games retro console setup settings)
+                                                              (pages: home games retro rando console setup settings)
 Needs PySide6 (pip install PySide6)."""
 import base64
 import os
@@ -21,6 +21,7 @@ from PySide6.QtQuick import QQuickWindow  # noqa: F401  (so the root object is o
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import backend as be  # noqa: E402
+import randomizer as rando  # noqa: E402
 core = be.core
 
 
@@ -35,6 +36,7 @@ class Bridge(QObject):
     jobChanged = Signal()       # busy, progress, its label
     logChanged = Signal()
     toast = Signal(str)         # a short message at the bottom
+    randoChanged = Signal()     # the randomizer's page: its options, its seeds
     _line = Signal(str)
     _prog = Signal('QVariantMap')
     _done = Signal(bool, str)
@@ -49,6 +51,8 @@ class Bridge(QObject):
         self._busy, self._progress, self._label, self._log = False, -1.0, '', ''
         self._link_info = ''
         self.job = None
+        self._rando = {'schema': None, 'loading': False, 'error': ''}
+        self._rando_view = {}
         self._queue = []  # the tasks asked for while another runs: [(label, start)], each started when the one before ends
         self._line.connect(self._on_line)
         self._prog.connect(self._on_prog)
@@ -90,6 +94,7 @@ class Bridge(QObject):
         self._games = list(self._pending.values()) + games
         self._sel = [k for k in self._sel if k in have or k in self._pending]
         self.changed.emit()
+        self._rando_update()
 
     @Property('QVariantMap', notify=changed)
     def settings(self):
@@ -481,6 +486,157 @@ class Bridge(QObject):
         os.makedirs(d, exist_ok=True)
         core.open_folder(d)
 
+    # ---------------------------------------------------------------- the Ocarina of Time randomizer
+    @Property('QVariantMap', notify=randoChanged)
+    def rando(self):
+        """the page: OOTRR's options in French as they apply now, the seeds made, the game found (worked out when they change)"""
+        return self._rando_view
+
+    def _rando_update(self):
+        self._rando_view = self._rando_compute()
+        self.randoChanged.emit()
+
+    def _rando_compute(self):
+        r = self._rando
+        out = {'ready': r['schema'] is not None, 'loading': r['loading'], 'error': r['error'], 'groups': [], 'presets': []}
+        try:
+            game, update = rando.find_game(self.s)
+            out['game'], out['gameError'] = game, ''
+            out['update'] = update or ''
+        except Exception as e:
+            out['game'], out['gameError'], out['update'] = '', str(e), ''
+        out['history'] = rando.history()
+        out['current'] = rando.current() or ''
+        sch = r['schema']
+        st = rando.load_state(sch)
+        out.update({'preset': st['preset'], 'seed': st['seed'], 'spoiler': st['spoiler'], 'race': st['race'], 'niche': st['niche']})
+        if sch is not None:
+            out['english'] = len(sch.get('english') or [])
+            out['presets'] = [{'id': p['id'], 'name': p.get('name', p['id']), 'tip': p.get('tip', '')}
+                              for p in sorted(sch.get('presets', []), key=lambda p: p.get('order', 100))]
+            out['groups'] = rando.view(sch, st['values'], st['niche'])
+        return out
+
+    @Slot(bool)
+    def randoLoad(self, fresh=False):
+        """OOTRR's options (downloaded with OOTRR the first time; fresh: asked again, after an OOTRR update)"""
+        if self._rando['loading'] or (self._rando['schema'] is not None and not fresh):
+            return
+        self._rando['loading'], self._rando['error'] = True, ''
+        self._rando_update()
+
+        def go():
+            try:
+                self._rando['schema'] = rando.schema(self.s, self._line.emit, fresh)
+            except Exception as e:
+                self._line.emit(traceback.format_exc())
+                self._rando['error'] = str(e)
+            self._rando['loading'] = False
+            self._refresh.emit()
+        threading.Thread(target=go, daemon=True).start()
+
+    def _rando_state(self):
+        return rando.load_state(self._rando['schema'])
+
+    def _rando_save(self, st):
+        rando.save_state(st)
+        self._rando_update()
+
+    @Slot(str, 'QVariant')
+    def randoSet(self, sid, value):
+        """one option changed (a number, a choice's id, a list as text...)"""
+        st = self._rando_state()
+        try:
+            st['values'] = rando.set_value(self._rando['schema'], st['values'], sid, value)
+        except (KeyError, ValueError) as e:
+            self.toast.emit(f'Option refusée : {e}')
+            return
+        self._rando_save(st)
+
+    @Slot(str, str)
+    def randoTick(self, sid, cid):
+        """a box of a list of choices ticked or unticked (the starting items...)"""
+        st = self._rando_state()
+        self.randoSet(sid, rando.toggle_choice(st['values'], sid, cid))
+
+    @Slot(str)
+    def randoPreset(self, pid):
+        st = self._rando_state()
+        st['preset'], st['values'] = pid, rando.preset_values(self._rando['schema'], pid)
+        self._rando_save(st)
+
+    @Slot(str, 'QVariant')
+    def randoOption(self, key, value):
+        """the seed's text, the solution, a race seed, the advanced options shown"""
+        if key not in ('seed', 'spoiler', 'race', 'niche'):
+            return
+        st = self._rando_state()
+        st[key] = value if key == 'seed' else bool(value)
+        self._rando_save(st)
+
+    @Slot(result=str)
+    def randoString(self):
+        """the options as OOTRR's settings string (to share or keep)"""
+        try:
+            return rando.encode(self.s, self._rando_state()['values'], self._line.emit)
+        except Exception as e:
+            self.toast.emit(f'Code des réglages : {e}')
+            return ''
+
+    @Slot(str)
+    def randoImport(self, text):
+        """the options of a settings string"""
+        try:
+            vals = rando.decode(self.s, text, self._line.emit)
+        except Exception as e:
+            self.toast.emit(f'Code des réglages refusé : {e}')
+            return
+        st = self._rando_state()
+        st['values'], st['preset'] = dict(rando.defaults(self._rando['schema']), **vals), ''
+        self._rando_save(st)
+        self.toast.emit('Réglages importés')
+
+    @Slot('QVariant')
+    def randoPickGame(self, url):
+        self.s['a_oot_game'] = path_of(url) if url else ''
+        be.save(self.s)
+        self._rando_update()
+
+    @Slot(bool)
+    def randoMake(self, send):
+        """a new seed: made, its mod built from the game, then (send) put on the console in the old one's place"""
+        st = self._rando_state()
+
+        def step(job):
+            eid = rando.generate(self.s, st['values'], st['seed'], st['spoiler'], st['race'], st['preset'], job.on_line, job)
+            self._refresh.emit()
+            rando.build(self.s, eid, job)
+            self._refresh.emit()
+            if send:
+                rando.install(self.s, eid, job)
+        self._steps('Randomizer Ocarina of Time : nouvelle seed' + (' pour la console' if send else ''), [step])
+
+    @Slot(str)
+    def randoInstall(self, eid):
+        self._steps('Randomizer Ocarina of Time : seed remise sur la console', [lambda job: rando.install(self.s, eid, job)])
+
+    @Slot()
+    def randoUninstall(self):
+        self._steps('Randomizer Ocarina of Time : retrait de la console', [lambda job: rando.uninstall(self.s, job)])
+
+    @Slot(str)
+    def randoForget(self, eid):
+        try:
+            rando.forget(eid)
+        except Exception as e:
+            self.toast.emit(str(e))
+        self._rando_update()
+
+    @Slot(str)
+    def randoOpen(self, eid):
+        """a seed's folder: its solution, its .ootrr, its report"""
+        core.open_folder(rando.entry_dir(eid))
+
     # ---------------------------------------------------------------- the console
     @Slot()
     def testLink(self):
@@ -591,6 +747,8 @@ def main():
         bridge.checkRequirements()
     if shot:
         win = engine.rootObjects()[0]
+        if os.environ.get('RETRO_SWITCH_SHOT_HEIGHT'):  # (a long page seen whole)
+            win.setHeight(int(os.environ['RETRO_SWITCH_SHOT_HEIGHT']))
 
         def grab():
             try:
@@ -599,6 +757,7 @@ def main():
                 app.quit()
         QTimer.singleShot(1500, grab)
     code = app.exec()
+    rando.stop_server()
     del engine  # (before the bridge it reads from)
     sys.exit(code)
 
