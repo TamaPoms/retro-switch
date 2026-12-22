@@ -37,12 +37,23 @@ SCHEMA = {
          'tip': '', 'default': False, 'deps': []},
         {'id': 'old_one', 'num': 10, 'label': 'Old', 'group': 'world', 'kind': 'toggle', 'tag': 'core', 'legacy': True,
          'tip': '', 'default': False, 'deps': []},
+        {'id': 'shuffle_scrubs', 'num': 12, 'label': 'Business Scrubs', 'group': 'world', 'kind': 'choice', 'tag': 'core', 'tip': '',
+         'default': 'off', 'deps': [], 'choices': [{'id': 'off', 'label': 'Off'}, {'id': 'low', 'label': 'Affordable'}]},
+        {'id': 'shuffle_hideoutkeys', 'num': 13, 'label': "Thieves' Hideout keys", 'group': 'world', 'kind': 'choice', 'tag': 'core',
+         'tip': '', 'default': 'vanilla', 'deps': [], 'choices': [{'id': 'vanilla', 'label': 'Vanilla'}, {'id': 'keysanity', 'label': 'Anywhere'}]},
+        {'id': 'shuffle_smallkeys', 'num': 14, 'label': 'Small Keys', 'group': 'world', 'kind': 'choice', 'tag': 'core', 'tip': '',
+         'default': 'dungeon', 'deps': [], 'choices': [{'id': 'vanilla', 'label': 'Vanilla'}, {'id': 'dungeon', 'label': 'Own dungeon'}]},
+        {'id': 'key_rings', 'num': 15, 'label': 'Keyrings', 'group': 'world', 'kind': 'choice', 'tag': 'core', 'tip': '',
+         'default': 'off', 'deps': [], 'choices': [{'id': 'off', 'label': 'Off'}, {'id': 'random', 'label': 'Random'}]},
         {'id': 'brand_new', 'num': 11, 'label': 'Brand new option', 'group': 'world', 'kind': 'toggle', 'tag': 'core',
          'tip': '', 'default': False, 'deps': []},
     ],
     'presets': [{'id': 'default', 'name': 'Default', 'tip': '', 'order': 0, 'settings': {}},
                 {'id': 'easy', 'name': 'Easy', 'tip': 'Boss keys are removed, the world is mostly open and the goals are short. A good first seed.',
-                 'order': 10, 'settings': {'door_of_time': 'open'}}],
+                 'order': 10, 'settings': {'door_of_time': 'open'}},
+                {'id': 'all_shuffled', 'name': 'All shuffled', 'tip': 'Every kind of check is shuffled and keys can be in any dungeon. Long and demanding.',
+                 'order': 20, 'settings': {'shuffle_scrubs': 'low', 'door_of_time': 'open'}, 'supported': False,
+                 'unsupported': ['shuffle_scrubs is low, which this build cannot shuffle yet (only off works)']}],
 }
 JOBS = {}
 
@@ -69,6 +80,11 @@ def handle(method, path, head, body):
         return 200, {'settings': json.loads(base64.urlsafe_b64decode(t[7:]))}
     if (method, path) == ('POST', '/api/generate'):
         seed = body.get('seed') or 'Random Seed 42'
+        bad = [f'{k} is {v}, which this build cannot {w} yet (only {o} works)' for k, w, o in
+               (('shuffle_scrubs', 'shuffle', 'off'), ('shuffle_hideoutkeys', 'place', 'vanilla'))
+               if (v := body['settings'].get(k)) not in (None, o)]
+        if bad:
+            return 422, {'error': 'This build cannot apply these settings yet:\n' + '\n'.join('  ' + b for b in bad)}
         if body['settings'].get('starting_age') == 'adult' and body['settings'].get('door_of_time') == 'vanilla':
             return 422, {'error': 'starting_age: Adult cannot be used with Door of Time Closed - Vanilla.'}
         rows = [['KF Midos Top Left Chest', 'Boomerang', "Mido's top left chest", 'major']]

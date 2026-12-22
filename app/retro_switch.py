@@ -512,8 +512,11 @@ class Bridge(QObject):
         out.update({'preset': st['preset'], 'seed': st['seed'], 'spoiler': st['spoiler'], 'race': st['race'], 'niche': st['niche']})
         if sch is not None:
             out['english'] = len(sch.get('english') or [])
-            out['presets'] = [{'id': p['id'], 'name': p.get('name', p['id']), 'tip': p.get('tip', '')}
+            out['presets'] = [{'id': p['id'], 'name': p.get('name', p['id']), 'mine': False,
+                               'tip': p.get('tip', '') + ('' if p.get('supported', True) else
+                                                          " (Quelques réglages remis par défaut : cette version d'OOTRR ne les fait pas encore.)")}
                               for p in sorted(sch.get('presets', []), key=lambda p: p.get('order', 100))]
+            out['presets'] += [{'id': p['id'], 'name': p['name'], 'tip': p['tip'], 'mine': True} for p in rando.my_presets()]
             out['groups'] = rando.view(sch, st['values'], st['niche'])
         return out
 
@@ -565,6 +568,26 @@ class Bridge(QObject):
         st['preset'], st['values'] = pid, rando.preset_values(self._rando['schema'], pid)
         self._rando_save(st)
 
+    @Slot(str)
+    def randoSavePreset(self, name):
+        """the options as a preset of the user's"""
+        st = self._rando_state()
+        try:
+            st['preset'] = rando.save_preset(name, st['values'])
+        except ValueError as e:
+            self.toast.emit(f'Préréglage : {e}')
+            return
+        self._rando_save(st)
+        self.toast.emit(f"Préréglage « {st['preset'][6:]} » enregistré")
+
+    @Slot(str)
+    def randoDeletePreset(self, pid):
+        rando.delete_preset(pid)
+        st = self._rando_state()
+        if st['preset'] == pid:
+            st['preset'] = ''
+        self._rando_save(st)
+
     @Slot(str, 'QVariant')
     def randoOption(self, key, value):
         """the seed's text, the solution, a race seed, the advanced options shown"""
@@ -606,6 +629,12 @@ class Bridge(QObject):
     def randoMake(self, send):
         """a new seed: made, its mod built from the game, then (send) put on the console in the old one's place"""
         st = self._rando_state()
+        _vals, bad = rando.cleaned(self._rando['schema'], st['values'])
+        if bad:
+            names = {x['id']: x.get('label', x['id']) for x in self._rando['schema'].get('settings', [])}
+            self.toast.emit("Pas encore possible avec cette version d'OOTRR : " + ', '.join(f'« {names.get(b, b)} »' for b in bad) +
+                            ' (marqué ⚠ dans la page)')
+            return
 
         def step(job):
             eid = rando.generate(self.s, st['values'], st['seed'], st['spoiler'], st['race'], st['preset'], job.on_line, job)

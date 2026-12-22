@@ -930,7 +930,7 @@ ApplicationWindow {
                                     model: randoPage.rv.presets || []
                                     delegate: Pill {
                                         required property var modelData
-                                        label: modelData.name
+                                        label: (modelData.mine ? "★ " : "") + modelData.name
                                         on: randoPage.rv.preset === modelData.id
                                         onClicked: app.randoPreset(modelData.id)
                                         ToolTip.text: modelData.tip
@@ -947,6 +947,26 @@ ApplicationWindow {
                                     var ps = randoPage.rv.presets || []
                                     for (var i = 0; i < ps.length; i++) if (ps[i].id === randoPage.rv.preset) return ps[i].tip
                                     return randoPage.rv.preset === "" ? "Réglages importés d'un code." : ""
+                                }
+                            }
+                            RowLayout {
+                                visible: randoPage.rv.ready
+                                Layout.fillWidth: true
+                                spacing: 8
+                                TextField {
+                                    id: presetName
+                                    Layout.preferredWidth: 260
+                                    color: c.text; font.pixelSize: 13
+                                    placeholderText: "Nom de mon préréglage"; placeholderTextColor: c.dim
+                                    text: (randoPage.rv.preset || "").indexOf("perso:") === 0 ? randoPage.rv.preset.substring(6) : ""
+                                    background: Rectangle { radius: 10; color: c.bg; border.color: presetName.activeFocus ? c.accent : c.line }
+                                    onAccepted: app.randoSavePreset(text)
+                                }
+                                Btn { text: "Enregistrer mes réglages"; enabled: presetName.text.trim() !== ""; onClicked: app.randoSavePreset(presetName.text) }
+                                Btn {
+                                    visible: (randoPage.rv.preset || "").indexOf("perso:") === 0
+                                    text: "Supprimer ce préréglage"
+                                    onClicked: app.randoDeletePreset(randoPage.rv.preset)
                                 }
                             }
                             Toggle {
@@ -1030,6 +1050,7 @@ ApplicationWindow {
                                                     }
                                                 }
                                                 Dim { visible: !!opt.modelData.tip; text: opt.modelData.tip || ""; Layout.fillWidth: true; font.pixelSize: 12 }
+                                                Text { visible: !!opt.modelData.warn; text: opt.modelData.warn || ""; color: c.warn; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                                                 Flow {
                                                     visible: opt.modelData.kind === "choice" || opt.modelData.kind === "multi"
                                                     Layout.fillWidth: true

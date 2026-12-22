@@ -596,7 +596,7 @@ def main():
     sch = rando.schema(s, lines.append, fresh=True)
     labels = {x['id']: x['label'] for x in sch['settings']}
     check(labels['starting_age'] == 'Âge de départ' and sch['groups'][0]['label'] == 'Monde' and sch['presets'][1]['name'] == 'Facile'
-          and sch['english'] == ['Brand new option', 'Secret'], f"the randomizer\'s options in French, a text OOTRR gained later kept in English ({sch['english']})")
+          and sch['english'] == ['All shuffled', 'Brand new option', 'Secret'], f"the randomizer\'s options in French, a text OOTRR gained later kept in English ({sch['english']})")
     vals = rando.preset_values(sch, 'default')
     rows = {r['id']: r for g in rando.view(sch, vals) for r in g['settings']}
     adult = next(ch for ch in rows['starting_age']['choices'] if ch['id'] == 'adult')
@@ -617,6 +617,29 @@ def main():
     vals4 = rando.set_value(sch, vals4, 'starting_items', rando.toggle_choice(vals4, 'starting_items', 'bow'))
     check(vals4['enemy_health'] == 500 and vals4['disabled_locations'] == ['A', 'B', 'C'] and vals4['starting_items'] == ['bow'],
           'a number kept in its range, a list from its lines, a box ticked')
+    rows5 = {r['id']: r for g in rando.view(sch, vals) for r in g['settings']}
+    low = next(ch for ch in rows5['shuffle_scrubs']['choices'] if ch['id'] == 'low')
+    allsh = rando.preset_values(sch, 'all_shuffled')
+    rings = rando.set_value(sch, rando.set_value(sch, vals, 'key_rings', 'random'), 'shuffle_smallkeys', 'vanilla')
+    rings_row = next(r for g in rando.view(sch, rings) for r in g['settings'] if r['id'] == 'key_rings')
+    check(not low['ok'] and 'Désactivé' in low['why'] and allsh['shuffle_scrubs'] == 'off' and allsh['door_of_time'] == 'open'
+          and 'Petites clés' in rings_row['warn'], "what this OOTRR can't do yet greyed with why, a preset without it, key rings that "
+          "do nothing while small keys stay in place said so")
+    try:
+        rando.generate(s, dict(vals, shuffle_hideoutkeys='keysanity'), 'x', True, False, '', lines.append)
+        said = ''
+    except rando.OotrrError as e:
+        said = str(e)
+    hide = next(ch for g in rando.view(sch, vals) for r in g['settings'] if r['id'] == 'shuffle_hideoutkeys' for ch in r['choices']
+                if ch['id'] == 'keysanity')
+    check("« Clés du Repaire des voleurs » sur « N'importe où »" in said and not hide['ok'] and rando.history() == [],
+          f'a seed OOTRR refuses: why in French, the value greyed from then on ({said})')
+    pid = rando.save_preset('  Ma   course ', dict(vals2, starting_age='adult'))
+    mine = rando.my_presets()
+    got_back = rando.preset_values(sch, pid)
+    rando.delete_preset(pid)
+    check(pid == 'perso:Ma course' and [p['name'] for p in mine] == ['Ma course'] and got_back['starting_age'] == 'adult'
+          and rando.my_presets() == [], 'a preset of my own: saved, put back, deleted')
     code = rando.encode(s, vals4, lines.append)
     check(rando.decode(s, code, lines.append) == vals4, 'the settings string, and back')
     try:

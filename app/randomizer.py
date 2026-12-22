@@ -277,6 +277,15 @@ def schema(s, log=print, fresh=False):
     return sch
 
 
+def cached_schema():
+    """the options as last asked (randomizer/schema.json), None if never"""
+    try:
+        with open(os.path.join(home(), 'schema.json'), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
 def in_french(sch):
     """the schema with every label, tip and reason in French (OOTRR's English where the dictionary hasn't it: `english` counts them)"""
     sch = json.loads(json.dumps(sch))
@@ -306,12 +315,157 @@ def defaults(sch):
 
 
 def preset_values(sch, pid):
-    """a preset's values over the defaults"""
+    """a preset's values over the defaults (one of OOTRR's, or one of the user's: perso:<name>), without the values this OOTRR
+    refuses (refused())"""
     v = defaults(sch)
-    for p in sch.get('presets', []):
+    for p in sch.get('presets', []) + my_presets():
         if p.get('id') == pid:
             v.update(p.get('settings') or {})
-    return v
+    return cleaned(sch, v)[0]
+
+
+def cleaned(sch, values):
+    """(the values with those this OOTRR refuses put back to their default, the settings so changed)"""
+    ref = refused(sch)
+    out, changed = dict(values), []
+    for st in sch.get('settings', []):
+        sid = st['id']
+        if sid in ref and not value_ok(ref, sid, out.get(sid), st.get('default')):
+            out[sid] = st.get('default')
+            changed.append(sid)
+    return out, changed
+
+
+# ---------------------------------------------------------------- what this OOTRR can't do yet
+# Its refusals, one a line: "shuffle_scrubs is low, which this build cannot shuffle yet (only off works)", "... (only vanilla, dungeon
+# work)", "... cannot apply yet (only the default works)". Read from its presets' "unsupported" lists, and learnt from a seed it refused
+REFUSAL = re.compile(r'^\s*([a-z0-9_]+) is (.+?), which this build cannot (?:shuffle|place|apply) yet \(only (.+?) works?\)\s*$')
+
+
+def refusals(text):
+    """[(setting, value, [the values it takes] or None for only its default)]"""
+    out = []
+    for line in str(text).splitlines():
+        m = REFUSAL.match(line)
+        if m:
+            only = None if m.group(3).strip() == 'the default' else [x.strip() for x in re.split(r',| and ', m.group(3)) if x.strip()]
+            out.append((m.group(1), m.group(2).strip(), only))
+    return out
+
+
+def _learnt_path():
+    return os.path.join(home(), 'refused.json')
+
+
+def learnt():
+    try:
+        with open(_learnt_path(), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def learn(sch, text):
+    """a seed OOTRR refused: what it can't do kept, for this OOTRR (refused.json, by its program)"""
+    got = refusals(text)
+    if not got or sch is None:
+        return got
+    all_ = learnt()
+    mine = all_.setdefault(sch.get('_exe', ''), {})
+    for sid, val, only in got:
+        e = mine.setdefault(sid, {'bad': [], 'only': None})
+        if val not in e['bad']:
+            e['bad'].append(val)
+        e['only'] = only
+    os.makedirs(home(), exist_ok=True)
+    with open(_learnt_path(), 'w', encoding='utf-8') as f:
+        json.dump(all_, f, ensure_ascii=False, indent=1)
+    return got
+
+
+def refused(sch):
+    """{setting: {'bad': [values seen refused], 'only': [values it takes] or None (its default only)}}"""
+    out = {}
+    for p in sch.get('presets', []):
+        for sid, val, only in refusals('\n'.join(p.get('unsupported') or [])):
+            e = out.setdefault(sid, {'bad': [], 'only': only})
+            e['bad'].append(val)
+    for sid, e in learnt().get(sch.get('_exe', ''), {}).items():
+        o = out.setdefault(sid, {'bad': [], 'only': e.get('only')})
+        o['bad'] += [v for v in e.get('bad', []) if v not in o['bad']]
+        o['only'] = e.get('only')
+    return out
+
+
+def value_ok(ref, sid, value, default):
+    e = ref.get(sid)
+    if not e:
+        return True
+    if e.get('only') is None:
+        return value == default
+    return str(value) in e['only'] or str(value).lower() in [x.lower() for x in e['only']]
+
+
+def refusal_why(sch, sid):
+    """why a value can't be picked, in French"""
+    e = refused(sch).get(sid) or {}
+    st = next((x for x in sch.get('settings', []) if x['id'] == sid), {})
+    if e.get('only') is None:
+        return "Pas encore pris en charge par cette version d'OOTRR : seul le réglage par défaut marche."
+    names = {c['id']: c.get('label', c['id']) for c in st.get('choices', [])}
+    return "Pas encore pris en charge par cette version d'OOTRR (seulement : " + ', '.join(f"« {names.get(v, v)} »" for v in e['only']) + ')'
+
+
+def refusal_text(sch, text):
+    """OOTRR's refusal of a seed's settings, in French with the options' names"""
+    got = refusals(text)
+    if not got:
+        return text
+    st = {x['id']: x for x in (sch or {}).get('settings', [])}
+    lines = []
+    for sid, val, only in got:
+        s = st.get(sid, {})
+        names = {c['id']: c.get('label', c['id']) for c in s.get('choices', [])}
+        what = f"« {s.get('label', sid)} » sur « {names.get(val, val)} »"
+        lines.append(f"  • {what} : " + ('seul le réglage par défaut marche' if only is None else
+                                         'seulement ' + ', '.join(f"« {names.get(v, v)} »" for v in only)))
+    return "Cette version d'OOTRR ne sait pas encore faire :\n" + '\n'.join(lines) + \
+        "\nCes choix sont maintenant grisés dans la page ; change-les et recommence."
+
+
+# ---------------------------------------------------------------- the user's own presets
+def _mine_path():
+    return os.path.join(home(), 'presets.json')
+
+
+def my_presets():
+    """the user's presets: [{'id': 'perso:<name>', 'name', 'tip', 'settings', 'mine': True}]"""
+    try:
+        with open(_mine_path(), encoding='utf-8') as f:
+            got = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return [dict(p, id='perso:' + p['name'], mine=True, tip=p.get('tip') or f"Ton préréglage, enregistré le {p.get('date', '')}")
+            for p in got if p.get('name')]
+
+
+def save_preset(name, values):
+    """the options as a preset of the user's (the same name: replaced). Returns its id"""
+    name = ' '.join(str(name).split())[:40]
+    if not name:
+        raise ValueError('donne un nom au préréglage')
+    got = [p for p in my_presets() if p['name'] != name]
+    got.append({'name': name, 'date': time.strftime('%Y-%m-%d %H:%M'), 'settings': values})
+    os.makedirs(home(), exist_ok=True)
+    with open(_mine_path(), 'w', encoding='utf-8') as f:
+        json.dump([{k: p[k] for k in ('name', 'date', 'settings') if k in p} for p in got], f, ensure_ascii=False, indent=1)
+    return 'perso:' + name
+
+
+def delete_preset(pid):
+    got = [p for p in my_presets() if p['id'] != pid]
+    with open(_mine_path(), 'w', encoding='utf-8') as f:
+        json.dump([{k: p[k] for k in ('name', 'date', 'settings') if k in p} for p in got], f, ensure_ascii=False, indent=1)
 
 
 def _holds(dep, values):
@@ -342,6 +496,7 @@ def view(sch, values, niche=False):
     """the page's groups, each with the settings that apply now: their value, and for a choice which ones can be picked"""
     out = []
     by_group = {}
+    ref = refused(sch)
     for st in sch.get('settings', []):
         if st.get('legacy') or st.get('unsupported') or (not niche and st.get('tag') == 'niche'):
             continue
@@ -360,11 +515,19 @@ def view(sch, values, niche=False):
                 if ch.get('hidden'):
                     continue
                 ok, why = choice_ok(ch, values)
+                if ok and not value_ok(ref, st['id'], ch['id'], st.get('default')):
+                    ok, why = False, refusal_why(sch, st['id'])
                 on = (ch['id'] == v) if st['kind'] == 'choice' else (ch['id'] in (v or []))
                 chs.append({'id': ch['id'], 'label': ch.get('label', ch['id']), 'tip': ch.get('tip', ''), 'ok': ok, 'why': why, 'on': on})
             row['choices'] = chs
         if st.get('kind') == 'list':
             row['text'] = '\n'.join(v or [])
+        row['warn'] = ''
+        if st.get('kind') != 'multi' and not value_ok(ref, st['id'], v, st.get('default')):
+            row['warn'] = '⚠ ' + refusal_why(sch, st['id']) + ' : choisis une autre valeur.'
+        elif st['id'] == 'key_rings' and v not in ('off', None) and values.get('shuffle_smallkeys') == 'vanilla':
+            row['warn'] = ("⚠ Sans effet pour l'instant : les trousseaux ne marchent que si « Petites clés » (plus bas) n'est pas sur "
+                           "« Place d'origine ».")
         by_group.setdefault(st.get('group'), []).append(row)
     for g in sch.get('groups', []):
         if by_group.get(g['id']):
@@ -596,9 +759,12 @@ def generate(s, values, seed='', spoiler=True, race=False, preset='', log=print,
         job.proc = srv.p
     try:
         g = srv.call('POST', '/api/generate', {'settings': values, 'seed': seed or '', 'spoiler': bool(spoiler), 'race': bool(race)})
-    except OotrrError:
+    except OotrrError as e:
         if job is not None and job.stopped:
             raise core.Cancelled()
+        sch = cached_schema()
+        if learn(sch, str(e)):
+            raise OotrrError(refusal_text(sch, str(e)))
         raise
     finally:
         if job is not None:
