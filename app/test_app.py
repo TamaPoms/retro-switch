@@ -931,6 +931,8 @@ def main():
         f.write('start\nDirect: RomFS pack OOTRR applied (1200 files)\nend\n')
     log_lines = []
     got_logs = rando.brerun_logs(s, be.LogJob(log_lines.append))
+    hints = rando.brerun_hints('[mods] using unmodified RomFS: Could not read the base RomFS tables.\n')
+    check(len(hints) == 1 and '187 000' in hints[0] and 'LayeredFS' in hints[0], f"BreRun's refusal of the game's RomFS explained in French ({hints})")
     check(open(os.path.join(got_logs, 'log.txt')).read().startswith('start') and any('pack OOTRR applied' in x for x in log_lines),
           f"NX2 BreRun's log for the game copied to the PC, what it says of the mods shown ({got_logs})")
     os.remove(os.path.join(on_card, 'log.txt'))

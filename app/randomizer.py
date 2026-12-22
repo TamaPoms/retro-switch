@@ -1155,6 +1155,29 @@ BRERUN_LOGS = [(CARD_DATA + '/log.txt', 'journal du jeu'), (CARD_DATA + '/crash.
                (CARD_DATA + '/crash.prev.txt', 'plantage d\'avant'), ('/switch/nx2-brerun/launch-errors.log', 'erreurs de lancement')]
 
 
+BRERUN_HINTS = [
+    (r'\[mods\] active RomFS view', "✓ NX2 BreRun a bien appliqué le pack de mods au jeu"),
+    (r'using unmodified RomFS: Could not read the base RomFS tables',
+     "✗ NX2 BreRun a lancé le jeu SANS le mod : en mode Direct il ne sait pas lire la table des fichiers du jeu, trop grande pour lui "
+     "(Ocarina of Time 2026 a environ 187 000 fichiers, sa limite est de 150 000). Ce n'est ni la seed ni l'envoi. Essaie le mode "
+     "LayeredFS (ZL sur le jeu dans NX2 BreRun ; il faut un jeu Switch 2 installé comme hôte, et ses sauvegardes sont à part), ou "
+     "attends une version de NX2 BreRun qui relève cette limite"),
+    (r'using unmodified RomFS: (.*)', "✗ NX2 BreRun a lancé le jeu SANS le mod : {0}"),
+    (r'A mod conflicts with a file or directory in the game', "✗ un fichier du mod a le nom d'un dossier du jeu (ou l'inverse)"),
+    (r'exceed the RomFS limits', "✗ le jeu et le mod ensemble dépassent les limites de NX2 BreRun"),
+]
+
+
+def brerun_hints(text):
+    """what NX2 BreRun's log says of the mods, in French"""
+    out = []
+    for pat, say in BRERUN_HINTS:
+        m = re.search(pat, text or '')
+        if m and not (out and pat.startswith('using unmodified RomFS: (')):
+            out.append(say.format(*m.groups()))
+    return out
+
+
 def brerun_logs(s, job):
     """NX2 BreRun's logs for the game (what it did with the mods at launch, a crash) copied to this PC, randomizer/brerun-logs/<date>/,
     the end of each shown. Returns the folder"""
@@ -1171,6 +1194,8 @@ def brerun_logs(s, job):
             got += 1
             with open(os.path.join(out, os.path.basename(remote)), 'w', encoding='utf-8') as f:
                 f.write(text)
+            for h in brerun_hints(text):
+                job.on_line(h + "\n")
             lines = [x for x in text.splitlines() if x.strip()]
             mods = [x for x in lines if re.search(r'mod|romfs|OOTRR|layered|pack', x, re.I)]
             job.on_line(f"— {what} ({len(lines)} lignes), ce qui parle des mods :\n" + ''.join(f"   {x}\n" for x in mods[-25:]) +
