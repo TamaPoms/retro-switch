@@ -126,6 +126,16 @@ SYSTEMS = [
     {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp', '.iso'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
      'cores': ['pcsx_rearmed'],
      'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
+    # PSP: PPSSPP (github.com/NaGaa95/ppsspp-nx: PPSSPP-NX2.nro for a Switch 2, PPSSPP.nro for a Switch), a program of its own; its
+    # games in its own library folder (/switch/ppsspp-nx/games); the menu gives it the game chosen. No BIOS: PPSSPP needs none
+    {'id': 'psp', 'name': 'PSP', 'exts': ['.iso', '.cso', '.chd', '.pbp', '.zso'], 'cores': ['ppsspp'],
+     'thumbs': {'': 'Sony_-_PlayStation_Portable'}, 'color': '#3C3C46', 'app': 'ppsspp', 'card': '/switch/ppsspp-nx/games', 'heavy': True,
+     'big': True},
+    # PS Vita: Vita3K (github.com/NaGaa95/Vita3K-nx: Vita3K-NX2.nro, Vita3K.nro). Its games are installed in it (ux0/app/<title id>/):
+    # the packages (.vpk, .pkg) go to its install/ folder, where its file manager installs them; the menu then starts them by their
+    # title id. It needs the Vita's firmware, Sony's three files, which the PC fetches (vita_firmware: the console stays offline)
+    {'id': 'vita', 'name': 'PS Vita', 'exts': ['.vpk', '.pkg'], 'cores': ['vita3k'], 'thumbs': {}, 'color': '#0070CC', 'app': 'vita3k',
+     'card': '/switch/vita3k/install', 'heavy': True, 'big': True, 'firmware': True},
 ]
 SYSTEM = {s['id']: s for s in SYSTEMS}
 CORES_URL = 'https://buildbot.libretro.com/nightly/nintendo/switch/libnx/latest/{core}_libretro_libnx.nro.zip'
@@ -321,10 +331,10 @@ def sort_library(s):
 
 
 def sort_discs(s, log=lambda line: None):
-    """the disc images of the consoles that share .iso, .bin and .cue (PlayStation, PlayStation 2, GameCube, Wii) put in the console read
+    """the disc images of the consoles that share .iso, .bin and .cue (PlayStation, PlayStation 2, PSP, GameCube, Wii) put in the console read
     in them (disc_console), with their parts and covers; and what a stopped copy left (.part) taken away. Returns the discs moved"""
     moved = 0
-    for sid in ('psx', 'ps2', 'gc', 'wii'):
+    for sid in ('psx', 'ps2', 'psp', 'gc', 'wii'):
         d = system_dir(s, sid)
         if not os.path.isdir(d):
             continue
@@ -376,8 +386,9 @@ GC_MAGIC, WII_MAGIC = b'\xc2\x33\x9f\x3d', b'\x5d\x1c\x9e\xa3'
 
 def disc_console(path):
     """the console a disc image is for, read in it (None when it can't tell): a GameCube's or a Wii's by the magic word of their discs'
-    header (a .wbfs: the Wii's), a PlayStation's or a PlayStation 2's by the SYSTEM.CNF of their ISO 9660 (BOOT2 = PS2), in a .iso
-    of 2048-byte sectors or a .bin of raw ones (2352: the data 24 bytes in for mode 2, 16 for mode 1). A .cue: its first file's"""
+    header (a .wbfs: the Wii's), a PlayStation's or a PlayStation 2's by the SYSTEM.CNF of their ISO 9660 (BOOT2 = PS2), a PSP's by
+    its UMD's PSP_GAME folder, in a .iso of 2048-byte sectors, a .cso (the same, its blocks deflated) or a .bin of raw ones (2352: the
+    data 24 bytes in for mode 2, 16 for mode 1). A .cue: its first file's"""
     ext = os.path.splitext(path)[1].lower()
     try:
         if ext == '.cue':
@@ -386,6 +397,8 @@ def disc_console(path):
             return disc_console(os.path.join(os.path.dirname(path), m.group(1))) if m else None
         with open(path, 'rb') as f:
             head = f.read(0x20)
+            if head[:4] == b'CISO':
+                return _cso_console(f, head)
             if head[:4] == b'WBFS':
                 return 'wii'
             if head[0x1C:0x20] == GC_MAGIC:
@@ -410,6 +423,8 @@ def disc_console(path):
                         continue
                     rec = data[i:i + n]
                     name = rec[33:33 + rec[32]].split(b';')[0].upper()
+                    if name in (b'PSP_GAME', b'UMD_DATA.BIN', b'UMD_VIDEO'):  # (a UMD's: the PSP's)
+                        return 'psp'
                     if name == b'SYSTEM.CNF':
                         cnf = sector(int.from_bytes(rec[2:6], 'little'))[:int.from_bytes(rec[10:14], 'little')]
                         return 'ps2' if b'BOOT2' in cnf.upper() else 'psx' if b'BOOT' in cnf.upper() else None
@@ -420,7 +435,52 @@ def disc_console(path):
     return None
 
 
-DISC_EXTS = ('.iso', '.gcm', '.wbfs', '.bin', '.cue')
+DISC_EXTS = ('.iso', '.gcm', '.wbfs', '.bin', '.cue', '.cso')
+
+
+def _cso_console(f, head):
+    """a .cso's console (PSP or PlayStation 2, both use it): its ISO's sectors read through its block index (each block deflated, or
+    stored when its index has the top bit)"""
+    import zlib
+    block, align = int.from_bytes(head[16:20], 'little'), head[21]
+    total = int.from_bytes(head[8:16], 'little')
+    if block < 2048 or block % 2048 or not total:
+        return None
+    count = (total + block - 1) // block
+
+    def read_block(n):
+        if n >= count:
+            return b''
+        f.seek(24 + 4 * n)
+        a, b = int.from_bytes(f.read(4), 'little'), int.from_bytes(f.read(4), 'little')
+        start, end = (a & 0x7FFFFFFF) << align, (b & 0x7FFFFFFF) << align
+        f.seek(start)
+        raw = f.read(max(0, min(end - start, block + 1024)))
+        return raw[:block] if a & 0x80000000 else zlib.decompressobj(-15).decompress(raw, block)
+
+    def sector(n):
+        data = read_block(n * 2048 // block)
+        o = n * 2048 % block
+        return data[o:o + 2048]
+    pvd = sector(16)
+    if pvd[1:6] != b'CD001':
+        return None
+    root = pvd[156:156 + 34]
+    lba, length = int.from_bytes(root[2:6], 'little'), int.from_bytes(root[10:14], 'little')
+    data = b''.join(sector(lba + i) for i in range(min(8, (length + 2047) // 2048)))
+    i = 0
+    while i < len(data):
+        n = data[i]
+        if not n:
+            i = (i // 2048 + 1) * 2048
+            continue
+        name = data[i + 33:i + 33 + data[i + 32]].split(b';')[0].upper()
+        if name in (b'PSP_GAME', b'UMD_DATA.BIN', b'UMD_VIDEO'):
+            return 'psp'
+        if name == b'SYSTEM.CNF':
+            return 'ps2'
+        i += n
+    return None
 
 
 class Track:
@@ -475,7 +535,7 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
         inner = os.path.splitext(split.group(1))[1].lower() if split else ''
         if split and (inner not in sysd['exts'] or not sysd.get('big')):
             # (another console's split dump: the one whose dumps those are, when only one is: a split .iso is the PlayStation 2's)
-            others = [x['id'] for x in SYSTEMS if inner in x['exts'] and x.get('big') and x['id'] not in ('gc', 'wii')]
+            others = [x['id'] for x in SYSTEMS if inner in x['exts'] and x.get('big') and x['id'] not in ('gc', 'wii', 'psp')]  # (a UMD fits a FAT32 card whole)
             if len(others) == 1 and others[0] != sid:
                 track.n -= 1
                 n, bad = add_roms(s, others[0], [p], log, track=track)
@@ -1309,7 +1369,26 @@ APPS = {
     # the save manager (JKSV for Switch 2, kaiHEN): an installed game's saves restored from a backup in sdmc:/JKSV/ (saves.py)
     'jksv': {'name': 'JKSV-NS2', 'repos': {'switch2': 'Aster145/JKSV-NS2'}, 'asset': r'JKSV-NS2[\w.-]*\.nro',
              'card': '/switch/JKSV-NS2/JKSV-NS2.nro'},
+    # (one release for both consoles, a file for each: the asset and its place on the card by console)
+    'ppsspp': {'name': 'PPSSPP', 'repos': {'switch2': 'NaGaa95/ppsspp-nx', 'switch': 'NaGaa95/ppsspp-nx'},
+               'asset': {'switch2': r'PPSSPP-NX2\.nro', 'switch': r'PPSSPP\.nro'},
+               'card': {'switch2': '/switch/ppsspp-nx/PPSSPP-NX2.nro', 'switch': '/switch/ppsspp-nx/PPSSPP.nro'}},
+    'vita3k': {'name': 'Vita3K', 'repos': {'switch2': 'NaGaa95/Vita3K-nx', 'switch': 'NaGaa95/Vita3K-nx'},
+               'asset': {'switch2': r'Vita3K-NX2\.nro', 'switch': r'Vita3K\.nro'},
+               'card': {'switch2': '/switch/vita3k/Vita3K-NX2.nro', 'switch': '/switch/vita3k/Vita3K.nro'}},
 }
+
+
+def app_card(app, target):
+    """where an app's NRO goes on the card of the console target (APPS: one path, or one by console)"""
+    c = APPS[app]['card']
+    return c.get(target) or next(iter(c.values())) if isinstance(c, dict) else c
+
+
+def app_asset(app, target):
+    """the pattern of an app's NRO among its release's files, for the console target"""
+    a = APPS[app]['asset']
+    return a.get(target) or next(iter(a.values())) if isinstance(a, dict) else a
 BRERUN = 'https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest'
 BRERUN_NRO = APPS['brerun']['card']
 
@@ -1332,12 +1411,13 @@ def release_nro(app, target, log=print):
     with urllib.request.urlopen(req, timeout=30) as r:
         rel = json.load(r)
     tag = rel.get('tag_name', 'latest')
-    nros = [x for x in rel.get('assets', []) if re.fullmatch(a['asset'], x.get('name', ''), re.I)]
-    asset = next((x for x in nros if x['name'].lower() == os.path.basename(a['card']).lower()), nros[0] if nros else None)
+    card = app_card(app, target)
+    nros = [x for x in rel.get('assets', []) if re.fullmatch(app_asset(app, target), x.get('name', ''), re.I)]
+    asset = next((x for x in nros if x['name'].lower() == os.path.basename(card).lower()), nros[0] if nros else None)
     if not asset:
         raise RuntimeError(f"{a['name']} {tag} ({repo}) : pas de .nro dans la version")
     folder = os.path.join(core.HOME, app, target, tag)
-    nro = os.path.join(folder, os.path.basename(a['card']))
+    nro = os.path.join(folder, os.path.basename(card))
     want = str(asset.get('digest') or '').removeprefix('sha256:').lower()
 
     def digest(p):
@@ -1372,17 +1452,21 @@ def install_app(s, app, log=print):
     if target not in APPS[app]['repos']:
         raise RuntimeError(f"{APPS[app]['name']} ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
     nro, tag = release_nro(app, target, log)
+    card = app_card(app, target)
     link = open_link(s)
     try:
-        link.put(nro, APPS[app]['card'])
+        link.put(nro, card)
     finally:
         link.close()
     a = APPS[app]
-    log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {a['card']}. "
+    log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {card}. "
         + ("Le menu Retro Switch a un onglet Switch qui l'ouvre\n" if app == 'brerun' else
            "Il s'ouvre depuis le menu homebrew (R sur un jeu) ; ses sauvegardes sont dans /JKSV/\n" if app == 'jksv' else
+           "Le menu Retro Switch a un onglet PS Vita : les jeux installés dans Vita3K, lancés directement\n" if app == 'vita3k' else
            "Le menu Retro Switch lui donne le jeu choisi\n")
-        + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else ''))
+        + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else '')
+        + ("Il lui faut le firmware de la Vita : bouton « Firmware Vita » (le PC le télécharge chez Sony et le met sur la carte)\n"
+           if app == 'vita3k' else ''))
 
 
 def _install_retroarch_core(s, sid, log=print):
@@ -1476,6 +1560,93 @@ def retroarch_setup(s, link, log=print):
         log('melonDS (DS) réglé pour la fluidité : rendu 3D sur un cœur à part\n')
 
 
+# The PS Vita's firmware, as Vita3K needs it (its Switch port's firmware.cpp): Sony's three update files, under the names its
+# installer looks for in sdmc:/switch/vita3k/install/. The PC fetches them from Sony (the console stays offline) and checks each
+VITA_FIRMWARE = [
+    ('PSP2UPDAT_preinst.PUP', 'firmware de pré-installation', 128798720, '339d1439eb329cfbd1a936f0a1563458e0555ef52975486b2844e24b6049e33e',
+     'http://dus01.psp2.update.playstation.net/update/psp2/image/2022_0209/pre_efd1ef6c1cc2fe92e72e9e783e421237/PSP2UPDAT.PUP?dest=us'),
+    ('PSVUPDAT.PUP', 'firmware 3.74', 133834240, '6ef6dc8da6db026f28647713e473486d770087a605c52a8d751bfca7478386cf',
+     'http://dus01.psv.update.playstation.net/update/psv/image/2022_0209/rel_f2c7b12fe85496ec88a0391b514d6e3b/PSVUPDAT.PUP'),
+    ('PSP2UPDAT_font.PUP', 'données système et polices', 56778752, 'c3c03fc7363dd573d90e5157629bf11551f434b283cc898d9ffc71dd716b791c',
+     'http://dus01.psp2.update.playstation.net/update/psp2/image/2022_0209/sd_59dcf059d3328fb67be7e51f8aa33418/PSP2UPDAT.PUP?dest=us'),
+]
+VITA_INSTALL = '/switch/vita3k/install'
+
+
+def _sha256(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def vita_firmware(s, log=print, paths=None, stop=lambda: False):
+    """the PS Vita's firmware onto the card, in Vita3K's install/ folder: the files given (paths: PUPs the player has, told apart by
+    their size and SHA-256), else Sony's, downloaded once on this PC. Vita3K installs them from its menu (Firmware → local files)"""
+    folder = os.path.join(core.HOME, 'vita-firmware')
+    os.makedirs(folder, exist_ok=True)
+    have = {}
+    for p in paths or []:
+        size = os.path.getsize(p)
+        for name, what, want_size, want_sha, _url in VITA_FIRMWARE:
+            if size == want_size and _sha256(p) == want_sha:
+                have[name] = p
+        if not any(have.get(n) == p for n, *_ in VITA_FIRMWARE):
+            log(f'{os.path.basename(p)} : pas un des trois fichiers du firmware que Vita3K attend\n')
+    for name, what, size, sha, url in VITA_FIRMWARE:
+        if name in have:
+            continue
+        local = os.path.join(folder, name)
+        if os.path.isfile(local) and os.path.getsize(local) == size and _sha256(local) == sha:
+            have[name] = local
+            continue
+        if paths:
+            continue  # (only the files given)
+        log(f'Téléchargement chez Sony : {what} ({core.size_text(size)})…\n')
+        req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}'})
+        with urllib.request.urlopen(req, timeout=60) as r, open(local + '.part', 'wb') as f:
+            while True:
+                if stop():
+                    raise RuntimeError('arrêté')
+                b = r.read(1 << 20)
+                if not b:
+                    break
+                f.write(b)
+        if os.path.getsize(local + '.part') != size or _sha256(local + '.part') != sha:
+            os.remove(local + '.part')
+            raise RuntimeError(f'{what} : le fichier téléchargé n\'est pas celui attendu (taille ou SHA-256) : réessaie')
+        os.replace(local + '.part', local)
+        have[name] = local
+    link = open_link(s)
+    sent = []
+    try:
+        try:
+            there = link.listdir(VITA_INSTALL) if link.exists(VITA_INSTALL) else {}
+        except Exception:
+            there = {}
+        for name, what, size, _sha, _url in VITA_FIRMWARE:
+            if name not in have:
+                continue
+            card = f'{VITA_INSTALL}/{name}'
+            if there.get(name) == size:
+                log(f'✓ {what} : déjà sur la carte\n')
+            else:
+                log(f'Envoi : {what} ({core.size_text(size)})…\n')
+                link.put(have[name], card)
+            sent.append(name)
+    finally:
+        link.close()
+    missing = [what for name, what, *_ in VITA_FIRMWARE if name not in sent]
+    if missing:
+        log(f"Il manque encore : {', '.join(missing)}\n")
+    else:
+        log('Firmware de la Vita sur la carte (/switch/vita3k/install/). Sur la console : ouvre Vita3K → Firmware → '
+            '« Use local files » (fichiers déjà copiés) : il l\'installe, une fois pour toutes\n')
+    return sent
+
+
 def emulator_of(s, sid, target):
     """what a console's games need on a card for the console target: [(what, its path on the card, where it comes from: a local path or
     None when it must be downloaded)]. RetroArch's: its core (and, on a Switch 2, its frontend and the core's info file)"""
@@ -1483,7 +1654,7 @@ def emulator_of(s, sid, target):
     if sysd.get('app'):
         if target not in APPS[sysd['app']]['repos']:
             return []
-        return [(APPS[sysd['app']]['name'], APPS[sysd['app']]['card'], None)]
+        return [(APPS[sysd['app']]['name'], app_card(sysd['app'], target), None)]
     if target == 'switch2':
         folder = retroarch_s2(lambda line: None)
         cores = os.path.join(folder, 'retroarch', 'cores')

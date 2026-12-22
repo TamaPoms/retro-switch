@@ -397,6 +397,13 @@ ApplicationWindow {
         onAccepted: app.installBios(retroSys, selectedFiles)
     }
     FileDialog {
+        id: firmDlg
+        title: "Les fichiers du firmware de la PS Vita (PSP2UPDAT.PUP, PSVUPDAT.PUP…)"
+        fileMode: FileDialog.OpenFiles
+        nameFilters: ["Firmware (*.PUP *.pup)", "Tous les fichiers (*)"]
+        onAccepted: { app.vitaFirmware(selectedFiles); logOpen = true }
+    }
+    FileDialog {
         id: pickDlg
         property string key
         onAccepted: app.requirementPick(key, selectedFile)
@@ -880,7 +887,22 @@ ApplicationWindow {
                             ToolTip.text: "Reprend pour toutes les consoles les boîtes que Skraper a mises dans la bibliothèque (media/box2dfront, gamelist.xml)"
                             ToolTip.visible: hovered; ToolTip.delay: 400
                         }
-                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : retroSys === "gc" || retroSys === "wii" ? "Installer Dolphin" : retroSys === "ps2" ? "Installer SW2PS2" : "Installer l'émulateur"; onClicked: app.installCore(retroSys) }
+                        Btn {
+                            property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                            text: sys && sys.appName ? "Installer " + sys.appName : "Installer l'émulateur"; onClicked: app.installCore(retroSys)
+                        }
+                        Btn {
+                            visible: retroSys === "vita"
+                            text: "Firmware Vita"; onClicked: { app.vitaFirmware([]); logOpen = true }
+                            ToolTip.text: "Télécharge sur le PC les trois fichiers du firmware chez Sony (≈ 320 Mo, une fois) et les met dans /switch/vita3k/install/ : la console reste hors ligne"
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                        }
+                        Btn {
+                            visible: retroSys === "vita"
+                            text: "Mes .PUP…"; onClicked: firmDlg.open()
+                            ToolTip.text: "Les fichiers .PUP du firmware que tu as déjà (reconnus à leur taille et leur SHA-256)"
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                        }
                         Btn {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                             visible: sys !== null && sys.bios !== ""
@@ -901,6 +923,14 @@ ApplicationWindow {
                                      " · « Jaquettes » : les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
                             : sys && sys.app === "sw2ps2" ? ("Fichiers " + sys.exts + " (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · " +
                                      "ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : " + sys.card + " · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                            : sys && sys.app === "ppsspp" ? ("Fichiers " + sys.exts + " · émulateur : PPSSPP, programme à part (ppsspp-nx : " +
+                                     (app.settings.a_target === "switch2" ? "PPSSPP-NX2 pour Switch 2" : "PPSSPP pour Switch") +
+                                     ") : « Installer PPSSPP » le met dans /switch/ppsspp-nx/ · sur la console : " + sys.card +
+                                     " (sa propre bibliothèque) · aucun BIOS à fournir · le menu Retro Switch lance le jeu choisi directement · un .iso de PS2 donné ici va dans PlayStation 2 (lu dedans)")
+                            : sys && sys.app === "vita3k" ? ("Paquets " + sys.exts + " · émulateur : Vita3K, programme à part (Vita3K-nx) : « Installer Vita3K » le met dans /switch/vita3k/ · " +
+                                     "« Firmware Vita » met le firmware de Sony sur la carte (à installer une fois dans Vita3K : Firmware → fichiers locaux) · " +
+                                     "les paquets vont dans " + sys.card + " : dans Vita3K, Fichiers → ce dossier → le jeu → Installer · " +
+                                     "ensuite le menu Retro Switch montre les jeux installés et les lance directement · un .pkg demande aussi sa licence (zRIF), un .vpk non")
                             : sys && sys.app === "dolphin" ? ("Fichiers " + sys.exts + " · émulateur : Dolphin, programme à part (" +
                                      (app.settings.a_target === "switch2" ? "dolphin-nx2 pour Switch 2, avec kaiHEN" : "dolphin-nx pour Switch, ou dolphin-nx2 pour une carte de Switch 2") +
                                      ") : « Installer Dolphin » le met dans /switch/dolphin/ · sur la console : " + sys.card +

@@ -124,6 +124,7 @@ class Bridge(QObject):
     def systems(self):
         return [{'id': s['id'], 'name': s['name'], 'color': s['color'], 'exts': ' '.join(e for e in s['exts'] + s.get('parts', [])),
                  'core': s['cores'][0], 'bios': ' '.join(s.get('bios', [])), 'heavy': bool(s.get('heavy')), 'app': s.get('app', ''),
+                 'appName': be.APPS[s['app']]['name'] if s.get('app') else '', 'firmware': bool(s.get('firmware')),
                  'card': be.card_rom_dir(s['id']) + '/'} for s in be.SYSTEMS]
 
     @Slot(str, result='QVariantList')
@@ -519,6 +520,12 @@ class Bridge(QObject):
     def installBios(self, sid, urls):
         paths = [path_of(u) for u in urls]
         self._bg('BIOS', lambda log: be.install_bios(self.s, sid, paths, log) and 'BIOS installé sur la console')
+
+    @Slot('QVariantList')
+    def vitaFirmware(self, urls):
+        """the PS Vita's firmware onto the card: the PUP files given, or (none) Sony's, downloaded on the PC"""
+        paths = [path_of(u) for u in urls]
+        self._bg('Firmware Vita', lambda log: be.vita_firmware(self.s, log, paths or None) and 'Firmware de la Vita sur la console')
 
     @Slot(str)
     def sendRoms(self, sid):

@@ -113,6 +113,21 @@ dans `/retro-switch/roms/gc/` et `/retro-switch/roms/wii/`, avec leurs jaquettes
 `/roms/ps2/` et le BIOS de ta console (« BIOS PS2… ») dans `/bios/ps2/`, les dossiers où SW2PS2 regarde lui-même. Le menu lance le
 jeu choisi : il l'écrit dans `/switch/sw2ps2/launch.json`, que SW2PS2 lit à son démarrage.
 
+**PSP** (Switch et Switch 2) : PPSSPP, la version [ppsspp-nx](https://github.com/NaGaa95/ppsspp-nx) (une même version a
+`PPSSPP-NX2.nro` pour la Switch 2 et `PPSSPP.nro` pour la Switch ; « Installer PPSSPP » met celui de ta console dans
+`/switch/ppsspp-nx/`). Les jeux (.iso, .cso, .chd, .pbp, .zso) vont dans `/switch/ppsspp-nx/games/`, sa propre bibliothèque ; aucun
+BIOS à fournir. Un .iso ou un .cso est lu à l'ajout : celui d'un UMD (dossier PSP_GAME) va dans PSP, celui d'un DVD de PS2 dans
+PlayStation 2. Le menu donne à PPSSPP le jeu choisi.
+
+**PS Vita** (Switch et Switch 2) : Vita3K, la version [Vita3K-nx](https://github.com/NaGaa95/Vita3K-nx) (`Vita3K-NX2.nro` ou
+`Vita3K.nro` dans `/switch/vita3k/`). Vita3K a besoin du firmware de la Vita : « Firmware Vita » télécharge sur le PC les trois fichiers
+officiels de Sony (≈ 320 Mo, vérifiés par leur SHA-256, gardés pour la fois suivante) et les met dans `/switch/vita3k/install/` sous les
+noms qu'il attend ; « Mes .PUP… » prend tes fichiers à la place. La console n'a jamais besoin d'Internet. Ensuite, une fois
+dans Vita3K : Firmware → fichiers locaux. Les jeux (.vpk, .pkg) sont envoyés dans `/switch/vita3k/install/` ; Vita3K les installe
+(Fichiers → ce dossier → le jeu → Installer ; un .pkg demande aussi sa licence zRIF). Le menu Retro Switch montre alors les jeux
+installés, avec leur nom et leur icône, et les lance directement ; « Installer N jeux », en dernier, ouvre Vita3K pour ceux qui
+attendent.
+
 **Randomizer Ocarina of Time** (Switch 2) : la page « Randomizer OoT » crée des seeds du remake Switch 2 avec
 [OOTRR](https://github.com/ootrando/ootrr) (GPL-3), quand tu veux. Toutes ses options sont en français (préréglages, monde, mélanges,
 clés, objectifs, départ, difficulté ; « Montrer aussi les options avancées » pour les plus rares), et une option qu'une autre empêche est

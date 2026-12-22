@@ -105,13 +105,19 @@ std::vector<System> systems() {
         {"wii", "Wii", "WII", ui::rgb(63, 169, 224), ".wbfs .rvz .wia .iso .gcz .wad", {}},
         // PlayStation 2: SW2PS2, a program of its own, on a Switch 2 (its games in /roms/ps2, where it looks itself)
         {"ps2", "PlayStation 2", "PS2", ui::rgb(46, 58, 140), ".iso .chd .cso .zso .ciso .gz .cue", {}},
+        // PSP: PPSSPP (NaGaa95's ppsspp-nx: PPSSPP-NX2.nro on a Switch 2, PPSSPP.nro on a Switch), given the game's path; its games in
+        // its own library folder, /switch/ppsspp-nx/games
+        {"psp", "PSP", "PSP", ui::rgb(30, 30, 36), ".iso .cso .chd .pbp .zso", {}},
+        // PS Vita: Vita3K (NaGaa95's Vita3K-nx), its games as it installed them (ux0/app/<title id>/, their name and icon in sce_sys),
+        // started with -g <title id>; the packages still to install (in its install/ folder) as one more entry that opens it
+        {"vita", "PS Vita", "VITA", ui::rgb(0, 112, 204), ".vpk .pkg .zip .7z .vci", {}},
     };
 }
 
 // a console whose emulator is a program of its own: its name, where it is on the card (the PC app puts it there), how it's given the
 // game: not at all (BreRun: the game chosen in it), after --game (Dolphin), or in its launch.json (SW2PS2: what it reads at its start
 // to begin with a game, {"dir", "name"})
-enum class Give { none, game_flag, launch_json };
+enum class Give { none, game_flag, launch_json, path, vita_id };
 struct App {
     const char *name, *install;
     std::vector<const char *> paths;
@@ -121,6 +127,15 @@ const App *app_of(const char *id) {
     static const App brerun{"NX2 BreRun", "NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}, Give::none};
     static const App dolphin{"Dolphin", "Dolphin", {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}, Give::game_flag};
     static const App sw2ps2{"SW2PS2", "SW2PS2", {"/switch/sw2ps2/sw2ps2.nro"}, Give::launch_json};
+#ifdef __SWITCH2__
+    static const App ppsspp{"PPSSPP", "PPSSPP", {"/switch/ppsspp-nx/PPSSPP-NX2.nro"}, Give::path};
+    static const App vita3k{"Vita3K", "Vita3K", {"/switch/vita3k/Vita3K-NX2.nro"}, Give::vita_id};
+#else
+    static const App ppsspp{"PPSSPP", "PPSSPP", {"/switch/ppsspp-nx/PPSSPP.nro"}, Give::path};
+    static const App vita3k{"Vita3K", "Vita3K", {"/switch/vita3k/Vita3K.nro"}, Give::vita_id};
+#endif
+    if (!strcmp(id, "psp")) return &ppsspp;
+    if (!strcmp(id, "vita")) return &vita3k;
     if (!strcmp(id, "switch")) return &brerun;
     if (!strcmp(id, "gc") || !strcmp(id, "wii")) return &dolphin;
     if (!strcmp(id, "ps2")) return &sw2ps2;
@@ -140,7 +155,8 @@ bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch"); }
 
 // where a console's ROMs are on the card
 std::string rom_dir(const std::string &root, const System &s) {
-    return is_switch_dumps(s) ? root + "/Games" : !strcmp(s.id, "ps2") ? root + "/roms/ps2" : root + "/retro-switch/roms/" + s.id;
+    return is_switch_dumps(s) ? root + "/Games" : !strcmp(s.id, "ps2") ? root + "/roms/ps2" : !strcmp(s.id, "psp") ? root + "/switch/ppsspp-nx/games"
+           : !strcmp(s.id, "vita") ? root + "/switch/vita3k/install" : root + "/retro-switch/roms/" + s.id;
 }
 
 bool is_file(const std::string &p) {
@@ -334,6 +350,87 @@ void find_roms(const std::string &root, System &s) {
     for (Item &g : s.items) g.nro = s.core;
 }
 
+// A PS Vita game's name, from its param.sfo (a PSF: keys and values; TITLE)
+std::string sfo_title(const std::string &path) {
+    std::vector<uint8_t> b;
+    if (FILE *f = fopen(path.c_str(), "rb")) {
+        uint8_t buf[4096];
+        size_t n;
+        while ((n = fread(buf, 1, sizeof buf, f)) > 0 && b.size() < (1u << 20)) b.insert(b.end(), buf, buf + n);
+        fclose(f);
+    }
+    auto u32 = [&](size_t o) { return o + 4 <= b.size() ? (uint32_t)b[o] | b[o + 1] << 8 | b[o + 2] << 16 | (uint32_t)b[o + 3] << 24 : 0u; };
+    auto u16 = [&](size_t o) { return o + 2 <= b.size() ? (uint32_t)(b[o] | b[o + 1] << 8) : 0u; };
+    if (b.size() < 20 || memcmp(b.data(), "\0PSF", 4)) return "";
+    const uint32_t keys = u32(8), data = u32(12), count = u32(16);
+    std::string title, stitle;
+    for (uint32_t i = 0; i < count && 20 + i * 16 + 16 <= b.size(); i++) {
+        const size_t e = 20 + i * 16, k = keys + u16(e), v = data + u32(e + 12), len = u32(e + 4);
+        if (k >= b.size() || v + len > b.size()) continue;
+        const std::string key((const char *)&b[k], strnlen((const char *)&b[k], b.size() - k));
+        std::string val((const char *)&b[v], len);
+        val.resize(strnlen(val.c_str(), val.size()));
+        for (char &c : val)
+            if (c == '\n' || c == '\r') c = ' ';
+        if (key == "TITLE") title = val;
+        if (key == "STITLE") stitle = val;
+    }
+    return !title.empty() ? title : stitle;
+}
+
+// The PS Vita games Vita3K installed (sdmc:/switch/vita3k/vita/ux0/app/<title id>/), and the packages waiting in its install/ folder
+void find_vita(const std::string &root, System &s) {
+    const std::string apps = root + "/switch/vita3k/vita/ux0/app";
+    if (DIR *d = opendir(apps.c_str())) {
+        while (dirent *e = readdir(d)) {
+            const std::string id = e->d_name;
+            if (id.size() != 9 || id[0] == '.') continue;  // (PCSB00245: four letters, five digits)
+            const std::string sys = apps + "/" + id + "/sce_sys";
+            if (!is_file(sys + "/param.sfo")) continue;
+            Item g;
+            g.key = id;
+            g.title = sfo_title(sys + "/param.sfo");
+            if (g.title.empty()) g.title = id;
+            g.detail = id;
+            g.rom = id;  // (Vita3K is given its title id)
+            for (const std::string &c : {root + "/switch/vita3k/covers/" + id + ".png", root + "/switch/vita3k/covers/" + id + ".jpg",
+                                         sys + "/icon0.png"})
+                if (is_file(c)) {
+                    g.art = c;
+                    break;
+                }
+            s.items.push_back(std::move(g));
+        }
+        closedir(d);
+    }
+    // the packages sent and not installed yet: one entry, which opens Vita3K (its file manager installs them, offline)
+    int waiting = 0;
+    const std::string exts = std::string(" ") + s.exts + " ";
+    if (DIR *d = opendir(rom_dir(root, s).c_str())) {
+        while (dirent *e = readdir(d)) {
+            const std::string file = e->d_name;
+            const size_t dot = file.rfind('.');
+            if (dot != std::string::npos && file[0] != '.' && exts.find(" " + lower(file.substr(dot)) + " ") != std::string::npos) waiting++;
+        }
+        closedir(d);
+    }
+    if (waiting) {
+        Item g;
+        g.key = "~install";
+        g.title = "Installer " + std::to_string(waiting) + (waiting > 1 ? " jeux" : " jeu");
+        g.detail = "Vita3K s'ouvre : Fichiers → switch/vita3k/install → le jeu → Installer";
+        s.items.push_back(std::move(g));
+    }
+    const App *app = app_of(s.id);
+    s.core.clear();
+    for (const char *p : app->paths)
+        if (s.core.empty() && is_file(root + p)) s.core = root + p;
+    if (s.core.empty())
+        s.core_note = std::string(app->name) + " n'est pas sur la carte : l'app PC l'installe (Consoles rétro → " + s.name + " → Installer " +
+                      app->install + ").";
+    for (Item &g : s.items) g.nro = s.core;
+}
+
 // the plain boxes made so far, by their game's address (find_all drops them: a new list may put another game there)
 std::vector<std::pair<const Item *, std::vector<uint32_t>>> boxes;
 
@@ -345,9 +442,11 @@ void find_all(const std::string &root, std::vector<System> &all, const std::stri
         s.items.clear();
         s.core_note.clear();
         if (!s.exts) find_3ds(root, s);
+        else if (!strcmp(s.id, "vita")) find_vita(root, s);
         else find_roms(root, s);
         const std::string last = read_line(state + "/last_" + s.id + ".txt");
         std::sort(s.items.begin(), s.items.end(), [&](const Item &a, const Item &b) {
+            if ((a.key == "~install") != (b.key == "~install")) return b.key == "~install";  // (the Vita's packages to install: last)
             if ((a.key == last) != (b.key == last)) return a.key == last;
             return lower(a.title) < lower(b.title);
         });
@@ -1040,6 +1139,8 @@ int main(int argc, char **argv) {
                     const App *app = app_of(s.id);
                     std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" \"" + g.rom + "\"";
                     if (app && app->give == Give::game_flag) line = "\"" + g.nro + "\" --game \"" + g.rom + "\"";  // (Dolphin, as its forwarders)
+                    if (app && app->give == Give::vita_id)  // (Vita3K's launcher: -g <title id> starts the game; the install entry, it alone)
+                        line = g.key == "~install" ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" -g " + g.rom;
                     if (app && app->give == Give::launch_json) {  // (SW2PS2: the game in its launch.json, the program alone)
                         const size_t slash = g.rom.rfind('/');
                         write_line(root + "/switch/sw2ps2/launch.json",

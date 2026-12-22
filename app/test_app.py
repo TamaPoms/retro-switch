@@ -524,6 +524,102 @@ def main():
         shutil.rmtree(os.path.join(card, 'kaihen'))
     check(os.path.isfile(os.path.join(card, 'bios', 'ps2', 'SCPH-70004_BIOS_V12_EUR_200.BIN')) and
           os.path.isfile(os.path.join(card, 'roms', 'ps2', 'Final Fantasy X (France).iso.002')), "PlayStation 2: BIOS and games in SW2PS2's folders")
+    # PSP and PS Vita: PPSSPP and Vita3K, their own programs (a file for each console in one release); a PSP disc told from a PS2 one
+    # (its UMD's PSP_GAME folder, in an .iso or a .cso), the Vita's firmware recognised and put where Vita3K installs it from
+    import zlib
+
+    def iso_with(*names):
+        sec = [bytearray(2048) for _ in range(24)]
+        sec[16][0:6] = b'\x01CD001'
+        root = bytearray(34)
+        root[0] = 34
+        root[2:6] = (20).to_bytes(4, 'little')
+        root[10:14] = (2048).to_bytes(4, 'little')
+        sec[16][156:190] = root
+        o = 0
+        for nm in names:
+            rec = bytearray(33 + len(nm) + (1 - len(nm) % 2))
+            rec[0], rec[32] = len(rec), len(nm)
+            rec[2:6] = (21).to_bytes(4, 'little')
+            rec[10:14] = (32).to_bytes(4, 'little')
+            rec[33:33 + len(nm)] = nm
+            sec[20][o:o + len(rec)] = rec
+            o += len(rec)
+        sec[21][:32] = b'BOOT2 = cdrom0:\\SLES_123.45;1\r\n'.ljust(32)
+        return b''.join(bytes(x) for x in sec)
+
+    def cso_of(data, block=2048):
+        n = len(data) // block
+        out, index = bytearray(), []
+        start = 24 + 4 * (n + 1)
+        for i in range(n):
+            index.append(start + len(out))
+            c = zlib.compressobj(9, zlib.DEFLATED, -15)
+            z = c.compress(data[i * block:(i + 1) * block]) + c.flush()
+            out += z
+        index.append(start + len(out))
+        head = b'CISO' + (24).to_bytes(4, 'little') + len(data).to_bytes(8, 'little') + block.to_bytes(4, 'little') + bytes([1, 0, 0, 0])
+        return head + b''.join(i.to_bytes(4, 'little') for i in index) + bytes(out)
+    psp_iso, ps2_iso = iso_with(b'PSP_GAME', b'UMD_DATA.BIN'), iso_with(b'SYSTEM.CNF;1')
+    open(os.path.join(sw_in, 'Daxter (Europe).iso'), 'wb').write(psp_iso)
+    open(os.path.join(sw_in, 'Patapon (Europe).cso'), 'wb').write(cso_of(psp_iso))
+    open(os.path.join(sw_in, 'Okami (Europe).cso'), 'wb').write(cso_of(ps2_iso))
+    open(os.path.join(sw_in, 'Persona 4 Golden.vpk'), 'wb').write(b'PK\x03\x04' + b'v' * 300)
+    n, bad = be.add_roms(s, 'snes', [os.path.join(sw_in, 'Daxter (Europe).iso'), os.path.join(sw_in, 'Persona 4 Golden.vpk')])
+    n2, bad2 = be.add_roms(s, 'psp', [os.path.join(sw_in, 'Patapon (Europe).cso'), os.path.join(sw_in, 'Okami (Europe).cso')])
+    check(n == 2 and n2 == 2 and [r['title'] for r in be.roms(s, 'psp')] == ['Daxter (Europe)', 'Patapon (Europe)'] and
+          'Okami (Europe)' in [r['title'] for r in be.roms(s, 'ps2')] and [r['title'] for r in be.roms(s, 'vita')] == ['Persona 4 Golden'] and
+          be.disc_console(os.path.join(sw_in, 'Okami (Europe).cso')) == 'ps2',
+          f"PSP discs read in their .iso or .cso, a PS2 .cso sent to the PS2, a .vpk to the PS Vita ({n}, {bad}, {n2}, {bad2}, {be.roms(s, 'psp')})")
+    bodies = {nm: nm.encode() * 40 for nm in ('PPSSPP.nro', 'PPSSPP-NX2.nro', 'Vita3K.nro', 'Vita3K-NX2.nro')}
+    rels = {repo: {'tag_name': 'v2', 'assets': [{'name': nm, 'browser_download_url': nm, 'digest': 'sha256:' + hashlib.sha256(b).hexdigest()}
+                                               for nm, b in bodies.items() if nm.lower().startswith(repo[:3])]}
+            for repo in ('ppsspp', 'vita3k')}
+    asked = []
+    be.urllib.request.urlopen = lambda req, timeout=0: (asked.append(req.full_url),
+                                                       Resp(json.dumps(rels['ppsspp' if 'ppsspp' in req.full_url else 'vita3k']).encode()))[1]
+    be.fetch = lambda url, dest, timeout=0: open(dest, 'wb').write(bodies[url])
+    be.core.HOME = os.path.join(tmp, 'home-psp')
+    try:
+        be.install_core(s, 'psp', lines.append)  # (a Switch's card)
+        be.install_core(s, 'vita', lines.append)
+        os.makedirs(os.path.join(card, 'kaihen'))
+        be.install_core(s, 'psp', lines.append)
+        be.install_core(s, 'vita', lines.append)
+        parts = be.emulator_of(s, 'psp', 'switch2') + be.emulator_of(s, 'vita', 'switch')
+        be.send_roms(s, 'psp', FakeJob())
+        be.send_roms(s, 'vita', FakeJob())
+    finally:
+        be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
+        shutil.rmtree(os.path.join(card, 'kaihen'), ignore_errors=True)
+    on = lambda *f: open(os.path.join(card, *f), 'rb').read()
+    check(on('switch', 'ppsspp-nx', 'PPSSPP.nro') == bodies['PPSSPP.nro'] and on('switch', 'ppsspp-nx', 'PPSSPP-NX2.nro') == bodies['PPSSPP-NX2.nro'] and
+          on('switch', 'vita3k', 'Vita3K.nro') == bodies['Vita3K.nro'] and on('switch', 'vita3k', 'Vita3K-NX2.nro') == bodies['Vita3K-NX2.nro'] and
+          all('NaGaa95/' in u for u in asked) and [c for _w, c, _l in parts] == ['/switch/ppsspp-nx/PPSSPP-NX2.nro', '/switch/vita3k/Vita3K.nro'] and
+          os.path.isfile(os.path.join(card, 'switch', 'ppsspp-nx', 'games', 'Daxter (Europe).iso')) and
+          os.path.isfile(os.path.join(card, 'switch', 'vita3k', 'install', 'Persona 4 Golden.vpk')),
+          f"PPSSPP and Vita3K: each console's file from one release, the games in their folders ({asked}, {parts})")
+    # the Vita's firmware: the player's files told apart by size and SHA-256 (not by their names, Sony's are alike), else downloaded
+    fw = [(nm, what, b) for (nm, what, *_), b in zip(be.VITA_FIRMWARE, (b'pre' * 50, b'rel' * 60, b'font' * 20))]
+    real_fw = be.VITA_FIRMWARE
+    be.VITA_FIRMWARE = [(nm, what, len(b), hashlib.sha256(b).hexdigest(), 'http://sony/' + nm) for nm, what, b in fw]
+    mine = os.path.join(tmp, 'pup')
+    os.makedirs(mine, exist_ok=True)
+    open(os.path.join(mine, 'PSP2UPDAT.PUP'), 'wb').write(fw[2][2])
+    open(os.path.join(mine, 'other.PUP'), 'wb').write(b'nope')
+    fw_lines, got_urls = [], []
+    be.core.HOME = os.path.join(tmp, 'home-fw')
+    be.urllib.request.urlopen = lambda req, timeout=0: (got_urls.append(req.full_url),
+                                                       Resp(next(b for nm, _w, b in fw if req.full_url.endswith(nm))))[1]
+    try:
+        sent1 = be.vita_firmware(s, fw_lines.append, [os.path.join(mine, 'PSP2UPDAT.PUP'), os.path.join(mine, 'other.PUP')])
+        sent2 = be.vita_firmware(s, fw_lines.append)
+    finally:
+        be.VITA_FIRMWARE, be.urllib.request.urlopen, be.core.HOME = real_fw, real_open, home0
+    inst = os.path.join(card, 'switch', 'vita3k', 'install')
+    check(sent1 == ['PSP2UPDAT_font.PUP'] and sorted(sent2) == sorted(nm for nm, *_ in fw) and len(got_urls) == 3 and
+          all(open(os.path.join(inst, nm), 'rb').read() == b for nm, _w, b in fw) and any('other.PUP' in x for x in fw_lines),
+          f"the Vita's firmware: the player's file recognised, the rest from Sony, under the names Vita3K installs ({sent1}, {sent2}, {got_urls})")
     # the emulators on a Switch 2's card: checked, the missing ones put there, RetroArch set not to ask for the internet (French menus)
     ra = os.path.join(tmp, 'ra-s2')
     for f in ('retroarch/cores/gambatte_libretro_libnx.nro', 'switch/retroarch/retroarch_switch.nro', 'retroarch/info/gambatte_libretro.info'):
