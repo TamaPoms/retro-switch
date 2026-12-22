@@ -102,27 +102,44 @@ std::vector<System> systems() {
         // cores are (a path after its own: it takes it as --game does)
         {"gc", "GameCube", "GC", ui::rgb(106, 90, 205), ".iso .gcm .rvz .gcz .ciso .tgc .nfs", {}},
         {"wii", "Wii", "WII", ui::rgb(63, 169, 224), ".wbfs .rvz .wia .iso .gcz .wad", {}},
+        // PlayStation 2: SW2PS2, a program of its own, on a Switch 2 (its games in /roms/ps2, where it looks itself)
+        {"ps2", "PlayStation 2", "PS2", ui::rgb(46, 58, 140), ".iso .chd .cso .zso .ciso .gz .cue", {}},
     };
 }
 
-// a console whose emulator is a program of its own: where it is on the card (the PC app puts it there), its name
+// a console whose emulator is a program of its own: its name, where it is on the card (the PC app puts it there), how it's given the
+// game: not at all (BreRun: the game chosen in it), after --game (Dolphin), or in its launch.json (SW2PS2: what it reads at its start
+// to begin with a game, {"dir", "name"})
+enum class Give { none, game_flag, launch_json };
 struct App {
-    const char *name;
+    const char *name, *install;
     std::vector<const char *> paths;
+    Give give;
 };
 const App *app_of(const char *id) {
-    static const App brerun{"NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}};
-    static const App dolphin{"Dolphin", {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}};
+    static const App brerun{"NX2 BreRun", "NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}, Give::none};
+    static const App dolphin{"Dolphin", "Dolphin", {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}, Give::game_flag};
+    static const App sw2ps2{"SW2PS2", "SW2PS2", {"/switch/sw2ps2/sw2ps2.nro"}, Give::launch_json};
     if (!strcmp(id, "switch")) return &brerun;
     if (!strcmp(id, "gc") || !strcmp(id, "wii")) return &dolphin;
+    if (!strcmp(id, "ps2")) return &sw2ps2;
     return nullptr;
+}
+
+std::string json_text(const std::string &s) {
+    std::string o = "\"";
+    for (char c : s) {
+        if (c == '"' || c == '\\') o += '\\';
+        if ((unsigned char)c >= 0x20) o += c;
+    }
+    return o + "\"";
 }
 
 bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch"); }
 
 // where a console's ROMs are on the card
 std::string rom_dir(const std::string &root, const System &s) {
-    return is_switch_dumps(s) ? root + "/Games" : root + "/retro-switch/roms/" + s.id;
+    return is_switch_dumps(s) ? root + "/Games" : !strcmp(s.id, "ps2") ? root + "/roms/ps2" : root + "/retro-switch/roms/" + s.id;
 }
 
 bool is_file(const std::string &p) {
@@ -262,7 +279,7 @@ void find_roms(const std::string &root, System &s) {
             size_t dot = file.rfind('.');
             if (file.empty() || file[0] == '.' || dot == std::string::npos) continue;
             std::string name = file;  // (a dump in 7-Zip's parts, game.nup.001, .002...: its first part stands for it)
-            if (dumps && lower(file.substr(dot)) == ".001") name = file.substr(0, dot), dot = name.rfind('.');
+            if ((dumps || !strcmp(s.id, "ps2")) && lower(file.substr(dot)) == ".001") name = file.substr(0, dot), dot = name.rfind('.');
             if (dot == std::string::npos || exts.find(" " + lower(name.substr(dot)) + " ") == std::string::npos) continue;
             if (std::find(discs.begin(), discs.end(), lower(file)) != discs.end()) continue;  // (one disc of a game listed by its .m3u)
             Item g;
@@ -286,7 +303,7 @@ void find_roms(const std::string &root, System &s) {
             if (s.core.empty() && is_file(root + p)) s.core = root + p;
         if (s.core.empty())
             s.core_note = std::string(app->name) + " n'est pas sur la carte : l'app PC l'installe (Consoles rétro → " + s.name + " → Installer " +
-                          (dumps ? "NX2 BreRun" : "Dolphin") + ").";
+                          app->install + ").";
         for (Item &g : s.items) {
             g.nro = s.core;
             if (dumps && !s.core.empty()) g.detail = "s'ouvre dans NX2 BreRun, où tu choisis le jeu";
@@ -745,9 +762,15 @@ int main(int argc, char **argv) {
                     note = s.core_note;
                 } else {
                     // a 3DS game: the .nro alone (its own start screen); a ROM: the core with the ROM's path, as RetroArch's take it
-                    // (Dolphin: --game before it, as its own forwarders give it)
-                    const std::string flag = app_of(s.id) && !g.rom.empty() ? "--game " : "";
-                    const std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" " + flag + "\"" + g.rom + "\"";
+                    const App *app = app_of(s.id);
+                    std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" \"" + g.rom + "\"";
+                    if (app && app->give == Give::game_flag) line = "\"" + g.nro + "\" --game \"" + g.rom + "\"";  // (Dolphin, as its forwarders)
+                    if (app && app->give == Give::launch_json) {  // (SW2PS2: the game in its launch.json, the program alone)
+                        const size_t slash = g.rom.rfind('/');
+                        write_line(root + "/switch/sw2ps2/launch.json",
+                                   "{\"dir\":" + json_text(g.rom.substr(0, slash)) + ",\"name\":" + json_text(g.rom.substr(slash + 1)) + "}");
+                        line = "\"" + g.nro + "\"";
+                    }
                     if (nxhost::set_next_load(g.nro.c_str(), line.c_str())) break;
                     note = "Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.";
                 }

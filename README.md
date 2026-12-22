@@ -88,7 +88,12 @@ le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer).
 [dolphin-nx2](https://github.com/MegaCadeDev/dolphin-nx2) pour une carte de Switch 2 (kaiHEN), ou
 [dolphin-nx](https://github.com/NaGaa95/dolphin-nx) pour une carte de Switch. Les jeux (.iso, .rvz, .gcz, .wbfs, .wia, .wad…) vont
 dans `/retro-switch/roms/gc/` et `/retro-switch/roms/wii/`, avec leurs jaquettes libretro, et le menu lance le jeu choisi directement
-(`--game`). Un .iso n'est pas deviné : ajoute-le dans la bonne console (PlayStation, GameCube ou Wii).
+(`--game`). Un .iso n'est pas deviné : ajoute-le dans la bonne console (PlayStation, GameCube, Wii ou PlayStation 2).
+
+**PlayStation 2** (Switch 2) : [SW2PS2](https://github.com/Rodpad/SW2PS2). « Installer SW2PS2 » le met dans
+`/switch/sw2ps2/sw2ps2.nro` ; les jeux (.iso, .chd, .cso, .zso, .ciso, .gz, .cue/.bin, et les .iso découpés en .001, .002…) vont dans
+`/roms/ps2/` et le BIOS de ta console (« BIOS PS2… ») dans `/bios/ps2/`, les dossiers où SW2PS2 regarde lui-même. Le menu lance le
+jeu choisi : il l'écrit dans `/switch/sw2ps2/launch.json`, que SW2PS2 lit à son démarrage.
 
 ### Fichiers système 3DS et jaquettes
 

@@ -470,6 +470,21 @@ def main():
         shutil.rmtree(os.path.join(card, 'kaihen'), ignore_errors=True)
     check(['NaGaa95/dolphin-nx' in asked[0], 'MegaCadeDev/dolphin-nx2' in asked[1]] == [True, True] and
           open(os.path.join(card, 'switch', 'dolphin', 'dolphin.nro'), 'rb').read() == body, f"Dolphin: dolphin-nx for a Switch, dolphin-nx2 for a Switch 2 ({asked})")
+    # PlayStation 2: SW2PS2's own folders (/roms/ps2, /bios/ps2), a split .iso its, any BIOS name
+    for part in ('001', '002'):
+        open(os.path.join(sw_in, f'Final Fantasy X (France).iso.{part}'), 'wb').write(b'2' * 700)
+    open(os.path.join(sw_in, 'SCPH-70004_BIOS_V12_EUR_200.BIN'), 'wb').write(b'B' * 64)
+    n, bad = be.add_roms(s, 'snes', [os.path.join(sw_in, 'Final Fantasy X (France).iso.002')])
+    check(n == 1 and [(r['title'], r['size']) for r in be.roms(s, 'ps2')] == [('Final Fantasy X (France)', 1400)],
+          f'a split .iso goes to the PlayStation 2, whole ({n}, {bad}, {be.roms(s, "ps2")})')
+    os.makedirs(os.path.join(card, 'kaihen'))
+    try:
+        be.install_bios(s, 'ps2', [os.path.join(sw_in, 'SCPH-70004_BIOS_V12_EUR_200.BIN')], lines.append)
+        be.send_roms(s, 'ps2', FakeJob())
+    finally:
+        shutil.rmtree(os.path.join(card, 'kaihen'))
+    check(os.path.isfile(os.path.join(card, 'bios', 'ps2', 'SCPH-70004_BIOS_V12_EUR_200.BIN')) and
+          os.path.isfile(os.path.join(card, 'roms', 'ps2', 'Final Fantasy X (France).iso.002')), "PlayStation 2: BIOS and games in SW2PS2's folders")
     # the window, every page
     for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')

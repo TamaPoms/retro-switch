@@ -116,6 +116,11 @@ SYSTEMS = [
      'thumbs': {'': 'Nintendo_-_GameCube'}, 'color': '#6A5ACD', 'app': 'dolphin', 'heavy': True, 'big': True},
     {'id': 'wii', 'name': 'Wii', 'exts': ['.wbfs', '.rvz', '.wia', '.iso', '.gcz', '.wad'], 'cores': ['dolphin'],
      'thumbs': {'': 'Nintendo_-_Wii'}, 'color': '#3FA9E0', 'app': 'dolphin', 'heavy': True, 'big': True},
+    # PlayStation 2: SW2PS2 (github.com/Rodpad/SW2PS2), a program of its own, on a Switch 2 under kaiHEN. Its games and BIOS where it
+    # looks by default (/roms/ps2, /bios/ps2: any BIOS dump there is found); the menu has it start the game chosen (launch.json)
+    {'id': 'ps2', 'name': 'PlayStation 2', 'exts': ['.iso', '.chd', '.cso', '.zso', '.ciso', '.gz', '.cue'], 'parts': ['.bin'],
+     'cores': ['sw2ps2'], 'thumbs': {'': 'Sony_-_PlayStation_2'}, 'color': '#2E3A8C', 'app': 'sw2ps2', 'card': '/roms/ps2',
+     'only': 'switch2', 'heavy': True, 'big': True, 'bios': ['scph….bin'], 'bios_any': True, 'bios_dir': '/bios/ps2'},
     {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp', '.iso'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
      'cores': ['pcsx_rearmed'],
      'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
@@ -191,7 +196,7 @@ def cue_tracks(path):
         return []
 
 
-SPLIT = re.compile(r'^(.+\.(?:nsp|xci|nsz|xcz|nup))\.(\d{3})$', re.I)  # (7-Zip's parts of a big dump: game.nup.001, game.nup.002...)
+SPLIT = re.compile(r'^(.+\.(?:nsp|xci|nsz|xcz|nup|iso))\.(\d{3})$', re.I)  # (7-Zip's parts of a big dump: game.nup.001, game.nup.002...)
 
 
 def split_parts(d, file):
@@ -332,9 +337,15 @@ def add_roms(s, sid, paths, log=None):
             refused.append(f'{name} (introuvable)')
             continue
         split = SPLIT.match(name)
-        if split and sid != 'switch':
-            n, bad = add_roms(s, 'switch', [p], log)
-            added, refused = added + n, refused + bad
+        inner = os.path.splitext(split.group(1))[1].lower() if split else ''
+        if split and (inner not in sysd['exts'] or not sysd.get('big')):
+            # (another console's split dump: the one whose dumps those are, when only one is: a split .iso is the PlayStation 2's)
+            others = [x['id'] for x in SYSTEMS if inner in x['exts'] and x.get('big') and x['id'] not in ('gc', 'wii')]
+            if len(others) == 1 and others[0] != sid:
+                n, bad = add_roms(s, others[0], [p], log)
+                added, refused = added + n, refused + bad
+            else:
+                refused.append(f'{name} (une partie de dump : pas pour {sysd["name"]})')
             continue
         if split:
             # a split dump: its parts together (any of them given brings all), the game counted once
@@ -689,7 +700,9 @@ CARD_SYSTEM = '/retroarch/system'
 def install_bios(s, sid, paths, log=print):
     """a console's BIOS onto the card, where RetroArch's cores look (/retroarch/system/), named as the core wants it (PlayStation:
     scph5502.bin...): without one, PCSX ReARMed uses its own, which most games take but a few don't"""
-    want = SYSTEM[sid].get('bios', [])
+    sysd = SYSTEM[sid]
+    want = [] if sysd.get('bios_any') else sysd.get('bios', [])
+    where = sysd.get('bios_dir', CARD_SYSTEM)  # (SW2PS2: /bios/ps2, where it finds any dump by itself)
     link = open_link(s)
     sent = []
     try:
@@ -698,11 +711,12 @@ def install_bios(s, sid, paths, log=print):
             if want and name.lower() not in want:
                 log(f'{name} : pas un BIOS attendu ({", ".join(want)})\n')
                 continue
-            link.put(p, f'{CARD_SYSTEM}/{name.lower()}')
-            sent.append(name.lower())
+            name = name if sysd.get('bios_any') else name.lower()
+            link.put(p, f'{where}/{name}')
+            sent.append(name)
     finally:
         link.close()
-    log(f'BIOS envoyé(s) dans {CARD_SYSTEM}/ : {", ".join(sent) or "aucun"}\n')
+    log(f'BIOS envoyé(s) dans {where}/ : {", ".join(sent) or "aucun"}\n')
     return sent
 
 
@@ -786,6 +800,8 @@ APPS = {
                'card': '/switch/nx2-brerun/nx2-brerun.nro'},
     'dolphin': {'name': 'Dolphin', 'repos': {'switch2': 'MegaCadeDev/dolphin-nx2', 'switch': 'NaGaa95/dolphin-nx'},
                 'asset': r'dolphin[\w.-]*\.nro', 'card': '/switch/dolphin/dolphin.nro'},
+    'sw2ps2': {'name': 'SW2PS2', 'repos': {'switch2': 'Rodpad/SW2PS2'}, 'asset': r'sw2ps2[\w.-]*\.nro',
+               'card': '/switch/sw2ps2/sw2ps2.nro'},
 }
 BRERUN = 'https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest'
 BRERUN_NRO = APPS['brerun']['card']
@@ -840,8 +856,8 @@ def install_core(s, sid, log=print):
     app = SYSTEM[sid].get('app')
     if app:
         target = card_console(s)
-        if app == 'brerun' and target != 'switch2':
-            raise RuntimeError("NX2 BreRun ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
+        if target not in APPS[app]['repos']:
+            raise RuntimeError(f"{APPS[app]['name']} ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
         nro, tag = release_nro(app, target, log)
         link = open_link(s)
         try:
@@ -851,7 +867,8 @@ def install_core(s, sid, log=print):
         a = APPS[app]
         log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {a['card']}. "
             + ("Le menu Retro Switch a un onglet Switch qui l'ouvre\n" if app == 'brerun' else
-               "Le menu Retro Switch lui donne le jeu choisi\n"))
+               "Le menu Retro Switch lui donne le jeu choisi\n")
+            + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else ''))
         return
     if card_console(s) == 'switch2':  # (send_robust opens its own link)
         folder = retroarch_s2(log)

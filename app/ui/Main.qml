@@ -714,11 +714,11 @@ ApplicationWindow {
                         spacing: 10
                         Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
                         Btn { text: "Jaquettes"; enabled: !app.busy; onClicked: app.fetchCovers(retroSys) }
-                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : retroSys === "gc" || retroSys === "wii" ? "Installer Dolphin" : "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
+                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : retroSys === "gc" || retroSys === "wii" ? "Installer Dolphin" : retroSys === "ps2" ? "Installer SW2PS2" : "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
                         Btn {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                             visible: sys !== null && sys.bios !== ""
-                            text: "BIOS (facultatif)…"; enabled: !app.busy; onClicked: biosDlg.open()
+                            text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; enabled: !app.busy; onClicked: biosDlg.open()
                         }
                         Btn { text: "Envoyer à la console"; enabled: !app.busy; onClicked: app.sendRoms(retroSys) }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
@@ -732,6 +732,8 @@ ApplicationWindow {
                         property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                         text: sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
                                      " · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                            : sys && sys.app === "sw2ps2" ? ("Fichiers " + sys.exts + " (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · " +
+                                     "ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : " + sys.card + " · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
                             : sys && sys.app === "dolphin" ? ("Fichiers " + sys.exts + " · émulateur : Dolphin, programme à part (" +
                                      (app.settings.a_target === "switch2" ? "dolphin-nx2 pour Switch 2, avec kaiHEN" : "dolphin-nx pour Switch, ou dolphin-nx2 pour une carte de Switch 2") +
                                      ") : « Installer Dolphin » le met dans /switch/dolphin/ · sur la console : " + sys.card +
