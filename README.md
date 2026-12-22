@@ -138,6 +138,11 @@ version 1.1.1), ou celui que tu choisis. « Créer la seed et l'installer » fai
 (`profiles/selection.txt`, tes autres packs gardés) : Y sur le jeu → Mods le montre sur On. La console n'a qu'une seed à la
 fois : la nouvelle prend la place de l'ancienne, et chaque seed reste sur le PC (`~/.retro-switch/randomizer/seeds/`, avec sa solution)
 pour être remise d'un clic. Commence une nouvelle partie pour chaque seed.
+« Apparence de Link » met dans le mod les couleurs des tuniques, de l'équipement, des cheveux, de Navi… (d'origine, tout au hasard,
+une teinte au hasard, ou partie par partie) et la ligne « Randomizer » sous le logo du titre, qui montre que le mod est chargé ;
+« Couleurs » sur une seed refait son mod avec l'apparence choisie, sans changer la seed. « Journaux de NX2 BreRun » copie sur le PC ce
+que BreRun a noté au lancement du jeu (`contents/0400486024DEC000/log.txt`, plantages, erreurs de lancement). Les trousseaux de clés
+viendront avec la version d'OOTRR qui les a (la 0.9.1 ne les a pas) : l'app prend la nouvelle version toute seule.
 
 **Jaquettes de Skraper** : si tu passes [Skraper](https://www.skraper.net) (compte ScreenScraper) sur les dossiers de la
 bibliothèque, l'app reprend ses boîtes : `media/box2dfront/` (ou la boîte 3D, l'image composée, à défaut une capture) et les images de

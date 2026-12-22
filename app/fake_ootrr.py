@@ -71,6 +71,10 @@ def handle(method, path, head, body):
         return 403, {'error': 'POST needs an Origin header'}
     if (method, path) == ('GET', '/api/schema'):
         return 200, SCHEMA
+    if (method, path) == ('GET', '/api/info'):
+        return 200, {'name': 'ootrr', 'version': '0.9.1', 'color_parts': [
+            {'id': 'kokiri', 'label': 'Tunic', 'group': 'Kokiri tunic'}, {'id': 'kokiri_cloth', 'label': 'Cloth weave', 'group': 'Kokiri tunic', 'parent': 'kokiri'},
+            {'id': 'hair', 'label': 'Hair', 'group': 'Other'}, {'id': 'brand_new', 'label': 'Brand new part', 'group': 'Other'}]}
     if (method, path) == ('POST', '/api/settings/encode'):
         return 200, {'settings_string': 'OOTRR1-' + base64.urlsafe_b64encode(json.dumps(body['settings'], sort_keys=True).encode()).decode()}
     if (method, path) == ('POST', '/api/settings/decode'):
@@ -107,6 +111,12 @@ def handle(method, path, head, body):
             f.write(body['seed_text'])
         with open(os.path.join(root, 'romfs', 'seed.txt'), 'w') as f:
             f.write(json.loads(body['seed_text'])['seed'])
+        if body.get('colors', 'off') not in ('off', 'custom', 'random', 'shared'):
+            return 422, {'error': 'Colors: use off, custom, random or shared.'}
+        if body.get('colors', 'off') != 'off':  # (a texture of Link's, painted: the look the build was asked for)
+            os.makedirs(os.path.join(root, 'romfs', 'Model'), exist_ok=True)
+            with open(os.path.join(root, 'romfs', 'Model', 'Link.bntx'), 'w') as f:
+                json.dump({'colors': body['colors'], 'parts': body.get('color_parts', {}), 'title': body.get('title_logo')}, f, sort_keys=True)
         if not flat:
             import zipfile
             with zipfile.ZipFile(root + '.zip', 'w') as z:

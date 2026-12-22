@@ -276,11 +276,72 @@ def schema(s, log=print, fresh=False):
         except (OSError, ValueError):
             pass
     sch = in_french(srv.call('GET', '/api/schema'))
+    try:
+        sch['color_parts'] = color_parts_fr(srv.call('GET', '/api/info').get('color_parts') or [])
+    except OotrrError:
+        sch['color_parts'] = []
     sch['_exe'], sch['_fr'] = srv.exe, len(french())
     os.makedirs(home(), exist_ok=True)
     with open(cache, 'w', encoding='utf-8') as f:
         json.dump(sch, f, ensure_ascii=False)
     return sch
+
+
+# Link's colors (OOTRR's Cosmetics page: /api/info's color_parts, the build's colors and color_parts), in French
+COLOR_GROUPS = {'Kokiri tunic': 'Tunique Kokiri', 'Goron tunic': 'Tunique Goron', 'Zora tunic': 'Tunique Zora', 'Equipment': 'Équipement',
+                'Other': 'Autres'}
+COLOR_LABELS = {
+    'kokiri': 'Tunique', 'kokiri_cloth': 'Tissage', 'kokiri_ropes': 'Cordons et col', 'kokiri_pants': 'Pantalon (enfant)',
+    'kokiri_shirt': 'Maillot de corps', 'kokiri_belt': 'Ceintures (et bottes enfant)', 'feathers': 'Plumes', 'goron': 'Tunique',
+    'goron_trim': 'Bordure dorée', 'goron_belt': 'Ceinture', 'goron_beads': 'Perles', 'zora': 'Tunique', 'zora_pattern': 'Motif',
+    'zora_ropes': 'Cordons', 'zora_belt': 'Écharpe de ceinture', 'zora_shirt': 'Maillot de corps', 'zora_scales': 'Bordure d\'écailles',
+    'zora_feather': 'Plume', 'boots': 'Bottes', 'gloves': 'Gants', 'leather_trim': 'Bordures de cuir rouge', 'kokiri_sword': 'Épée Kokiri',
+    'kokiri_hilt': 'Garde de l\'épée Kokiri', 'kokiri_blade': 'Lame de l\'épée Kokiri', 'kokiri_sheath': 'Fourreau de l\'épée Kokiri',
+    'master_sword': 'Poignée de l\'Épée de légende', 'master_blade': 'Lame de l\'Épée de légende',
+    'master_sheath': 'Fourreau de l\'Épée de légende', 'master_sheath_gold': 'Or du fourreau de l\'Épée de légende',
+    'biggoron_sword': 'Poignée de l\'Épée de Biggoron', 'biggoron_gold': 'Or de l\'Épée de Biggoron',
+    'biggoron_blade': 'Lame de l\'Épée de Biggoron', 'biggoron_sheath': 'Fourreau de l\'Épée de Biggoron',
+    'deku_shield': 'Bouclier Mojo', 'hylian_shield': 'Bouclier hylien', 'hylian_trim': 'Bordure du bouclier hylien',
+    'mirror_shield': 'Bouclier miroir', 'mirror_face': 'Miroir du bouclier miroir', 'boomerang': 'Joyau du boomerang',
+    'gauntlets': 'Joyaux des gantelets', 'silver_gauntlets': 'Gantelets d\'argent', 'golden_gauntlets': 'Gantelets d\'or',
+    'goron_bracelet': 'Bracelet Goron', 'bracelet_gem': 'Joyau du bracelet Goron', 'hair': 'Cheveux', 'eyebrows': 'Sourcils',
+    'eyes': 'Yeux', 'navi': 'Navi', 'hearts': 'Cœurs de vie'}
+COLOR_MODES = ('off', 'random', 'shared', 'custom')
+
+
+def color_parts_fr(parts):
+    """OOTRR's color parts [{id, label, group, parent?}] in French (its English where the list hasn't the part)"""
+    return [dict(p, label=COLOR_LABELS.get(p.get('id'), p.get('label', p.get('id'))), group=COLOR_GROUPS.get(p.get('group'), p.get('group', '')))
+            for p in parts if p.get('id')]
+
+
+def cosmetics_of(st):
+    """the look chosen: {colors: off|random|shared|custom, parts: {part: #rrggbb|original|random}, title_logo}"""
+    c = dict(st.get('cosmetics') or {})
+    c['colors'] = c.get('colors') if c.get('colors') in COLOR_MODES else 'off'
+    c['parts'] = {k: v for k, v in (c.get('parts') or {}).items() if isinstance(v, str) and re.fullmatch(r'#[0-9a-fA-F]{6}|original|random', v)}
+    c['title_logo'] = c.get('title_logo', True) is not False
+    return c
+
+
+def cosmetics_body(cos, known=None):
+    """the build request's part for the look (only the parts this OOTRR knows)"""
+    cos = cosmetics_of({'cosmetics': cos})
+    out = {'title_logo': cos['title_logo'], 'colors': cos['colors']}
+    if cos['colors'] != 'off':
+        parts = {k: v for k, v in cos['parts'].items() if known is None or k in known}
+        if parts:
+            out['color_parts'] = parts
+    return out
+
+
+def cosmetics_text(cos):
+    """the look in a few words (the seeds list)"""
+    cos = cosmetics_of({'cosmetics': cos})
+    mode = {'off': '', 'random': 'couleurs au hasard', 'shared': 'une teinte au hasard', 'custom': 'couleurs choisies'}[cos['colors']]
+    n = len(cos['parts']) if cos['colors'] != 'off' else 0
+    return mode + (f" ({n} partie{'s' if n > 1 else ''} choisie{'s' if n > 1 else ''})" if n and cos['colors'] != 'custom' else
+                   f" ({n})" if n else '')
 
 
 def cached_schema():
@@ -595,6 +656,7 @@ def load_state(sch=None):
     st.setdefault('spoiler', True)
     st.setdefault('race', False)
     st.setdefault('niche', False)
+    st['cosmetics'] = cosmetics_of(st)
     if sch is not None:
         known = {x['id'] for x in sch.get('settings', [])}
         vals = preset_values(sch, st['preset'])
@@ -797,6 +859,7 @@ def history():
         i['id'] = n
         i['built'] = built(n)
         i['current'] = n == on
+        i['look'] = cosmetics_text(i.get('cosmetics'))
         i['spoiler_file'] = os.path.join(entry_dir(n), 'solution.txt') if os.path.isfile(os.path.join(entry_dir(n), 'solution.txt')) else ''
         out.append(i)
     return out
@@ -874,10 +937,18 @@ def generate(s, values, seed='', spoiler=True, race=False, preset='', log=print,
     return eid
 
 
-def build(s, eid, job):
-    """the seed's mod made from the game (POST /api/build, its job followed), laid out as the card"""
+def build(s, eid, job, cosmetics=None):
+    """the seed's mod made from the game (POST /api/build, its job followed), laid out as the card. cosmetics: the look (Link's
+    colors, the title line), kept with the seed (None: the one it was built with last, else none)"""
     game, update = find_game(s)
     d = entry_dir(eid)
+    try:
+        before = info(eid).get('cosmetics')
+    except (OSError, ValueError):
+        before = None
+    cos = cosmetics_of({'cosmetics': cosmetics if cosmetics is not None else before})
+    sch = cached_schema() or {}
+    known = {p['id'] for p in sch.get('color_parts') or []} or None
     with open(os.path.join(d, 'seed.ootrr'), encoding='utf-8') as f:
         seed_text = f.read()
     work = os.path.join(d, 'build')
@@ -886,6 +957,9 @@ def build(s, eid, job):
     job.on_line(f"Fabrication du mod depuis {os.path.basename(game)}" + (f" (+ mise à jour {os.path.basename(update)})" if update else '') + '…\n')
     body = {'seed_text': seed_text, 'game_dir': os.path.abspath(game), 'host': 'eden', 'mod_dir': os.path.abspath(work),
             'install': True, 'mod_name': MOD_NAME}
+    body.update(cosmetics_body(cos, known))
+    if cos['colors'] != 'off':
+        job.on_line(f"Couleurs de Link : {cosmetics_text(cos)}\n")
     if update:
         body['update_dir'] = os.path.abspath(update)
     srv = server(s, job.on_line)
@@ -933,6 +1007,8 @@ def build(s, eid, job):
     size = sum(os.path.getsize(os.path.join(b, f)) for b, _d, fs in os.walk(card) for f in fs)
     i = info(eid)
     i['size'] = size
+    i['cosmetics'] = cos
+    i['built_at'] = f'{time.time():.3f}'  # (which build of the seed the card holds: a new one clears the old one's files)
     write_info(eid, i)
     if j.get('message') and j['message'] != 'ok':
         with open(os.path.join(d, 'rapport-mod.txt'), 'w', encoding='utf-8') as f:
@@ -956,7 +1032,8 @@ def prune(keep=None, n=KEEP_BUILT):
 
 def card_mark(link):
     """the seed the card holds (CARD_MARK), None if none"""
-    return (_read_card(link, CARD_MARK) or '').strip() or None
+    words = (_read_card(link, CARD_MARK) or '').split()
+    return words[0] if words else None
 
 
 def _read_card(link, remote):
@@ -1033,9 +1110,16 @@ def install(s, eid, job):
     link = be.open_link(s)
     try:
         on = card_mark(link)
+        stamp = f"{eid} {info(eid).get('built_at', '')}".strip()
         if on != eid:
             clear_card(link, job.on_line, on)
-            _write_card(link, CARD_MARK, eid + '\n')
+            _write_card(link, CARD_MARK, stamp + '\n')
+        elif (_read_card(link, CARD_MARK) or '').strip() != stamp:  # (this seed, built again: its old files go)
+            link.rmtree(CARD_PACK)
+            link.rmtree(OLD_ROMFS)
+            if os.path.exists(card_folder(eid) + '.sent.json'):
+                os.remove(card_folder(eid) + '.sent.json')
+            _write_card(link, CARD_MARK, stamp + '\n')
         elif link.exists(OLD_ROMFS):  # (this seed, sent by Retro Switch 0.1 to the loose romfs/: moved to its pack)
             link.rmtree(OLD_ROMFS)
             if os.path.exists(card_folder(eid) + '.sent.json'):
@@ -1059,6 +1143,54 @@ def install(s, eid, job):
     write_info(eid, i)
     job.on_line(f"Seed « {i.get('seed')} » sur la console : dans NX2 BreRun, Y sur Ocarina of Time → Mods montre « {MOD_NAME} » sur On. "
                 f"Lance le jeu et commence une nouvelle partie pour cette seed.\n")
+
+
+def recolor(s, eid, cosmetics, job):
+    """the seed's mod made again with another look (the same seed), then put on the console"""
+    build(s, eid, job, cosmetics)
+    install(s, eid, job)
+
+
+BRERUN_LOGS = [(CARD_DATA + '/log.txt', 'journal du jeu'), (CARD_DATA + '/crash.txt', 'dernier plantage'),
+               (CARD_DATA + '/crash.prev.txt', 'plantage d\'avant'), ('/switch/nx2-brerun/launch-errors.log', 'erreurs de lancement')]
+
+
+def brerun_logs(s, job):
+    """NX2 BreRun's logs for the game (what it did with the mods at launch, a crash) copied to this PC, randomizer/brerun-logs/<date>/,
+    the end of each shown. Returns the folder"""
+    out = os.path.join(home(), 'brerun-logs', time.strftime('%Y-%m-%d_%H%M%S'))
+    os.makedirs(out, exist_ok=True)
+    link = be.open_link(s)
+    got = 0
+    try:
+        for remote, what in BRERUN_LOGS:
+            text = _read_card(link, remote)
+            if text is None:
+                job.on_line(f"— {what} : pas sur la carte ({remote})\n")
+                continue
+            got += 1
+            with open(os.path.join(out, os.path.basename(remote)), 'w', encoding='utf-8') as f:
+                f.write(text)
+            lines = [x for x in text.splitlines() if x.strip()]
+            mods = [x for x in lines if re.search(r'mod|romfs|OOTRR|layered|pack', x, re.I)]
+            job.on_line(f"— {what} ({len(lines)} lignes), ce qui parle des mods :\n" + ''.join(f"   {x}\n" for x in mods[-25:]) +
+                        ("   (rien)\n" if not mods else '') + "   fin :\n" + ''.join(f"   {x}\n" for x in lines[-12:]))
+        for remote in (CARD_SELECTION, CARD_MARK):
+            text = _read_card(link, remote)
+            job.on_line(f"— {remote} : " + (repr(text) if text is not None else 'absent') + "\n")
+        try:
+            files = link.sw.walk(CARD_ROMFS) if hasattr(link, 'sw') else None
+        except Exception:
+            files = None
+        if files is None and hasattr(link, '_p'):
+            p = link._p(CARD_ROMFS)
+            files = {os.path.relpath(os.path.join(b, f), p): 0 for b, _d, fs in os.walk(p) for f in fs} if os.path.isdir(p) else {}
+        if files is not None:
+            job.on_line(f"— {CARD_ROMFS} : {len(files)} fichiers sur la carte\n")
+    finally:
+        link.close()
+    job.on_line(f"Copiés dans {out}\n" if got else "Aucun journal de NX2 BreRun sur la carte pour ce jeu : lance-le une fois depuis NX2 BreRun\n")
+    return out
 
 
 def uninstall(s, job):

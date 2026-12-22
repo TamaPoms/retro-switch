@@ -874,7 +874,7 @@ def main():
     rando.install(s, first, job)
     sel_on = open(os.path.join(on_card, 'profiles', 'selection.txt')).read()
     ok1 = (open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere' and
-           open(os.path.join(on_card, 'retro-switch-rando.txt')).read().strip() == first and rando.current() == first)
+           open(os.path.join(on_card, 'retro-switch-rando.txt')).read().split()[0] == first and rando.current() == first)
     time.sleep(1.1)  # (a second seed, a second later: its own folder)
     second = rando.generate(s, vals2, 'Deuxieme', True, False, 'default', lines.append)
     with open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'left-over.txt'), 'w') as f:
@@ -909,6 +909,31 @@ def main():
     zipped = rando.built(second) and open(os.path.join(rando.card_folder(second) + rando.CARD_ROMFS, 'seed.txt')).read() == 'Zippee'
     check(adopted and ok4 and zipped, "a mod OOTRR 0.9.1 left under the title id (or only in its .zip): taken up and sent, not built again")
     rando.install(s, first, job)
+    # Link's colors: the parts in French, the look sent to OOTRR's build (a part it doesn't know left out), kept with the seed; the same
+    # seed made again with other colors, its old files gone from the card
+    sch_c = rando.schema(s, lines.append, fresh=True)
+    parts_fr = {p['id']: (p['label'], p['group']) for p in sch_c['color_parts']}
+    st_c = rando.load_state(sch_c)
+    st_c['cosmetics'] = rando.cosmetics_of({'cosmetics': {'colors': 'custom', 'parts': {'kokiri': '#ff0000', 'hair': 'random', 'nope': 'x'}}})
+    link_tex = os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'Model', 'Link.bntx')
+    rando.recolor(s, first, st_c['cosmetics'], job)
+    painted = json.load(open(link_tex))
+    hist = {h['id']: h for h in rando.history()}
+    rando.recolor(s, first, {'colors': 'off'}, job)
+    check(parts_fr['kokiri'] == ('Tunique', 'Tunique Kokiri') and parts_fr['brand_new'][0] == 'Brand new part' and
+          painted == {'colors': 'custom', 'parts': {'hair': 'random', 'kokiri': '#ff0000'}, 'title': True} and
+          hist[first]['look'] == 'couleurs choisies (2)' and not os.path.exists(link_tex) and
+          open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere' and
+          rando.info(first)['cosmetics']['colors'] == 'off',
+          f"Link's colors: in French, sent to OOTRR's build, the seed made again with others and its old files gone ({painted}, {hist[first].get('look')})")
+    # NX2 BreRun's logs for the game, copied from the card
+    with open(os.path.join(on_card, 'log.txt'), 'w') as f:
+        f.write('start\nDirect: RomFS pack OOTRR applied (1200 files)\nend\n')
+    log_lines = []
+    got_logs = rando.brerun_logs(s, be.LogJob(log_lines.append))
+    check(open(os.path.join(got_logs, 'log.txt')).read().startswith('start') and any('pack OOTRR applied' in x for x in log_lines),
+          f"NX2 BreRun's log for the game copied to the PC, what it says of the mods shown ({got_logs})")
+    os.remove(os.path.join(on_card, 'log.txt'))
     # a seed Retro Switch 0.1 put in the game's loose romfs/ (beside our mark): moved into the pack, the loose folder gone
     lost_card = rando.card_folder(first) + rando.CARD_ROMFS.replace('/', os.sep)
     old_layout = rando.card_folder(first) + rando.OLD_ROMFS.replace('/', os.sep)
@@ -927,7 +952,7 @@ def main():
           f"the seed as BreRun's mod pack OOTRR, turned on in its selection (the player's packs and slot kept), off once taken away; "
           f"one in the old loose romfs/ moved into the pack ({sel_on!r}, {sel_off!r}, {migrated})")
     check(ok1 and ok2 and kept and ok3 and [h['id'] for h in rando.history()] == [first] and not os.path.exists(os.path.join(on_card, 'mods', 'OOTRR', 'romfs'))
-          and rando.current() is None, 'a seed on the card in the old one\'s place, the old one kept here and put back, the card cleared on demand')
+          and rando.current() is None, f'a seed on the card in the old one\'s place, the old one kept here and put back, the card cleared on demand ({ok1}, {ok2}, {kept}, {ok3}, {[h["id"] for h in rando.history()]})')
     rando.stop_server()
     shutil.rmtree(os.path.join(card, 'kaihen'))
     s['a_library'] = lib0

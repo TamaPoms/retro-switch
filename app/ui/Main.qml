@@ -1282,6 +1282,112 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                            // Link's colors and the title line (OOTRR's cosmetics, made into the mod)
+                            Card {
+                                id: looks
+                                visible: randoPage.rv.ready
+                                Layout.fillWidth: true
+                                implicitHeight: lkCol.implicitHeight + 36
+                                property var cos: randoPage.rv.cosmetics || { colors: "off", parts: {}, title_logo: true }
+                                property var parts: randoPage.rv.colorParts || []
+                                property bool detail: false
+                                property string picking: ""
+                                function groups() {
+                                    var seen = [], out = []
+                                    for (var i = 0; i < parts.length; i++) if (seen.indexOf(parts[i].group) < 0) { seen.push(parts[i].group); out.push(parts[i].group) }
+                                    return out
+                                }
+                                ColorDialog {
+                                    id: colorDlg
+                                    title: "Couleur"
+                                    onAccepted: app.randoPartColor(looks.picking, "" + selectedColor.toString().substring(0, 7))
+                                }
+                                ColumnLayout {
+                                    id: lkCol
+                                    x: 20; y: 18; width: parent.width - 40
+                                    spacing: 14
+                                    ColumnLayout {
+                                        spacing: 2
+                                        Layout.fillWidth: true
+                                        Text { text: "Apparence de Link"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+                                        Dim { Layout.fillWidth: true; font.pixelSize: 13; text: "Les couleurs des tuniques, de l'équipement, des cheveux, de Navi… sont mises dans le mod. Elles ne changent pas la seed : « Couleurs » sur une seed refait son mod avec celles d'ici." }
+                                    }
+                                    Flow {
+                                        Layout.fillWidth: true
+                                        spacing: 8
+                                        Repeater {
+                                            model: [{ k: "off", t: "Couleurs d'origine" }, { k: "random", t: "Tout au hasard" }, { k: "shared", t: "Une teinte au hasard" }, { k: "custom", t: "Je choisis" }]
+                                            delegate: Pill { required property var modelData; label: modelData.t; on: looks.cos.colors === modelData.k; implicitHeight: 32; onClicked: app.randoColors(modelData.k) }
+                                        }
+                                    }
+                                    Dim {
+                                        Layout.fillWidth: true; font.pixelSize: 12
+                                        text: looks.cos.colors === "off" ? "Link garde ses couleurs." :
+                                              looks.cos.colors === "random" ? "Chaque partie prend une couleur au hasard, sauf celles choisies ci-dessous." :
+                                              looks.cos.colors === "shared" ? "Une teinte au hasard, chaque partie dans une nuance d'elle, sauf celles choisies ci-dessous." :
+                                              "Seules les parties choisies ci-dessous changent."
+                                    }
+                                    Dim { visible: looks.cos.colors !== "off" && looks.parts.length === 0; Layout.fillWidth: true; color: c.warn; text: "Cette version d'OOTRR ne donne pas la liste des parties : « Recharger » les options." }
+                                    Toggle { visible: looks.cos.colors !== "off" && looks.parts.length > 0; label: "Montrer le détail (tissage, cordons, bordures…)"; on: looks.detail; onClicked: looks.detail = !looks.detail }
+                                    Repeater {
+                                        model: looks.cos.colors !== "off" ? looks.groups() : []
+                                        delegate: ColumnLayout {
+                                            id: cg
+                                            required property var modelData
+                                            Layout.fillWidth: true
+                                            spacing: 6
+                                            Text { text: cg.modelData; color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                                            Flow {
+                                                Layout.fillWidth: true
+                                                spacing: 8
+                                                Repeater {
+                                                    model: looks.parts.filter(function (p) { return p.group === cg.modelData && (looks.detail || !p.parent) })
+                                                    delegate: Rectangle {
+                                                        id: sw
+                                                        required property var modelData
+                                                        property string val: looks.cos.parts[modelData.id] || ""
+                                                        width: swRow.implicitWidth + 20; height: 34; radius: 17
+                                                        color: c.card2; border.color: val ? c.accent : c.line
+                                                        Row {
+                                                            id: swRow
+                                                            anchors.centerIn: parent
+                                                            spacing: 8
+                                                            Rectangle {
+                                                                width: 18; height: 18; radius: 9; anchors.verticalCenter: parent.verticalCenter
+                                                                color: sw.val.charAt(0) === "#" ? sw.val : "transparent"
+                                                                border.color: c.dim
+                                                                Text { visible: sw.val.charAt(0) !== "#"; anchors.centerIn: parent; text: sw.val === "random" ? "?" : sw.val === "original" ? "=" : "·"; color: c.dim; font.pixelSize: 11 }
+                                                            }
+                                                            Text { text: sw.modelData.label; color: c.text; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                                                        }
+                                                        MouseArea {
+                                                            anchors.fill: parent
+                                                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                                            onClicked: function (m) {
+                                                                if (m.button === Qt.RightButton) { partMenu.part = sw.modelData.id; partMenu.popup() }
+                                                                else { looks.picking = sw.modelData.id; if (sw.val.charAt(0) === "#") colorDlg.selectedColor = sw.val; colorDlg.open() }
+                                                            }
+                                                        }
+                                                        ToolTip.text: "Clic : choisir la couleur · clic droit : d'origine, au hasard, ou comme le reste"
+                                                        ToolTip.visible: swHover.hovered; ToolTip.delay: 500
+                                                        HoverHandler { id: swHover }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Menu {
+                                        id: partMenu
+                                        property string part: ""
+                                        MenuItem { text: "Choisir une couleur…"; onTriggered: { looks.picking = partMenu.part; colorDlg.open() } }
+                                        MenuItem { text: "Garder la couleur d'origine"; onTriggered: app.randoPartColor(partMenu.part, "original") }
+                                        MenuItem { text: "Au hasard"; onTriggered: app.randoPartColor(partMenu.part, "random") }
+                                        MenuItem { text: "Comme le reste (pas de choix)"; onTriggered: app.randoPartColor(partMenu.part, "") }
+                                    }
+                                    Btn { visible: looks.cos.colors !== "off" && Object.keys(looks.cos.parts || {}).length > 0; text: "Effacer mes choix de couleurs"; onClicked: app.randoClearColors() }
+                                    Toggle { label: "Ligne « Randomizer » sous le logo du titre (pour voir que le mod est chargé)"; on: looks.cos.title_logo !== false; onClicked: app.randoTitleLogo(looks.cos.title_logo === false) }
+                                }
+                            }
                             Dim {
                                 visible: randoPage.rv.ready && randoPage.rv.english > 0
                                 Layout.fillWidth: true; font.pixelSize: 12
@@ -1374,11 +1480,16 @@ ApplicationWindow {
                                             }
                                             Dim {
                                                 Layout.fillWidth: true; font.pixelSize: 11
-                                                text: sd.modelData.date + (sd.modelData.race ? " · course" : "") + (sd.modelData.built ? "" : " · mod refait à l'installation")
+                                                text: sd.modelData.date + (sd.modelData.race ? " · course" : "") + (sd.modelData.look ? " · " + sd.modelData.look : "") + (sd.modelData.built ? "" : " · mod refait à l'installation")
                                             }
                                             RowLayout {
                                                 spacing: 6
                                                 Btn { visible: !sd.modelData.current; text: "Installer"; implicitHeight: 32; onClicked: { app.randoInstall(sd.modelData.id); logOpen = true } }
+                                                Btn {
+                                                    text: "Couleurs"; implicitHeight: 32; onClicked: { app.randoRecolor(sd.modelData.id); logOpen = true }
+                                                    ToolTip.text: "Refait le mod de cette seed avec l'apparence choisie à gauche, et le met sur la console (la seed ne change pas)"
+                                                    ToolTip.visible: hovered; ToolTip.delay: 400
+                                                }
                                                 Btn { text: sd.modelData.spoiler_file ? "Solution" : "Dossier"; implicitHeight: 32; onClicked: app.randoOpen(sd.modelData.id) }
                                                 Btn { visible: !sd.modelData.current; text: "✕"; implicitHeight: 32; onClicked: app.randoForget(sd.modelData.id) }
                                             }
@@ -1386,9 +1497,14 @@ ApplicationWindow {
                                     }
                                 }
                                 Btn { visible: !!randoPage.rv.current; text: "Retirer le randomizer de la console"; onClicked: { app.randoUninstall(); logOpen = true } }
+                                Btn {
+                                    text: "Journaux de NX2 BreRun"; onClicked: { app.randoBrerunLogs(); logOpen = true }
+                                    ToolTip.text: "Copie depuis la console ce que NX2 BreRun a noté au dernier lancement du jeu (mods appliqués, erreurs, plantage)"
+                                    ToolTip.visible: hovered; ToolTip.delay: 400
+                                }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 12
-                                    text: "Sur la Switch 2 : lance Ocarina of Time depuis NX2 BreRun, le mod s'applique tout seul (dossier /switch/nx2-brerun/contents/0400486024DEC000/romfs/). Commence une nouvelle partie pour chaque seed. Il faut la version 1.1.1 du jeu."
+                                    text: "Sur la Switch 2 : dans NX2 BreRun, Y sur Ocarina of Time → Mods : le pack « OOTRR » doit être sur On. Au lancement, la ligne « Randomizer » sous le logo montre que le mod est chargé. Commence une nouvelle partie pour chaque seed. Il faut la version 1.1.1 du jeu."
                                 }
                             }
                         }

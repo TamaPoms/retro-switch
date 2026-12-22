@@ -624,7 +624,8 @@ class Bridge(QObject):
         out['current'] = rando.current() or ''
         sch = r['schema']
         st = rando.load_state(sch)
-        out.update({'preset': st['preset'], 'seed': st['seed'], 'spoiler': st['spoiler'], 'race': st['race'], 'niche': st['niche']})
+        out.update({'preset': st['preset'], 'seed': st['seed'], 'spoiler': st['spoiler'], 'race': st['race'], 'niche': st['niche'],
+                    'cosmetics': st['cosmetics'], 'colorParts': (sch or {}).get('color_parts') or []})
         if sch is not None:
             out['english'] = len(sch.get('english') or [])
             out['presets'] = [{'id': p['id'], 'name': p.get('name', p['id']), 'mine': False,
@@ -754,11 +755,62 @@ class Bridge(QObject):
         def step(job):
             eid = rando.generate(self.s, st['values'], st['seed'], st['spoiler'], st['race'], st['preset'], job.on_line, job)
             self._refresh.emit()
-            rando.build(self.s, eid, job)
+            rando.build(self.s, eid, job, st['cosmetics'])
             self._refresh.emit()
             if send:
                 rando.install(self.s, eid, job)
         self._steps('Randomizer Ocarina of Time : nouvelle seed' + (' pour la console' if send else ''), [step])
+
+    @Slot(str)
+    def randoColors(self, mode):
+        """Link's colors: off (the game's), random, shared (one hue), custom (the parts picked)"""
+        st = self._rando_state()
+        st['cosmetics'] = dict(st['cosmetics'], colors=mode)
+        st['cosmetics'] = rando.cosmetics_of(st)
+        self._rando_save(st)
+
+    @Slot(str, str)
+    def randoPartColor(self, part, value):
+        """a part's color: #rrggbb, original, random, or '' (back to the mode's)"""
+        st = self._rando_state()
+        parts = dict(st['cosmetics']['parts'])
+        if value:
+            parts[part] = value
+        else:
+            parts.pop(part, None)
+        st['cosmetics'] = rando.cosmetics_of({'cosmetics': dict(st['cosmetics'], parts=parts)})
+        self._rando_save(st)
+
+    @Slot()
+    def randoClearColors(self):
+        st = self._rando_state()
+        st['cosmetics'] = rando.cosmetics_of({'cosmetics': dict(st['cosmetics'], parts={})})
+        self._rando_save(st)
+
+    @Slot(bool)
+    def randoTitleLogo(self, on):
+        st = self._rando_state()
+        st['cosmetics'] = dict(st['cosmetics'], title_logo=bool(on))
+        self._rando_save(st)
+
+    @Slot(str)
+    def randoRecolor(self, eid):
+        """the seed's mod made again with the look chosen now, and put on the console"""
+        cos = self._rando_state()['cosmetics']
+
+        def step(job):
+            rando.recolor(self.s, eid, cos, job)
+            self._refresh.emit()
+        self._steps('Randomizer Ocarina of Time : nouvelles couleurs pour la seed', [step])
+
+    @Slot()
+    def randoBrerunLogs(self):
+        """NX2 BreRun's logs for the game, copied from the console and shown"""
+        def go(log):
+            out = rando.brerun_logs(self.s, be.LogJob(log))
+            core.open_folder(out)
+            return 'Journaux de NX2 BreRun copiés'
+        self._bg('Journaux de NX2 BreRun', go)
 
     @Slot(str)
     def randoInstall(self, eid):
