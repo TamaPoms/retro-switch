@@ -286,6 +286,12 @@ void find_roms(const std::string &root, System &s) {
             g.key = file;
             g.rom = dumps ? "" : dir + "/" + file;  // (BreRun is opened alone)
             g.title = rom_title(name);
+            if (dumps)  // (a dump's [title id][v0] tags: not in its name as shown)
+                for (size_t o; (o = g.title.find('[')) != std::string::npos;) {
+                    const size_t c = g.title.find(']', o);
+                    if (c == std::string::npos) break;
+                    g.title.erase(o > 0 && g.title[o - 1] == ' ' ? o - 1 : o, c + 1 - (o > 0 && g.title[o - 1] == ' ' ? o - 1 : o));
+                }
             const std::string base = file.substr(0, file.rfind('.'));
             for (const std::string &c : {dir + "/covers/" + base + ".png", dir + "/covers/" + base + ".jpg", dir + "/" + file + ".png",
                                          dir + "/" + file + ".jpg"})  // (the app's covers, or BreRun's own beside the dump: game.nsp.jpg)

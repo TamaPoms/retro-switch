@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import unicodedata
 import urllib.parse
 import urllib.request
 import zipfile
@@ -108,6 +109,7 @@ SYSTEMS = [
     # (github.com/byizmysh/nx2-brerun) on a Switch 2 under kaiHEN: on the card in SD:/Games/, its library's shared folder. A dump comes
     # into the library as a hard link when it can (one of 20 GB isn't copied on the same drive)
     {'id': 'switch', 'name': 'Switch / Switch 2', 'exts': ['.nsp', '.xci', '.nsz', '.xcz', '.nup'], 'cores': ['nx2-brerun'], 'thumbs': {},
+     'covers': 'titledb',
      'color': '#E60012', 'app': 'brerun', 'card': '/Games', 'only': 'switch2', 'big': True},
     # GameCube and Wii: Dolphin, on its own (a whole emulator, not a RetroArch core): dolphin-nx2 (github.com/MegaCadeDev/dolphin-nx2)
     # on a Switch 2 under kaiHEN, dolphin-nx (github.com/NaGaa95/dolphin-nx) on a Switch; the menu gives it the game (--game). Its
@@ -174,6 +176,8 @@ def roms(s, sid):
         cover = next((c for c in (os.path.join(d, 'covers', base + e) for e in ('.png', '.jpg')) if os.path.isfile(c)), '')
         size = sum(os.path.getsize(os.path.join(d, f)) for f in [n] + game_parts(d, n) if os.path.isfile(os.path.join(d, f)))
         title = os.path.splitext(split.group(1))[0] if split else base
+        if SYSTEM[sid].get('covers') == 'titledb':  # (a dump's [title id][v0] tags: not in its name as shown)
+            title = re.sub(r'\s*\[[^\]]*\]', '', title).strip() or title
         out.append({'file': n, 'title': title.replace('_', ' '), 'size': size, 'cover': cover})
     return out
 
@@ -319,7 +323,27 @@ def sort_library(s):
 ARCHIVES_NOT_READ = ('.7z', '.rar', '.ecm', '.ape')
 
 
-def add_roms(s, sid, paths, log=None):
+class Track:
+    """the bytes of an addition copied so far, for its progress (progress(label, fraction)), and the file being done"""
+
+    def __init__(self, paths, progress=None):
+        self.total = sum(os.path.getsize(p) for p in paths if os.path.isfile(p)) or 1
+        self.done, self.progress, self.n, self.count, self.name = 0, progress, 0, len(paths), ''
+
+    def start(self, name):
+        self.n, self.name = self.n + 1, name
+        self.tell(0)
+
+    def tell(self, extra):
+        if self.progress:
+            self.progress(f'{min(self.n, self.count)}/{self.count} · {self.name}', min(1.0, (self.done + extra) / self.total))
+
+    def add(self, n):
+        self.done += n
+        self.tell(0)
+
+
+def add_roms(s, sid, paths, log=None, progress=None, track=None):
     """copies of the files into the library; returns (added, refused: "name (why)"). A ROM of another console goes to its own; a .zip
     is opened (what's in it added); PlayStation: a .cue comes with its tracks (one whose track has been renamed is mended), a lone
     .bin gets a .cue, a .vcd becomes a .bin and its .cue, a game on several discs its .m3u. log(line): each one as it goes"""
@@ -330,19 +354,22 @@ def add_roms(s, sid, paths, log=None):
     parts, converts = sysd.get('parts', []), sysd.get('converts', [])
     known = sysd['exts'] + parts + converts
     say = log or (lambda line: None)
+    track = track or Track(paths, progress)
     for p in paths:
         name = os.path.basename(p)
         ext = os.path.splitext(p)[1].lower()
         if not os.path.isfile(p):
             refused.append(f'{name} (introuvable)')
             continue
+        track.start(name)
         split = SPLIT.match(name)
         inner = os.path.splitext(split.group(1))[1].lower() if split else ''
         if split and (inner not in sysd['exts'] or not sysd.get('big')):
             # (another console's split dump: the one whose dumps those are, when only one is: a split .iso is the PlayStation 2's)
             others = [x['id'] for x in SYSTEMS if inner in x['exts'] and x.get('big') and x['id'] not in ('gc', 'wii')]
             if len(others) == 1 and others[0] != sid:
-                n, bad = add_roms(s, others[0], [p], log)
+                track.n -= 1
+                n, bad = add_roms(s, others[0], [p], log, track=track)
                 added, refused = added + n, refused + bad
             else:
                 refused.append(f'{name} (une partie de dump : pas pour {sysd["name"]})')
@@ -354,10 +381,12 @@ def add_roms(s, sid, paths, log=None):
             if split.group(2) != '001' and any(os.path.basename(q) == first for q in paths):
                 continue
             try:
+                how = set()
                 for f in [first] + split_parts(src_dir, first):
                     if os.path.isfile(os.path.join(src_dir, f)):
-                        link_or_copy(os.path.join(src_dir, f), os.path.join(d, f))
-                say(f'{first} : ses {1 + len(split_parts(src_dir, first))} parties\n')
+                        how.add(link_or_copy(os.path.join(src_dir, f), os.path.join(d, f), track))
+                say(f'{track.n}/{track.count} {first} : ses {1 + len(split_parts(src_dir, first))} parties, '
+                    f'{"liées (même disque, rien copié)" if how == {"lien"} else "copiées"}\n')
                 added += 1
             except OSError as e:
                 refused.append(f'{name} ({e})')
@@ -368,7 +397,8 @@ def add_roms(s, sid, paths, log=None):
             others = [x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin')]
             other = others[0] if len(others) == 1 else None
             if other:
-                n, bad = add_roms(s, other, [p], log)
+                track.n -= 1
+                n, bad = add_roms(s, other, [p], log, track=track)
                 added, refused = added + n, refused + bad
                 continue
         if ext == '.zip' and '.zip' not in sysd['exts']:
@@ -409,7 +439,9 @@ def add_roms(s, sid, paths, log=None):
                 added += add_cue(p, d, say)
                 continue
             if sysd.get('big'):
-                link_or_copy(p, os.path.join(d, name))
+                how = link_or_copy(p, os.path.join(d, name), track)
+                say(f'{track.n}/{track.count} {name} ({core.size_text(os.path.getsize(p))}) : '
+                    + {'lien': 'lié (même disque, rien copié)', 'là': 'déjà dans la bibliothèque', 'copie': 'copié'}[how] + '\n')
                 added += 1
                 continue
             # (an .m3u: its discs, each with its tracks)
@@ -418,7 +450,8 @@ def add_roms(s, sid, paths, log=None):
                     if f.lower().endswith('.cue') and f != name:
                         add_cue(os.path.join(src_dir, f), d, say)
                     else:
-                        copy_if_changed(os.path.join(src_dir, f), os.path.join(d, f))
+                        copy_if_changed(os.path.join(src_dir, f), os.path.join(d, f), track)
+            say(f'{track.n}/{track.count} {name} : ajouté\n')
             added += ext not in parts
         except (OSError, ValueError) as e:
             refused.append(f'{name} ({e})')
@@ -428,22 +461,42 @@ def add_roms(s, sid, paths, log=None):
     return added, refused
 
 
-def link_or_copy(src, dst):
-    """a big file into the library: a hard link on the same drive (nothing copied), else a copy (copy_if_changed)"""
-    if os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src):
-        return
+def link_or_copy(src, dst, track=None):
+    """a big file into the library: a hard link on the same drive (nothing copied), else a copy (copy_if_changed). Returns how:
+    'là' (there already), 'lien' or 'copie'"""
+    size = os.path.getsize(src)
+    if os.path.exists(dst) and os.path.getsize(dst) == size:
+        if track:
+            track.add(size)
+        return 'là'
     try:
         if os.path.exists(dst):
             os.remove(dst)
         os.link(src, dst)
+        if track:
+            track.add(size)
+        return 'lien'
     except OSError:
-        copy_if_changed(src, dst)
+        copy_if_changed(src, dst, track)
+        return 'copie'
 
 
-def copy_if_changed(src, dst):
-    if not (os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src)):
-        shutil.copyfile(src, dst + '.part')
+def copy_if_changed(src, dst, track=None):
+    size = os.path.getsize(src)
+    if not (os.path.exists(dst) and os.path.getsize(dst) == size):
+        with open(src, 'rb') as i, open(dst + '.part', 'wb') as o:
+            got = 0
+            while True:
+                b = i.read(8 << 20)
+                if not b:
+                    break
+                o.write(b)
+                got += len(b)
+                if track:
+                    track.tell(got)
         os.replace(dst + '.part', dst)
+    if track:
+        track.add(size)
 
 
 def add_cue(path, d, say=lambda line: None):
@@ -539,6 +592,8 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
     its ROM's region. A box fetched before for a ROM is changed for a French one found since (covers/sources.json says which was
     fetched); one the player put there stays"""
     folder = os.path.join(system_dir(s, sid), 'covers')
+    if SYSTEM[sid].get('covers') == 'titledb':
+        return fetch_titledb_covers(s, sid, log, stop)
     if not SYSTEM[sid]['thumbs']:
         log(f"Jaquettes : libretro n'en a pas pour {SYSTEM[sid]['name']}. NX2 BreRun montre celles des dumps ; "
             "pour le menu Retro Switch, choisis-en une à la main (clic sur un jeu)\n")
@@ -610,9 +665,111 @@ def set_cover_file(s, sid, file, picture):
     _set_cover(s, sid, file, picture, 'manual:' + os.path.basename(picture))
 
 
+# ---- the Switch's covers: the eShop's pictures of each game, as titledb (github.com/blawar/titledb) lists them, French names first
+TITLEDB = ['https://raw.githubusercontent.com/blawar/titledb/master/FR.fr.json',
+           'https://raw.githubusercontent.com/blawar/titledb/master/GB.en.json']
+TITLE_ID = re.compile(r'[\[(]?\b(0[14]0[0-9A-Fa-f]{13})\b[\])]?')  # (a dump's name often has its title id: [0100152000022000])
+
+
+def plain_title(name):
+    """a game's name to compare: no ™ ®, no [title id] (Europe) [v0] tags, its words lower case"""
+    name = re.sub(r'[\[(][^\])]*[\])]', ' ', name.replace('™', '').replace('®', ''))
+    return re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower()).strip()
+
+
+def titledb_index(log=print, which=0):
+    """{'ids': {base title id: [name, picture]}, 'names': {plain name: [name, picture, id]}} from titledb's list (TITLEDB[which]: the
+    French one, then the British one), its games' square eShop pictures; kept a month in the covers folder (the list is ~90 MB)"""
+    path = os.path.join(covers_dir(), f'titledb-{which}.json')
+    if os.path.isfile(path) and time.time() - os.path.getmtime(path) < 30 * 86400:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    raw = path + '.download'
+    os.makedirs(covers_dir(), exist_ok=True)
+    log(f'Liste des jeux Switch de titledb ({"français" if which == 0 else "anglais"}, ~90 Mo, une fois par mois)…\n')
+    fetch(TITLEDB[which], raw, timeout=600)
+    with open(raw, encoding='utf-8') as f:
+        data = json.load(f)
+    ids, names = {}, {}
+    for v in data.values():
+        tid, name, pic = str(v.get('id') or '').upper(), v.get('name') or '', v.get('iconUrl') or v.get('bannerUrl')
+        if not (name and pic) or v.get('isDemo'):
+            continue
+        if tid and tid.endswith('000'):
+            ids.setdefault(tid, [name, pic])
+        names.setdefault(plain_title(name), [name, pic, tid])
+    index = {'ids': ids, 'names': names}
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(index, f, ensure_ascii=False)
+    os.remove(raw)
+    return index
+
+
+def titledb_pick(title, file, log=print):
+    """the eShop picture for a dump: by the title id in its name (its base game's: an update's or a DLC's id has the base's first
+    digits), else by its name. Returns (name, url) or None"""
+    m = TITLE_ID.search(file)
+    for which in range(len(TITLEDB)):
+        index = titledb_index(log, which)
+        if m:
+            base = m.group(1).upper()[:-3] + '000'
+            base = base[:-4] + format(int(base[-4], 16) & 0xE, 'X') + base[-3:]  # (an update: ...800, a DLC: ...1xxx of the next)
+            hit = index['ids'].get(base) or index['ids'].get(m.group(1).upper()[:-3] + '000')
+            if hit:
+                return hit[0], hit[1]
+        hit = index['names'].get(plain_title(title))
+        if hit:
+            return hit[0], hit[1]
+    return None
+
+
+def fetch_titledb_covers(s, sid, log=print, stop=lambda: False):
+    """the Switch's dumps' covers: their eShop pictures (titledb_pick), a cover chosen by hand kept"""
+    folder = os.path.join(system_dir(s, sid), 'covers')
+    os.makedirs(folder, exist_ok=True)
+    path, sources = _sources(sid, s)
+    got = missing = kept = 0
+    for r in roms(s, sid):
+        if stop():
+            break
+        base = os.path.splitext(r['file'])[0]
+        if r['cover'] and str(sources.get(base, 'manual')).startswith(('manual', 'titledb')):
+            kept += 1
+            continue
+        try:
+            hit = titledb_pick(r['title'], r['file'], log)
+        except Exception as e:
+            log(f'titledb : {e}\n')
+            hit = None
+        if not hit:
+            missing += 1
+            log(f"{r['title']} : pas trouvé dans titledb (mets son title id dans le nom, [0100…], ou choisis une image)\n")
+            continue
+        fetch(hit[1], os.path.join(folder, base + '.jpg'))
+        if os.path.isfile(os.path.join(folder, base + '.png')):
+            os.remove(os.path.join(folder, base + '.png'))
+        sources[base] = 'titledb:' + hit[0]
+        got += 1
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(sources, f, indent=1, ensure_ascii=False)
+    log(f'Jaquettes : {got} téléchargées (eShop, par titledb)' + (f', {kept} déjà là' if kept else '') +
+        (f', {missing} introuvables' if missing else '') + '\n')
+    return got, missing
+
+
 def cover_search(sid, query, most=20):
     """libretro's boxes for the console whose names come nearest the query (the words in common), French ones first among equals:
     [{repo, name}]"""
+    if SYSTEM[sid].get('covers') == 'titledb':
+        want = set(plain_title(query).split())
+        found = []
+        for words, (name, _pic, _tid) in titledb_index(lambda line: None, 0)['names'].items():
+            have = set(words.split())
+            score = (len(want & have) / len(want), -len(have)) if want else (0, 0)  # (the query's words it has, then the shorter)
+            if score[0] > 0:
+                found.append((score, name))
+        found.sort(key=lambda x: (-x[0][0], -x[0][1], x[1]))
+        return [{'repo': 'titledb', 'name': name} for _score, name in found[:most]]
     want = set(plain_words(query).split())
     if not want:
         return []
@@ -628,7 +785,16 @@ def cover_search(sid, query, most=20):
 
 
 def pick_cover(s, sid, file, repo, name):
-    """one of libretro's boxes (cover_search's) as a ROM's cover"""
+    """one of libretro's boxes (cover_search's) as a ROM's cover; the Switch's: an eShop picture (titledb)"""
+    if repo == 'titledb':
+        pic = next((p for n, p, _t in titledb_index(lambda line: None, 0)['names'].values() if n == name), None)
+        if not pic:
+            raise RuntimeError(f'{name} : pas dans titledb')
+        tmp = os.path.join(covers_dir(), 'picked', 'titledb', plain_title(name) + '.jpg')
+        os.makedirs(os.path.dirname(tmp), exist_ok=True)
+        fetch(pic, tmp)
+        _set_cover(s, sid, file, tmp, 'manual:titledb:' + name)
+        return
     tmp = os.path.join(covers_dir(), 'picked', repo, name + '.png')
     fetch(THUMBS_URL.format(repo=repo, name=urllib.parse.quote(name)), tmp)
     _set_cover(s, sid, file, tmp, 'manual:' + name + '.png')

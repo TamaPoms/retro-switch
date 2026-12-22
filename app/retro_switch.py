@@ -358,8 +358,10 @@ class Bridge(QObject):
         paths = [path_of(u) for u in urls]
 
         def go(log):
-            log(f'{len(paths)} fichier(s) à ajouter à {be.SYSTEM[sid]["name"]}…\n')
-            added, refused = be.add_roms(self.s, sid, paths, log)
+            total = sum(os.path.getsize(p) for p in paths if os.path.isfile(p))
+            log(f'{len(paths)} fichier(s) à ajouter à {be.SYSTEM[sid]["name"]} ({core.size_text(total)})…\n')
+            added, refused = be.add_roms(self.s, sid, paths, log,
+                                         progress=lambda label, f: self._prog.emit({'fraction': f, 'label': f'Ajout {label} · {int(f * 100)} %'}))
             for r in refused:
                 log(f'refusé : {r}\n')
             self._refresh.emit()

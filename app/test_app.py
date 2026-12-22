@@ -447,6 +447,27 @@ def main():
         be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
     check(ok_install and spoiled, 'NX2 BreRun installed from its release, a download that fails its SHA-256 refused')
     shutil.rmtree(os.path.join(card, 'kaihen'))
+    # the Switch's covers: the eShop's pictures through titledb, by title id or name
+    db = {'1': {'id': '0100152000022000', 'name': 'Mario Kart™ 8 Deluxe', 'iconUrl': 'https://img/mk8.jpg'},
+          '2': {'id': '040074A01BF12000', 'name': 'Donkey Kong Bananza', 'iconUrl': 'https://img/dk.jpg'},
+          '3': {'id': None, 'name': 'Donkey Kong Bananza Démo', 'iconUrl': 'https://img/demo.jpg', 'isDemo': True}}
+    open(os.path.join(sw_in, 'Donkey Kong Bananza [040074A01BF13001][DLC].nsp'), 'wb').write(b'D' * 10)
+    be.add_roms(s, 'switch', [os.path.join(sw_in, 'Donkey Kong Bananza [040074A01BF13001][DLC].nsp')])
+    fetched = []
+
+    def fake_fetch(url, dest, timeout=0):
+        fetched.append(url)
+        open(dest, 'w', encoding='utf-8').write(json.dumps(db) if 'titledb' in url else 'JPEG')
+    be.fetch, home0 = fake_fetch, be.core.HOME
+    be.core.HOME = os.path.join(tmp, 'home-titledb')
+    try:
+        got, missing = be.fetch_covers(s, 'switch', lines.append)
+        found = be.cover_search('switch', 'donkey kong')
+    finally:
+        be.fetch, be.core.HOME = real_fetch, home0
+    covers = {r['title']: bool(r['cover']) for r in be.roms(s, 'switch')}
+    check(got == 2 and missing == 0 and all(covers.values()) and 'https://img/mk8.jpg' in fetched and 'https://img/dk.jpg' in fetched and
+          found and found[0]['name'] == 'Donkey Kong Bananza', f"Switch covers from titledb, by name and title id ({got}, {missing}, {covers}, {found[:2]})")
     # GameCube and Wii: Dolphin, its own program; an .iso stays in the console it was given to (three have it)
     open(os.path.join(sw_in, 'Super Mario Sunshine (Europe).rvz'), 'wb').write(b'G' * 500)
     open(os.path.join(sw_in, 'Mario Kart Wii (Europe).wbfs'), 'wb').write(b'W' * 500)
