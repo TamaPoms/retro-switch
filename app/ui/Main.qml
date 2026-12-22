@@ -714,7 +714,7 @@ ApplicationWindow {
                         spacing: 10
                         Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
                         Btn { text: "Jaquettes"; enabled: !app.busy; onClicked: app.fetchCovers(retroSys) }
-                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
+                        Btn { text: retroSys === "switch" ? "Installer NX2 BreRun" : retroSys === "gc" || retroSys === "wii" ? "Installer Dolphin" : "Installer l'émulateur"; enabled: !app.busy; onClicked: app.installCore(retroSys) }
                         Btn {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                             visible: sys !== null && sys.bios !== ""
@@ -732,6 +732,10 @@ ApplicationWindow {
                         property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                         text: sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
                                      " · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                            : sys && sys.app === "dolphin" ? ("Fichiers " + sys.exts + " · émulateur : Dolphin, programme à part (" +
+                                     (app.settings.a_target === "switch2" ? "dolphin-nx2 pour Switch 2, avec kaiHEN" : "dolphin-nx pour Switch, ou dolphin-nx2 pour une carte de Switch 2") +
+                                     ") : « Installer Dolphin » le met dans /switch/dolphin/ · sur la console : " + sys.card +
+                                     " · le menu Retro Switch lance le jeu choisi directement · bien plus fluide sur Switch 2 · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
                             : sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core +
                                      (app.settings.a_target === "switch2" ? " (RetroArch pour Switch 2, retroarch-s2)" : " (RetroArch, téléchargé chez libretro)") +
                                      (sys.heavy && app.settings.a_target !== "switch2" ? " · console exigeante : bien plus fluide sur Switch 2" : "") +

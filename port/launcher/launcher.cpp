@@ -98,10 +98,25 @@ std::vector<System> systems() {
         // the player's Switch and Switch 2 dumps, in NX2 BreRun's library folder (SD:/Games/): BreRun starts them, on a Switch 2 under
         // kaiHEN. Its only way to be told a game from outside is IZ2S's, so A opens BreRun and the game is chosen there
         {"switch", "Switch / Switch 2", "NSW", ui::rgb(230, 0, 18), ".nsp .xci .nsz .xcz .nup", {}},
+        // GameCube and Wii: Dolphin, a program of its own (dolphin-nx2 on a Switch 2, dolphin-nx on a Switch), given the game as RetroArch's
+        // cores are (a path after its own: it takes it as --game does)
+        {"gc", "GameCube", "GC", ui::rgb(106, 90, 205), ".iso .gcm .rvz .gcz .ciso .tgc .nfs", {}},
+        {"wii", "Wii", "WII", ui::rgb(63, 169, 224), ".wbfs .rvz .wia .iso .gcz .wad", {}},
     };
 }
 
-constexpr const char *kBreRun = "/switch/nx2-brerun/nx2-brerun.nro";
+// a console whose emulator is a program of its own: where it is on the card (the PC app puts it there), its name
+struct App {
+    const char *name;
+    std::vector<const char *> paths;
+};
+const App *app_of(const char *id) {
+    static const App brerun{"NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}};
+    static const App dolphin{"Dolphin", {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}};
+    if (!strcmp(id, "switch")) return &brerun;
+    if (!strcmp(id, "gc") || !strcmp(id, "wii")) return &dolphin;
+    return nullptr;
+}
 
 bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch"); }
 
@@ -265,10 +280,17 @@ void find_roms(const std::string &root, System &s) {
         }
         closedir(d);
     }
-    if (dumps) {
-        s.core = is_file(root + kBreRun) ? root + kBreRun : "";
-        if (s.core.empty()) s.core_note = "NX2 BreRun n'est pas sur la carte : l'app PC l'installe (Consoles rétro → Switch / Switch 2 → Installer NX2 BreRun).";
-        for (Item &g : s.items) g.nro = s.core, g.detail = s.core.empty() ? "" : "s'ouvre dans NX2 BreRun, où tu choisis le jeu";
+    if (const App *app = app_of(s.id)) {
+        s.core.clear();
+        for (const char *p : app->paths)
+            if (s.core.empty() && is_file(root + p)) s.core = root + p;
+        if (s.core.empty())
+            s.core_note = std::string(app->name) + " n'est pas sur la carte : l'app PC l'installe (Consoles rétro → " + s.name + " → Installer " +
+                          (dumps ? "NX2 BreRun" : "Dolphin") + ").";
+        for (Item &g : s.items) {
+            g.nro = s.core;
+            if (dumps && !s.core.empty()) g.detail = "s'ouvre dans NX2 BreRun, où tu choisis le jeu";
+        }
         return;
     }
     // the emulator: cores.txt's, else the first of the list that is on the card
@@ -723,7 +745,9 @@ int main(int argc, char **argv) {
                     note = s.core_note;
                 } else {
                     // a 3DS game: the .nro alone (its own start screen); a ROM: the core with the ROM's path, as RetroArch's take it
-                    const std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" \"" + g.rom + "\"";
+                    // (Dolphin: --game before it, as its own forwarders give it)
+                    const std::string flag = app_of(s.id) && !g.rom.empty() ? "--game " : "";
+                    const std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" " + flag + "\"" + g.rom + "\"";
                     if (nxhost::set_next_load(g.nro.c_str(), line.c_str())) break;
                     note = "Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.";
                 }

@@ -84,6 +84,12 @@ celui d'Atmosphère dit Switch. Le kit Switch 2 (ounce-devkit) s'installe depuis
 BreRun », vérifié par sa somme SHA-256). Le menu Retro Switch a alors un onglet **Switch / Switch 2** ; A ouvre BreRun, où l'on choisit
 le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer).
 
+**GameCube et Wii** : Dolphin, un émulateur à part. « Installer Dolphin » met dans `/switch/dolphin/dolphin.nro`
+[dolphin-nx2](https://github.com/MegaCadeDev/dolphin-nx2) pour une carte de Switch 2 (kaiHEN), ou
+[dolphin-nx](https://github.com/NaGaa95/dolphin-nx) pour une carte de Switch. Les jeux (.iso, .rvz, .gcz, .wbfs, .wia, .wad…) vont
+dans `/retro-switch/roms/gc/` et `/retro-switch/roms/wii/`, avec leurs jaquettes libretro, et le menu lance le jeu choisi directement
+(`--game`). Un .iso n'est pas deviné : ajoute-le dans la bonne console (PlayStation, GameCube ou Wii).
+
 ### Fichiers système 3DS et jaquettes
 
 Certains jeux (New Super Mario Bros. 2, Tomodachi Life, Miitopia…) ont besoin des **fichiers système de la 3DS** : les données

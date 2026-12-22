@@ -447,6 +447,29 @@ def main():
         be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
     check(ok_install and spoiled, 'NX2 BreRun installed from its release, a download that fails its SHA-256 refused')
     shutil.rmtree(os.path.join(card, 'kaihen'))
+    # GameCube and Wii: Dolphin, its own program; an .iso stays in the console it was given to (three have it)
+    open(os.path.join(sw_in, 'Super Mario Sunshine (Europe).rvz'), 'wb').write(b'G' * 500)
+    open(os.path.join(sw_in, 'Mario Kart Wii (Europe).wbfs'), 'wb').write(b'W' * 500)
+    open(os.path.join(sw_in, 'Zelda (Europe).iso'), 'wb').write(b'I' * 500)
+    n, bad = be.add_roms(s, 'gc', [os.path.join(sw_in, 'Super Mario Sunshine (Europe).rvz'), os.path.join(sw_in, 'Mario Kart Wii (Europe).wbfs')])
+    n2, bad2 = be.add_roms(s, 'snes', [os.path.join(sw_in, 'Zelda (Europe).iso')])
+    check(n == 2 and not bad and [r['title'] for r in be.roms(s, 'wii')] == ['Mario Kart Wii (Europe)'] and n2 == 0 and
+          'GameCube' in bad2[0] and 'Wii' in bad2[0], f'GameCube and Wii discs, an .iso not guessed ({n}, {bad}, {bad2})')
+    rel = {'tag_name': 'v1.2', 'assets': [{'name': 'dolphin-debug.nro', 'browser_download_url': 'x'},
+                                          {'name': 'dolphin.nro', 'browser_download_url': 'n', 'digest': 'sha256:' + hashlib.sha256(body).hexdigest()}]}
+    asked = []
+    be.urllib.request.urlopen = lambda req, timeout=0: (asked.append(req.full_url), Resp(json.dumps(rel).encode()))[1]
+    be.fetch = lambda url, dest, timeout=0: open(dest, 'wb').write(body if url == 'n' else b'bad')
+    be.core.HOME = os.path.join(tmp, 'home')
+    try:
+        be.install_core(s, 'wii', lines.append)  # (the card: a Switch's)
+        os.makedirs(os.path.join(card, 'kaihen'))
+        be.install_core(s, 'gc', lines.append)
+    finally:
+        be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
+        shutil.rmtree(os.path.join(card, 'kaihen'), ignore_errors=True)
+    check(['NaGaa95/dolphin-nx' in asked[0], 'MegaCadeDev/dolphin-nx2' in asked[1]] == [True, True] and
+          open(os.path.join(card, 'switch', 'dolphin', 'dolphin.nro'), 'rb').read() == body, f"Dolphin: dolphin-nx for a Switch, dolphin-nx2 for a Switch 2 ({asked})")
     # the window, every page
     for page in ('home', 'games', 'retro', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')

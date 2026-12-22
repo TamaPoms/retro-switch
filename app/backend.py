@@ -108,7 +108,14 @@ SYSTEMS = [
     # (github.com/byizmysh/nx2-brerun) on a Switch 2 under kaiHEN: on the card in SD:/Games/, its library's shared folder. A dump comes
     # into the library as a hard link when it can (one of 20 GB isn't copied on the same drive)
     {'id': 'switch', 'name': 'Switch / Switch 2', 'exts': ['.nsp', '.xci', '.nsz', '.xcz', '.nup'], 'cores': ['nx2-brerun'], 'thumbs': {},
-     'color': '#E60012', 'app': 'brerun', 'card': '/Games', 'only': 'switch2'},
+     'color': '#E60012', 'app': 'brerun', 'card': '/Games', 'only': 'switch2', 'big': True},
+    # GameCube and Wii: Dolphin, on its own (a whole emulator, not a RetroArch core): dolphin-nx2 (github.com/MegaCadeDev/dolphin-nx2)
+    # on a Switch 2 under kaiHEN, dolphin-nx (github.com/NaGaa95/dolphin-nx) on a Switch; the menu gives it the game (--game). Its
+    # discs are big: hard links as the Switch's dumps
+    {'id': 'gc', 'name': 'GameCube', 'exts': ['.iso', '.gcm', '.rvz', '.gcz', '.ciso', '.tgc', '.nfs'], 'cores': ['dolphin'],
+     'thumbs': {'': 'Nintendo_-_GameCube'}, 'color': '#6A5ACD', 'app': 'dolphin', 'heavy': True, 'big': True},
+    {'id': 'wii', 'name': 'Wii', 'exts': ['.wbfs', '.rvz', '.wia', '.iso', '.gcz', '.wad'], 'cores': ['dolphin'],
+     'thumbs': {'': 'Nintendo_-_Wii'}, 'color': '#3FA9E0', 'app': 'dolphin', 'heavy': True, 'big': True},
     {'id': 'psx', 'name': 'PlayStation', 'exts': ['.m3u', '.cue', '.chd', '.pbp', '.iso'], 'parts': ['.bin', '.img', '.sub'], 'converts': ['.vcd'],
      'cores': ['pcsx_rearmed'],
      'thumbs': {'': 'Sony_-_PlayStation'}, 'color': '#465AA0', 'bios': ['scph5502.bin', 'scph5501.bin', 'scph1001.bin', 'scph7001.bin', 'scph5500.bin']},
@@ -346,7 +353,9 @@ def add_roms(s, sid, paths, log=None):
             continue
         if ext not in known:
             # (a ROM of another console, by its own extension: a .gbc in Game Boy's goes to Game Boy Color's)
-            other = next((x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin')), None)
+            # (one console's only: an .iso is the PlayStation's, the GameCube's or the Wii's, so it stays where it was given)
+            others = [x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin')]
+            other = others[0] if len(others) == 1 else None
             if other:
                 n, bad = add_roms(s, other, [p], log)
                 added, refused = added + n, refused + bad
@@ -359,7 +368,8 @@ def add_roms(s, sid, paths, log=None):
             refused.append(f'{name} (archive {ext} : décompresse-la d\'abord)')
             continue
         if ext not in known:
-            refused.append(f'{name} (pas un format de {sysd["name"]})')
+            many = [x['name'] for x in SYSTEMS if ext in x['exts']]
+            refused.append(f'{name} (pas un format de {sysd["name"]}' + (f' : ajoute-le dans {" ou ".join(many)}' if len(many) > 1 else '') + ')')
             continue
         try:
             if ext == '.vcd':
@@ -387,7 +397,7 @@ def add_roms(s, sid, paths, log=None):
             if ext == '.cue':
                 added += add_cue(p, d, say)
                 continue
-            if sid == 'switch':
+            if sysd.get('big'):
                 link_or_copy(p, os.path.join(d, name))
                 added += 1
                 continue
@@ -769,23 +779,42 @@ def retroarch_s2(log=print):
     return folder
 
 
+# The emulators that are programs of their own (not RetroArch's cores): where their releases are for each console, the NRO's name
+# there, and its place on the card (the menu, port/launcher/launcher.cpp, looks for it there)
+APPS = {
+    'brerun': {'name': 'NX2 BreRun', 'repos': {'switch2': 'byizmysh/nx2-brerun'}, 'asset': r'nx2-brerun-v[\w.-]+\.nro',
+               'card': '/switch/nx2-brerun/nx2-brerun.nro'},
+    'dolphin': {'name': 'Dolphin', 'repos': {'switch2': 'MegaCadeDev/dolphin-nx2', 'switch': 'NaGaa95/dolphin-nx'},
+                'asset': r'dolphin[\w.-]*\.nro', 'card': '/switch/dolphin/dolphin.nro'},
+}
 BRERUN = 'https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest'
-BRERUN_NRO = '/switch/nx2-brerun/nx2-brerun.nro'
+BRERUN_NRO = APPS['brerun']['card']
 
 
 def brerun(log=print):
-    """NX2 BreRun's latest release (github.com/byizmysh/nx2-brerun): its NRO, nx2-brerun-v<version>.nro, which holds all it needs,
-    checked by the SHA-256 GitHub gives for it, kept in the app's folder. Returns (its path, the version)"""
+    """NX2 BreRun's latest release (release_nro)"""
+    return release_nro('brerun', 'switch2', log)
+
+
+def release_nro(app, target, log=print):
+    """an emulator's latest release for the console (APPS): its NRO (dolphin.nro rather than another), checked by the SHA-256 GitHub
+    gives for it, kept in the app's folder. Returns (its path, the version)"""
     import hashlib
-    req = urllib.request.Request(BRERUN, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
+    a = APPS[app]
+    repo = a['repos'].get(target)
+    if not repo:
+        raise RuntimeError(f"{a['name']} n'existe que pour la {console_name(next(iter(a['repos'])))} ; cette carte est celle d'une {console_name(target)}")
+    url = BRERUN if app == 'brerun' else f'https://api.github.com/repos/{repo}/releases/latest'
+    req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
     with urllib.request.urlopen(req, timeout=30) as r:
         rel = json.load(r)
     tag = rel.get('tag_name', 'latest')
-    asset = next((a for a in rel.get('assets', []) if re.fullmatch(r'nx2-brerun-v[\w.-]+\.nro', a.get('name', ''))), None)
+    nros = [x for x in rel.get('assets', []) if re.fullmatch(a['asset'], x.get('name', ''), re.I)]
+    asset = next((x for x in nros if x['name'].lower() == os.path.basename(a['card']).lower()), nros[0] if nros else None)
     if not asset:
-        raise RuntimeError(f'NX2 BreRun {tag} : pas de nx2-brerun-v….nro dans la version')
-    folder = os.path.join(core.HOME, 'brerun', tag)
-    nro = os.path.join(folder, 'nx2-brerun.nro')
+        raise RuntimeError(f"{a['name']} {tag} ({repo}) : pas de .nro dans la version")
+    folder = os.path.join(core.HOME, app, target, tag)
+    nro = os.path.join(folder, os.path.basename(a['card']))
     want = str(asset.get('digest') or '').removeprefix('sha256:').lower()
 
     def digest(p):
@@ -796,11 +825,11 @@ def brerun(log=print):
         return h.hexdigest()
     if not (os.path.isfile(nro) and (not want or digest(nro) == want)):
         os.makedirs(folder, exist_ok=True)
-        log(f"Téléchargement de NX2 BreRun ({tag}, {asset['name']})…\n")
+        log(f"Téléchargement de {a['name']} ({repo} {tag}, {asset['name']})…\n")
         fetch(asset['browser_download_url'], nro + '.part', timeout=600)
         if want and digest(nro + '.part') != want:
             os.remove(nro + '.part')
-            raise RuntimeError(f"NX2 BreRun {tag} : le fichier téléchargé n'a pas la somme SHA-256 de la version (téléchargement abîmé ?)")
+            raise RuntimeError(f"{a['name']} {tag} : le fichier téléchargé n'a pas la somme SHA-256 de la version (téléchargement abîmé ?)")
         os.replace(nro + '.part', nro)
     return nro, tag
 
@@ -808,16 +837,21 @@ def brerun(log=print):
 def install_core(s, sid, log=print):
     """the console's core onto the card (downloaded first if this PC hasn't it). A Switch 2's card: RetroArch's port for it, whole
     (its frontend, all its cores and their assets: a card has the one version), sent as a game is. The Switch's dumps: NX2 BreRun"""
-    if SYSTEM[sid].get('app') == 'brerun':
-        if card_console(s) != 'switch2':
+    app = SYSTEM[sid].get('app')
+    if app:
+        target = card_console(s)
+        if app == 'brerun' and target != 'switch2':
             raise RuntimeError("NX2 BreRun ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
-        nro, tag = brerun(log)
+        nro, tag = release_nro(app, target, log)
         link = open_link(s)
         try:
-            link.put(nro, BRERUN_NRO)
+            link.put(nro, APPS[app]['card'])
         finally:
             link.close()
-        log(f'NX2 BreRun {tag} installé : {BRERUN_NRO}. Le menu Retro Switch a un onglet Switch qui l\'ouvre\n')
+        a = APPS[app]
+        log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {a['card']}. "
+            + ("Le menu Retro Switch a un onglet Switch qui l'ouvre\n" if app == 'brerun' else
+               "Le menu Retro Switch lui donne le jeu choisi\n"))
         return
     if card_console(s) == 'switch2':  # (send_robust opens its own link)
         folder = retroarch_s2(log)
