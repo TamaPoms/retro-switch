@@ -43,6 +43,7 @@
 #include "layout.h"
 #include "mtp_server.h"
 #include "nx_host.h"
+#include "ra_settings.h"
 #include "smdh.h"
 #include "ui.h"
 
@@ -545,6 +546,205 @@ int flow_hit(System &s, float pos, int x, int y) {
     return best;
 }
 
+// ---------------------------------------------------------------- « Réglages » (−): RetroArch's settings, in French (ra_settings.h)
+// Two pages: those for every console (retroarch.cfg), and those of the console shown: its emulator (cores.txt) and its core's options.
+// A change is written at once; RetroArch reads it at the next game.
+struct Row {
+    std::string label, help, file, key, def, value;
+    std::vector<std::pair<std::string, std::string>> choices;  // (value, what it reads as)
+    bool emulator = false;                                       // the console's core: cores.txt
+};
+
+struct SettingsView {
+    bool open = false;
+    int page = 0;  // 0: every console, 1: the console shown
+    int row = 0;
+    float scroll = 0;
+    std::vector<Row> rows;
+    std::string intro;  // under the title: what the page changes, or why it has nothing
+    bool cores_changed = false;
+};
+
+std::string core_name(const std::string &core) {
+    const ra::CoreSpec *c = ra::core_spec(core);
+    return c ? c->name : core;
+}
+
+// cores.txt with the console's line set to the core's .nro ("": its line out, the first core on the card again)
+void set_core_override(const std::string &root, const char *id, const std::string &nro) {
+    const std::string file = root + "/retro-switch/cores.txt";
+    std::vector<std::string> keep;
+    if (FILE *f = fopen(file.c_str(), "rb")) {
+        char line[512];
+        while (fgets(line, sizeof line, f)) {
+            std::string l = line;
+            while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) l.pop_back();
+            std::string k = l.substr(0, l.find('='));
+            while (!k.empty() && std::isspace((unsigned char)k.back())) k.pop_back();
+            size_t i = 0;
+            while (i < k.size() && std::isspace((unsigned char)k[i])) i++;
+            if (l.find('=') != std::string::npos && l[i] != '#' && lower(k.substr(i)) == id) continue;
+            keep.push_back(l);
+        }
+        fclose(f);
+    }
+    if (!nro.empty()) keep.push_back(std::string(id) + " = " + nro);
+    if (FILE *f = fopen(file.c_str(), "wb")) {
+        for (const std::string &l : keep) fprintf(f, "%s\n", l.c_str());
+        fclose(f);
+    }
+}
+
+std::vector<Row> settings_rows(const std::string &root, const System &s, int page, std::string &intro) {
+    std::vector<Row> rows;
+    auto add = [&](const ra::Setting &st, const std::string &file) {
+        Row r{st.label, st.help, file, st.key, st.def, ra::cfg_get(file, st.key), {}};
+        for (const ra::Choice &c : st.choices) r.choices.emplace_back(c.value, c.label);
+        rows.push_back(std::move(r));
+    };
+    if (page == 0) {
+        intro = "Pour toutes les consoles de RetroArch. Compte au prochain lancement d'un jeu.";
+        for (const ra::Setting &st : ra::global()) add(st, root + "/retroarch/retroarch.cfg");
+        return rows;
+    }
+    if (!s.exts) {
+        intro = "Les jeux 3DS ont leurs réglages dans leur propre menu, en jeu.";
+        return rows;
+    }
+    if (const App *app = app_of(s.id)) {
+        intro = std::string(app->name) + " n'est pas RetroArch : ses réglages sont dans son propre menu.";
+        return rows;
+    }
+    // the emulator: automatic (the first of the list on the card), or one of those on the card
+    Row emu{"Émulateur", "Le core de RetroArch qui lance les jeux " + std::string(s.name) + ". Automatique : le premier présent sur la carte.",
+            root + "/retro-switch/cores.txt", s.id, "", ra::core_of(core_override(root, s.id)), {}};
+    emu.emulator = true;
+    std::string first;
+    for (const char *c : s.cores)
+        if (is_file(root + "/retroarch/cores/" + c + "_libretro_libnx.nro")) {
+            if (first.empty()) first = c;
+            emu.choices.emplace_back(c, core_name(c));
+        }
+    emu.choices.insert(emu.choices.begin(), {"", first.empty() ? "Automatique" : "Automatique (" + core_name(first) + ")"});
+    if (!emu.value.empty() && std::none_of(emu.choices.begin(), emu.choices.end(), [&](auto &c) { return c.first == emu.value; }))
+        emu.choices.emplace_back(emu.value, core_name(emu.value) + " (absent)");
+    rows.push_back(std::move(emu));
+    const std::string core = ra::core_of(s.core);
+    const ra::CoreSpec *spec = ra::core_spec(core);
+    if (core.empty()) {
+        intro = "Aucun émulateur de cette console sur la carte : l'app PC l'installe (« Vérifier les émulateurs »).";
+    } else if (!spec) {
+        intro = core_name(core) + " : pas de réglages préparés ici, ils sont dans le menu RetroArch en jeu.";
+    } else {
+        intro = std::string(spec->name) + ". Compte au prochain lancement d'un jeu.";
+        const std::string file = root + "/retroarch/config/" + spec->library + "/" + spec->library + ".opt";
+        for (const ra::Setting &st : spec->settings) add(st, file);
+    }
+    return rows;
+}
+
+// what a row shows: its value's words, and whether it's the default
+std::string row_text(const Row &r, bool &is_default) {
+    const std::string v = r.value.empty() ? r.def : r.value;
+    is_default = r.value.empty() || r.value == r.def;
+    for (const auto &c : r.choices)
+        if (c.first == v) return c.second;
+    return v.empty() ? "Automatique" : v;
+}
+
+// a row's value moved by step (+1, -1), written at once
+void row_step(const std::string &root, const System &s, Row &r, int step) {
+    if (r.choices.empty()) return;
+    const std::string v = r.value.empty() ? r.def : r.value;
+    int i = 0;
+    for (size_t k = 0; k < r.choices.size(); k++)
+        if (r.choices[k].first == v) i = (int)k;
+    i = ((i + step) % (int)r.choices.size() + (int)r.choices.size()) % (int)r.choices.size();
+    r.value = r.choices[i].first;
+    if (r.emulator)
+        set_core_override(root, s.id, r.value.empty() ? "" : root + "/retroarch/cores/" + r.value + "_libretro_libnx.nro");
+    else
+        ra::cfg_set(r.file, r.key, r.value);
+}
+
+// text cut into lines that fit max_w
+std::vector<std::string> wrap(ui::Font &f, const std::string &text, int px, int max_w) {
+    std::vector<std::string> out;
+    std::string line, word;
+    auto flush_word = [&] {
+        if (word.empty()) return;
+        const std::string tried = line.empty() ? word : line + " " + word;
+        if (!line.empty() && f.width(tried, px) > max_w) out.push_back(line), line = word;
+        else line = tried;
+        word.clear();
+    };
+    for (char ch : text) {
+        if (ch == ' ') flush_word();
+        else word += ch;
+    }
+    flush_word();
+    if (!line.empty()) out.push_back(line);
+    return out;
+}
+
+constexpr int kSetTop = 200, kSetRowH = 62;
+
+int settings_bottom(const ui::Canvas &cv) { return cv.h - 72 - 130; }
+
+void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsView &sv) {
+    ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
+    f.draw(cv, "Réglages", 64, 34, 34, kText);
+    // the two pages
+    const std::string names[2] = {"Toutes les consoles", s.name};
+    int x = 64;
+    for (int p = 0; p < 2; p++) {
+        const int w = f.width(names[p], 22) + 48;
+        const bool on = p == sv.page;
+        ui::round_rect(cv, x, kTabsY, w, kTabH, kTabH / 2, on ? (p ? s.accent : kAccent) : ui::rgb(56, 58, 66));
+        if (on) ui::round_frame(cv, x, kTabsY, w, kTabH, kTabH / 2, 2, kText);
+        f.draw_centred(cv, names[p], x + w / 2, kTabsY + 10, 22, on ? kText : kDim);
+        x += w + 16;
+    }
+    f.draw(cv, "L / R : changer de page", x + 12, kTabsY + 12, 19, kDim);
+    f.draw(cv, sv.intro, 64, kTabsY + kTabH + 16, 20, kDim, cv.w - 128);
+    // the rows
+    const int top = kSetTop, bottom = settings_bottom(cv);
+    for (int i = 0; i < (int)sv.rows.size(); i++) {
+        const int y = top + i * kSetRowH - (int)sv.scroll;
+        if (y < top - 4 || y + kSetRowH - 8 > bottom + 4) continue;  // (whole rows only: none over the title or the help)
+        const Row &r = sv.rows[i];
+        const bool sel = i == sv.row;
+        if (sel) {
+            ui::round_rect(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, ui::rgb(58, 61, 70));
+            ui::round_frame(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, 2, sv.page ? s.accent : kAccent);
+        }
+        f.draw(cv, r.label, 76, y + 14, 24, kText, cv.w / 2 - 90);
+        bool def;
+        const std::string v = row_text(r, def);
+        const std::string shown = sel ? "‹  " + v + "  ›" : v;
+        const int vw = f.width(shown, 23);
+        f.draw(cv, shown, cv.w - 76 - std::min(vw, cv.w / 2 - 40), y + 15, 23, def ? kDim : kText, cv.w / 2 - 40);
+    }
+    if (sv.rows.empty() && !sv.intro.empty()) f.draw_centred(cv, "Rien à régler ici.", cv.w / 2, 320, 28, kDim);
+    // what the chosen setting does
+    if (sv.row < (int)sv.rows.size()) {
+        const Row &r = sv.rows[sv.row];
+        ui::round_rect(cv, 48, bottom + 10, cv.w - 96, 112, 14, ui::rgb(34, 35, 40));
+        int y = bottom + 24;
+        for (const std::string &l : wrap(f, r.help, 21, cv.w - 140)) {
+            if (y > bottom + 100) break;
+            f.draw(cv, l, 70, y, 21, kDim);
+            y += 28;
+        }
+    }
+    ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
+    int hx = 64;
+    hx = hint(cv, f, hx, cv.h - 52, "A", "Changer");
+    hx = hint(cv, f, hx, cv.h - 52, "Y", "Par défaut");
+    hint(cv, f, hx, cv.h - 52, "B", "Retour aux jeux");
+    f.draw(cv, "Les valeurs en gris sont celles par défaut.", cv.w - 64 - f.width("Les valeurs en gris sont celles par défaut.", 19), cv.h - 46, 19, kDim);
+}
+
 struct View {
     int sys = 0;
     std::vector<int> sel;  // the chosen game, on each console
@@ -630,7 +830,16 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     if (!note.empty()) f.draw_centred(cv, note, cv.w / 2, warn_y, 20, kWarn, cv.w - 100);
 
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
-    int hx = cv.w - 64 - 520 - 150 - (s.items.empty() ? 0 : 190);
+    // the buttons' hints, right-aligned: their width measured
+    std::vector<std::pair<const char *, std::string>> hints = {{"X", ftp_on ? "Couper FTP" : "FTP"}};
+    if (!s.items.empty()) {
+        hints.push_back({"Y", v.flow ? "Icônes" : "Jaquettes"});
+        hints.push_back({"A", is_switch_dumps(s) ? "BreRun" : "Lancer"});
+    }
+    hints.push_back({"−", "Réglages"});
+    hints.push_back({"+", "Quitter"});
+    int hx = cv.w - 64 + 36;
+    for (const auto &h : hints) hx -= 32 + 10 + f.width(h.second, 22) + 36;
     const std::string line1 = !us.available ? us.why
                               : !us.activity.empty() ? "USB  " + us.activity
                               : us.connected ? "USB  connecté au PC : la carte SD est dans son explorateur de fichiers"
@@ -641,12 +850,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
                                  : fs.listening ? "FTP  " + fs.address : "FTP : " + fs.address;
     f.draw(cv, line1, 64, cv.h - 64, 20, us.available && us.connected ? kAccent : kDim, hx - 64 - 16);
     f.draw(cv, ftp_line, 64, cv.h - 34, 17, ftp_on && fs.listening ? kAccent : kDim, hx - 64 - 16);
-    hx = hint(cv, f, hx, cv.h - 52, "X", ftp_on ? "Couper FTP" : "FTP");
-    if (!s.items.empty()) {
-        hx = hint(cv, f, hx, cv.h - 52, "Y", v.flow ? "Icônes" : "Jaquettes");
-        hx = hint(cv, f, hx, cv.h - 52, "A", is_switch_dumps(s) ? "BreRun" : "Lancer");
-    }
-    hint(cv, f, hx, cv.h - 52, "+", "Quitter");
+    for (const auto &h : hints) hx = hint(cv, f, hx, cv.h - 52, h.first, h.second.c_str());
 }
 }  // namespace
 
@@ -699,10 +903,75 @@ int main(int argc, char **argv) {
         write_line(state + "/console.txt", all[v.sys].id);
     };
 
+    SettingsView sv;
+    auto settings_load = [&] {
+        sv.rows = settings_rows(root, all[v.sys], sv.page, sv.intro);
+        sv.row = std::clamp(sv.row, 0, std::max(0, (int)sv.rows.size() - 1));
+    };
+
     while (nxhost::main_loop()) {
         nxhost::Input in{};
         nxhost::read_input(in);
         const uint32_t press = repeat.step(in.held, in.down);
+        if (sv.open) {  // « Réglages »: up and down choose, left, right and A change, Y back to the default, L and R the page, B out
+            if (in.down & (ui::BTN_B | ui::BTN_MINUS | ui::BTN_PLUS)) {
+                sv.open = false;
+                if (sv.cores_changed) {  // (another emulator: the lists again, the console shown stays)
+                    const std::string shown = all[v.sys].id;
+                    find_all(root, all, state);
+                    v.sel.assign(all.size(), 0);
+                    v.sys = 0;
+                    for (size_t i = 0; i < all.size(); i++)
+                        if (all[i].id == shown) v.sys = (int)i;
+                    v.pos = v.scroll = 0;
+                    sv.cores_changed = false;
+                }
+                in.down = 0;  // (B or + closed the page, nothing more)
+            } else {
+                if (in.down & (ui::BTN_L | ui::BTN_ZL | ui::BTN_R | ui::BTN_ZR)) sv.page = 1 - sv.page, sv.row = 0, sv.scroll = 0, settings_load();
+                const int n = (int)sv.rows.size();
+                if (n) {
+                    if (press & ui::BTN_DOWN) sv.row = std::min(sv.row + 1, n - 1);
+                    if (press & ui::BTN_UP) sv.row = std::max(sv.row - 1, 0);
+                    int step = (press & ui::BTN_RIGHT) || (in.down & ui::BTN_A) ? 1 : (press & ui::BTN_LEFT) ? -1 : 0;
+                    if (in.screen_touch && !touching && in.sy >= kSetTop && in.sy < settings_bottom({nullptr, layout::OUT_W, layout::OUT_H, 0})) {
+                        const int i = (int)((in.sy - kSetTop + sv.scroll) / kSetRowH);
+                        if (i >= 0 && i < n) step = i == sv.row ? 1 : 0, sv.row = i;
+                    }
+                    Row &cur = sv.rows[sv.row];
+                    if (step) {
+                        row_step(root, all[v.sys], cur, step);
+                        if (cur.emulator) sv.cores_changed = true, find_all(root, all, state), settings_load();
+                    }
+                    if ((in.down & ui::BTN_Y) && !cur.emulator) cur.value.clear(), ra::cfg_set(cur.file, cur.key, "");
+                    if ((in.down & ui::BTN_Y) && cur.emulator) set_core_override(root, all[v.sys].id, ""), cur.value.clear(), sv.cores_changed = true;
+                }
+                if (in.screen_touch && !touching && in.sy >= kTabsY && in.sy < kTabsY + kTabH && in.sx < 700) {
+                    const int p = in.sx < 64 + font.width("Toutes les consoles", 22) + 48 ? 0 : 1;
+                    if (p != sv.page) sv.page = p, sv.row = 0, sv.scroll = 0, settings_load();
+                }
+            }
+            touching = in.screen_touch;
+            const int view_h = settings_bottom({nullptr, layout::OUT_W, layout::OUT_H, 0}) - kSetTop;
+            const float want = std::clamp((float)(sv.row * kSetRowH) - view_h / 2.0f + kSetRowH / 2.0f, 0.0f,
+                                          std::max(0.0f, (float)(sv.rows.size() * kSetRowH) - view_h));
+            sv.scroll += (want - sv.scroll) * 0.3f;
+            if (sv.open) {
+                int stride = 0;
+                uint32_t *px = nxhost::frame_begin(stride);
+                if (!px) break;
+                draw_settings({px, layout::OUT_W, layout::OUT_H, stride}, font, all[v.sys], sv);
+                nxhost::frame_end();
+                continue;
+            }
+        }
+        if (in.down & ui::BTN_MINUS && !sv.open) {
+            sv.open = true;
+            sv.page = all[v.sys].exts && !app_of(all[v.sys].id) ? 1 : 0;
+            sv.row = 0, sv.scroll = 0;
+            settings_load();
+            in.down = 0;
+        }
         if (in.down & ui::BTN_PLUS) break;
         if (in.down & (ui::BTN_L | ui::BTN_ZL)) switch_to(v.sys - 1);
         if (in.down & (ui::BTN_R | ui::BTN_ZR)) switch_to(v.sys + 1);

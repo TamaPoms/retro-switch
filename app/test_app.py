@@ -548,11 +548,14 @@ def main():
                os.path.isfile(os.path.join(card, 'switch', 'retroarch', 'retroarch_switch.nro')) and
                os.path.isfile(os.path.join(card, 'retroarch', 'info', 'gambatte_libretro.info')) and
                'menu_show_start_screen = "false"' in cfg and 'user_language = "2"' in cfg and
-               os.path.isfile(os.path.join(card, 'retroarch', 'autoconfig', 'lisez-moi.txt')))
+               os.path.isfile(os.path.join(card, 'retroarch', 'autoconfig', 'lisez-moi.txt')) and
+               'melonds_threaded_renderer = "enabled"' in open(os.path.join(card, 'retroarch', 'config', 'melonDS', 'melonDS.opt')).read())
+        open(os.path.join(card, 'retroarch', 'config', 'melonDS', 'melonDS.opt'), 'w').write('melonds_threaded_renderer = "disabled"\n')
         open(os.path.join(card, 'retroarch', 'retroarch.cfg'), 'w').write('video_driver = "vulkan"\nmenu_show_start_screen = "true"\nuser_language = "0"\n')
         rows = be.check_emulators(s, lines.append, only=['gb'])
         cfg = open(os.path.join(card, 'retroarch', 'retroarch.cfg'), encoding='utf-8').read()
-        ok2 = all(r[2] for r in rows) and cfg == 'video_driver = "vulkan"\nmenu_show_start_screen = "false"\nuser_language = "0"\n'
+        ok2 = (all(r[2] for r in rows) and cfg == 'video_driver = "vulkan"\nmenu_show_start_screen = "false"\nuser_language = "0"\n' and
+               open(os.path.join(card, 'retroarch', 'config', 'melonDS', 'melonDS.opt')).read() == 'melonds_threaded_renderer = "disabled"\n')
     finally:
         be.retroarch_s2 = real_ra
         shutil.rmtree(os.path.join(card, 'kaihen'))

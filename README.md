@@ -46,6 +46,13 @@ n'ont besoin de rien de tout ça.
 Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console par console : **L** et **R** (ou un appui sur le nom)
 changent de console, **A** lance, **Y** passe des jaquettes en carrousel aux icônes, **X** coupe ou rallume le FTP.
 
+**−** ouvre les **Réglages** de RetroArch, en français, sans passer par son menu : une page pour toutes les consoles (bouton du menu en
+jeu, sauvegarde auto de l'état, format et lissage de l'image, compteur d'images par seconde…) et une pour la console affichée : son
+émulateur (`/retro-switch/cores.txt`) et les options choisies de son core (par exemple pour la DS : rendu 3D sur un cœur à part,
+disposition des écrans, écran tactile). Haut et bas choisissent, gauche, droite ou A changent, Y remet la valeur par défaut, L et R
+changent de page. Les changements vont dans `/retroarch/retroarch.cfg` et `/retroarch/config/<core>/<core>.opt`, les autres lignes y
+restent, et comptent au prochain jeu lancé.
+
 - Ouvre-le **en maintenant R au lancement d'un jeu** (title takeover) : un jeu 3DS a besoin de toute la mémoire, que l'album ne donne pas.
 - Tant qu'il est à l'écran, la carte SD est joignable depuis le PC par **câble USB** (comme un téléphone, MTP, sans pilote) et par
   **Wi-Fi** (FTP, port 5000, l'adresse est en bas de l'écran).

@@ -1252,6 +1252,15 @@ def retroarch_setup(s, link, log=print):
         link.put(note, '/retroarch/autoconfig/lisez-moi.txt')
     if changed:
         log('RetroArch réglé : il ne proposera plus de se connecter à Internet' + (', menus en français' if 'user_language' in want else '') + '\n')
+    # melonDS (DS) with its 3D on a thread of its own when nothing chose otherwise: much smoother on a console with several cores. The
+    # menu's « Réglages » (−) changes it and the other options
+    melon = '/retroarch/config/melonDS/melonDS.opt'
+    if not link.exists(melon):
+        opt = os.path.join(tempfile.gettempdir(), 'retro-switch-melonDS.opt')
+        with open(opt, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('melonds_threaded_renderer = "enabled"\nmelonds_jit_enable = "enabled"\n')
+        link.put(opt, melon)
+        log('melonDS (DS) réglé pour la fluidité : rendu 3D sur un cœur à part\n')
 
 
 def emulator_of(s, sid, target):
