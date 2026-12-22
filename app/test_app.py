@@ -115,6 +115,44 @@ def main():
     check(be.link_kinds(dict(s, a_link='usb'), 4) == ['usb', 'ftp', 'usb', 'ftp'] and be.link_kinds(dict(s, a_link='ftp'), 3) == ['ftp', 'usb', 'ftp']
           and be.link_kinds(dict(s, a_link='sd'), 2) == ['sd', 'sd'], 'USB and Wi-Fi take turns')
     check(be.targets(dict(s, a_target='both')) == ['switch', 'switch2'], 'both consoles: two builds')
+    # which console the card is for: kaiHEN's folder says a Switch 2, Atmosphère's a Switch, else the setting
+    check(be.card_console(dict(s, a_target='switch2')) == 'switch2' and be.card_console(dict(s, a_target='both')) == 'switch',
+          'a card with neither: the setting')
+    os.makedirs(os.path.join(card, 'atmosphere'))
+    check(be.card_console(dict(s, a_target='switch2')) == 'switch', "Atmosphère's card: the Switch")
+    os.makedirs(os.path.join(card, 'kaihen', 'bin'))
+    check(be.card_console(dict(s, a_target='switch')) == 'switch2', "kaiHEN's card: the Switch 2, whatever the setting")
+
+    class Ns2UsbDirect:  # (NS2xUSBDirect: kaiHEN's and Atmosphère's folders hidden)
+        name = 'USB (Nintendo Switch 2)'
+
+        def exists(self, p):
+            return False
+    check(be.card_console(dict(s, a_target='switch'), Ns2UsbDirect()) == 'switch2', 'NS2xUSBDirect over USB: the Switch 2')
+    lines.clear()
+    open(os.path.join(tmp, 'v.txt'), 'w').write(be.launcher_sources_digest() + ' switch')
+    link = be.open_link(s)
+    link.put(os.path.join(tmp, 'v.txt'), be.MENU_VERSION)
+    be._menu_checked.clear()
+    be.check_menu(s, link, lines.append)
+    check(any('celui de la Switch,' in l and 'pour la Switch 2' in l for l in lines), f"the Switch's menu on a Switch 2's card: said ({lines})")
+    lines.clear()
+    open(os.path.join(tmp, 'v.txt'), 'w').write(be.launcher_sources_digest() + ' switch2')
+    link.put(os.path.join(tmp, 'v.txt'), be.MENU_VERSION)
+    be._menu_checked.clear()
+    be.check_menu(s, link, lines.append)
+    link.close()
+    check(lines == [], f"this version's Switch 2 menu on it: nothing to say ({lines})")
+    lines.clear()
+    shutil.rmtree(os.path.join(card, 'switch'), ignore_errors=True)
+    done.clear()
+    job = be.Job(s, lines.append, progs.append, lambda ok, msg: (result.update(ok=ok, msg=msg), done.set()))
+    job.start([lambda j: be.send_game_now(dict(s, a_target='both'), 'mygame', 'switch', j)])
+    done.wait(30)
+    check(result.get('ok') and not os.path.exists(os.path.join(card, 'switch', 'retro-switch', 'mygame.nro')) and
+          any('gardée sur ce PC' in l for l in lines), f"both consoles' builds: the Switch's stays off a Switch 2's card ({lines[-2:]})")
+    shutil.rmtree(os.path.join(card, 'kaihen'))
+    shutil.rmtree(os.path.join(card, 'atmosphere'))
     # the menu built from an older version's sources is built again
     root0, be.ROOT = be.ROOT, os.path.join(src, 'rootcopy')
     os.makedirs(os.path.join(be.ROOT, 'port', 'launcher'))

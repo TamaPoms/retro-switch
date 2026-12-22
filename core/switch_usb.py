@@ -19,7 +19,8 @@ import switch_ftp
 from switch_ftp import Refused, Stopped
 
 DEVICE_NAME = 'Retro Launcher'  # the device's name (the launcher's MTP server gives it)
-# how Windows names the launcher's device (mtp_usb.cpp: Nintendo's vendor id, product 0x201d, serial number RetroLauncher0001)
+# how Windows names the launcher's device (mtp_usb.cpp: Nintendo's vendor id, product 0x201d, serial number RetroLauncher0001). On a
+# Switch 2, NS2xUSBDirect (github.com/blueshockz47/NS2xUSBDirect, in kaiHEN) has the same ids, as "Nintendo Switch 2": its card the same
 PNP_MARKS = ('vid_057e&pid_201d', 'retrolauncher')
 BLOCK = 1 << 20
 
@@ -387,7 +388,7 @@ class WpdBackend:
                 dev.Close()
             except Exception:
                 pass
-        raise NotFound('No Switch on USB. Open the Retro Launcher on the Switch and join it to this PC with a USB cable'
+        raise NotFound('No Switch on USB. Open the Retro Launcher on the Switch (NS2xUSBDirect on a Switch 2) and join it to this PC with a USB cable'
                        + (f' (devices here: {", ".join(seen)})' if seen else '') + '.')
 
     def _get(self, props, oid, fmtid, pid, kind):

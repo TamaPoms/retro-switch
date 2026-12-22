@@ -624,9 +624,32 @@ def install_bios(s, sid, paths, log=print):
     return sent
 
 
-def card_console(s):
-    """the console the card is for: the Switch 2 when the games are built for it alone (Réglages, « Pour quelle console ? »)"""
+def card_console(s, link=None):
+    """the console the card is for. The card says it when it can: kaiHEN's folder is a Switch 2's (its homebrew must be built for it, a
+    Switch 1 NRO is refused there), Atmosphère's a Switch's. Otherwise the setting: the Switch 2 when the games are built for it alone
+    (« Pour quelle console ? »). link: the card's, open; None opens one for the question (and the setting answers when it can't)"""
+    own = link is None
+    try:
+        if own:
+            link = open_link(s)
+        try:
+            # (NS2xUSBDirect, the Switch 2's MTP over USB, names itself "Nintendo Switch 2" and hides kaiHEN's and Atmosphère's
+            # folders: its own folder, and OunceShell's, say a Switch 2 there)
+            if 'switch 2' in str(getattr(link, 'name', '')).lower() or any(
+                    link.exists(p) for p in ('/kaihen', '/switch/NS2xUSBDirect', '/switch/ounceshell')):
+                return 'switch2'
+            if link.exists('/atmosphere'):
+                return 'switch'
+        finally:
+            if own:
+                link.close()
+    except Exception:
+        pass
     return 'switch2' if s.get('a_target') == 'switch2' else 'switch'
+
+
+def console_name(target):
+    return 'Switch 2' if target == 'switch2' else 'Switch'
 
 
 RETROARCH_S2 = 'https://api.github.com/repos/NerdsMcGee/retroarch-s2/releases/latest'
@@ -677,7 +700,7 @@ def retroarch_s2(log=print):
 def install_core(s, sid, log=print):
     """the console's core onto the card (downloaded first if this PC hasn't it). A Switch 2's card: RetroArch's port for it, whole
     (its frontend, all its cores and their assets: a card has the one version), sent as a game is"""
-    if card_console(s) == 'switch2':
+    if card_console(s) == 'switch2':  # (send_robust opens its own link)
         folder = retroarch_s2(log)
         have = [c for c in SYSTEM[sid]['cores'] if os.path.isfile(os.path.join(folder, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'))]
         if not have:
@@ -731,10 +754,11 @@ def launcher_nro(target='switch'):
 def install_launcher(s, log=print):
     """the launcher built (when this version's isn't yet) and put on the card"""
     target = card_console(s)
+    log(f'Carte pour la {console_name(target)} : le menu de la {console_name(target)}\n')
     nro = launcher_nro(target)
     if not nro:
         require_devkit(s, target)
-        log(f"Compilation du menu Retro Switch (cette version, pour la {'Switch 2' if target == 'switch2' else 'Switch'})…\n")
+        log(f"Compilation du menu Retro Switch (cette version, pour la {console_name(target)})…\n")
         digest = launcher_sources_digest()
         r = subprocess.run([core.PYTHON, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py'), '--target', target], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True, errors='replace', env=core.build_env(s))
@@ -750,8 +774,8 @@ def install_launcher(s, log=print):
         link.put(nro, LAUNCHER_NRO)
         tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-menu-version.txt')
         with open(tmp, 'w', encoding='ascii') as f:
-            f.write(launcher_sources_digest())
-        link.put(tmp, MENU_VERSION)  # (what check_menu compares)
+            f.write(f'{launcher_sources_digest()} {target}')
+        link.put(tmp, MENU_VERSION)  # (what check_menu compares: this version's, for this console)
     finally:
         link.close()
     log(f'Menu Retro Switch installé : {LAUNCHER_NRO}\n')
@@ -770,10 +794,14 @@ def check_menu(s, link, log):
         tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-menu-on-card.txt')
         link.get(MENU_VERSION, tmp)
         with open(tmp, encoding='ascii', errors='replace') as f:
-            current = f.read().strip() == launcher_sources_digest()
+            on_card = f.read().split()
     except Exception:
-        current = False
-    if not current:
+        on_card = []
+    target = card_console(s, link)
+    if on_card[:1] == [launcher_sources_digest()] and on_card[1:2] != [target]:
+        log(f"⚠ Le menu Retro Switch sur la carte est celui de la {console_name(on_card[1] if len(on_card) > 1 else 'switch')}, "
+            f"et cette carte est pour la {console_name(target)} : page Console → « Installer le menu »\n")
+    elif on_card != [launcher_sources_digest(), target]:
         log("ⓘ Le menu Retro Switch sur la console n'est pas celui de cette version (des consoles ou des corrections y manquent) : "
             "page Console → « Installer le menu », puis relance-le sur la console\n")
 
@@ -1407,7 +1435,14 @@ def send_game_now(s, key, target, job, tries=4):
     """a built game onto the card (send_robust), with what goes beside it (card_extras)"""
     folder = core.ready_folder(s['work'], key, target)
     if not os.path.isdir(folder):
-        raise RuntimeError(f"{key} n'est pas encore compilé pour {'la Switch 2' if target == 'switch2' else 'la Switch'}")
+        raise RuntimeError(f"{key} n'est pas encore compilé pour la {console_name(target)}")
+    card = card_console(s)
+    if card != target and s.get('a_target') == 'both':
+        job.on_line(f"{key} : version {console_name(target)} gardée sur ce PC (la carte est pour la {console_name(card)})\n")
+        return
+    if card != target:
+        job.on_line(f"⚠ {key} : sa version {console_name(target)} part sur une carte de {console_name(card)}, qui ne la lancera pas : "
+                    f"compile-le pour la {console_name(card)} (« Pour quelle console ? »)\n")
     try:
         card_extras(s, key, folder, job.on_line)
     except Exception as e:
