@@ -38,6 +38,16 @@ class CardLink:
         """the card's free bytes"""
         return shutil.disk_usage(self.root).free
 
+    def listdir(self, remote):
+        """{name: size, None for a folder} in a folder of the card ({} if it isn't there)"""
+        d = self._p(remote)
+        if not os.path.isdir(d):
+            return {}
+        out = {}
+        for e in os.scandir(d):
+            out[e.name] = None if e.is_dir() else e.stat().st_size
+        return out
+
     def put(self, local, remote, progress=None):
         dst = self._p(remote)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -103,6 +113,26 @@ class FtpLink:
                 progress(done[0], size)
         with open(local, 'rb') as f:
             self.ftp.storbinary('STOR ' + remote, f, 1 << 16, cb)
+
+    def listdir(self, remote):
+        """{name: size, None for a folder} in a folder of the card ({} if it isn't there): MLSD, else NLST and SIZE"""
+        out = {}
+        try:
+            for name, facts in self.ftp.mlsd(remote):
+                if name in ('.', '..'):
+                    continue
+                out[name] = None if facts.get('type') == 'dir' else int(facts.get('size', 0))
+            return out
+        except ftplib.all_errors:
+            pass
+        try:
+            names = [os.path.basename(x) for x in self.ftp.nlst(remote)]
+        except ftplib.all_errors:
+            return {}
+        for n in names:
+            if n not in ('.', '..'):
+                out[n] = self.size_of(remote.rstrip('/') + '/' + n)
+        return out
 
     def size_of(self, remote):
         """a file's size on the card (FTP's SIZE), None if it isn't there"""
@@ -281,6 +311,13 @@ class UsbLink:
     def exists(self, remote):
         d, n = os.path.split(remote.rstrip('/'))
         return n in self.sw.entries(d or '/')
+
+    def listdir(self, remote):
+        """{name: size, None for a folder} in a folder of the card ({} if it isn't there)"""
+        try:
+            return {n: (None if is_dir else size) for n, (is_dir, size) in self.sw.entries(remote.rstrip('/') or '/').items()}
+        except (OSError, KeyError):
+            return {}
 
     def size_of(self, remote):
         """a file's size on the card, None if it isn't there"""

@@ -32,6 +32,23 @@ ApplicationWindow {
 
     property string page: startPage
     property string retroSys: startSys || "gb"
+    // the games ticked on the console page, to send only them (cleared with another console)
+    property var picked: ({})
+    property int pickedCount: 0
+    onRetroSysChanged: { picked = ({}); pickedCount = 0 }
+    function togglePick(file) {
+        var p = ({})
+        for (var k in picked) if (k !== file) p[k] = true
+        if (!picked[file]) p[file] = true
+        picked = p
+        pickedCount = Object.keys(p).length
+    }
+    function pickWhere(roms, test) {
+        var p = ({})
+        for (var i = 0; i < roms.length; i++) if (test(roms[i])) p[roms[i].file] = true
+        picked = p
+        pickedCount = Object.keys(p).length
+    }
     property string selectedGame: startGame
     property bool logOpen: false
 
@@ -779,7 +796,6 @@ ApplicationWindow {
                             visible: sys !== null && sys.bios !== ""
                             text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
                         }
-                        Btn { text: "Envoyer à la console"; onClicked: app.sendRoms(retroSys) }
                         Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                         Item { Layout.fillWidth: true }
@@ -804,6 +820,38 @@ ApplicationWindow {
                                      " · sur la console : " + sys.card +
                                      (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
                     }
+                    // the card: what it holds of these games, and what to send (all, or the games ticked)
+                    RowLayout {
+                        Layout.leftMargin: 36
+                        Layout.rightMargin: 36
+                        spacing: 10
+                        property var info: { app.games; romGrid.stamp; return app.cardInfo(retroSys) }
+                        Btn {
+                            text: "Voir ce qui est sur la console"
+                            onClicked: app.checkCard(retroSys)
+                            ToolTip.text: "Lit la carte par la connexion choisie (USB avec Retro Switch ou NS2xUSBDirect, FTP, ou la carte dans le PC) et marque les jeux déjà dessus"
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                        }
+                        Dim {
+                            font.pixelSize: 12
+                            color: parent.info.error ? c.warn : c.dim
+                            text: parent.info.error ? ("Carte illisible : " + parent.info.error)
+                                : parent.info.checked ? ("✓ " + parent.info.ok + " sur " + romGrid.count + " déjà sur la console" + (parent.info.other ? " · " + parent.info.other + " à renvoyer (incomplet ou différent)" : "") + " · vu à " + parent.info.when)
+                                : "Pas encore regardé"
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text { text: "Cocher :"; color: c.dim; font.pixelSize: 12 }
+                        Btn { text: "Absents"; implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" }) }
+                        Btn { text: "Tous"; implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return true }) }
+                        Btn { text: "Aucun"; implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }
+                        Btn {
+                            primary: pickedCount > 0
+                            enabled: pickedCount > 0
+                            text: "Envoyer la sélection (" + pickedCount + ")"
+                            onClicked: { app.sendSomeRoms(retroSys, Object.keys(picked)); pickWhere([], function (r) { return false }) }
+                        }
+                        Btn { text: "Envoyer tout"; onClicked: app.sendRoms(retroSys) }
+                    }
                     GridView {
                         id: romGrid
                         Layout.fillWidth: true
@@ -823,8 +871,9 @@ ApplicationWindow {
                                 anchors.fill: parent
                                 anchors.margins: 8
                                 radius: 12
-                                color: c.card
-                                border.color: rm.containsMouse ? c.accent : c.line
+                                color: picked[modelData.file] ? c.card2 : c.card
+                                border.color: picked[modelData.file] ? c.accent : rm.containsMouse ? c.accent : c.line
+                                border.width: picked[modelData.file] ? 2 : 1
                                 Image {
                                     id: cover
                                     anchors.top: parent.top; anchors.topMargin: 10
@@ -846,7 +895,11 @@ ApplicationWindow {
                                     wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                                     horizontalAlignment: Text.AlignHCenter
                                 }
-                                Text { anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.sizeText; color: c.dim; font.pixelSize: 11 }
+                                Text {
+                                    anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter
+                                    text: modelData.onCard === "ok" ? "✓ sur la console · " + modelData.sizeText : modelData.onCard === "other" ? "⚠ à renvoyer · " + modelData.sizeText : modelData.sizeText
+                                    color: modelData.onCard === "ok" ? c.ok : modelData.onCard === "other" ? c.warn : c.dim; font.pixelSize: 11
+                                }
                                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.RightButton; onClicked: romMenu.popup() }
                                 Rectangle {
                                     z: 2
@@ -856,8 +909,21 @@ ApplicationWindow {
                                     Text { anchors.centerIn: parent; text: "✕"; color: c.dim; font.pixelSize: 12 }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.removeRom(retroSys, modelData.file) }
                                 }
+                                // its tick: sent with « Envoyer la sélection »
+                                Rectangle {
+                                    z: 3
+                                    width: 26; height: 26; radius: 7
+                                    anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 6
+                                    visible: picked[modelData.file] || rm.containsMouse || pickedCount > 0
+                                    color: picked[modelData.file] ? c.accent : c.card2
+                                    border.color: picked[modelData.file] ? c.accent : c.line
+                                    Text { anchors.centerIn: parent; visible: !!picked[modelData.file]; text: "✓"; color: c.bg; font.pixelSize: 15; font.weight: Font.Bold }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: togglePick(modelData.file) }
+                                }
                                 Menu {
                                     id: romMenu
+                                    MenuItem { text: picked[modelData.file] ? "Décocher" : "Cocher pour l'envoi"; onTriggered: togglePick(modelData.file) }
+                                    MenuItem { text: "Envoyer ce jeu seulement"; onTriggered: app.sendSomeRoms(retroSys, [modelData.file]) }
                                     MenuItem { text: "Choisir la jaquette…"; onTriggered: coverPop.openFor(modelData) }
                                     MenuItem { text: "Retirer de la bibliothèque"; onTriggered: app.removeRom(retroSys, modelData.file) }
                                 }
@@ -878,7 +944,7 @@ ApplicationWindow {
                             anchors.centerIn: parent
                             visible: romGrid.count === 0
                             horizontalAlignment: Text.AlignHCenter
-                            text: "Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer à la console » les met sur la carte."
+                            text: "Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer tout » les met sur la carte."
                         }
                     }
                 }

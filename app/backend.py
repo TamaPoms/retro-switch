@@ -1117,9 +1117,45 @@ def test_link(s):
         link.close()
 
 
-def send_roms(s, sid, job):
+def card_games(s, sid, link=None):
+    """which of the console's games in the library the card has: {ROM file: 'ok' (every file of it there, the same size), 'other'
+    (there, but a size differs, or a part is missing)}; a game not there isn't in it. Raises when the card can't be reached"""
+    d = system_dir(s, sid)
+    own = link is None
+    link = link or open_link(s)
+    try:
+        if not hasattr(link, 'listdir'):
+            raise RuntimeError(f"cette connexion ({link.name}) ne sait pas lister la carte : USB, FTP ou carte dans le PC")
+        have = link.listdir(card_rom_dir(sid))
+    finally:
+        if own:
+            link.close()
+    out = {}
+    for r in roms(s, sid):
+        files = [r['file']] + game_parts(d, r['file'])
+        there = [f for f in files if have.get(f) is not None]
+        if not there:
+            continue
+        same = all(have.get(f) == os.path.getsize(os.path.join(d, f)) for f in files if os.path.isfile(os.path.join(d, f)))
+        out[r['file']] = 'ok' if same and len(there) == len(files) else 'other'
+    return out
+
+
+def game_files(s, sid, files):
+    """the paths, relative to the console's folder, of what these games need on the card: their files, parts and covers"""
+    d = system_dir(s, sid)
+    out = set()
+    for f in files:
+        out.add(f)
+        out.update(game_parts(d, f))
+        base = os.path.splitext(f)[0]
+        out.update(f'covers/{base}{e}' for e in ('.png', '.jpg'))
+    return out
+
+
+def send_roms(s, sid, job, only=None):
     """the console's ROMs and their covers onto the card (/retro-switch/roms/<id>/), as a game is sent (send_robust: a lost link
-    doesn't lose what arrived). Returns (files, bytes)"""
+    doesn't lose what arrived); only: just these games (their ROM files), with their parts and covers. Returns (files, bytes)"""
     d = system_dir(s, sid)
     if not os.path.isdir(d):
         return 0, 0
@@ -1130,7 +1166,12 @@ def send_roms(s, sid, job):
         scraper_covers(s, sid, job.on_line)
     except Exception as e:
         job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
-    n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ', skip=scraper_skip)
+    skip = scraper_skip
+    if only is not None:
+        wanted = game_files(s, sid, only)
+        skip = lambda rel: rel not in wanted or scraper_skip(rel)  # noqa: E731
+        job.on_line(f"{SYSTEM[sid]['name']} : {len(only)} jeu(x) choisi(s) à envoyer\n")
+    n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ', skip=skip)
     try:  # (their emulator there too, put there if not: the games must start from the menu)
         check_emulators(s, job.on_line, only=[sid])
     except Exception as e:

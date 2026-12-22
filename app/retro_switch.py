@@ -10,6 +10,7 @@ import base64
 import os
 import sys
 import threading
+import time
 import traceback
 import webbrowser
 
@@ -52,6 +53,7 @@ class Bridge(QObject):
         self._link_info = ''
         self.job = None
         self._rando = {'schema': None, 'loading': False, 'error': ''}
+        self._card = {}  # (each console: what its card was seen to hold, checkCard)
         self._rando_view = {}
         self._queue = []  # the tasks asked for while another runs: [(label, start)], each started when the one before ends
         self._line.connect(self._on_line)
@@ -123,8 +125,36 @@ class Bridge(QObject):
 
     @Slot(str, result='QVariantList')
     def roms(self, sid):
-        return [dict(r, cover=QUrl.fromLocalFile(r['cover']).toString() if r['cover'] else '', sizeText=core.size_text(r['size']))
-                for r in be.roms(self.s, sid)]
+        on = (self._card.get(sid) or {}).get('files') or {}
+        return [dict(r, cover=QUrl.fromLocalFile(r['cover']).toString() if r['cover'] else '', sizeText=core.size_text(r['size']),
+                     onCard=on.get(r['file'], '')) for r in be.roms(self.s, sid)]
+
+    @Slot(str, result='QVariantMap')
+    def cardInfo(self, sid):
+        """what the console's card was seen to hold of these games: {checked, when, ok, other, error}"""
+        c = self._card.get(sid)
+        if not c:
+            return {'checked': False, 'when': '', 'ok': 0, 'other': 0, 'error': ''}
+        files = c.get('files') or {}
+        return {'checked': c.get('files') is not None, 'when': c.get('when', ''), 'error': c.get('error', ''),
+                'ok': sum(1 for v in files.values() if v == 'ok'), 'other': sum(1 for v in files.values() if v == 'other')}
+
+    @Slot(str)
+    def checkCard(self, sid):
+        """which of the console's games are on the card already (by USB, FTP or the card in this PC)"""
+        def go(log):
+            try:
+                files = be.card_games(self.s, sid)
+            except Exception as e:
+                self._card[sid] = {'files': None, 'when': time.strftime('%H:%M'), 'error': str(e)}
+                self._refresh.emit()
+                raise
+            self._card[sid] = {'files': files, 'when': time.strftime('%H:%M'), 'error': ''}
+            self._refresh.emit()
+            ok = sum(1 for v in files.values() if v == 'ok')
+            other = len(files) - ok
+            return f"{be.SYSTEM[sid]['name']} : {ok} jeu(x) sur la console" + (f', {other} incomplet(s) ou différent(s)' if other else '')
+        self._bg(f"Jeux {be.SYSTEM[sid]['name']} sur la console", go)
 
     @Slot(result=int)
     def romCount(self):
@@ -491,7 +521,29 @@ class Bridge(QObject):
     def sendRoms(self, sid):
         def step(job):
             be.send_roms(self.s, sid, job)
+            self._card_sent(sid, [r['file'] for r in be.roms(self.s, sid)])
         self._steps(f'Envoi des ROM {be.SYSTEM[sid]["name"]}', [step])
+
+    @Slot(str, 'QVariantList')
+    def sendSomeRoms(self, sid, files):
+        """only the games chosen (with their parts and covers)"""
+        files = [str(f) for f in files]
+        if not files:
+            return
+
+        def step(job):
+            be.send_roms(self.s, sid, job, only=files)
+            self._card_sent(sid, files)
+        self._steps(f'Envoi de {len(files)} jeu(x) {be.SYSTEM[sid]["name"]}', [step])
+
+    def _card_sent(self, sid, files):
+        """games just sent: on the card from now on, as far as the page knows"""
+        c = self._card.setdefault(sid, {'files': {}, 'when': time.strftime('%H:%M'), 'error': ''})
+        if c.get('files') is None:
+            c['files'], c['error'] = {}, ''
+        for f in files:
+            c['files'][f] = 'ok'
+        self._refresh.emit()
 
     @Slot(str)
     def openRomFolder(self, sid):

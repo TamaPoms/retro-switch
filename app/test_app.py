@@ -623,6 +623,27 @@ def main():
           and any(r.startswith('covers/') for r in sent),
           f"Skraper's boxes as small covers (the box before the screenshot, gamelist.xml's too), a chosen cover kept, its files not sent ({got}, {again}, {mana}, {covers}, {sent})")
     s['a_library'] = lib0
+    # what the card holds of a console's games, and only some games sent (with their covers), the scraper's files never
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-pick'), s['a_library']
+    pk = be.system_dir(s, 'snes')
+    os.makedirs(os.path.join(pk, 'covers'))
+    os.makedirs(os.path.join(pk, 'media', 'box2dfront'))
+    for n in ('A.smc', 'B.smc', 'C.smc'):
+        open(os.path.join(pk, n), 'wb').write(n.encode() * 600)
+    open(os.path.join(pk, 'covers', 'B.jpg'), 'wb').write(b'\xff\xd8' + b'x' * 600)
+    open(os.path.join(pk, 'media', 'box2dfront', 'B 0123.png'), 'wb').write(b'x')
+    on_card = os.path.join(s['m_dest'] + be.card_rom_dir('snes').replace('/', os.sep))
+    shutil.rmtree(on_card, ignore_errors=True)
+    os.makedirs(on_card)
+    shutil.copy(os.path.join(pk, 'A.smc'), on_card)
+    open(os.path.join(on_card, 'C.smc'), 'wb').write(b'short')
+    before = be.card_games(s, 'snes')
+    be.send_roms(s, 'snes', be.LogJob(lines.append), only=['B.smc'])
+    after = be.card_games(s, 'snes')
+    check(before == {'A.smc': 'ok', 'C.smc': 'other'} and after == {'A.smc': 'ok', 'B.smc': 'ok', 'C.smc': 'other'}
+          and os.path.isfile(os.path.join(on_card, 'covers', 'B.jpg')) and not os.path.exists(os.path.join(on_card, 'media')),
+          f"the card's games seen (one cut short told apart), one game sent alone with its cover ({before}, {after})")
+    s['a_library'] = lib0
     # the Ocarina of Time randomizer: OOTRR (its stand-in here) driven over its pipe, its options in French, seeds made, built, put on the
     # card one at a time, each kept on this PC
     import randomizer as rando
