@@ -329,7 +329,7 @@ void find_roms(const std::string &root, System &s) {
         if (is_file(p)) s.core = p;
     }
     if (s.core.empty() && s.core_note.empty())
-        s.core_note = std::string("Aucun émulateur : installez RetroArch avec le cœur ") + s.cores[0] + " (l'app PC le fait), ou nommez-en un dans cores.txt.";
+        s.core_note = std::string("Émulateur absent (") + s.cores[0] + ") : dans l'app PC, « Vérifier les émulateurs » le met sur la carte, sans Internet ici.";
     for (Item &g : s.items) g.nro = s.core;
 }
 

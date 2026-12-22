@@ -761,6 +761,7 @@ ApplicationWindow {
                             text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
                         }
                         Btn { text: "Envoyer à la console"; onClicked: app.sendRoms(retroSys) }
+                        Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                         Item { Layout.fillWidth: true }
                     }

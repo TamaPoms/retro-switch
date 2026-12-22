@@ -506,6 +506,41 @@ def main():
         shutil.rmtree(os.path.join(card, 'kaihen'))
     check(os.path.isfile(os.path.join(card, 'bios', 'ps2', 'SCPH-70004_BIOS_V12_EUR_200.BIN')) and
           os.path.isfile(os.path.join(card, 'roms', 'ps2', 'Final Fantasy X (France).iso.002')), "PlayStation 2: BIOS and games in SW2PS2's folders")
+    # the emulators on a Switch 2's card: checked, the missing ones put there, RetroArch set not to ask for the internet (French menus)
+    ra = os.path.join(tmp, 'ra-s2')
+    for f in ('retroarch/cores/gambatte_libretro_libnx.nro', 'switch/retroarch/retroarch_switch.nro', 'retroarch/info/gambatte_libretro.info'):
+        os.makedirs(os.path.dirname(os.path.join(ra, f)), exist_ok=True)
+        open(os.path.join(ra, f), 'wb').write(b'NRO')
+    real_ra = be.retroarch_s2
+    be.retroarch_s2 = lambda log=print: ra
+    os.makedirs(os.path.join(card, 'kaihen'), exist_ok=True)
+    try:
+        gb_lib = be.system_dir(s, 'gb')
+        os.makedirs(gb_lib, exist_ok=True)
+        open(os.path.join(gb_lib, 'Tetris.gb'), 'wb').write(b'G' * 32)
+        for f in ('retroarch/cores/gambatte_libretro_libnx.nro', 'switch/retroarch/retroarch_switch.nro', 'retroarch/info/gambatte_libretro.info',
+                  'retroarch/retroarch.cfg', 'retroarch/autoconfig/lisez-moi.txt'):
+            if os.path.exists(os.path.join(card, f)):
+                os.remove(os.path.join(card, f))
+        lines.clear()
+        rows = be.check_emulators(s, lines.append, only=['gb'])
+        cfg = open(os.path.join(card, 'retroarch', 'retroarch.cfg'), encoding='utf-8').read()
+        ok1 = (all(r[3] for r in rows) and not any(r[2] for r in rows) and
+               os.path.isfile(os.path.join(card, 'retroarch', 'cores', 'gambatte_libretro_libnx.nro')) and
+               os.path.isfile(os.path.join(card, 'switch', 'retroarch', 'retroarch_switch.nro')) and
+               os.path.isfile(os.path.join(card, 'retroarch', 'info', 'gambatte_libretro.info')) and
+               'menu_show_start_screen = "false"' in cfg and 'user_language = "2"' in cfg and
+               os.path.isfile(os.path.join(card, 'retroarch', 'autoconfig', 'lisez-moi.txt')))
+        open(os.path.join(card, 'retroarch', 'retroarch.cfg'), 'w').write('video_driver = "vulkan"\nmenu_show_start_screen = "true"\nuser_language = "0"\n')
+        rows = be.check_emulators(s, lines.append, only=['gb'])
+        cfg = open(os.path.join(card, 'retroarch', 'retroarch.cfg'), encoding='utf-8').read()
+        ok2 = all(r[2] for r in rows) and cfg == 'video_driver = "vulkan"\nmenu_show_start_screen = "false"\nuser_language = "0"\n'
+    finally:
+        be.retroarch_s2 = real_ra
+        shutil.rmtree(os.path.join(card, 'kaihen'))
+    check(ok1, f"Switch 2: a console's missing emulator put on the card, RetroArch offline and in French ({rows}, {lines[-4:]})")
+    check(ok2, "RetroArch's own settings kept: only its start screen said seen")
+    check(be.CARD_SYSTEM == '/retroarch/cores/system', "BIOS where RetroArch looks on a Switch (beside its cores)")
     # the list of tasks: one runs, the others wait their turn
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))

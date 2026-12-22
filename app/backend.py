@@ -852,6 +852,10 @@ def send_roms(s, sid, job):
         raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec NX2 BreRun, sur une Switch 2 (kaiHEN) ; cette carte est "
                            f"celle d'une {console_name(card_console(s))}")
     n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ')
+    try:  # (their emulator there too, put there if not: the games must start from the menu)
+        check_emulators(s, job.on_line, only=[sid])
+    except Exception as e:
+        job.on_line(f"⚠ L'émulateur de {SYSTEM[sid]['name']} n'a pas pu être vérifié : {e}\n")
     return n, total
 
 
@@ -860,11 +864,11 @@ def card_rom_dir(sid):
     return SYSTEM[sid].get('card') or f'{CARD_ROMS}/{sid}'
 
 
-CARD_SYSTEM = '/retroarch/system'
+CARD_SYSTEM = '/retroarch/cores/system'  # (RetroArch's system folder on the Switch and the Switch 2: beside its cores)
 
 
 def install_bios(s, sid, paths, log=print):
-    """a console's BIOS onto the card, where RetroArch's cores look (/retroarch/system/), named as the core wants it (PlayStation:
+    """a console's BIOS onto the card, where RetroArch's cores look (/retroarch/cores/system/), named as the core wants it (PlayStation:
     scph5502.bin...): without one, PCSX ReARMed uses its own, which most games take but a few don't"""
     sysd = SYSTEM[sid]
     want = [] if sysd.get('bios_any') else sysd.get('bios', [])
@@ -928,13 +932,26 @@ class LogJob:
         pass
 
 
+_ra_s2_known = {}  # (the release last seen, and when: GitHub asked at most every 10 minutes)
+
+
 def retroarch_s2(log=print):
     """RetroArch's port for the Switch 2 (github.com/NerdsMcGee/retroarch-s2), its latest release unzipped in the app's folder: its
     frontend (switch/retroarch/), its cores (retroarch/cores/<core>_libretro_libnx.nro, the Switch's names) and their assets.
-    Returns the folder, laid out as the card"""
+    Returns the folder, laid out as the card. Without the internet: the newest release already here"""
+    if _ra_s2_known and time.time() - _ra_s2_known['at'] < 600 and os.path.isdir(_ra_s2_known['folder']):
+        return _ra_s2_known['folder']
     req = urllib.request.Request(RETROARCH_S2, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        rel = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            rel = json.load(r)
+    except (OSError, ValueError):
+        base = os.path.join(core.HOME, 'retroarch-s2')
+        here = sorted((d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d, 'retroarch', 'cores'))),
+                      key=lambda d: os.path.getmtime(os.path.join(base, d))) if os.path.isdir(base) else []
+        if not here:
+            raise
+        return os.path.join(base, here[-1])
     tag = rel.get('tag_name', 'latest')
     asset = next((a for a in rel.get('assets', []) if a.get('name', '').lower().endswith('.zip')), None)
     if not asset:
@@ -956,6 +973,7 @@ def retroarch_s2(log=print):
             raise RuntimeError(f'retroarch-s2 {tag} : pas de retroarch/cores/ dans {asset["name"]}')
         shutil.move(inner, folder)
         shutil.rmtree(folder + '.part', ignore_errors=True)
+    _ra_s2_known.update(folder=folder, at=time.time())
     return folder
 
 
@@ -1056,15 +1074,142 @@ def install_core(s, sid, log=print):
                 raise
             log(f"⚠ Les émulateurs de RetroArch pour Switch 2 sont sur la carte, mais pas toutes les icônes de son menu ({e}). "
                 "Les jeux se lancent ; pour les icônes, renvoie plus tard (ce qui est arrivé reste) ou passe par la carte dans le PC\n")
+        link = open_link(s)
+        try:
+            retroarch_setup(s, link, log)
+        finally:
+            link.close()
         log(f'{have[0]} prêt sur la Switch 2 (et tous les émulateurs de RetroArch pour Switch 2)\n')
         return
     local = download_core(sid, log=log)
     link = open_link(s)
     try:
         link.put(local, f'{CARD_CORES}/{os.path.basename(local)}')
+        retroarch_setup(s, link, log)
     finally:
         link.close()
     log(f'{os.path.basename(local)} installé dans {CARD_CORES}/\n')
+
+
+RA_CFG = '/retroarch/retroarch.cfg'
+RA_FRONTEND = '/switch/retroarch/retroarch_switch.nro'
+
+
+def retroarch_setup(s, link, log=print):
+    """RetroArch set so it never asks for the internet: its first start offers to download what's missing (controller profiles, as its
+    release has no autoconfig folder; icons, databases), and a console under kaiHEN stays offline. Its start screen is said seen
+    (menu_show_start_screen, which that offer goes with), its autoconfig folder has a file, and its menu is in French when nothing
+    chose its language. retroarch.cfg kept otherwise: only those keys are set in it"""
+    tmp = os.path.join(tempfile.gettempdir(), 'retro-switch-retroarch.cfg')
+    lines = []
+    try:
+        link.get(RA_CFG, tmp)
+        with open(tmp, encoding='utf-8', errors='replace') as f:
+            lines = f.read().splitlines()
+    except Exception:
+        pass
+    keys = {re.split(r'\s*=', ln, 1)[0].strip(): i for i, ln in enumerate(lines) if '=' in ln}
+    want = {'menu_show_start_screen': '"false"'}
+    if 'user_language' not in keys:
+        want['user_language'] = '"2"'  # (RETRO_LANGUAGE_FRENCH)
+    changed = False
+    for k, v in want.items():
+        line = f'{k} = {v}'
+        if k in keys:
+            if lines[keys[k]].strip() != line:
+                lines[keys[k]], changed = line, True
+        else:
+            lines.append(line)
+            changed = True
+    if changed:
+        with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('\n'.join(lines) + '\n')
+        link.put(tmp, RA_CFG)
+    note = os.path.join(tempfile.gettempdir(), 'retro-switch-autoconfig.txt')
+    if not link.exists('/retroarch/autoconfig/lisez-moi.txt'):
+        with open(note, 'w', encoding='utf-8') as f:
+            f.write("Profils de manettes de RetroArch. La manette de la Switch y est reconnue d'office : ce fichier n'est là que pour que "
+                    "RetroArch ne propose pas de télécharger des profils (la console reste hors ligne). Mis par Retro Switch.\n")
+        link.put(note, '/retroarch/autoconfig/lisez-moi.txt')
+    if changed:
+        log('RetroArch réglé : il ne proposera plus de se connecter à Internet' + (', menus en français' if 'user_language' in want else '') + '\n')
+
+
+def emulator_of(s, sid, target):
+    """what a console's games need on a card for the console target: [(what, its path on the card, where it comes from: a local path or
+    None when it must be downloaded)]. RetroArch's: its core (and, on a Switch 2, its frontend and the core's info file)"""
+    sysd = SYSTEM[sid]
+    if sysd.get('app'):
+        if target not in APPS[sysd['app']]['repos']:
+            return []
+        return [(APPS[sysd['app']]['name'], APPS[sysd['app']]['card'], None)]
+    if target == 'switch2':
+        folder = retroarch_s2(lambda line: None)
+        cores = os.path.join(folder, 'retroarch', 'cores')
+        core = next((c for c in sysd['cores'] if os.path.isfile(os.path.join(cores, f'{c}_libretro_libnx.nro'))), None)
+        if not core:
+            return []
+        out = [('RetroArch', RA_FRONTEND, os.path.join(folder, 'switch', 'retroarch', 'retroarch_switch.nro')),
+               (core, f'{CARD_CORES}/{core}_libretro_libnx.nro', os.path.join(cores, f'{core}_libretro_libnx.nro'))]
+        info = os.path.join(folder, 'retroarch', 'info', f'{core}_libretro.info')
+        if os.path.isfile(info):
+            out.append((f'{core} (info)', f'/retroarch/info/{core}_libretro.info', info))
+        return out
+    return [(sysd['cores'][0], f'{CARD_CORES}/{core_file(sid)}', None)]
+
+
+def check_emulators(s, log=print, only=None, fix=True):
+    """each console that has games in the library (or only those given): its emulator on the card, put there when missing (fix), and
+    RetroArch set not to ask for the internet. Returns [(console, what, there before, there now)]"""
+    target = card_console(s)
+    sids = only or [x['id'] for x in SYSTEMS if roms(s, x['id'])]
+    rows, need = [], {}
+    link = open_link(s)
+    try:
+        for sid in sids:
+            sysd = SYSTEM[sid]
+            if sysd.get('only') and sysd['only'] != target:
+                continue
+            try:
+                parts = emulator_of(s, sid, target)
+            except Exception as e:
+                log(f"{sysd['name']} : {e}\n")
+                continue
+            if not parts:
+                log(f"✗ {sysd['name']} : pas d'émulateur pour la {console_name(target)}\n")
+                continue
+            for what, card, local in parts:
+                there = link.exists(card)
+                rows.append([sysd['name'], what, there, there])
+                if not there:
+                    need.setdefault(card, (sid, what, local))
+        if fix and need:
+            for card, (sid, what, local) in sorted(need.items(), key=lambda x: x[0].endswith('.info')):
+                try:
+                    if local is None:  # (downloaded first: an emulator of its own, or a Switch's RetroArch core)
+                        link.close()
+                        install_core(s, sid, log)
+                        link = open_link(s)
+                    else:
+                        log(f'Envoi de {what} ({core.size_text(os.path.getsize(local))})…\n')
+                        link.put(local, card)
+                except Exception as e:
+                    log(f'✗ {what} : {e}\n')
+            cards = {}
+            for sid in sids:  # (what's there now)
+                for what, card, _local in (emulator_of(s, sid, target) if not (SYSTEM[sid].get('only') and SYSTEM[sid]['only'] != target) else []):
+                    cards[(SYSTEM[sid]['name'], what)] = card
+            for r in rows:
+                if not r[3] and (r[0], r[1]) in cards:
+                    r[3] = link.exists(cards[(r[0], r[1])])
+        if any(not SYSTEM[sid].get('app') for sid in sids):
+            retroarch_setup(s, link, log)
+    finally:
+        link.close()
+    for name, what, before, now in rows:
+        log(f"{'✓' if now else '✗'} {name} : {what}" + (' (installé maintenant)' if now and not before else '') +
+            ('' if now else ' — manquant') + '\n')
+    return rows
 
 
 def launcher_sources_digest():

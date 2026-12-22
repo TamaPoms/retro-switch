@@ -447,6 +447,17 @@ class Bridge(QObject):
         except (OSError, ValueError) as e:
             self.toast.emit(f'Jaquette : {e}')
 
+    @Slot()
+    def checkEmulators(self):
+        def go(log):
+            rows = be.check_emulators(self.s, log)
+            missing = [r for r in rows if not r[3]]
+            if not rows:
+                return 'Aucune console avec des jeux dans la bibliothèque'
+            return (f'Émulateurs : {len(rows) - len(missing)} sur {len(rows)} sur la carte' +
+                    (f', {len(missing)} manquants (détail dans le journal)' if missing else ', tout est là'))
+        self._bg('Vérification des émulateurs', go)
+
     @Slot(str)
     def installCore(self, sid):
         self._bg(f'Émulateur {be.SYSTEM[sid]["name"]}', lambda log: be.install_core(self.s, sid, log) or 'Émulateur installé sur la console')
