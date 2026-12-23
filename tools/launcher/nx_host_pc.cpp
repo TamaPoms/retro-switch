@@ -43,9 +43,22 @@ bool main_loop() {
     static const long frames = env_long("RECOMP_FRAMES", 0);
     return !frames || pictures < frames;
 }
-bool keyboard(const char *, const char *, int, bool, char *out, size_t) {
+// RECOMP_KEYBOARD="mario|zelda": what is typed on the console's keyboard, one entry each time it's shown (then: cancelled)
+bool keyboard(const char *hint, const char *, int, bool, char *out, size_t out_size) {
+    static size_t at = 0;
     out[0] = 0;
-    return false;
+    const char *spec = getenv("RECOMP_KEYBOARD");
+    if (!spec) return false;
+    const std::string s = spec;
+    if (at > s.size()) return false;
+    size_t bar = s.find('|', at);
+    if (bar == std::string::npos) bar = s.size();
+    const std::string typed = s.substr(at, bar - at);
+    at = bar + 1;
+    snprintf(out, out_size, "%s", typed.c_str());
+    printf("[keyboard] %s: %s\n", hint ? hint : "", out);
+    fflush(stdout);
+    return true;
 }
 void raise_priority() {}
 bool set_cpu_boost(bool) { return true; }

@@ -27,6 +27,7 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <deque>
 #include <exception>
 #include <string>
 #include <utility>
@@ -61,6 +62,10 @@ struct Item {
     bool art_tried = false;
     std::vector<uint32_t> cover;  // cw x ch, or empty
     int cw = 0, ch = 0;
+    // in a collection: the game's own console (its id, tag and colour, and why it can't start), its key there "<console>/<key>"
+    const char *sys_id = nullptr, *sys_tag = nullptr;
+    uint32_t sys_accent = 0;
+    std::string sys_note;
 };
 
 struct System {
@@ -70,6 +75,7 @@ struct System {
     std::vector<const char *> cores;  // RetroArch's cores, in the order they're tried
     std::string core, core_note;  // the core found, or why there is none
     std::vector<Item> items;
+    bool collection = false;      // a collection of the player's (collections.txt), its games from every console
 };
 
 std::vector<System> systems() {
@@ -458,7 +464,7 @@ void find_vita(const std::string &root, System &s) {
 std::vector<std::pair<const Item *, std::vector<uint32_t>>> boxes;
 
 // The consoles with games on the card (the 3DS always), their games found
-void find_all(const std::string &root, std::vector<System> &all, const std::string &state) {
+void find_consoles(const std::string &root, std::vector<System> &all, const std::string &state) {
     boxes.clear();
     all = systems();
     for (System &s : all) {
@@ -475,6 +481,179 @@ void find_all(const std::string &root, std::vector<System> &all, const std::stri
         });
     }
     all.erase(std::remove_if(all.begin() + 1, all.end(), [](const System &s) { return s.items.empty(); }), all.end());
+}
+
+// ---------------------------------------------------------------- collections
+// The player's collections, in sdmc:/retro-switch/launcher/collections.txt: a [name] line, then its searches ("cherche = mario": every
+// game of every console whose name has the word in it, case and accents aside), the games added by hand ("jeu = nes/Duck Tales.nes":
+// the console's folder and the game's key, its ROM's file name) and those taken out of what a search found ("sans = …"). Each is a tab
+// after the consoles; « Collections » (B) makes, changes and deletes them. The file can be written on a PC too.
+struct Collection {
+    std::string name;
+    std::vector<std::string> searches, games, without;
+};
+
+std::vector<Collection> load_collections(const std::string &path) {
+    std::vector<Collection> out;
+    FILE *f = fopen(path.c_str(), "rb");
+    if (!f) return out;
+    char buf[1024];
+    auto trim = [](std::string t) {
+        while (!t.empty() && (std::isspace((unsigned char)t.back()))) t.pop_back();
+        size_t i = 0;
+        while (i < t.size() && std::isspace((unsigned char)t[i])) i++;
+        return t.substr(i);
+    };
+    while (fgets(buf, sizeof buf, f)) {
+        std::string l = trim(buf);
+        if (l.size() >= 3 && (unsigned char)l[0] == 0xEF && (unsigned char)l[1] == 0xBB && (unsigned char)l[2] == 0xBF) l = trim(l.substr(3));
+        if (l.empty() || l[0] == '#') continue;
+        if (l[0] == '[' && l.back() == ']') {
+            out.push_back({trim(l.substr(1, l.size() - 2)), {}, {}, {}});
+            if (out.back().name.empty()) out.pop_back();
+            continue;
+        }
+        const size_t eq = l.find('=');
+        if (eq == std::string::npos || out.empty()) continue;
+        const std::string k = lower(trim(l.substr(0, eq))), val = trim(l.substr(eq + 1));
+        if (val.empty()) continue;
+        if (k == "cherche" || k == "search") out.back().searches.push_back(val);
+        else if (k == "jeu" || k == "game") out.back().games.push_back(val);
+        else if (k == "sans" || k == "without") out.back().without.push_back(val);
+    }
+    fclose(f);
+    return out;
+}
+
+void save_collections(const std::string &path, const std::vector<Collection> &cols) {
+    const std::string tmp = path + ".tmp";
+    FILE *f = fopen(tmp.c_str(), "wb");
+    if (!f) return;
+    fprintf(f, "# Retro Switch : les collections du menu. [nom], puis « cherche = mot » (tous les jeux dont le nom l'a),\n"
+               "# « jeu = <console>/<fichier> » (un jeu ajouté), « sans = <console>/<fichier> » (un jeu retiré de ce que la recherche trouve).\n");
+    for (const Collection &c : cols) {
+        fprintf(f, "\n[%s]\n", c.name.c_str());
+        for (const std::string &x : c.searches) fprintf(f, "cherche = %s\n", x.c_str());
+        for (const std::string &x : c.games) fprintf(f, "jeu = %s\n", x.c_str());
+        for (const std::string &x : c.without) fprintf(f, "sans = %s\n", x.c_str());
+    }
+    fclose(f);
+    remove(path.c_str());
+    rename(tmp.c_str(), path.c_str());
+}
+
+// a name as a search reads it: small letters without their accents (UTF-8's Latin ones), anything else a space, one at most between words
+std::string plain(const std::string &t) {
+    static const char *from[] = {"àáâãäå", "ç", "èéêë", "ìíîï", "ñ", "òóôõöø", "ùúûü", "ýÿ", "æ", "œ"};
+    static const char *to[] = {"a", "c", "e", "i", "n", "o", "u", "y", "ae", "oe"};
+    std::string o = " ";
+    for (size_t i = 0; i < t.size();) {
+        const unsigned char c = (unsigned char)t[i];
+        if (c < 0x80) {
+            o += std::isalnum(c) ? (char)std::tolower(c) : ' ';
+            i++;
+            continue;
+        }
+        size_t n = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : 2;
+        n = std::min(n, t.size() - i);
+        std::string ch = t.substr(i, n);
+        if (n == 2) {  // (a capital: the small one is 0x20 above, in U+00C0-U+00DE)
+            const unsigned cp = (unsigned)(c & 0x1F) << 6 | ((unsigned char)t[i + 1] & 0x3F);
+            if (cp >= 0xC0 && cp <= 0xDE && cp != 0xD7) {
+                const unsigned sm = cp + 0x20;
+                ch = std::string{(char)(0xC0 | sm >> 6), (char)(0x80 | (sm & 0x3F))};
+            }
+            if (cp == 0x152) ch = "œ";
+        }
+        const char *put = nullptr;
+        for (size_t k = 0; k < sizeof from / sizeof *from && !put; k++)
+            for (const char *p = from[k]; *p; p += 2)  // (all two bytes long)
+                if (!ch.compare(0, 2, p, 2)) put = to[k];
+        o += put ? put : ch;
+        i += n;
+    }
+    std::string out;
+    for (char ch : o)
+        if (ch != ' ' || out.empty() || out.back() != ' ') out += ch;
+    if (out.back() != ' ') out += ' ';
+    return out;  // (" super mario bros ": a space at each end, so that a search can be a whole word)
+}
+
+// a collection's tab's id (console.txt, last_<id>.txt): its name in plain letters, « Pokémon » collection_pokemon
+std::string collection_id(const std::string &name) {
+    std::string id = "collection_";
+    for (char ch : plain(name).substr(1)) id += ch == ' ' ? '_' : ch;
+    while (id.back() == '_') id.pop_back();
+    return id;
+}
+
+bool found_by(const std::string &search, const Item &g) {
+    std::string q = plain(search);
+    if (q.size() <= 2) return false;
+    q = q.substr(1, q.size() - 2);  // (inside a word too: « mario » finds « SuperMario »)
+    return plain(g.title).find(q) != std::string::npos;
+}
+
+std::string game_ref(const System &s, const Item &g) { return std::string(s.id) + "/" + g.key; }
+
+bool in_collection(const Collection &c, const System &s, const Item &g) {
+    if (g.key == "~install") return false;
+    const std::string ref = game_ref(s, g);
+    if (std::find(c.games.begin(), c.games.end(), ref) != c.games.end()) return true;
+    if (std::find(c.without.begin(), c.without.end(), ref) != c.without.end()) return false;
+    for (const std::string &q : c.searches)
+        if (found_by(q, g)) return true;
+    return false;
+}
+
+// the collections' tabs again, after the consoles: their games copied from the consoles' (the names kept where the tabs point)
+std::deque<std::string> collection_names;
+void add_collections(std::vector<System> &all, const std::vector<Collection> &cols, const std::string &state) {
+    all.erase(std::remove_if(all.begin(), all.end(), [](const System &s) { return s.collection; }), all.end());
+    boxes.clear();
+    collection_names.clear();
+    const size_t consoles = all.size();
+    for (const Collection &c : cols) {
+        const std::string id = collection_id(c.name);
+        std::string tag;
+        for (size_t i = 0, chars = 0; i < c.name.size() && chars < 6; chars++) {
+            const unsigned char ch = (unsigned char)c.name[i];
+            const size_t n = ch < 0x80 ? 1 : ch >= 0xF0 ? 4 : ch >= 0xE0 ? 3 : 2;
+            tag += c.name.substr(i, n);
+            i += n;
+        }
+        for (char &ch : tag) ch = (char)std::toupper((unsigned char)ch);
+        collection_names.push_back(id);
+        const char *cid = collection_names.back().c_str();
+        collection_names.push_back(c.name);
+        const char *cname = collection_names.back().c_str();
+        collection_names.push_back(tag);
+        System col{cid, cname, collection_names.back().c_str(), ui::rgb(232, 170, 20), "", {}};
+        col.collection = true;
+        for (size_t k = 0; k < consoles; k++) {
+            const System &s = all[k];
+            for (const Item &g : s.items) {
+                if (!in_collection(c, s, g)) continue;
+                Item copy = g;
+                copy.key = game_ref(s, g);
+                copy.sys_id = s.id, copy.sys_tag = s.tag, copy.sys_accent = s.accent, copy.sys_note = s.core_note;
+                copy.detail = g.detail.empty() ? std::string(s.name) : std::string(s.name) + " · " + g.detail;
+                col.items.push_back(std::move(copy));
+            }
+        }
+        const std::string last = read_line(state + "/last_" + id + ".txt");
+        std::stable_sort(col.items.begin(), col.items.end(), [&](const Item &a, const Item &b) {
+            if ((a.key == last) != (b.key == last)) return a.key == last;
+            return lower(a.title) < lower(b.title);
+        });
+        all.push_back(std::move(col));
+    }
+}
+
+// The consoles with games on the card (the 3DS always), their games found, then the player's collections
+void find_all(const std::string &root, std::vector<System> &all, const std::string &state) {
+    find_consoles(root, all, state);
+    add_collections(all, load_collections(state + "/collections.txt"), state);
 }
 
 // ---------------------------------------------------------------- covers
@@ -565,9 +744,9 @@ std::vector<uint32_t> plain_box(const Item &g, const System &s, ui::Font &f, int
     w = 300, h = 330;
     std::vector<uint32_t> px((size_t)w * h, kTile | 0xFF000000u);
     const ui::Canvas c{px.data(), w, h, w};
-    ui::fill(c, 0, 0, w, 10, s.accent);
+    ui::fill(c, 0, 0, w, 10, g.sys_tag ? g.sys_accent : s.accent);  // (in a collection: the game's own console's)
     if (!g.icon.empty()) ui::image(c, g.icon.data(), 48, 48, {54, 46, 192, 192}, false);
-    else f.draw_centred(c, s.tag, w / 2, 96, 64, kDim);
+    else f.draw_centred(c, g.sys_tag ? g.sys_tag : s.tag, w / 2, 96, 64, kDim);
     if (g.icon.empty()) f.draw_centred(c, g.title, w / 2, 250, 22, kText, w - 30);
     return px;
 }
@@ -729,6 +908,10 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         for (const ra::Setting &st : ra::global()) add(st, root + "/retroarch/retroarch.cfg");
         return rows;
     }
+    if (s.collection) {
+        intro = "Une collection n'a pas de réglages à elle : ceux de chaque console sont sur l'onglet de la console.";
+        return rows;
+    }
     if (!s.exts) {
         intro = "Les jeux 3DS ont leurs réglages dans leur propre menu, en jeu.";
         return rows;
@@ -867,6 +1050,265 @@ void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsV
     f.draw(cv, "Les valeurs en gris sont celles par défaut.", cv.w - 64 - f.width("Les valeurs en gris sont celles par défaut.", 19), cv.h - 46, 19, kDim);
 }
 
+
+// ---------------------------------------------------------------- « Collections » (B): make, change and delete the collections
+enum class CK { col, add_col, name, search, add_search, add_pick, take_pick, game, without, remove_col };
+struct ColRow {
+    CK kind;
+    int index;
+    std::string label, value, help;
+};
+struct ColView {
+    bool open = false;
+    int col = -1;  // -1: the list of the collections; else the one being changed
+    int row = 0;
+    float scroll = 0;
+    std::string note;  // what just happened, or the question before a deletion
+    int confirm = -1;  // the row whose deletion was asked once (asked again: done)
+    std::vector<Collection> cols;
+    // the game chosen when the page was opened ("<console>/<key>"), its name and console's; the collection whose tab it was on
+    std::string pick, pick_title, pick_console, from_col;
+    std::string last;  // the collection last made or changed: its tab is shown when the page closes
+};
+
+const Item *find_ref(const std::vector<System> &all, const std::string &ref, const System **in = nullptr) {
+    for (const System &s : all) {
+        if (s.collection) continue;
+        for (const Item &g : s.items)
+            if (game_ref(s, g) == ref) {
+                if (in) *in = &s;
+                return &g;
+            }
+    }
+    return nullptr;
+}
+
+std::string ref_title(const std::vector<System> &all, const std::string &ref) {
+    const System *s = nullptr;
+    if (const Item *g = find_ref(all, ref, &s)) return g->title + " (" + s->name + ")";
+    return ref + " (plus sur la carte)";
+}
+
+const System *collection_tab(const std::vector<System> &all, const std::string &name) {
+    for (const System &s : all)
+        if (s.collection && name == s.name) return &s;
+    return nullptr;
+}
+
+std::string games_text(size_t n) { return n == 0 ? "aucun jeu" : n == 1 ? "1 jeu" : std::to_string(n) + " jeux"; }
+
+std::vector<ColRow> collection_rows(const std::vector<System> &all, const ColView &cv) {
+    std::vector<ColRow> rows;
+    if (cv.col < 0) {
+        for (int i = 0; i < (int)cv.cols.size(); i++) {
+            const System *tab = collection_tab(all, cv.cols[i].name);
+            rows.push_back({CK::col, i, cv.cols[i].name, games_text(tab ? tab->items.size() : 0),
+                            "A : la modifier (ses recherches, ses jeux) · Y : la renommer · X : la supprimer."});
+        }
+        rows.push_back({CK::add_col, -1, "Nouvelle collection…", "",
+                        "Un nom, puis une recherche (« mario », « zelda »…) : tous les jeux de toutes les consoles dont le nom a ce mot. "
+                        "D'autres recherches et des jeux un par un peuvent s'y ajouter ensuite."});
+        return rows;
+    }
+    const Collection &c = cv.cols[cv.col];
+    rows.push_back({CK::name, -1, "Nom", c.name, "A : renommer la collection (le nom de son onglet)."});
+    for (int i = 0; i < (int)c.searches.size(); i++) {
+        size_t n = 0;
+        for (const System &s : all)
+            if (!s.collection)
+                for (const Item &g : s.items) n += g.key != "~install" && found_by(c.searches[i], g);
+        rows.push_back({CK::search, i, "Recherche", "« " + c.searches[i] + " »  ·  " + games_text(n),
+                        "Tous les jeux dont le nom a ce mot, sur toutes les consoles, accents et majuscules à part. A : la changer · X : la retirer."});
+    }
+    rows.push_back({CK::add_search, -1, "Ajouter une recherche…", "",
+                    "Un mot de plus : ses jeux s'ajoutent à ceux de la collection. Plusieurs mots ensemble (« mario kart ») cherchent l'expression."});
+    const System *tab = collection_tab(all, c.name);
+    const bool has_pick = !cv.pick.empty() && tab &&
+                          std::any_of(tab->items.begin(), tab->items.end(), [&](const Item &g) { return g.key == cv.pick; });
+    if (!cv.pick.empty() && !has_pick)
+        rows.push_back({CK::add_pick, -1, "Ajouter le jeu choisi", cv.pick_title + " (" + cv.pick_console + ")",
+                        "Le jeu qui était choisi quand tu as ouvert les collections. A : l'ajouter à celle-ci."});
+    if (has_pick && std::find(c.games.begin(), c.games.end(), cv.pick) == c.games.end())
+        rows.push_back({CK::take_pick, -1, "Retirer le jeu choisi", cv.pick_title + " (" + cv.pick_console + ")",
+                        "Il ne sera plus dans la collection, même si une recherche le trouve. A : le retirer."});
+    for (int i = 0; i < (int)c.games.size(); i++)
+        rows.push_back({CK::game, i, "Jeu ajouté", ref_title(all, c.games[i]), "Ajouté à la main. X : le retirer de la collection."});
+    for (int i = 0; i < (int)c.without.size(); i++)
+        rows.push_back({CK::without, i, "Jeu retiré", ref_title(all, c.without[i]), "Retiré de ce que les recherches trouvent. X : le remettre."});
+    rows.push_back({CK::remove_col, -1, "Supprimer la collection", "",
+                    "Les jeux restent sur la carte : seule la collection s'en va. A deux fois pour confirmer."});
+    return rows;
+}
+
+void draw_collections(const ui::Canvas &cv, ui::Font &f, const std::vector<System> &all, const ColView &v, const std::vector<ColRow> &rows) {
+    constexpr uint32_t kGold = ui::rgb(232, 170, 20);
+    ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
+    if (v.col < 0) {
+        f.draw(cv, "Collections", 64, 34, 34, kText);
+        f.draw(cv, v.cols.empty() ? "Aucune collection pour l'instant : crée la première." :
+                   "Chaque collection a son onglet, après les consoles. Ses jeux viennent de toutes les consoles.",
+               64, kTabsY + 12, 21, kDim, cv.w - 128);
+    } else {
+        const System *tab = collection_tab(all, v.cols[v.col].name);
+        f.draw(cv, "Collection « " + v.cols[v.col].name + " »", 64, 34, 34, kText, cv.w - 128);
+        f.draw(cv, games_text(tab ? tab->items.size() : 0) + " · son onglet est après les consoles", 64, kTabsY + 12, 21, kDim, cv.w - 128);
+    }
+    if (!v.note.empty()) f.draw(cv, v.note, 64, kTabsY + 50, 21, kWarn, cv.w - 128);
+    const int top = kSetTop, bottom = settings_bottom(cv);
+    for (int i = 0; i < (int)rows.size(); i++) {
+        const int y = top + i * kSetRowH - (int)v.scroll;
+        if (y < top - 4 || y + kSetRowH - 8 > bottom + 4) continue;
+        const ColRow &r = rows[i];
+        const bool sel = i == v.row;
+        if (sel) {
+            ui::round_rect(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, ui::rgb(58, 61, 70));
+            ui::round_frame(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, 2, kGold);
+        }
+        const bool action = r.kind == CK::add_col || r.kind == CK::add_search || r.kind == CK::add_pick || r.kind == CK::take_pick;
+        f.draw(cv, r.label, 76, y + 14, 24, r.kind == CK::remove_col ? ui::rgb(255, 120, 110) : action ? kGold : kText, cv.w / 2 - 90);
+        const int vw = f.width(r.value, 23);
+        f.draw(cv, r.value, cv.w - 76 - std::min(vw, cv.w / 2 - 40), y + 15, 23, kText, cv.w / 2 - 40);
+    }
+    if (v.row < (int)rows.size()) {
+        ui::round_rect(cv, 48, bottom + 10, cv.w - 96, 112, 14, ui::rgb(34, 35, 40));
+        int y = bottom + 24;
+        for (const std::string &l : wrap(f, rows[v.row].help, 21, cv.w - 140)) {
+            if (y > bottom + 100) break;
+            f.draw(cv, l, 70, y, 21, kDim);
+            y += 28;
+        }
+    }
+    ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
+    int hx = 64;
+    hx = hint(cv, f, hx, cv.h - 52, "A", "Choisir");
+    if (v.row < (int)rows.size()) {
+        const CK k = rows[v.row].kind;
+        if (k == CK::col) hx = hint(cv, f, hx, cv.h - 52, "Y", "Renommer"), hx = hint(cv, f, hx, cv.h - 52, "X", "Supprimer");
+        if (k == CK::search || k == CK::game) hx = hint(cv, f, hx, cv.h - 52, "X", "Retirer");
+        if (k == CK::without) hx = hint(cv, f, hx, cv.h - 52, "X", "Remettre");
+    }
+    hint(cv, f, hx, cv.h - 52, "B", v.col < 0 ? "Retour aux jeux" : "Toutes les collections");
+}
+
+// a name or a search typed on the console's keyboard: trimmed, without what collections.txt reads apart ([ ] and line ends)
+bool ask(const char *hint, const std::string &initial, std::string &out) {
+    char buf[256];
+    if (!nxhost::keyboard(hint, initial.c_str(), 60, false, buf, sizeof buf)) return false;
+    std::string t;
+    for (const char *c = buf; *c; c++)
+        if (*c != '[' && *c != ']' && *c != '\n' && *c != '\r') t += *c;
+    while (!t.empty() && t.back() == ' ') t.pop_back();
+    size_t i = 0;
+    while (i < t.size() && t[i] == ' ') i++;
+    out = t.substr(i);
+    return true;
+}
+
+bool name_taken(const ColView &v, const std::string &name, int but) {
+    for (int i = 0; i < (int)v.cols.size(); i++)
+        if (i != but && lower(v.cols[i].name) == lower(name)) return true;
+    return false;
+}
+
+// a button on the page: true when the collections changed (written, the tabs to make again)
+bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down, uint32_t press) {
+    const int n = (int)rows.size();
+    if (press & ui::BTN_DOWN) v.row = std::min(v.row + 1, n - 1), v.confirm = -1, v.note.clear();
+    if (press & ui::BTN_UP) v.row = std::max(v.row - 1, 0), v.confirm = -1, v.note.clear();
+    if (!n || !(down & (ui::BTN_A | ui::BTN_X | ui::BTN_Y))) return false;
+    const ColRow &r = rows[v.row];
+    const bool a = down & ui::BTN_A, x = down & ui::BTN_X, y = down & ui::BTN_Y;
+    std::string t;
+    if (v.col < 0) {
+        if (r.kind == CK::add_col && a) {
+            if (!ask("Le nom de la collection (Mario, Zelda, Préférés…)", "", t) || t.empty()) return false;
+            if (name_taken(v, t, -1)) return v.note = "Une collection « " + t + " » existe déjà.", false;
+            Collection c{t, {}, {}, {}};
+            std::string q;
+            if (ask("Une recherche : mario, zelda… (vide : aucune pour l'instant)", "", q) && !q.empty()) c.searches.push_back(q);
+            v.cols.push_back(c);
+            v.col = (int)v.cols.size() - 1, v.row = 0, v.last = t;
+            v.note = "Collection « " + t + " » créée.";
+            return true;
+        }
+        if (r.kind != CK::col) return false;
+        Collection &c = v.cols[r.index];
+        if (a) {
+            v.col = r.index, v.row = 0, v.confirm = -1, v.note.clear();
+            return false;
+        }
+        if (y && ask("Le nouveau nom de la collection", c.name, t) && !t.empty() && t != c.name) {
+            if (name_taken(v, t, r.index)) return v.note = "Une collection « " + t + " » existe déjà.", false;
+            c.name = v.last = t;
+            return true;
+        }
+        if (x) {
+            if (v.confirm != v.row) return v.confirm = v.row, v.note = "X encore pour supprimer « " + c.name + " » (les jeux restent sur la carte).", false;
+            v.note = "Collection « " + c.name + " » supprimée.";
+            v.cols.erase(v.cols.begin() + r.index);
+            v.confirm = -1, v.last.clear();
+            v.row = std::min(v.row, (int)v.cols.size());
+            return true;
+        }
+        return false;
+    }
+    Collection &c = v.cols[v.col];
+    v.last = c.name;
+    switch (r.kind) {
+    case CK::name:
+        if (a && ask("Le nouveau nom de la collection", c.name, t) && !t.empty() && t != c.name) {
+            if (name_taken(v, t, v.col)) return v.note = "Une collection « " + t + " » existe déjà.", false;
+            c.name = v.last = t;
+            return true;
+        }
+        return false;
+    case CK::search:
+        if (x) return c.searches.erase(c.searches.begin() + r.index), v.note.clear(), true;
+        if (a && ask("La recherche (vide : la retirer)", c.searches[r.index], t)) {
+            if (t.empty()) c.searches.erase(c.searches.begin() + r.index);
+            else c.searches[r.index] = t;
+            return true;
+        }
+        return false;
+    case CK::add_search:
+        if (a && ask("Un mot à chercher dans le nom des jeux : mario, zelda, sonic…", "", t) && !t.empty()) {
+            if (std::find(c.searches.begin(), c.searches.end(), t) == c.searches.end()) c.searches.push_back(t);
+            v.note = "Recherche « " + t + " » ajoutée.";
+            return true;
+        }
+        return false;
+    case CK::add_pick:
+        if (!a) return false;
+        c.without.erase(std::remove(c.without.begin(), c.without.end(), v.pick), c.without.end());
+        if (std::find(c.games.begin(), c.games.end(), v.pick) == c.games.end()) c.games.push_back(v.pick);
+        v.note = "« " + v.pick_title + " » ajouté.";
+        return true;
+    case CK::take_pick:
+        if (!a) return false;
+        c.games.erase(std::remove(c.games.begin(), c.games.end(), v.pick), c.games.end());
+        if (std::find(c.without.begin(), c.without.end(), v.pick) == c.without.end()) c.without.push_back(v.pick);
+        v.note = "« " + v.pick_title + " » retiré de la collection.";
+        return true;
+    case CK::game:
+        if (!x) return false;
+        c.games.erase(c.games.begin() + r.index);
+        return true;
+    case CK::without:
+        if (!x) return false;
+        c.without.erase(c.without.begin() + r.index);
+        return true;
+    case CK::remove_col:
+        if (!a) return false;
+        if (v.confirm != v.row) return v.confirm = v.row, v.note = "A encore pour supprimer « " + c.name + " » (les jeux restent sur la carte).", false;
+        v.note = "Collection « " + c.name + " » supprimée.";
+        v.cols.erase(v.cols.begin() + v.col);
+        v.col = -1, v.row = 0, v.confirm = -1, v.last.clear();
+        return true;
+    default:
+        return false;
+    }
+}
+
 struct View {
     int sys = 0;
     std::vector<int> sel;  // the chosen game, on each console
@@ -914,7 +1356,10 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
     f.draw_centred(cv, count, cv.w / 2, kTabsY + kTabH + 12, 19, kDim);
 
-    if (s.items.empty()) {
+    if (s.items.empty() && s.collection) {
+        f.draw_centred(cv, "Aucun jeu dans « " + std::string(s.name) + " »", cv.w / 2, 300, 34, kText, cv.w - 160);
+        f.draw_centred(cv, "B : Collections, pour y ajouter une recherche (« mario »…) ou un jeu.", cv.w / 2, 360, 22, kDim);
+    } else if (s.items.empty()) {
         f.draw_centred(cv, "Aucun jeu " + std::string(s.name), cv.w / 2, 300, 34, kText);
         if (!s.exts) {
             f.draw_centred(cv, "Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi.", cv.w / 2, 360, 22, kDim);
@@ -956,8 +1401,11 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     std::vector<std::pair<const char *, std::string>> hints = {{"X", ftp_on ? "Couper FTP" : "FTP"}};
     if (!s.items.empty()) {
         hints.push_back({"Y", v.flow ? "Icônes" : "Jaquettes"});
-        hints.push_back({"A", is_switch_dumps(s) ? "BreRun" : "Lancer"});
+        const Item &shown = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
+        const bool dump = shown.sys_id ? !strcmp(shown.sys_id, "switch") || !strcmp(shown.sys_id, "switch2") : is_switch_dumps(s);
+        hints.push_back({"A", dump ? "BreRun" : "Lancer"});
     }
+    hints.push_back({"B", "Collections"});
     hints.push_back({"−", "Réglages"});
     hints.push_back({"+", "Quitter"});
     int hx = cv.w - 64 + 36;
@@ -1025,6 +1473,22 @@ int main(int argc, char **argv) {
         write_line(state + "/console.txt", all[v.sys].id);
     };
 
+    ColView cv;
+    // the collections changed: written, their tabs made again; the tab shown stays (a collection renamed: its new tab), the
+    // consoles' chosen games kept
+    auto collections_apply = [&](const std::string &shown) {
+        save_collections(state + "/collections.txt", cv.cols);
+        const size_t consoles = std::count_if(all.begin(), all.end(), [](const System &s) { return !s.collection; });
+        add_collections(all, cv.cols, state);
+        v.sel.resize(consoles);
+        v.sel.resize(all.size(), 0);
+        int at = -1;
+        for (size_t i = 0; i < all.size(); i++)
+            if (all[i].id == shown) at = (int)i;
+        v.sys = at >= 0 ? at : std::min(v.sys, (int)all.size() - 1);
+        v.pos = (float)v.sel[v.sys], v.scroll = 0;
+    };
+
     SettingsView sv;
     auto settings_load = [&] {
         sv.rows = settings_rows(root, all[v.sys], sv.page, sv.intro);
@@ -1087,9 +1551,72 @@ int main(int argc, char **argv) {
                 continue;
             }
         }
+        if (cv.open) {  // « Collections »: up and down choose, A does what the row says, X takes away, Y renames, B back
+            auto rows = collection_rows(all, cv);
+            cv.row = std::clamp(cv.row, 0, std::max(0, (int)rows.size() - 1));
+            if (in.down & (ui::BTN_B | ui::BTN_PLUS)) {
+                if (cv.col >= 0 && !(in.down & ui::BTN_PLUS)) {
+                    cv.row = cv.col, cv.col = -1, cv.confirm = -1, cv.note.clear();
+                } else {
+                    cv.open = false;
+                    if (!cv.last.empty())  // (the collection made or changed: its tab shown)
+                        for (size_t i = 0; i < all.size(); i++)
+                            if (all[i].collection && cv.last == all[i].name) switch_to((int)i);
+                }
+                in.down = 0;
+            } else if (in.screen_touch && !touching && in.sy >= kSetTop && in.sy < settings_bottom({nullptr, layout::OUT_W, layout::OUT_H, 0})) {
+                const int i = (int)((in.sy - kSetTop + cv.scroll) / kSetRowH);
+                if (i >= 0 && i < (int)rows.size()) {
+                    if (i == cv.row) in.down |= ui::BTN_A;
+                    else cv.row = i, cv.confirm = -1, cv.note.clear();
+                }
+            }
+            if (cv.open && collections_step(cv, rows, in.down, press)) {
+                std::string shown = all[v.sys].id;
+                if (all[v.sys].collection && cv.col >= 0 && !cv.last.empty()) {  // (the collection shown renamed: its tab by its new name)
+                    shown = collection_id(cv.last);
+                }
+                collections_apply(shown);
+                rows = collection_rows(all, cv);
+                cv.row = std::clamp(cv.row, 0, std::max(0, (int)rows.size() - 1));
+            }
+            touching = in.screen_touch;
+            const int view_h = settings_bottom({nullptr, layout::OUT_W, layout::OUT_H, 0}) - kSetTop;
+            const float want = std::clamp((float)(cv.row * kSetRowH) - view_h / 2.0f + kSetRowH / 2.0f, 0.0f,
+                                          std::max(0.0f, (float)(rows.size() * kSetRowH) - view_h));
+            cv.scroll += (want - cv.scroll) * 0.3f;
+            if (cv.open) {
+                int stride = 0;
+                uint32_t *px = nxhost::frame_begin(stride);
+                if (!px) break;
+                draw_collections({px, layout::OUT_W, layout::OUT_H, stride}, font, all, cv, rows);
+                nxhost::frame_end();
+                continue;
+            }
+        }
+        if (in.down & ui::BTN_B && !sv.open) {  // « Collections », on the one shown if it's a collection's tab, the game chosen noted
+            const System &s = all[v.sys];
+            cv = ColView{};
+            cv.open = true;
+            cv.cols = load_collections(state + "/collections.txt");
+            if (!s.items.empty()) {
+                const Item &g = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
+                if (g.key != "~install") {
+                    cv.pick = g.sys_id ? g.key : game_ref(s, g);
+                    cv.pick_title = g.title;
+                    cv.pick_console = g.sys_id ? g.detail.substr(0, g.detail.find(" · ")) : s.name;
+                }
+            }
+            if (s.collection) {
+                cv.from_col = s.name;
+                for (int i = 0; i < (int)cv.cols.size(); i++)
+                    if (cv.cols[i].name == s.name) cv.col = i;
+            }
+            in.down = 0;
+        }
         if (in.down & ui::BTN_MINUS && !sv.open) {
             sv.open = true;
-            sv.page = all[v.sys].exts && !app_of(all[v.sys].id) ? 1 : 0;
+            sv.page = all[v.sys].exts && !app_of(all[v.sys].id) && !all[v.sys].collection ? 1 : 0;
             sv.row = 0, sv.scroll = 0;
             settings_load();
             in.down = 0;
@@ -1156,10 +1683,11 @@ int main(int argc, char **argv) {
                 const Item &g = s.items[sel];
                 write_line(state + "/last_" + s.id + ".txt", g.key);
                 if (g.nro.empty()) {
-                    note = s.core_note;
+                    note = g.sys_id ? g.sys_note : s.core_note;
                 } else {
                     // a 3DS game: the .nro alone (its own start screen); a ROM: the core with the ROM's path, as RetroArch's take it
-                    const App *app = app_of(s.id);
+                    // (a game of a collection: as its own console starts it)
+                    const App *app = app_of(g.sys_id ? g.sys_id : s.id);
                     std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" \"" + g.rom + "\"";
                     if (app && app->give == Give::game_flag) line = "\"" + g.nro + "\" --game \"" + g.rom + "\"";  // (Dolphin, as its forwarders)
                     if (app && app->give == Give::vita_id)  // (Vita3K's launcher: -g <title id> starts the game; the install entry, it alone)

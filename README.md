@@ -46,6 +46,21 @@ n'ont besoin de rien de tout ça.
 Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console par console : **L** et **R** (ou un appui sur le nom)
 changent de console, **A** lance, **Y** passe des jaquettes en carrousel aux icônes, **X** coupe ou rallume le FTP.
 
+**B** ouvre les **Collections** : des onglets à toi, après ceux des consoles, avec des jeux de toutes les consoles. Une collection a un
+nom et des recherches : « mario » y met tous les jeux dont le nom contient ce mot, sur toutes les consoles (accents et majuscules à
+part), et d'autres recherches s'y ajoutent (« zelda », « mario kart »…). Le jeu choisi en ouvrant les collections peut y être ajouté
+à la main, ou retiré de ce qu'une recherche a trouvé. Les collections se renomment (Y) et se suppriment (X deux fois) ; les jeux restent
+sur la carte. A lance un jeu d'une collection comme sa console le lance. Elles sont dans `/retro-switch/launcher/collections.txt`, qui
+s'écrit aussi à la main :
+
+```
+[Mario]
+cherche = mario
+cherche = zelda
+jeu = nes/Duck Tales 1.nes
+sans = snes/Mario Paint (Europe).sfc
+```
+
 **−** ouvre les **Réglages** de RetroArch, en français, sans passer par son menu : une page pour toutes les consoles (bouton du menu en
 jeu, sauvegarde auto de l'état, format et lissage de l'image, compteur d'images par seconde…) et une pour la console affichée : son
 émulateur (`/retro-switch/cores.txt`) et les options choisies de son core (par exemple pour la DS : rendu 3D sur un cœur à part,
