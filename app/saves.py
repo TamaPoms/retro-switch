@@ -2,7 +2,7 @@
 Switch 2 takes it.
 
 - A game played from its dump through NX2 BreRun (the library's Switch / Switch 2 console): BreRun keeps its saves as plain files,
-  SD:/switch/nx2-brerun/contents/<TitleID>/saves/direct/slot-N/ (its Direct loader; slots 1-9). The backup's files go into a slot no
+  SD:/switch/nx2-brerun-sw1/contents/<TitleID>/saves/direct/slot-N/ (its Direct loader; slots 1-9). The backup's files go into a slot no
   save uses yet, so nothing there is overwritten; the player picks that slot in BreRun (Y > Saved data > Y Direct slot) when it isn't the
   game's first save.
 - An installed game: JKSV-NS2 (JKSV for the Switch 2, kaiHEN) restores a backup into the game's own save. Backups are in
@@ -19,7 +19,7 @@ import zipfile
 import backend as be
 
 core = be.core
-BRERUN_DATA = '/switch/nx2-brerun/contents'
+BRERUN_DATA = '/switch/nx2-brerun-sw1/contents'  # (NX2 BreRun SW1's: it runs the Switch 1 games)
 JKSV_ROOT = '/JKSV'
 SLOTS = range(1, 10)
 

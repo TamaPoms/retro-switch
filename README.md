@@ -88,12 +88,19 @@ celui d'Atmosphère dit Switch. Le kit Switch 2 (ounce-devkit) s'installe depuis
 
 **Jeux Switch et Switch 2** : la console « Switch / Switch 2 » de l'app prend tes dumps (.nsp, .xci, .nsz, .nup, et les parties
 .001, .002… de 7-Zip), les met dans `SD:/Games/` et installe [NX2 BreRun](https://github.com/byizmysh/nx2-brerun) (« Installer NX2
-BreRun », vérifié par sa somme SHA-256). Le menu Retro Switch a alors un onglet **Switch / Switch 2** ; A ouvre BreRun, où l'on choisit
-le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer).
+BreRun », vérifié par sa somme SHA-256). Deux BreRun se partagent les jeux, et le menu Retro Switch a un onglet pour chacun ; A ouvre
+le bon BreRun, où l'on choisit le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer) :
+
+- onglet **Switch** (les .nsp, .xci, .nsz Switch 1) : **NX2 BreRun SW1**, `/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro`, la version
+  officielle 1.2 que l'app installe, corrigée à l'envoi (limite de 150 000 fichiers relevée, cache des services en ligne d'Epic que
+  demande Professor Layton, nom « NX2 BreRun SW1 ») ; ses réglages et sauvegardes sont dans son dossier ;
+- onglet **Switch 2** (les .nup, et les dumps dont le title id commence par 04) : **NX2 BreRun SW2**, `/switch/nx2-brerun/nx2-brerun.nro`,
+  la version Switch 2 seule compilée avec le kit BreRun de Retro Switch, plus légère : elle laisse assez de mémoire à Ocarina of Time et à
+  son randomizer (Loader room 512 Mo). L'app ne la remplace jamais.
 
 **Sauvegardes Switch 1** (console Switch / Switch 2, « Sauvegarde Switch 1… ») : une sauvegarde faite par JKSV sur la Switch 1
 (son dossier `/JKSV/<jeu>/<sauvegarde>/`, ou son .zip, copié sur le PC) part vers la Switch 2. Pour un jeu lancé par NX2 BreRun, elle
-va dans un emplacement libre du jeu (`/switch/nx2-brerun/contents/<title id>/saves/direct/slot-N/`, le title id lu dans le nom du dump),
+va dans un emplacement libre du jeu (`/switch/nx2-brerun-sw1/contents/<title id>/saves/direct/slot-N/`, celui de NX2 BreRun SW1, le title id lu dans le nom du dump),
 sans toucher aux autres : il suffit de choisir cet emplacement dans BreRun (Y → Données sauvegardées → Y). Pour un jeu installé, elle va
 à côté des sauvegardes de [JKSV-NS2](https://github.com/Aster145/JKSV-NS2) (« Installer JKSV-NS2 ») dans `/JKSV/<jeu>/`, où on la
 restaure ; JKSV-NS2 doit avoir déjà fait une sauvegarde du jeu, pour que son dossier existe.

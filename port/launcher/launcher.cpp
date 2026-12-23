@@ -97,8 +97,11 @@ std::vector<System> systems() {
         {"a7800", "Atari 7800", "7800", ui::rgb(120, 70, 50), ".a78 .zip", {"prosystem"}},
         {"lynx", "Atari Lynx", "LYNX", ui::rgb(240, 150, 30), ".lnx .zip", {"handy"}},
         // the player's Switch and Switch 2 dumps, in NX2 BreRun's library folder (SD:/Games/): BreRun starts them, on a Switch 2 under
-        // kaiHEN. Its only way to be told a game from outside is IZ2S's, so A opens BreRun and the game is chosen there
-        {"switch", "Switch / Switch 2", "NSW", ui::rgb(230, 0, 18), ".nsp .xci .nsz .xcz .nup", {}},
+        // kaiHEN. Its only way to be told a game from outside is IZ2S's, so A opens BreRun and the game is chosen there. Two BreRuns:
+        // SW1 (the release, with the Switch 1 part, in /switch/nx2-brerun-sw1/) for the Switch 1 dumps, SW2 (the lighter Switch 2
+        // build, in /switch/nx2-brerun/, where its mods, settings and saves are) for the Switch 2 ones: a .nup, or a [04…] title id
+        {"switch", "Switch", "NSW", ui::rgb(230, 0, 18), ".nsp .xci .nsz .xcz", {}},
+        {"switch2", "Switch 2", "NS2", ui::rgb(0, 156, 222), ".nup .nsp .xci .nsz .xcz", {}},
         // GameCube and Wii: Dolphin, a program of its own (dolphin-nx2 on a Switch 2, dolphin-nx on a Switch), given the game as RetroArch's
         // cores are (a path after its own: it takes it as --game does)
         {"gc", "GameCube", "GC", ui::rgb(106, 90, 205), ".iso .gcm .rvz .gcz .ciso .tgc .nfs", {}},
@@ -124,7 +127,10 @@ struct App {
     Give give;
 };
 const App *app_of(const char *id) {
-    static const App brerun{"NX2 BreRun", "NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}, Give::none};
+    // (SW1: the release, put by the PC app in a folder of its own; on a card without it, a BreRun in its usual place)
+    static const App brerun1{"NX2 BreRun SW1", "NX2 BreRun SW1", {"/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro", "/switch/nx2-brerun/nx2-brerun.nro"},
+                             Give::none};
+    static const App brerun2{"NX2 BreRun SW2", "NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}, Give::none};
     static const App dolphin{"Dolphin", "Dolphin", {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}, Give::game_flag};
     static const App sw2ps2{"SW2PS2", "SW2PS2", {"/switch/sw2ps2/sw2ps2.nro"}, Give::launch_json};
 #ifdef __SWITCH2__
@@ -136,7 +142,8 @@ const App *app_of(const char *id) {
 #endif
     if (!strcmp(id, "psp")) return &ppsspp;
     if (!strcmp(id, "vita")) return &vita3k;
-    if (!strcmp(id, "switch")) return &brerun;
+    if (!strcmp(id, "switch")) return &brerun1;
+    if (!strcmp(id, "switch2")) return &brerun2;
     if (!strcmp(id, "gc") || !strcmp(id, "wii")) return &dolphin;
     if (!strcmp(id, "ps2")) return &sw2ps2;
     return nullptr;
@@ -151,7 +158,8 @@ std::string json_text(const std::string &s) {
     return o + "\"";
 }
 
-bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch"); }
+bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch") || !strcmp(s.id, "switch2"); }
+
 
 // where a console's ROMs are on the card
 std::string rom_dir(const std::string &root, const System &s) {
@@ -185,6 +193,17 @@ void write_line(const std::string &path, const std::string &s) {
 std::string lower(std::string s) {
     for (char &c : s) c = (char)std::tolower((unsigned char)c);
     return s;
+}
+
+// a dump of a Switch 2 game: a NUP (a Switch 2 game's own form), or a name with a Switch 2 title id ([04…]); the rest are Switch 1's
+bool switch2_dump(const std::string &file, const std::string &name) {
+    std::string n = lower(name), f = lower(file);
+    if (n.size() > 4 && n.compare(n.size() - 4, 4, ".nup") == 0) return true;
+    for (size_t o = f.find('['); o != std::string::npos; o = f.find('[', o + 1))
+        if (f.size() > o + 17 && f[o + 17] == ']' && f.compare(o + 1, 2, "04") == 0 &&
+            f.find_first_not_of("0123456789abcdef", o + 1) >= o + 17)
+            return true;
+    return false;
 }
 
 // cores.txt: "<console> = <path to an .nro>" lines, # comments
@@ -299,6 +318,7 @@ void find_roms(const std::string &root, System &s) {
             if ((dumps || !strcmp(s.id, "ps2")) && lower(file.substr(dot)) == ".001") name = file.substr(0, dot), dot = name.rfind('.');
             if (dot == std::string::npos || exts.find(" " + lower(name.substr(dot)) + " ") == std::string::npos) continue;
             if (std::find(discs.begin(), discs.end(), lower(file)) != discs.end()) continue;  // (one disc of a game listed by its .m3u)
+            if (dumps && switch2_dump(file, name) != !strcmp(s.id, "switch2")) continue;  // (each to its tab, and its BreRun)
             Item g;
             g.key = file;
             g.rom = dumps ? "" : dir + "/" + file;  // (BreRun is opened alone)
@@ -329,7 +349,10 @@ void find_roms(const std::string &root, System &s) {
                           app->install + ").";
         for (Item &g : s.items) {
             g.nro = s.core;
-            if (dumps && !s.core.empty()) g.detail = "s'ouvre dans NX2 BreRun, où tu choisis le jeu";
+            if (dumps && !s.core.empty())
+                g.detail = std::string("s'ouvre dans ") +
+                           (s.core.find("nx2-brerun-sw1") != std::string::npos ? "NX2 BreRun SW1" : !strcmp(s.id, "switch2") ? "NX2 BreRun SW2" : "NX2 BreRun") +
+                           ", où tu choisis le jeu";
         }
         return;
     }

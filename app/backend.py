@@ -1360,8 +1360,10 @@ def retroarch_s2(log=print):
 # The emulators that are programs of their own (not RetroArch's cores): where their releases are for each console, the NRO's name
 # there, and its place on the card (the menu, port/launcher/launcher.cpp, looks for it there)
 APPS = {
-    'brerun': {'name': 'NX2 BreRun', 'repos': {'switch2': 'byizmysh/nx2-brerun'}, 'asset': r'nx2-brerun-v[\w.-]+\.nro',
-               'card': '/switch/nx2-brerun/nx2-brerun.nro'},
+    # (NX2 BreRun's release is « NX2 BreRun SW1 », in a folder of its own: the Switch 1 dumps. /switch/nx2-brerun/nx2-brerun.nro is
+    # the player's lighter Switch 2 build, « SW2 », with Ocarina's mods, settings and saves: never written over from here)
+    'brerun': {'name': 'NX2 BreRun SW1', 'repos': {'switch2': 'byizmysh/nx2-brerun'}, 'asset': r'nx2-brerun-v[\w.-]+\.nro',
+               'card': '/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro'},
     'dolphin': {'name': 'Dolphin', 'repos': {'switch2': 'MegaCadeDev/dolphin-nx2', 'switch': 'NaGaa95/dolphin-nx'},
                 'asset': r'dolphin[\w.-]*\.nro', 'card': '/switch/dolphin/dolphin.nro'},
     'sw2ps2': {'name': 'SW2PS2', 'repos': {'switch2': 'Rodpad/SW2PS2'}, 'asset': r'sw2ps2[\w.-]*\.nro',
@@ -1396,6 +1398,43 @@ BRERUN_NRO = APPS['brerun']['card']
 def brerun(log=print):
     """NX2 BreRun's latest release (release_nro)"""
     return release_nro('brerun', 'switch2', log)
+
+
+# NX2 BreRun 1.2's release, as Retro Switch puts it on the card (each word checked before it's changed):
+#  - a game of more than 150 000 files (Ocarina of Time 2026: 187 000) gets its mods: the file tables' limit, 400 000;
+#  - Switch 1 Direct answers itself a game's request for its cache storage through the applet service (command 27, Epic's online
+#    services in Professor Layton): sent to the system, it was refused for the title BreRun was started over and the game ended. The
+#    cache is then the one BreRun keeps on the card. Its Direct loader's name follows its new content (.runtime/switch1-<sha>.nro);
+#  - its name in the homebrew menu: « NX2 BreRun SW1 ».
+BRERUN_RELEASE_SHA = '82e6fa676515c6c83ea8d934745431b6ab4c2adf75d97859fb26e4140edd74da'
+BRERUN_PATCH = [
+    (0x21fc7c, 'e23d89d2', 'e24f83d2'), (0x21fc80, '4200a0f2', 'c200a0f2'),  # mov x2, #399999 (was 149999)
+    (0x224980, '003e89d2', '005083d2'), (0x224984, '4000a0f2', 'c000a0f2'),  # mov x0, #400000 (was 150000)
+    (0x1ecdd38, '7f020071', 'ff5a0071'), (0x1ecdd3c, 'e01a567a', 'e41a5b7a'),  # cmd == 22 || cmd == 27 (was q && cmd == 22)
+    (0xf534f0, b'2b60623c7587994e550a2d705d23392f15b285183ed76e4498314970428cef32'.hex(),
+     b'1e61f6bca228dd7c86102a51463a74f28e206646442f2b693b0d2f71384f2724'.hex()),  # the Direct loader's SHA-256
+] + [(0x2795fb6 + 0x300 * k, '00000000', b' SW1'.hex()) for k in range(12)]  # « NX2 BreRun » → « NX2 BreRun SW1 », 12 languages
+
+
+def brerun_patched(nro, log=print):
+    """the release's NRO as Retro Switch puts it on the card (BRERUN_PATCH), beside it: its path. Another version than 1.2: sent as it
+    is, said"""
+    import hashlib
+    data = bytearray(open(nro, 'rb').read())
+    if hashlib.sha256(data).hexdigest() != BRERUN_RELEASE_SHA:
+        log("⚠ NX2 BreRun : ce n'est pas la version 1.2, que Retro Switch sait corriger (187 000 fichiers d'Ocarina, cache de Layton) ; "
+            "elle est installée telle quelle\n")
+        return nro
+    for at, old, new in BRERUN_PATCH:
+        old, new = bytes.fromhex(old), bytes.fromhex(new)
+        if data[at:at + len(old)] != old:
+            raise RuntimeError(f"NX2 BreRun 1.2 : les octets à {at:#x} ne sont pas ceux attendus")
+        data[at:at + len(new)] = new
+    out = nro[:-4] + '-retro-switch.nro'
+    with open(out + '.part', 'wb') as f:
+        f.write(data)
+    os.replace(out + '.part', out)
+    return out
 
 
 def release_nro(app, target, log=print):
@@ -1452,6 +1491,8 @@ def install_app(s, app, log=print):
     if target not in APPS[app]['repos']:
         raise RuntimeError(f"{APPS[app]['name']} ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
     nro, tag = release_nro(app, target, log)
+    if app == 'brerun':
+        nro = brerun_patched(nro, log)
     card = app_card(app, target)
     link = open_link(s)
     try:
@@ -1460,7 +1501,8 @@ def install_app(s, app, log=print):
         link.close()
     a = APPS[app]
     log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {card}. "
-        + ("Le menu Retro Switch a un onglet Switch qui l'ouvre\n" if app == 'brerun' else
+        + ("Le menu Retro Switch a un onglet Switch qui l'ouvre, pour les jeux Switch 1. Les jeux Switch 2 (onglet Switch 2) s'ouvrent "
+           "dans /switch/nx2-brerun/nx2-brerun.nro, ta version Switch 2 (SW2) : elle n'est pas touchée\n" if app == 'brerun' else
            "Il s'ouvre depuis le menu homebrew (R sur un jeu) ; ses sauvegardes sont dans /JKSV/\n" if app == 'jksv' else
            "Le menu Retro Switch a un onglet PS Vita : les jeux installés dans Vita3K, lancés directement\n" if app == 'vita3k' else
            "Le menu Retro Switch lui donne le jeu choisi\n")

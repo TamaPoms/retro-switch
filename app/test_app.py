@@ -450,7 +450,8 @@ def main():
     be.core.HOME = os.path.join(tmp, 'home')
     try:
         be.install_core(s, 'switch', lines.append)
-        ok_install = open(os.path.join(card, 'switch', 'nx2-brerun', 'nx2-brerun.nro'), 'rb').read() == body
+        ok_install = (open(os.path.join(card, 'switch', 'nx2-brerun-sw1', 'nx2-brerun-sw1.nro'), 'rb').read() == body and
+                      not os.path.exists(os.path.join(card, 'switch', 'nx2-brerun', 'nx2-brerun.nro')))  # (SW2's place: not touched)
         rel['assets'][1]['digest'] = 'sha256:' + '0' * 64
         rel['tag_name'] = 'v9.10'
         try:
@@ -756,7 +757,7 @@ def main():
         z.write(os.path.join(back, 'common.bin'), 'Joueur - 2025/common.bin')
         z.write(os.path.join(back, 'slot_00', 'f.bin'), 'Joueur - 2025/slot_00/f.bin')
     card = s['m_dest']
-    slot1 = os.path.join(card, 'switch', 'nx2-brerun', 'contents', '0100000000010000', 'saves', 'direct', 'slot-1')
+    slot1 = os.path.join(card, 'switch', 'nx2-brerun-sw1', 'contents', '0100000000010000', 'saves', 'direct', 'slot-1')
     os.makedirs(slot1)
     open(os.path.join(slot1, 'common.bin'), 'w').write('switch2')
     n1 = saves.to_brerun(s, 'Super Mario Odyssey [0100000000010800][v0].nsp', back, be.LogJob(lines.append))
