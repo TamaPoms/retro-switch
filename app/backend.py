@@ -1316,6 +1316,7 @@ def send_roms(s, sid, job, only=None):
         scraper_covers(s, sid, job.on_line)
     except Exception as e:
         job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
+    drop_stale_covers(s, sid, job.on_line)
     skip = scraper_skip
     if only is not None:
         wanted = game_files(s, sid, only)
@@ -1326,6 +1327,69 @@ def send_roms(s, sid, job, only=None):
         check_emulators(s, job.on_line, only=[sid])
     except Exception as e:
         job.on_line(f"⚠ L'émulateur de {SYSTEM[sid]['name']} n'a pas pu être vérifié : {e}\n")
+    return n, total
+
+
+def stale_covers(s, sid, link):
+    """the covers on the card that the menu would show in place of the ones here: a game's cover in another format (the menu takes a
+    .png before a .jpg, so an old .png there hides a new .jpg). Returns their paths on the card"""
+    local = os.path.join(system_dir(s, sid), 'covers')
+    if not os.path.isdir(local):
+        return []
+    mine = {}
+    for n in os.listdir(local):
+        base, ext = os.path.splitext(n)
+        if ext.lower() in ('.png', '.jpg', '.jpeg'):
+            mine[base] = n
+    remote = card_rom_dir(sid) + '/covers'
+    there = link.listdir(remote) or {}
+    out = []
+    for n, size in there.items():
+        base, ext = os.path.splitext(n)
+        if size is not None and ext.lower() in ('.png', '.jpg', '.jpeg') and base in mine and mine[base] != n:
+            out.append(f'{remote}/{n}')
+    return out
+
+
+def drop_stale_covers(s, sid, log=print):
+    """stale_covers taken off the card, before covers are sent (a failure only said: the send goes on)"""
+    try:
+        link = open_link(s)
+    except Exception as e:
+        log(f'⚠ Anciennes jaquettes de la carte pas vérifiées : {e}\n')
+        return 0
+    try:
+        old = stale_covers(s, sid, link)
+        for p in old:
+            link.rmtree(p)
+        if old:
+            log(f"{SYSTEM[sid]['name']} : {len(old)} ancienne(s) jaquette(s) d'un autre format retirée(s) de la carte\n")
+        return len(old)
+    except Exception as e:
+        log(f'⚠ Anciennes jaquettes de la carte pas retirées : {e}\n')
+        return 0
+    finally:
+        try:
+            link.close()
+        except Exception:
+            pass
+
+
+def send_covers(s, sid, job):
+    """only the console's covers onto the card (covers/ beside its ROMs there), those already there and unchanged left; a game's
+    cover of another format taken off first. Returns (files, bytes)"""
+    d = system_dir(s, sid)
+    try:  # (the covers Skraper made since: taken first)
+        scraper_covers(s, sid, job.on_line)
+    except Exception as e:
+        job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
+    if not os.path.isdir(os.path.join(d, 'covers')):
+        job.on_line(f"{SYSTEM[sid]['name']} : aucune jaquette dans la bibliothèque\n")
+        return 0, 0
+    drop_stale_covers(s, sid, job.on_line)
+    skip = lambda rel: not rel.startswith('covers/') or rel.count('/') != 1 or \
+        os.path.splitext(rel)[1].lower() not in ('.png', '.jpg', '.jpeg')  # noqa: E731
+    n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]}, jaquettes : ', skip=skip)
     return n, total
 
 

@@ -1016,6 +1016,7 @@ ApplicationWindow {
                             onClicked: { app.sendSomeRoms(retroSys, Object.keys(picked)); pickWhere([], function (r) { return false }) }
                         }
                         Btn { text: "Envoyer tout"; onClicked: app.sendRoms(retroSys) }
+                        Btn { text: "Envoyer les jaquettes"; onClicked: app.sendCovers(retroSys) }
                     }
                     GridView {
                         id: romGrid

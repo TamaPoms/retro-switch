@@ -66,8 +66,19 @@ def main():
           os.path.isfile(os.path.join(card, 'retro-switch', 'roms', 'snes', 'covers', 'Super Mario World (USA).png')),
           'send_roms puts the ROMs and covers in /retro-switch/roms/<console>/')
     check(seen and seen[-1][1] == 1, 'with its progress to the whole size')
+    # the covers alone: a new cover in another format (.jpg) sent, the old .png taken off the card (the menu takes a .png first), the ROM
+    # left; the record the covers keep not sent
+    open(os.path.join(src, 'new.jpg'), 'wb').write(b'jpg' * 10)
+    be.set_cover_file(s, 'snes', 'Super Mario World (USA).sfc', os.path.join(src, 'new.jpg'))
+    rom_on_card = os.path.join(card, 'retro-switch', 'roms', 'snes', 'Super Mario World (USA).sfc')
+    os.utime(rom_on_card, (1, 1))
+    n, total = be.send_covers(s, 'snes', FakeJob())
+    on_card = sorted(os.listdir(os.path.join(card, 'retro-switch', 'roms', 'snes', 'covers')))
+    check(n == 1 and on_card == ['Super Mario World (USA).jpg'] and os.path.getmtime(rom_on_card) == 1,
+          f'send_covers: the covers alone, an old one of another format taken off ({n} {on_card})')
     be.remove_rom(s, 'snes', 'Super Mario World (USA).sfc')
-    check(be.roms(s, 'snes') == [] and not os.listdir(os.path.join(be.system_dir(s, 'snes'), 'covers')), 'remove_rom takes its cover too')
+    check(be.roms(s, 'snes') == [] and not [n for n in os.listdir(os.path.join(be.system_dir(s, 'snes'), 'covers')) if n != 'sources.json'],
+          'remove_rom takes its cover too')
     # a job: lines, progress, the end
     lines, progs, done = [], [], threading.Event()
     result = {}

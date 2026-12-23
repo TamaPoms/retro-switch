@@ -123,6 +123,9 @@ restaure ; JKSV-NS2 doit avoir déjà fait une sauvegarde du jeu, pour que son d
 **Ce qui est déjà sur la console** : « Voir ce qui est sur la console » lit la carte (USB, FTP ou carte dans le PC) et marque chaque
 jeu (« ✓ sur la console », ou « à renvoyer » s'il manque un morceau). On coche des jeux (un par un, tous, aucun, ou ceux absents) et
 « Envoyer la sélection » n'envoie qu'eux, avec leurs jaquettes ; « Envoyer tout » envoie toute la console comme avant.
+« Envoyer les jaquettes » n'envoie que les jaquettes de la console (celles qui ont changé), sans toucher aux ROM : une jaquette
+remplacée par une image d'un autre format (un .jpg à la place d'un .png) voit l'ancienne retirée de la carte, pour que le menu
+montre la nouvelle.
 
 **GameCube et Wii** : Dolphin, un émulateur à part. « Installer Dolphin » met dans `/switch/dolphin/dolphin.nro`
 [dolphin-nx2](https://github.com/MegaCadeDev/dolphin-nx2) pour une carte de Switch 2 (kaiHEN), ou

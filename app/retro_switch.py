@@ -572,6 +572,11 @@ class Bridge(QObject):
             self._card_sent(sid, [r['file'] for r in be.roms(self.s, sid)])
         self._steps(f'Envoi des ROM {be.SYSTEM[sid]["name"]}', [step])
 
+    @Slot(str)
+    def sendCovers(self, sid):
+        """only the console's covers, the ROMs left as they are on the card"""
+        self._steps(f'Envoi des jaquettes {be.SYSTEM[sid]["name"]}', [lambda job: be.send_covers(self.s, sid, job)])
+
     @Slot(str, 'QVariantList')
     def sendSomeRoms(self, sid, files):
         """only the games chosen (with their parts and covers)"""
