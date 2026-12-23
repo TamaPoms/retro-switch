@@ -501,6 +501,15 @@ class Bridge(QObject):
         except (OSError, ValueError) as e:
             self.toast.emit(f'Jaquette : {e}')
 
+    @Slot(str, str, str)
+    def coverFromUrl(self, sid, file, url):
+        """a picture from a link as a ROM's cover: downloaded, made small, renamed after the ROM and put in place, in a thread"""
+        def go(log):
+            be.set_cover_url(self.s, sid, file, url, log)
+            self._refresh.emit()
+            return 'Jaquette téléchargée et mise en place'
+        self._quick('Jaquette', go)
+
     @Slot()
     def checkEmulators(self):
         def go(log):

@@ -7,6 +7,7 @@
 - The console: its card reached by USB (the Retro Switch launcher open, a cable), Wi-Fi (FTP), the card in this PC, or a folder.
 
 Settings live with the build tools' (~/.retro-switch/gui.json); this app's own keys start with a_."""
+import hashlib
 import json
 import os
 import re
@@ -841,6 +842,72 @@ def set_cover_file(s, sid, file, picture):
     if os.path.splitext(picture)[1].lower() not in ('.png', '.jpg', '.jpeg'):
         raise ValueError('une image .png ou .jpg')
     _set_cover(s, sid, file, picture, 'manual:' + os.path.basename(picture))
+
+
+COVER_URL_MAX = 40 << 20  # (bytes: a picture bigger than this from a link isn't a cover)
+
+
+def picture_kind(head):
+    """what a downloaded file is, by its first bytes: 'png', 'jpg', 'webp', 'gif', 'bmp', 'avif', 'html' or None"""
+    if head.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if head.startswith(b'\xff\xd8\xff'):
+        return 'jpg'
+    if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
+        return 'webp'
+    if head[:6] in (b'GIF87a', b'GIF89a'):
+        return 'gif'
+    if head[:2] == b'BM':
+        return 'bmp'
+    if head[4:12] in (b'ftypavif', b'ftypavis'):
+        return 'avif'
+    if head.lstrip()[:15].lower().startswith((b'<!doctype html', b'<html', b'<head', b'<?xml')):
+        return 'html'
+    return None
+
+
+def set_cover_url(s, sid, file, url, log=print):
+    """a picture from the web as a ROM's cover: downloaded on the PC, made a JPEG of COVER_SIZE pixels at most (small_cover: a
+    .webp, .gif... too), named after the ROM in the console's covers folder; where it came from kept, so that fetch_covers leaves it"""
+    url = (url or '').strip().strip('"\'<>')
+    if url.lower().startswith('www.'):
+        url = 'https://' + url
+    if urllib.parse.urlsplit(url).scheme.lower() not in ('http', 'https') or not urllib.parse.urlsplit(url).netloc:
+        raise ValueError("un lien d'image en http:// ou https://")
+    folder = os.path.join(covers_dir(), 'picked', 'url')
+    os.makedirs(folder, exist_ok=True)
+    key = hashlib.sha1(url.encode('utf-8')).hexdigest()[:16]
+    raw = os.path.join(folder, key + '.download')
+    req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'image/*,*/*;q=0.5'})
+    log(f'Jaquette : téléchargement de {url}\n')
+    with urllib.request.urlopen(req, timeout=30) as r, open(raw, 'wb') as f:
+        got = 0
+        while True:
+            chunk = r.read(1 << 16)
+            if not chunk:
+                break
+            got += len(chunk)
+            if got > COVER_URL_MAX:
+                raise ValueError(f'image trop grosse (plus de {COVER_URL_MAX >> 20} Mo)')
+            f.write(chunk)
+    with open(raw, 'rb') as f:
+        kind = picture_kind(f.read(64))
+    try:
+        if kind == 'html':
+            raise ValueError("ce lien mène à une page web, pas à une image : fais un clic droit sur l'image, "
+                             "« Copier l'adresse de l'image », et colle ce lien-là")
+        if kind is None:
+            raise ValueError("ce lien ne donne pas une image (png, jpg, webp, gif, bmp)")
+        src = os.path.join(folder, key + '.' + kind)
+        os.replace(raw, src)
+        cover = small_cover(src, os.path.join(folder, key + '-cover.jpg'))
+        if os.path.splitext(cover)[1].lower() not in ('.png', '.jpg', '.jpeg'):
+            raise ValueError(f'une image .{kind} ne peut pas être convertie ici (Pillow manque) : prends un lien en .png ou .jpg')
+        _set_cover(s, sid, file, cover, 'manual:url:' + url)
+    finally:
+        if os.path.exists(raw):
+            os.remove(raw)
+    return cover
 
 
 # ---- a scraper's pictures (Skraper, with a ScreenScraper account...): what it left in a console's folder taken as its covers.

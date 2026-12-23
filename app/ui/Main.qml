@@ -384,8 +384,44 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Btn { text: "Image sur ce PC…"; onClicked: coverFileDlg.open() }
+                Btn { text: "Image en URL…"; onClicked: { coverUrl.text = ""; coverUrlPop.open(); coverUrl.forceActiveFocus() } }
                 Item { Layout.fillWidth: true }
                 Btn { text: "Fermer"; onClicked: coverPop.close() }
+            }
+        }
+    }
+    // a cover from a link: the app downloads it, makes it small, names it after the ROM and puts it in the covers folder
+    Popup {
+        id: coverUrlPop
+        function go() {
+            if (!coverUrl.text.trim()) return
+            app.coverFromUrl(retroSys, coverPop.rom.file, coverUrl.text.trim())
+            coverUrlPop.close(); coverPop.close()
+        }
+        anchors.centerIn: Overlay.overlay
+        width: 600
+        modal: true
+        padding: 20
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+            Text { text: "Jaquette depuis un lien"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Dim { text: "Sur le site, clic droit sur l'image → « Copier l'adresse de l'image », puis colle-la ici (Ctrl+V). L'image est téléchargée, réduite, renommée comme la ROM et rangée avec les jaquettes."; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            TextField {
+                id: coverUrl
+                Layout.fillWidth: true
+                color: c.text; font.pixelSize: 14
+                placeholderText: "https://…/jaquette.jpg"
+                selectByMouse: true
+                background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
+                onAccepted: coverUrlPop.go()
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Btn { text: "Annuler"; onClicked: coverUrlPop.close() }
+                Btn { text: "Télécharger"; enabled: coverUrl.text.trim().length > 0; onClicked: coverUrlPop.go() }
             }
         }
     }

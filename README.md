@@ -157,6 +157,11 @@ bibliothèque, l'app reprend ses boîtes : `media/box2dfront/` (ou la boîte 3D,
 celles de libretro (« Jaquettes », ou « Jaquettes de Skraper » pour toutes les consoles d'un coup), et une jaquette choisie à la main
 reste. Les dossiers de Skraper (`media/`, manuels, vidéos) et `gamelist.xml` ne sont jamais envoyés sur la carte.
 
+**Jaquette à la main** : sur la fenêtre de jaquette d'un jeu, « Image sur ce PC… » prend un .png ou .jpg à toi, et « Image en URL… »
+un lien d'image du web (clic droit sur l'image → « Copier l'adresse de l'image ») : l'app la télécharge (png, jpg, webp, gif, bmp),
+la réduit en JPEG de 600 pixels, la renomme comme la ROM et la range dans `covers/`. Une jaquette choisie ainsi reste quand les
+jaquettes sont cherchées de nouveau.
+
 ### Fichiers système 3DS et jaquettes
 
 Certains jeux (New Super Mario Bros. 2, Tomodachi Life, Miitopia…) ont besoin des **fichiers système de la 3DS** : les données

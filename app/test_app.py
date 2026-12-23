@@ -260,6 +260,41 @@ def main():
     be.libretro_index, be.fetch = idx1, fetch1
     check(open(os.path.join(lib_ps, 'covers', 'Tomba (France).png'), 'rb').read() == b'png', 'a cover chosen by hand stays')
     check(found == [{'repo': 'Sony_-_PlayStation', 'name': 'Tomba! (France)'}], f'cover_search ({found})')
+    # a cover from a link: downloaded (a .webp here), made a small JPEG, named after the ROM, the .png chosen before taken away
+    import io as _io
+    from PIL import Image as _Img
+    _buf = _io.BytesIO(); _Img.new('RGB', (1200, 1600), (200, 30, 30)).save(_buf, 'WEBP'); _webp = _buf.getvalue()
+    class _Resp(_io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): self.close()
+    _asked = []
+    def _open(req, timeout=30):
+        _asked.append(req.full_url)
+        return _Resp(b'<!DOCTYPE html><html>page</html>' if 'page' in req.full_url else _webp)
+    _uo = be.urllib.request.urlopen
+    be.urllib.request.urlopen = _open
+    try:
+        be.set_cover_url(s, 'psx', 'Tomba (France).cue', ' https://example.org/tomba.webp ', lambda l: None)
+        try:
+            be.set_cover_url(s, 'psx', 'Tomba (France).cue', 'https://example.org/page', lambda l: None)
+            html_said = ''
+        except ValueError as e:
+            html_said = str(e)
+        try:
+            be.set_cover_url(s, 'psx', 'Tomba (France).cue', 'C:/Images/tomba.png', lambda l: None)
+            bad_said = ''
+        except ValueError as e:
+            bad_said = str(e)
+    finally:
+        be.urllib.request.urlopen = _uo
+    _jpg = os.path.join(lib_ps, 'covers', 'Tomba (France).jpg')
+    with _Img.open(_jpg) as _im:
+        _size, _fmt = _im.size, _im.format
+    check(_size == (450, 600) and _fmt == 'JPEG' and not os.path.exists(os.path.join(lib_ps, 'covers', 'Tomba (France).png')),
+          f'a cover from a link: a small JPEG named after the ROM ({_size} {_fmt})')
+    check(be._sources('psx', s)[1].get('Tomba (France)') == 'manual:url:https://example.org/tomba.webp', 'where it came from kept')
+    check("Copier l'adresse de l'image" in html_said and 'http' in bad_said and len(_asked) == 2,
+          f'a web page, a path: refused, said ({html_said!r} {bad_said!r} {_asked})')
     shutil.rmtree(lib_ps)
     # PlayStation: a game on several discs, one entry (its .m3u); a .cue brings its tracks
     src_ps = os.path.join(src, 'ps')
