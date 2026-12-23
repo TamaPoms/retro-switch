@@ -159,8 +159,9 @@ reste. Les dossiers de Skraper (`media/`, manuels, vidéos) et `gamelist.xml` ne
 
 **Jaquette à la main** : sur la fenêtre de jaquette d'un jeu, « Image sur ce PC… » prend un .png ou .jpg à toi, et « Image en URL… »
 un lien d'image du web (clic droit sur l'image → « Copier l'adresse de l'image ») : l'app la télécharge (png, jpg, webp, gif, bmp),
-la réduit en JPEG de 600 pixels, la renomme comme la ROM et la range dans `covers/`. Une jaquette choisie ainsi reste quand les
-jaquettes sont cherchées de nouveau.
+la réduit en JPEG de 600 pixels, la renomme comme la ROM et la range dans `covers/`. Certains sites (boutiques…) refusent les
+téléchargements hors navigateur : clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée » dans la même fenêtre.
+Une jaquette choisie ainsi reste quand les jaquettes sont cherchées de nouveau.
 
 ### Fichiers système 3DS et jaquettes
 

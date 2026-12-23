@@ -866,6 +866,15 @@ def picture_kind(head):
     return None
 
 
+def set_cover_picture(s, sid, file, src, origin):
+    """a picture already on the PC (pasted from the clipboard...) as a ROM's cover: made a small JPEG, named after the ROM"""
+    cover = small_cover(src, os.path.splitext(src)[0] + '-cover.jpg')
+    if os.path.splitext(cover)[1].lower() not in ('.png', '.jpg', '.jpeg'):
+        raise ValueError('cette image ne peut pas être convertie ici : prends un .png ou un .jpg')
+    _set_cover(s, sid, file, cover, origin)
+    return cover
+
+
 def set_cover_url(s, sid, file, url, log=print):
     """a picture from the web as a ROM's cover: downloaded on the PC, made a JPEG of COVER_SIZE pixels at most (small_cover: a
     .webp, .gif... too), named after the ROM in the console's covers folder; where it came from kept, so that fetch_covers leaves it"""
@@ -880,16 +889,30 @@ def set_cover_url(s, sid, file, url, log=print):
     raw = os.path.join(folder, key + '.download')
     req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'image/*,*/*;q=0.5'})
     log(f'Jaquette : téléchargement de {url}\n')
-    with urllib.request.urlopen(req, timeout=30) as r, open(raw, 'wb') as f:
-        got = 0
-        while True:
-            chunk = r.read(1 << 16)
-            if not chunk:
-                break
-            got += len(chunk)
-            if got > COVER_URL_MAX:
-                raise ValueError(f'image trop grosse (plus de {COVER_URL_MAX >> 20} Mo)')
-            f.write(chunk)
+    paste = "dans le navigateur, clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée » ici"
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r, open(raw, 'wb') as f:
+            got = 0
+            while True:
+                chunk = r.read(1 << 16)
+                if not chunk:
+                    break
+                got += len(chunk)
+                if got > COVER_URL_MAX:
+                    raise ValueError(f'image trop grosse (plus de {COVER_URL_MAX >> 20} Mo)')
+                f.write(chunk)
+    except urllib.error.HTTPError as e:
+        if os.path.exists(raw):
+            os.remove(raw)
+        if e.code in (401, 403, 429, 503):
+            raise ValueError(f"le site refuse que l'app télécharge l'image (erreur {e.code}, il n'accepte que les navigateurs) : {paste}")
+        if e.code == 404:
+            raise ValueError("pas d'image à ce lien (erreur 404) : vérifie le lien, ou " + paste)
+        raise ValueError(f"le site a répondu par l'erreur {e.code} : {paste}")
+    except urllib.error.URLError as e:
+        if os.path.exists(raw):
+            os.remove(raw)
+        raise ValueError(f'site injoignable ({e.reason}) : vérifie la connexion du PC, ou {paste}')
     with open(raw, 'rb') as f:
         kind = picture_kind(f.read(64))
     try:

@@ -510,6 +510,35 @@ class Bridge(QObject):
             return 'Jaquette téléchargée et mise en place'
         self._quick('Jaquette', go)
 
+    @Slot(str, str, result=str)
+    def coverFromClipboard(self, sid, file):
+        """the picture copied in the browser ("Copier l'image") as a ROM's cover: read from the clipboard here (Qt's, on this
+        thread), written as a PNG on the PC, made small and named after the ROM. Returns 'ok', 'url:<the link copied>' or 'no' (what went wrong said)"""
+        from PySide6.QtGui import QGuiApplication
+        board = QGuiApplication.clipboard()
+        img = board.image()
+        if img.isNull():
+            text = (board.text() or '').strip()
+            if text.lower().startswith(('http://', 'https://', 'www.')):
+                return 'url:' + text
+            self.toast.emit("Le presse-papiers n'a pas d'image : dans le navigateur, clic droit sur l'image → « Copier l'image ».")
+            return 'no'
+        import hashlib
+        folder = os.path.join(be.covers_dir(), 'picked', 'clipboard')
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, hashlib.sha1(f'{sid}/{file}'.encode('utf-8')).hexdigest()[:16] + '.png')
+        if not img.save(path, 'PNG'):
+            self.toast.emit("L'image copiée n'a pas pu être enregistrée.")
+            return 'no'
+        try:
+            be.set_cover_picture(self.s, sid, file, path, 'manual:clipboard')
+        except (OSError, ValueError) as e:
+            self.toast.emit(f'Jaquette : {e}')
+            return 'no'
+        self.changed.emit()
+        self.toast.emit('Jaquette collée et mise en place')
+        return 'ok'
+
     @Slot()
     def checkEmulators(self):
         def go(log):

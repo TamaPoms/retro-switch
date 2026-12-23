@@ -407,7 +407,7 @@ ApplicationWindow {
             anchors.fill: parent
             spacing: 12
             Text { text: "Jaquette depuis un lien"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
-            Dim { text: "Sur le site, clic droit sur l'image → « Copier l'adresse de l'image », puis colle-la ici (Ctrl+V). L'image est téléchargée, réduite, renommée comme la ROM et rangée avec les jaquettes."; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            Dim { text: "Sur le site, clic droit sur l'image → « Copier l'adresse de l'image », puis colle-la ici (Ctrl+V). L'image est téléchargée, réduite, renommée comme la ROM et rangée avec les jaquettes.\nSi le site refuse le téléchargement : clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée »."; wrapMode: Text.WordWrap; Layout.fillWidth: true }
             TextField {
                 id: coverUrl
                 Layout.fillWidth: true
@@ -419,6 +419,14 @@ ApplicationWindow {
             }
             RowLayout {
                 Layout.fillWidth: true
+                Btn {
+                    text: "Coller l'image copiée"
+                    onClicked: {
+                        var said = app.coverFromClipboard(retroSys, coverPop.rom.file)
+                        if (said === "ok") { coverUrlPop.close(); coverPop.close() }
+                        else if (said.indexOf("url:") === 0) coverUrl.text = said.substring(4)
+                    }
+                }
                 Item { Layout.fillWidth: true }
                 Btn { text: "Annuler"; onClicked: coverUrlPop.close() }
                 Btn { text: "Télécharger"; enabled: coverUrl.text.trim().length > 0; onClicked: coverUrlPop.go() }
@@ -1039,6 +1047,7 @@ ApplicationWindow {
                                     fillMode: Image.PreserveAspectFit
                                     source: modelData.cover
                                     asynchronous: true
+                                    cache: false  // (a cover replaced under the same name, the new one shown at once)
                                 }
                                 Text {
                                     visible: !modelData.cover

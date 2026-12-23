@@ -293,6 +293,23 @@ def main():
     check(_size == (450, 600) and _fmt == 'JPEG' and not os.path.exists(os.path.join(lib_ps, 'covers', 'Tomba (France).png')),
           f'a cover from a link: a small JPEG named after the ROM ({_size} {_fmt})')
     check(be._sources('psx', s)[1].get('Tomba (France)') == 'manual:url:https://example.org/tomba.webp', 'where it came from kept')
+    # a site that refuses the app (403): said, with the way round (the picture copied in the browser, pasted)
+    def _refuse(req, timeout=30):
+        raise be.urllib.error.HTTPError(req.full_url, 403, 'Forbidden', {}, None)
+    be.urllib.request.urlopen = _refuse
+    try:
+        be.set_cover_url(s, 'psx', 'Tomba (France).cue', 'https://shop.example/duck-tales.jpg', lambda l: None)
+        refused_said = ''
+    except ValueError as e:
+        refused_said = str(e)
+    finally:
+        be.urllib.request.urlopen = _uo
+    check('403' in refused_said and "Coller l'image copiée" in refused_said, f'a site that refuses: said ({refused_said!r})')
+    _pasted = os.path.join(src, 'pasted.png'); _Img.new('RGB', (300, 400), (0, 90, 200)).save(_pasted)
+    be.set_cover_picture(s, 'psx', 'Tomba (France).cue', _pasted, 'manual:clipboard')
+    with _Img.open(_jpg) as _im:
+        _px = _im.getpixel((10, 10))
+    check(abs(_px[2] - 200) < 8 and be._sources('psx', s)[1].get('Tomba (France)') == 'manual:clipboard', f'a pasted picture as the cover ({_px})')
     check("Copier l'adresse de l'image" in html_said and 'http' in bad_said and len(_asked) == 2,
           f'a web page, a path: refused, said ({html_said!r} {bad_said!r} {_asked})')
     shutil.rmtree(lib_ps)
