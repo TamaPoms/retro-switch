@@ -1080,6 +1080,29 @@ def main():
     check(before == {'A.smc': 'ok', 'C.smc': 'other'} and after == {'A.smc': 'ok', 'B.smc': 'ok', 'C.smc': 'other'}
           and os.path.isfile(os.path.join(on_card, 'covers', 'B.jpg')) and not os.path.exists(os.path.join(on_card, 'media')),
           f"the card's games seen (one cut short told apart), one game sent alone with its cover ({before}, {after})")
+    # the card and the library kept together: a game the card has and the library hasn't, seen and copied into it; a game deleted in
+    # the app taken off the card with its pictures, or owed to the card while it's out of reach and taken off when it's reached
+    open(os.path.join(on_card, 'D.sfc'), 'wb').write(b'd' * 700)
+    open(os.path.join(on_card, 'covers', 'D.png'), 'wb').write(b'\x89PNG' + b'x' * 600)
+    open(os.path.join(on_card, 'notes.txt'), 'w').write('not a game')
+    _files, only = be.card_check(s, 'snes')
+    be.copy_from_card(s, 'snes', 'D.sfc', be.LogJob(lines.append))
+    copied = os.path.getsize(os.path.join(pk, 'D.sfc')) == 700 and os.path.isfile(os.path.join(pk, 'covers', 'D.png'))
+    _files, only2 = be.card_check(s, 'snes')
+    be.remove_rom(s, 'snes', 'B.smc')
+    gone = be.remove_from_card(s, 'snes', 'B.smc', lines.append)
+    open_link0 = be.open_link
+    be.open_link = lambda s_: (_ for _ in ()).throw(OSError('no console'))
+    be.remove_rom(s, 'snes', 'A.smc')
+    owed = be.remove_from_card(s, 'snes', 'A.smc', lines.append)
+    owed_list = list((s.get('a_card_removals') or {}).get('snes', []))
+    be.open_link = open_link0
+    _files, only3 = be.card_check(s, 'snes')
+    check(only == [{'file': 'D.sfc', 'size': 700}] and copied and only2 == [] and gone and not os.path.exists(os.path.join(on_card, 'B.smc'))
+          and not os.path.exists(os.path.join(on_card, 'covers', 'B.jpg')) and owed is False and owed_list == ['A.smc']
+          and not os.path.exists(os.path.join(on_card, 'A.smc')) and not (s.get('a_card_removals') or {}).get('snes') and only3 == []
+          and os.path.isfile(os.path.join(on_card, 'notes.txt')),
+          f"a game only on the card seen and copied; one deleted taken off the card, or owed and taken off later ({only}, {only2}, {owed_list}, {only3})")
     s['a_library'] = lib0
     # a Switch 1 save onto the Switch 2: into a free BreRun slot (the one used left alone), or beside JKSV-NS2's backups
     import saves

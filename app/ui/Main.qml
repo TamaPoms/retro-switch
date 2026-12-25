@@ -225,6 +225,33 @@ ApplicationWindow {
         nameFilters: ["Images (*.png *.jpg *.jpeg)"]
         onAccepted: { app.coverFromFile(retroSys, coverPop.rom.file, selectedFile); coverPop.close() }
     }
+    // a game deleted: from the library and from the console's card (its saves stay), after a yes
+    Popup {
+        id: removePop
+        property var rom: ({})
+        function openFor(r) { rom = r; open() }
+        anchors.centerIn: Overlay.overlay
+        width: 560
+        modal: true
+        padding: 22
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            width: parent.width
+            spacing: 12
+            Text { text: "Supprimer « " + (removePop.rom.title || "") + " » ?"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+            Dim {
+                Layout.fillWidth: true; font.pixelSize: 13
+                text: (removePop.rom.onCard === "only" ? "Il est retiré de la carte de la console (il n'est pas sur ce PC)."
+                                                       : "Il est retiré de la bibliothèque de ce PC, et de la carte de la console (tout de suite si elle est branchée, sinon la prochaine fois).")
+                      + " Ses jaquettes et images partent avec lui ; ses sauvegardes restent. On ne peut pas le récupérer ensuite."
+            }
+            RowLayout {
+                Item { Layout.fillWidth: true }
+                Btn { text: "Annuler"; onClicked: removePop.close() }
+                Btn { primary: true; text: "Supprimer"; onClicked: { app.removeRom(retroSys, removePop.rom.file); removePop.close() } }
+            }
+        }
+    }
     // a Switch game's mods (switch_mods.py): kept on the PC as on the card, sent to NX2 BreRun's folder for the game, turned on there
     FileDialog {
         id: swModFileDlg
@@ -1161,13 +1188,13 @@ ApplicationWindow {
                             font.pixelSize: 12
                             color: parent.info.error ? c.warn : c.dim
                             text: parent.info.error ? ("Carte illisible : " + parent.info.error)
-                                : parent.info.checked ? ("✓ " + parent.info.ok + " sur " + romGrid.count + " déjà sur la console" + (parent.info.other ? " · " + parent.info.other + " à renvoyer (incomplet ou différent)" : "") + " · vu à " + parent.info.when)
+                                : parent.info.checked ? ("✓ " + parent.info.ok + " sur " + (romGrid.count - (parent.info.only || 0)) + " déjà sur la console" + (parent.info.other ? " · " + parent.info.other + " à renvoyer (incomplet ou différent)" : "") + (parent.info.only ? " · " + parent.info.only + " sur la console seulement" : "") + " · vu à " + parent.info.when)
                                 : "Pas encore regardé"
                         }
                         Item { Layout.fillWidth: true }
                         Text { text: "Cocher :"; color: c.dim; font.pixelSize: 12; height: 34; verticalAlignment: Text.AlignVCenter }
-                        Btn { text: "Absents"; implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" }) }
-                        Btn { text: "Tous"; implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return true }) }
+                        Btn { text: "Absents"; implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" && r.onCard !== "only" }) }
+                        Btn { text: "Tous"; implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "only" }) }
                         Btn { text: "Aucun"; implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }
                         Btn {
                             primary: pickedCount > 0
@@ -1229,8 +1256,9 @@ ApplicationWindow {
                                 }
                                 Text {
                                     anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter
-                                    text: modelData.onCard === "ok" ? "✓ sur la console · " + modelData.sizeText : modelData.onCard === "other" ? "⚠ à renvoyer · " + modelData.sizeText : modelData.sizeText
-                                    color: modelData.onCard === "ok" ? c.ok : modelData.onCard === "other" ? c.warn : c.dim; font.pixelSize: 11
+                                    text: modelData.onCard === "ok" ? "✓ sur la console · " + modelData.sizeText : modelData.onCard === "other" ? "⚠ à renvoyer · " + modelData.sizeText
+                                          : modelData.onCard === "only" ? "▣ sur la console seulement · " + modelData.sizeText : modelData.sizeText
+                                    color: modelData.onCard === "ok" ? c.ok : modelData.onCard === "other" ? c.warn : modelData.onCard === "only" ? c.accent : c.dim; font.pixelSize: 11
                                 }
                                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.RightButton; onClicked: romMenu.popup() }
                                 // a Switch game's mods (NX2 BreRun): how many, and the button that opens them
@@ -1251,14 +1279,14 @@ ApplicationWindow {
                                     width: 26; height: 26; radius: 13; color: c.card2
                                     anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 6
                                     Text { anchors.centerIn: parent; text: "✕"; color: c.dim; font.pixelSize: 12 }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.removeRom(retroSys, modelData.file) }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: removePop.openFor(modelData) }
                                 }
                                 // its tick: sent with « Envoyer la sélection »
                                 Rectangle {
                                     z: 3
                                     width: 26; height: 26; radius: 7
                                     anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 6
-                                    visible: picked[modelData.file] || rm.containsMouse || pickedCount > 0
+                                    visible: modelData.onCard !== "only" && (picked[modelData.file] || rm.containsMouse || pickedCount > 0)
                                     color: picked[modelData.file] ? c.accent : c.card2
                                     border.color: picked[modelData.file] ? c.accent : c.line
                                     Text { anchors.centerIn: parent; visible: !!picked[modelData.file]; text: "✓"; color: c.bg; font.pixelSize: 15; font.weight: Font.Bold }
@@ -1266,11 +1294,12 @@ ApplicationWindow {
                                 }
                                 Menu {
                                     id: romMenu
-                                    MenuItem { text: picked[modelData.file] ? "Décocher" : "Cocher pour l'envoi"; onTriggered: togglePick(modelData.file) }
-                                    MenuItem { text: "Envoyer ce jeu seulement"; onTriggered: app.sendSomeRoms(retroSys, [modelData.file]) }
-                                    MenuItem { text: "Choisir la jaquette…"; onTriggered: coverPop.openFor(modelData) }
-                                    MenuItem { visible: retroSys === "switch"; height: visible ? implicitHeight : 0; text: "Mods…"; onTriggered: swModPop.openFor(modelData) }
-                                    MenuItem { text: "Retirer de la bibliothèque"; onTriggered: app.removeRom(retroSys, modelData.file) }
+                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: picked[modelData.file] ? "Décocher" : "Cocher pour l'envoi"; onTriggered: togglePick(modelData.file) }
+                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: "Envoyer ce jeu seulement"; onTriggered: app.sendSomeRoms(retroSys, [modelData.file]) }
+                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: "Choisir la jaquette…"; onTriggered: coverPop.openFor(modelData) }
+                                    MenuItem { visible: retroSys === "switch" && modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: "Mods…"; onTriggered: swModPop.openFor(modelData) }
+                                    MenuItem { visible: modelData.onCard === "only"; height: visible ? implicitHeight : 0; text: "Copier sur le PC"; onTriggered: app.copyFromCard(retroSys, modelData.file) }
+                                    MenuItem { text: modelData.onCard === "only" ? "Supprimer de la console…" : "Supprimer (PC et console)…"; onTriggered: removePop.openFor(modelData) }
                                 }
                                 // a click on the box: its cover chosen by hand
                                 MouseArea {

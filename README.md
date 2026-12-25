@@ -170,7 +170,10 @@ Switch → Downloads) et donne-la à l'app (« Base GameTDB… »). Les jeux Swi
 elle existera.
 
 **Ce qui est déjà sur la console** : « Voir ce qui est sur la console » lit la carte (USB, FTP ou carte dans le PC) et marque chaque
-jeu (« ✓ sur la console », ou « à renvoyer » s'il manque un morceau). On coche des jeux (un par un, tous, aucun, ou ceux absents) et
+jeu (« ✓ sur la console », ou « à renvoyer » s'il manque un morceau). Un jeu que la carte a et que la bibliothèque n'a pas apparaît aussi, « sur la
+console seulement » : clic droit → « Copier sur le PC » (par USB, 2 Go au plus par fichier ; au-delà, la carte dans le PC ou le FTP).
+Supprimer un jeu dans l'app (✕, après confirmation) le retire de la bibliothèque et de la carte, avec ses jaquettes et images (ses
+sauvegardes restent) ; si la console n'est pas joignable, il est retiré au prochain envoi ou à la prochaine lecture de la carte. On coche des jeux (un par un, tous, aucun, ou ceux absents) et
 « Envoyer la sélection » n'envoie qu'eux, avec leurs jaquettes ; « Envoyer tout » envoie toute la console comme avant.
 « Envoyer les jaquettes » n'envoie que les jaquettes de la console (celles qui ont changé), sans toucher aux ROM : une jaquette
 remplacée par une image d'un autre format (un .jpg à la place d'un .png) voit l'ancienne retirée de la carte, pour que le menu

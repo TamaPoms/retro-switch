@@ -139,17 +139,26 @@ class Bridge(QObject):
                 return 0
             tid = switch_mods.game_tid(self.s, file)
             return len(switch_mods.read_list(tid)) if tid else 0
-        return [dict(r, cover=QUrl.fromLocalFile(r['cover']).toString() if r['cover'] else '', sizeText=core.size_text(r['size']),
-                     onCard=on.get(r['file'], ''), mods=mods(r['file'])) for r in be.roms(self.s, sid)]
+        out = [dict(r, cover=QUrl.fromLocalFile(r['cover']).toString() if r['cover'] else '', sizeText=core.size_text(r['size']),
+                    onCard=on.get(r['file'], ''), mods=mods(r['file'])) for r in be.roms(self.s, sid)]
+        # (the games the card has and the library hasn't, as « Voir ce qui est sur la console » found them: listed too)
+        mine = {r['file'] for r in out}
+        for g in (self._card.get(sid) or {}).get('only') or []:
+            if g['file'] not in mine:
+                title = os.path.splitext(be.SPLIT.match(g['file']).group(1) if be.SPLIT.match(g['file']) else g['file'])[0]
+                out.append({'file': g['file'], 'title': title.replace('_', ' '), 'size': g['size'], 'cover': '',
+                            'sizeText': core.size_text(g['size']), 'onCard': 'only', 'mods': 0})
+        out.sort(key=lambda r: r['title'].lower())
+        return out
 
     @Slot(str, result='QVariantMap')
     def cardInfo(self, sid):
         """what the console's card was seen to hold of these games: {checked, when, ok, other, error}"""
         c = self._card.get(sid)
         if not c:
-            return {'checked': False, 'when': '', 'ok': 0, 'other': 0, 'error': ''}
+            return {'checked': False, 'when': '', 'ok': 0, 'other': 0, 'error': '', 'only': 0}
         files = c.get('files') or {}
-        return {'checked': c.get('files') is not None, 'when': c.get('when', ''), 'error': c.get('error', ''),
+        return {'checked': c.get('files') is not None, 'when': c.get('when', ''), 'error': c.get('error', ''), 'only': len(c.get('only') or []),
                 'ok': sum(1 for v in files.values() if v == 'ok'), 'other': sum(1 for v in files.values() if v == 'other')}
 
     @Slot(str)
@@ -157,16 +166,17 @@ class Bridge(QObject):
         """which of the console's games are on the card already (by USB, FTP or the card in this PC)"""
         def go(log):
             try:
-                files = be.card_games(self.s, sid)
+                files, only = be.card_check(self.s, sid)
             except Exception as e:
                 self._card[sid] = {'files': None, 'when': time.strftime('%H:%M'), 'error': str(e)}
                 self._refresh.emit()
                 raise
-            self._card[sid] = {'files': files, 'when': time.strftime('%H:%M'), 'error': ''}
+            self._card[sid] = {'files': files, 'only': only, 'when': time.strftime('%H:%M'), 'error': ''}
             self._refresh.emit()
             ok = sum(1 for v in files.values() if v == 'ok')
             other = len(files) - ok
-            return f"{be.SYSTEM[sid]['name']} : {ok} jeu(x) sur la console" + (f', {other} incomplet(s) ou différent(s)' if other else '')
+            return f"{be.SYSTEM[sid]['name']} : {ok} jeu(x) sur la console" + (f', {other} incomplet(s) ou différent(s)' if other else '') + \
+                (f", {len(only)} sur la console seulement (montrés dans la liste)" if only else '')
         self._bg(f"Jeux {be.SYSTEM[sid]['name']} sur la console", go)
 
     @Slot(result=int)
@@ -462,8 +472,25 @@ class Bridge(QObject):
 
     @Slot(str, str)
     def removeRom(self, sid, file):
+        """a game taken out of the library, and off the console's card (now if it's in reach, else the next time it is)"""
         be.remove_rom(self.s, sid, file)
+        c = self._card.get(sid) or {}
+        (c.get('files') or {}).pop(file, None)
+        c['only'] = [g for g in c.get('only') or [] if g['file'] != file]
         self.changed.emit()
+        self._bg(f'Retrait de {file} de la console', lambda log: be.remove_from_card(self.s, sid, file, log) and f'{file} retiré de la console'
+                 or f'{file} sera retiré de la console la prochaine fois qu\'elle sera joignable')
+
+    @Slot(str, str)
+    def copyFromCard(self, sid, file):
+        """a game the card has and the library hasn't, copied into the library"""
+        def step(job):
+            be.copy_from_card(self.s, sid, file, job)
+            c = self._card.get(sid) or {}
+            c['only'] = [g for g in c.get('only') or [] if g['file'] != file]
+            (c.setdefault('files', {}) or {})[file] = 'ok'
+            self._refresh.emit()
+        self._steps(f'Copie de {file} sur le PC', [step])
 
     @Slot(str)
     def fetchCovers(self, sid):

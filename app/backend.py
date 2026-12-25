@@ -1480,6 +1480,145 @@ def card_games(s, sid, link=None):
     return out
 
 
+def card_only(s, sid, have):
+    """the games the card has (have: its console's folder, listdir's) that the library hasn't: [{file, size}] (a split dump by its first
+    part, its parts' sizes counted)"""
+    exts = SYSTEM[sid]['exts']
+    mine = {r['file'].lower() for r in roms(s, sid)}
+    gone = {f.lower() for f in (s.get('a_card_removals') or {}).get(sid, [])}
+    out = []
+    for n, size in sorted(have.items(), key=lambda x: x[0].lower()):
+        if size is None or n.startswith('.'):
+            continue
+        split = SPLIT.match(n)
+        if split:
+            if split.group(2) != '001':
+                continue
+            size = sum(v or 0 for k, v in have.items() if SPLIT.match(k) and SPLIT.match(k).group(1).lower() == split.group(1).lower())
+        elif os.path.splitext(n)[1].lower() not in exts:
+            continue
+        if n.lower() not in mine and n.lower() not in gone:
+            out.append({'file': n, 'size': size})
+    return out
+
+
+def card_check(s, sid):
+    """(card_games: the library's games the card has, card_only: those it has and the library hasn't), the removals the card was
+    owed done first"""
+    link = open_link(s)
+    try:
+        if not hasattr(link, 'listdir'):
+            raise RuntimeError(f"cette connexion ({link.name}) ne sait pas lister la carte : USB, FTP ou carte dans le PC")
+        owed_removals(s, link)
+        have = link.listdir(card_rom_dir(sid))
+        return card_games(s, sid, link), card_only(s, sid, have)
+    finally:
+        link.close()
+
+
+def card_game_paths(sid, file, have):
+    """what of a game the card holds: its file, its parts (have: its console's folder there), its covers, the menu's pictures and info
+    for it, its manual's pages (paths on the card)"""
+    root = card_rom_dir(sid)
+    base = os.path.splitext(file)[0]
+    out = [f'{root}/{file}']
+    m = SPLIT.match(file)
+    if m:
+        out += [f'{root}/{k}' for k in have if k != file and SPLIT.match(k) and SPLIT.match(k).group(1).lower() == m.group(1).lower()]
+    out += [f'{root}/{k}/{base}{e}' for k in ('covers', 'spines', 'backs', 'supports', 'logos', 'shots', 'titles') for e in ('.png', '.jpg')]
+    out += [f'{root}/info/{base}.txt', f'{root}/notices/{base}']
+    return out
+
+
+def remove_from_card(s, sid, file, log=print, link=None):
+    """a game taken off the card: its files and all the menu had for it (its saves, BreRun's and RetroArch's, are left). A card out of
+    reach: owed (a_card_removals), done the next time the card is reached"""
+    own = link is None
+    try:
+        link = link or open_link(s)
+    except Exception as e:
+        owe_removal(s, sid, file)
+        log(f"{file} : la console n'est pas joignable ({e}) ; il sera retiré de la carte la prochaine fois\n")
+        return False
+    try:
+        have = link.listdir(card_rom_dir(sid)) if hasattr(link, 'listdir') else {}
+        local = system_dir(s, sid)
+        parts = [p for p in game_parts(local, file)] if os.path.isfile(os.path.join(local, file)) else []
+        for p in card_game_paths(sid, file, have) + [f'{card_rom_dir(sid)}/{x}' for x in parts]:
+            link.rmtree(p)
+        done = (s.get('a_card_removals') or {}).get(sid, [])
+        if file in done:
+            d = dict(s['a_card_removals'])
+            d[sid] = [f for f in done if f != file]
+            s['a_card_removals'] = d
+            save(s)
+        log(f'{file} retiré de la console\n')
+        return True
+    except Exception as e:
+        owe_removal(s, sid, file)
+        log(f"{file} : pas retiré de la console ({e}) ; il le sera la prochaine fois\n")
+        return False
+    finally:
+        if own and link:
+            link.close()
+
+
+def owe_removal(s, sid, file):
+    d = dict(s.get('a_card_removals') or {})
+    d[sid] = sorted(set(d.get(sid, [])) | {file})
+    s['a_card_removals'] = d
+    save(s)
+
+
+def owed_removals(s, link, log=print):
+    """the games taken off in the app while the card was out of reach, taken off it now"""
+    for sid, files in list((s.get('a_card_removals') or {}).items()):
+        for f in list(files):
+            remove_from_card(s, sid, f, log, link)
+
+
+def copy_from_card(s, sid, file, job):
+    """a game the card has and the library hasn't, copied into the library (its parts, its tracks or discs, its cover). Over USB a file
+    of more than 2 GB can't come (the console's MTP gives it whole): the card in this PC, or FTP"""
+    link = open_link(s)
+    d = system_dir(s, sid)
+    os.makedirs(d, exist_ok=True)
+    try:
+        root = card_rom_dir(sid)
+        have = link.listdir(root)
+        names = [file] + [k for k in sorted(have) if k != file and SPLIT.match(file) and SPLIT.match(k) and
+                          SPLIT.match(k).group(1).lower() == SPLIT.match(file).group(1).lower()]
+        big = [n for n in names if (have.get(n) or 0) > (2 << 30) - (64 << 20)]
+        if big and type(link).__name__ == 'UsbLink':
+            raise RuntimeError(f"{file} est trop gros pour revenir par USB ({core.size_text(have[big[0]])}) : mets la carte de la console "
+                               "dans le PC (connexion « Carte SD »), ou passe par le FTP")
+        got = 0
+        todo = list(names)
+        while todo:
+            n = todo.pop(0)
+            if have.get(n) is None:
+                continue
+            job.on_progress({'phase': 'send', 'fraction': got / max(1, len(names)), 'label': f'Copie sur le PC : {n}'})
+            link.get(f'{root}/{n}', os.path.join(d, n + '.part'))
+            os.replace(os.path.join(d, n + '.part'), os.path.join(d, n))
+            got += 1
+            if n == file:  # (a .cue's tracks, an .m3u's discs: named in it)
+                for extra in game_parts(d, file):
+                    if extra not in names and extra not in todo:
+                        names.append(extra)
+                        todo.append(extra)
+        base = os.path.splitext(file)[0]
+        covers = link.listdir(f'{root}/covers')
+        for e in ('.png', '.jpg'):
+            if base + e in covers:
+                os.makedirs(os.path.join(d, 'covers'), exist_ok=True)
+                link.get(f'{root}/covers/{base}{e}', os.path.join(d, 'covers', base + e))
+        job.on_line(f'{file} copié de la console dans la bibliothèque ({got} fichier(s))\n')
+        return got
+    finally:
+        link.close()
+
+
 def game_files(s, sid, files):
     """the paths, relative to the console's folder, of what these games need on the card: their files, parts and covers"""
     d = system_dir(s, sid)
@@ -1504,6 +1643,15 @@ def send_roms(s, sid, job, only=None):
     if SYSTEM[sid].get('only') and card_console(s) != SYSTEM[sid]['only']:
         raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec NX2 BreRun, sur une Switch 2 (kaiHEN) ; cette carte est "
                            f"celle d'une {console_name(card_console(s))}")
+    if (s.get('a_card_removals') or {}).get(sid):  # (the games taken off in the app while the card was out of reach)
+        try:
+            link = open_link(s)
+            try:
+                owed_removals(s, link, job.on_line)
+            finally:
+                link.close()
+        except Exception as e:
+            job.on_line(f"⚠ Jeux à retirer de la console : {e}\n")
     try:  # (the covers Skraper made since: taken before the send)
         scraper_covers(s, sid, job.on_line)
     except Exception as e:
