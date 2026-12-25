@@ -56,7 +56,17 @@ cartouche grise avec la jaquette pour étiquette), la **Grille** (dix boîtiers 
 résumé (haut et bas le font défiler) et deux captures ; gauche et droite passent au jeu d'à côté, **A** le lance, **B** revient. **X** sur
 la fiche ouvre son **manuel** : gauche et droite tournent les pages, L et R de 10, **Y** zoome (haut et bas descendent la page).
 Le FTP s'allume ou se coupe dans **−** (Réglages) → Toutes les consoles → **FTP (Wi-Fi)** ; **Ordre des jeux** y range les jeux par nom
-ou par année (celle des fiches). Un **clic sur le stick gauche** cherche un jeu sur toutes
+ou par année (celle des fiches).
+**Musique du menu** : des MP3, OGG ou WAV choisis dans l'app PC (Le menu → « Musique du menu »), pour toutes les consoles ou pour une ;
+l'onglet d'une console joue les siennes, sinon celles pour toutes, l'une après l'autre (`/retro-switch/music/<console>/` et `all/`). Dans
+**−** → Toutes les consoles : **Musique du menu** (allumée ou coupée) et son **volume**. Elle se tait quand un jeu se lance.
+**Émulateurs à part (Switch 2, kaiHEN)**, installés par l'app (la page de la console) : **melonDS NX2** (DS) et **mGBA NX2** (Game Boy,
+Color, Advance ; pas de version sur GitHub : « Installer depuis un .nro… » avec le tien) démarrent sur le jeu ; **SW2SNES** (SNES)
+s'ouvre sur le dossier des jeux SNES et le jeu se choisit dedans. On les prend à la place de RetroArch dans **−** sur l'onglet de la
+console → **Émulateur**. **Wii U** : **Cemu NX2**, ses jeux (.wua, .wud, .wux, .wuhb, .rpx) dans `/switch/cemu/games`, lancés
+directement (un .wud ou .wux veut `keys.txt` : bouton « Clés Wii U »). **M.U.G.E.N** : **Mugen-NX2**, un onglet avec une entrée qui
+l'ouvre ; l'app y met tes packs (« Ajouter un pack… » : un dossier avec `chars/`, `stages/`, `sound/`, `data/`, ou un .zip, ou un
+personnage seul). SW2NES n'est pas un programme .nro mais une appli CivHomebrew (.civapp) : le menu ne peut pas la lancer. Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.
 **Thèmes** : le menu garde son look, « Retro Switch », et peut prendre ceux de Recalbox. Dans l'app, page Console → « Thèmes du

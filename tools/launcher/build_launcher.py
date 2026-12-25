@@ -37,7 +37,7 @@ def run(argv, env=None):
 def build(host=False, out=None, jobs=4, target='switch'):
     out = (out or f'{ROOT}/build_launcher' + ('_host' if host else '_switch2' if target == 'switch2' else '')).replace('\\', '/')
     os.makedirs(out, exist_ok=True)
-    srcs = [SRC + '/launcher.cpp', SRC + '/ftp_server.cpp', SRC + '/mtp_server.cpp', SRC + '/ui.cpp', SRC + '/ra_settings.cpp']
+    srcs = [SRC + '/launcher.cpp', SRC + '/ftp_server.cpp', SRC + '/mtp_server.cpp', SRC + '/ui.cpp', SRC + '/ra_settings.cpp', SRC + '/music.cpp']
     if host:
         cxx = os.environ.get('CXX', 'g++')
         srcs += [ROOT + '/tools/launcher/nx_host_pc.cpp', ROOT + '/tools/launcher/mtp_usb_pc.cpp']

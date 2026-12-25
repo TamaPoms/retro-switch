@@ -45,6 +45,7 @@
 #include "layout.h"
 #include "mtp_server.h"
 #include "nx_host.h"
+#include "music.h"
 #include "ra_settings.h"
 #include "smdh.h"
 #include "ui.h"
@@ -1577,7 +1578,17 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         fp.menu_key = "ftp";
         fp.choices = {{"on", "Allumé"}, {"off", "Coupé"}};
         rows.push_back(std::move(fp));
-        intro = "Le menu (thème, ordre des jeux, FTP), puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).";
+        Row mu{"Musique du menu", "Les musiques que l'app PC a mises (« Musique du menu ») : celles de la console de l'onglet, sinon celles "
+               "pour toutes. Coupée, le menu est silencieux.", launcher + "music.txt", "", "on", read_line(launcher + "music.txt"), {}};
+        mu.menu_key = "music";
+        mu.choices = {{"on", "Allumée"}, {"off", "Coupée"}};
+        rows.push_back(std::move(mu));
+        Row mv{"Volume de la musique", "Le volume de la musique du menu.", launcher + "music_volume.txt", "", "50",
+               read_line(launcher + "music_volume.txt"), {}};
+        mv.menu_key = "music_volume";
+        mv.choices = {{"25", "25 %"}, {"50", "50 %"}, {"75", "75 %"}, {"100", "100 %"}};
+        rows.push_back(std::move(mv));
+        intro = "Le menu (thème, ordre des jeux, FTP, musique), puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).";
         for (const ra::Setting &st : ra::global()) add(st, root + "/retroarch/retroarch.cfg");
         return rows;
     }
@@ -2497,6 +2508,10 @@ int main(int argc, char **argv) {
     if (nxhost::system_font(&ttf, &ttf_size)) font.load(ttf, ttf_size);
 
     sort_by_year = read_line(state + "/sort.txt") == "year";
+    {  // the background music (the PC app's tracks on the card): on unless « Réglages » turned it off, at its volume (50 %)
+        const std::string vol = read_line(state + "/music_volume.txt");
+        music::init(root, read_line(state + "/music.txt") != "off", vol.empty() ? 50 : std::clamp(atoi(vol.c_str()), 0, 100));
+    }
     std::vector<System> all = systems();
     find_all(root, all, state);
     View v;
@@ -2559,6 +2574,13 @@ int main(int argc, char **argv) {
         nxhost::Input in{};
         nxhost::read_input(in);
         uint32_t press = repeat.step(in.held, in.down);
+        {  // the music: the tab shown's (a collection's, a search's: every console's), the next bit of it queued
+            static std::string shown = "\x01";
+            const System &cur = all[std::min<size_t>(v.sys, all.size() - 1)];
+            const std::string id = cur.collection || cur.search ? "" : cur.id;
+            if (id != shown) music::show(id), shown = id;
+            music::tick();
+        }
         if (mv.open) {  // the manual: left and right the page, L and R ten, Y zoom, up and down move a zoomed page, B back to the game
             if (in.down & (ui::BTN_B | ui::BTN_PLUS)) {
                 mv.open = false;
@@ -2664,6 +2686,9 @@ int main(int argc, char **argv) {
                         sort_by_year = cur.value == "year";
                         sv.cores_changed = true;
                     }
+                    if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "music") music::set_on(cur.value != "off");
+                    if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "music_volume")
+                        music::set_volume(cur.value.empty() ? 50 : atoi(cur.value.c_str()));
                     if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "ftp" && ftp_on != (cur.value != "off")) {
                         ftp_on = cur.value != "off";
                         if (ftp_on) ftp::start(root);
@@ -2884,6 +2909,7 @@ int main(int argc, char **argv) {
                                    "{\"dir\":" + json_text(g.rom.substr(0, slash)) + ",\"name\":" + json_text(g.rom.substr(slash + 1)) + "}");
                         line = "\"" + g.nro + "\"";
                     }
+                    music::stop();  // (silence before the game: its own sound comes)
                     if (nxhost::set_next_load(g.nro.c_str(), line.c_str())) break;
                     note = "Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.";
                 }

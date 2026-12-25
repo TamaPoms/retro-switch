@@ -72,6 +72,7 @@ void frame_end();
 void audio_push(const int16_t *stereo, size_t frames);
 int audio_queued();  // frames waiting, -1 with no output
 void audio_volume(float v);
+void audio_rate(int hz);     // the rate of the samples pushed (the DSP's 32728 Hz unless told; the menu's music: 48000)
 void audio_mute(bool mute);  // silence, while the menu is open, without losing the volume
 
 // The CPU's boost mode: 1785 MHz in place of 1020, the GPU throttled meanwhile (the screens are drawn by the CPU for now, so it costs

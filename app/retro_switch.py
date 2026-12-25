@@ -26,6 +26,7 @@ import randomizer as rando  # noqa: E402
 import saves  # noqa: E402
 import switch_mods  # noqa: E402
 import gametdb  # noqa: E402
+import music  # noqa: E402
 core = be.core
 
 
@@ -43,6 +44,7 @@ class Bridge(QObject):
     randoChanged = Signal()     # the randomizer's page: its options, its seeds
     jksvChanged = Signal()      # the games' folders JKSV-NS2 has on the card
     switchModsChanged = Signal()  # a Switch game's mods (switch_mods.py)
+    musicChanged = Signal()       # the menu's music (music.py)
     _line = Signal(str)
     _prog = Signal('QVariantMap')
     _done = Signal(bool, str)
@@ -688,7 +690,14 @@ class Bridge(QObject):
         if not consoles:
             self.toast.emit("Pas encore de jeu dans la bibliothèque")
             return
-        self._steps(f'Images et manuels de {len(consoles)} console(s) vers la console', [one(x) for x in consoles])
+        def tunes(job):  # (and the menu's music)
+            try:
+                music.send(self.s, job)
+            except be.core.Cancelled:
+                raise
+            except Exception as e:
+                job.on_line(f"⚠ Musique du menu : {e}\n")
+        self._steps(f'Images et manuels de {len(consoles)} console(s) vers la console', [one(x) for x in consoles] + [tunes])
 
     @Slot(str)
     def sendManuals(self, sid):
@@ -721,6 +730,34 @@ class Bridge(QObject):
         d = be.system_dir(self.s, sid)
         os.makedirs(d, exist_ok=True)
         core.open_folder(d)
+
+    # ---------------------------------------------------------------- the menu's background music (music.py)
+    @Property('QVariantList', constant=True)
+    def musicTargets(self):
+        return [{'id': music.ALL, 'name': 'Toutes les consoles'}] + [{'id': x['id'], 'name': x['name']} for x in be.SYSTEMS]
+
+    @Slot(str, result='QVariantList')
+    def musicTracks(self, target):
+        return music.tracks(target)
+
+    @Slot(str, 'QVariantList')
+    def addMusic(self, target, urls):
+        paths = [path_of(u) for u in urls]
+
+        def go(log):
+            added, refused = music.add(target, paths, log)
+            self.musicChanged.emit()
+            return f'{added} musique(s) ajoutée(s)' + (f', {len(refused)} refusée(s) : voir le journal' if refused else '')
+        self._bg('Musique du menu', go)
+
+    @Slot(str, str)
+    def removeMusic(self, target, name):
+        music.remove(target, name)
+        self.musicChanged.emit()
+
+    @Slot()
+    def sendMusic(self):
+        self._steps('Musique du menu vers la console', [lambda job: music.send(self.s, job)])
 
     # ---------------------------------------------------------------- GameTDB for the Switch dumps (gametdb.py)
     @Slot('QVariant')

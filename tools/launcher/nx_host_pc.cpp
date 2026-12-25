@@ -7,6 +7,7 @@
 //   RECOMP_FONT=<file.ttf>      the "system font" (default: DejaVu Sans, where Linux has it)
 #include <sys/mman.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -153,7 +154,11 @@ static bool wanted(long n) {
     return false;
 }
 
+static std::atomic<long> pushed, taken;
 void frame_end() {
+    taken = std::min(pushed.load(), taken.load() + 800);
+    if (const char *p = getenv("RECOMP_AUDIO_LOG"))
+        if (FILE *f = fopen(p, "w")) fprintf(f, "%ld\n", pushed.load()), fclose(f);
     const long n = ++pictures;
     if (!wanted(n)) return;
     const std::string name = "switch_at" + std::to_string(n) + ".ppm";
@@ -191,9 +196,11 @@ void present(const uint32_t *top, const uint32_t *bottom, Overlay overlay) {
 }
 
 // ---------------------------------------------------------------- the rest
-static std::atomic<long> pushed;
+// (the PC build: what's pushed counted, 800 frames taken each frame, as 48 kHz at 60 frames a second; RECOMP_AUDIO_LOG: their sum written
+// there at the end, for a test)
 void audio_push(const int16_t *, size_t frames) { pushed += (long)frames; }
-int audio_queued() { return -1; }
+int audio_queued() { return (int)std::max(0L, pushed - taken); }
+void audio_rate(int) {}
 void audio_volume(float) {}
 void audio_mute(bool) {}
 

@@ -353,6 +353,8 @@ void audio_push(const int16_t *stereo, size_t frames) {
 
 int audio_queued() { return audio_ok ? (int)(ring_w.load() - ring_r.load()) : -1; }
 void audio_volume(float v) { volume = v; }
+static std::atomic<int> src_rate{32728};
+void audio_rate(int hz) { src_rate = hz > 0 ? hz : 32728; }
 void audio_mute(bool m) { muted = m; }
 
 constexpr u32 OUT_FRAMES = 1024;  // 4 KB a buffer, audout's alignment: 21 ms at 48 kHz
@@ -363,7 +365,7 @@ static void fill(AudioOutBuffer &b, u32 out_rate) {
     // linear interpolation between the last two source frames taken
     static double pos = 1.0;
     static int16_t prev[2], cur[2];
-    const double step = 32728.0 / out_rate;
+    const double step = (double)src_rate.load() / out_rate;
     int16_t *out = (int16_t *)b.buffer;
     u32 r = ring_r.load(std::memory_order_relaxed);
     // a ring that grew past a quarter of a second (a clock drifting, a stall) is brought back, or the delay would stay

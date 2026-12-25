@@ -213,6 +213,13 @@ ApplicationWindow {
         nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
         onAccepted: app.setConsolePicture(retroSys, selectedFile)
     }
+    FileDialog {
+        id: musicDlg
+        title: "Des musiques pour le menu (MP3, OGG, WAV)"
+        fileMode: FileDialog.OpenFiles
+        nameFilters: ["Musiques (*.mp3 *.ogg *.wav)", "Tous les fichiers (*)"]
+        onAccepted: app.addMusic(musicCol.target, selectedFiles)
+    }
     FolderDialog { id: mugenDirDlg; title: "Un pack M.U.G.E.N (son dossier : chars/, stages/…, ou un personnage)"; onAccepted: app.addMugenPack(selectedFolder) }
     FileDialog {
         id: mugenZipDlg
@@ -1904,6 +1911,54 @@ ApplicationWindow {
                                     Btn { text: "Importer un thème (dossier)…"; onClicked: themeDirDlg.open() }
                                     Btn { text: "Importer un thème (.zip)…"; onClicked: themeZipDlg.open() }
                                     Btn { text: "Envoyer les thèmes"; enabled: app.menuThemes.length > 0; onClicked: { app.sendThemes(); logOpen = true } }
+                                }
+                            }
+                        }
+                        // the menu's background music: for every console, or for one (its tab plays its own, else all's)
+                        Card {
+                            Layout.fillWidth: true
+                            implicitHeight: musicCol.implicitHeight + 40
+                            ColumnLayout {
+                                id: musicCol
+                                x: 20; y: 20; width: parent.width - 40
+                                spacing: 10
+                                property string target: "all"
+                                property var list: app.musicTracks(target)
+                                Connections { target: app; function onMusicChanged() { musicCol.list = app.musicTracks(musicCol.target) } }
+                                onTargetChanged: list = app.musicTracks(target)
+                                Text { text: "Musique du menu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Dim {
+                                    Layout.fillWidth: true; font.pixelSize: 13
+                                    text: "Des MP3, OGG ou WAV, joués l'un après l'autre derrière le menu : ceux d'une console sur son onglet, sinon ceux pour toutes. Sur la Switch : Réglages (−) → Toutes les consoles → « Musique du menu » (allumée ou coupée) et son volume."
+                                }
+                                RowLayout {
+                                    spacing: 10
+                                    Dim { text: "Pour :"; font.pixelSize: 13 }
+                                    ComboBox {
+                                        id: musicTarget
+                                        Layout.preferredWidth: 260
+                                        model: app.musicTargets
+                                        textRole: "name"
+                                        onActivated: musicCol.target = app.musicTargets[currentIndex].id
+                                    }
+                                    Dim { text: musicCol.list.length ? musicCol.list.length + " musique(s)" : "aucune"; font.pixelSize: 13 }
+                                }
+                                Repeater {
+                                    model: musicCol.list
+                                    delegate: RowLayout {
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        spacing: 12
+                                        Text { text: "♪ " + modelData.name; color: c.text; font.pixelSize: 14; elide: Text.ElideRight; Layout.fillWidth: true }
+                                        Dim { text: modelData.sizeText; font.pixelSize: 12 }
+                                        Btn { text: "Retirer"; implicitHeight: 30; onClicked: app.removeMusic(musicCol.target, modelData.name) }
+                                    }
+                                }
+                                Flow {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Btn { text: "Ajouter des musiques…"; primary: true; onClicked: musicDlg.open() }
+                                    Btn { text: "Envoyer les musiques"; onClicked: { app.sendMusic(); logOpen = true } }
                                 }
                             }
                         }

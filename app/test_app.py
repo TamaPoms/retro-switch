@@ -1140,6 +1140,33 @@ def main():
           and os.path.isfile(os.path.join(s['m_dest'], 'switch', 'mgba', 'mgba.nro')),
           f"M.U.G.E.N's packs into the library, sent, one stage taken off; an emulator's own .nro put on the card ({n}, {items}, {seen})")
     s['a_library'] = lib0
+    # the menu's music: tracks for every console or one (the Switch's to both its tabs), those the menu can't read refused, sent to the
+    # card, one taken off the PC taken off the card at the next send
+    import music as mu
+    import wave
+    mu_home0 = mu.home
+    mu.home = lambda: os.path.join(tmp, 'music')
+    msrc = os.path.join(tmp, 'music-src')
+    os.makedirs(msrc)
+    with wave.open(os.path.join(msrc, 'theme.wav'), 'wb') as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(44100), w.writeframes(b'\0' * 4000)
+    with wave.open(os.path.join(msrc, 'deep.wav'), 'wb') as w:
+        w.setnchannels(2), w.setsampwidth(3), w.setframerate(44100), w.writeframes(b'\0' * 6000)
+    open(os.path.join(msrc, 'song.mp3'), 'wb').write(b'ID3' + b'\0' * 100)
+    open(os.path.join(msrc, 'song.flac'), 'wb').write(b'fLaC')
+    got = (mu.add('all', [os.path.join(msrc, n) for n in ('theme.wav', 'deep.wav', 'song.flac')], lines.append),
+           mu.add('switch', [os.path.join(msrc, 'song.mp3')], lines.append))
+    listed = ([t['name'] for t in mu.tracks('all')], [t['name'] for t in mu.tracks('switch')])
+    mu.send(s, be.LogJob(lines.append))
+    mcard = os.path.join(s['m_dest'], 'retro-switch', 'music')
+    there = sorted(os.path.relpath(os.path.join(b_, f), mcard).replace(os.sep, '/') for b_, _d, fs in os.walk(mcard) for f in fs)
+    mu.remove('switch', 'song.mp3')
+    mu.send(s, be.LogJob(lines.append))
+    there2 = sorted(os.path.relpath(os.path.join(b_, f), mcard).replace(os.sep, '/') for b_, _d, fs in os.walk(mcard) for f in fs)
+    check(got[0][0] == 1 and len(got[0][1]) == 2 and got[1] == (1, []) and listed == (['theme.wav'], ['song.mp3'])
+          and there == ['all/theme.wav', 'switch/song.mp3', 'switch2/song.mp3'] and there2 == ['all/theme.wav'],
+          f"the menu's music: chosen, the unreadable refused, sent, one taken off ({got}, {listed}, {there}, {there2})")
+    mu.home = mu_home0
     # a Switch 1 save onto the Switch 2: into a free BreRun slot (the one used left alone), or beside JKSV-NS2's backups
     import saves
     import zipfile as zf
