@@ -87,6 +87,17 @@ def main():
     check('[Zelda]' in text and 'cherche = zelda' in text, f'the search kept as a collection ({text!r})')
     got, _ = run(card, 'collection_zelda', ['10:a'], shots=[8])
     check(game(got) == 'Zelda - A Link to the Past.sfc', f'its tab, in the column ({got})')
+    # the right stick's click: the column narrow (pictures alone, the square logo), kept for the next time; a tap on a picture there
+    got, _ = run(card, 'snes', ['8:rs', '20:a'], shots=[16])
+    column = open(os.path.join(card, 'retro-switch/launcher/column.txt')).read().strip()
+    check(column == 'narrow' and game(got) == 'Super Mario World.sfc', f'RS: the column narrow, kept ({column}, {got})')
+    os.environ['RECOMP_TOUCH'] = '8:56:' + str(172 + 4 * 68 + 30)
+    got, _ = run(card, 'nes', ['20:a'], shots=[18])
+    del os.environ['RECOMP_TOUCH']
+    check(game(got) == 'Sonic The Hedgehog.md', f'a tap on a picture of the narrow column ({got})')
+    run(card, 'nes', ['8:rs'])
+    column = open(os.path.join(card, 'retro-switch/launcher/column.txt')).read().strip()
+    check(column == 'full', f'RS again: the names back ({column})')
     print('pictures:', card)
     sys.exit(1 if fails else 0)
 

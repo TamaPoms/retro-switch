@@ -49,6 +49,8 @@ droite, les jeux de la console : **gauche** et **droite** d'un jeu, **L**, **R**
 passe des jaquettes en carrousel aux icônes, **X** coupe ou rallume le FTP. Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.
+Un **clic sur le stick droit** réduit la colonne à ses images (le logo en carré, sans les noms des consoles), pour laisser plus de
+place aux jeux ; un autre clic remet les noms. Le menu s'en souvient.
 
 Les images des consoles sont celles de RetroArch (son thème « systematic ») : l'app les prend dans le RetroArch qu'elle a téléchargé,
 ou sur GitHub, et les envoie dans `/retro-switch/launcher/consoles/` avec le menu et avec les jeux de chaque console. « Image de la

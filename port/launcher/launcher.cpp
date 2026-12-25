@@ -739,25 +739,29 @@ void draw_pic(const ui::Canvas &cv, const Pic &p, int x, int y) {
     }
 }
 
-// the Retro Switch logo (logo_png.h: the Joy-Con, « RETRO SWITCH » beside them)
-const Pic &logo() {
-    static Pic p;
-    static bool tried = false;
-    if (!tried) {
-        tried = true;
+// the Retro Switch logo (logo_png.h): the Joy-Con with « RETRO SWITCH » beside them, or square, the Joy-Con alone
+const Pic &logo(bool square) {
+    static Pic p[2];
+    static bool tried[2];
+    if (!tried[square]) {
+        tried[square] = true;
         int w = 0, h = 0, n = 0;
-        if (unsigned char *d = stbi_load_from_memory(kLogoPng, (int)sizeof kLogoPng, &w, &h, &n, 4)) {
-            p.w = w, p.h = h;
-            p.px.assign((const uint32_t *)d, (const uint32_t *)d + (size_t)w * h);
+        if (unsigned char *d = square ? stbi_load_from_memory(kLogoSquarePng, (int)sizeof kLogoSquarePng, &w, &h, &n, 4)
+                                      : stbi_load_from_memory(kLogoPng, (int)sizeof kLogoPng, &w, &h, &n, 4)) {
+            p[square].w = w, p[square].h = h;
+            p[square].px.assign((const uint32_t *)d, (const uint32_t *)d + (size_t)w * h);
             stbi_image_free(d);
         }
     }
-    return p;
+    return p[square];
 }
 
 // ---------------------------------------------------------------- covers
-// the screen: the consoles in a column at the left (kSideW wide), the games beside them, centred on kMainCX
-constexpr int kSideW = 320, kMainCX = kSideW + (layout::OUT_W - kSideW) / 2, kMainW = layout::OUT_W - kSideW;
+// the screen: the consoles in a column at the left (side_w wide), the games beside them, centred on main_cx
+// (the column narrow, its pictures alone: the right stick's click; side_set() changes the three)
+constexpr int kSideFull = 320, kSideNarrow = 112;
+int side_w = kSideFull, main_cx = kSideFull + (layout::OUT_W - kSideFull) / 2, main_w = layout::OUT_W - kSideFull;
+void side_set(int w) { side_w = w, main_cx = w + (layout::OUT_W - w) / 2, main_w = layout::OUT_W - w; }
 constexpr int kFlowY = 350, kFlowH = 300, kFlowStep = 110, kFlowSide = 240;
 
 // A cover picture into g.cover, at most kFlowH tall (cover.rgba: "CVR1", width and height, R G B A; else a PNG or JPEG)
@@ -868,7 +872,7 @@ struct Placed {
 Placed place(float d, float aspect) {
     const float ad = std::fabs(d), near = std::min(ad, 1.0f), s = d < 0 ? -1.0f : 1.0f;
     const float w = kFlowH * aspect;
-    const float cx = kMainCX + s * (near * kFlowSide + std::max(0.0f, ad - 1) * kFlowStep);
+    const float cx = main_cx + s * (near * kFlowSide + std::max(0.0f, ad - 1) * kFlowStep);
     const float half = w / 2 * (1 - 0.55f * near);
     const float inner = kFlowH * (1 - 0.18f * near), outer = kFlowH * (1 - 0.02f * near);
     Placed p = d < 0 ? Placed{cx - half, cx + half, outer, inner, 0} : Placed{cx - half, cx + half, inner, outer, 0};
@@ -894,7 +898,7 @@ const uint32_t *picture(Item &g, const System &s, ui::Font &f, int &w, int &h) {
     return boxes.back().second.data();
 }
 
-int tile_x(int i, float scroll) { return (int)std::lround(kSideW + 40 + i * (kTileSize + kGap) - scroll); }
+int tile_x(int i, float scroll) { return (int)std::lround(side_w + 40 + i * (kTileSize + kGap) - scroll); }
 
 void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel) {
     std::vector<int> order(s.items.size());
@@ -909,8 +913,8 @@ void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel)
         draw_turned(cv, src, sw, sh, p.x0, p.x1, p.h0, p.h1, p.shade);
     }
     const Item &g = s.items[sel];
-    f.draw_centred(cv, g.title, kMainCX, kFlowY + kFlowH / 2 + 46, 30, kText, kMainW - 80);
-    if (!g.detail.empty()) f.draw_centred(cv, g.detail, kMainCX, kFlowY + kFlowH / 2 + 86, 22, kDim, kMainW - 80);
+    f.draw_centred(cv, g.title, main_cx, kFlowY + kFlowH / 2 + 46, 30, kText, main_w - 80);
+    if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, kFlowY + kFlowH / 2 + 86, 22, kDim, main_w - 80);
 }
 
 int flow_hit(System &s, float pos, int x, int y) {
@@ -1409,6 +1413,7 @@ struct View {
     float scroll = 0, pos = 0;
     float side = 0;  // the consoles' column, scrolled
     bool flow = true;
+    bool narrow = false;  // the column's pictures alone, no names (the right stick's click)
 };
 
 // the consoles' column: the logo, then a row each (its picture, its name, how many games), the one shown lit
@@ -1419,13 +1424,13 @@ int side_row_y(int i, float side) { return kListTop + i * kSideRowH - (int)std::
 
 void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, const View &v) {
     const uint32_t ground = ui::rgb(30, 31, 36);
-    ui::fill(cv, 0, 0, kSideW, cv.h - 72, ground);
+    ui::fill(cv, 0, 0, side_w, cv.h - 72, ground);
     for (int i = 0; i < (int)all.size(); i++) {
         const int y = side_row_y(i, v.side);
         if (y + kSideRowH < kListTop - 10 || y > kListBottom + 10) continue;
         System &s = all[i];
         const bool on = i == v.sys;
-        if (on) ui::round_rect(cv, 12, y + 2, kSideW - 24, kSideRowH - 4, 16, s.accent);
+        if (on) ui::round_rect(cv, v.narrow ? 10 : 12, y + 2, side_w - (v.narrow ? 20 : 24), kSideRowH - 4, 16, s.accent);
         if (!s.pic_tried) {
             s.pic_tried = true;
             if (!s.collection) {
@@ -1433,34 +1438,36 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
                 if (s.pic.px.empty()) s.pic = load_pic(pictures_dir + "/" + s.id + ".jpg", kPicW, kPicH);
             }
         }
-        const int px = 26, py = y + (kSideRowH - kPicH) / 2;
+        const int px = v.narrow ? (side_w - kPicW) / 2 : 26, py = y + (kSideRowH - kPicH) / 2;
         if (!s.pic.px.empty()) {
             draw_pic(cv, s.pic, px + (kPicW - s.pic.w) / 2, py + (kPicH - s.pic.h) / 2);
         } else {  // (no picture: its tag on its colour; a collection's and the search's, gold and blue)
             ui::round_rect(cv, px, py + 4, kPicW, kPicH - 8, 10, on ? ui::rgb(255, 255, 255, 60) : s.accent);
             f.draw_centred(cv, s.search ? "?" : s.tag, px + kPicW / 2, py + 14, s.search ? 24 : 17, kText, kPicW - 6);
         }
-        const int tx = px + kPicW + 14, tw = kSideW - tx - 22;
+        if (v.narrow) continue;  // (the pictures alone)
+        const int tx = px + kPicW + 14, tw = side_w - tx - 22;
         f.draw(cv, s.name, tx, y + 12, 22, kText, tw);
         char count[32];
         snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
         f.draw(cv, count, tx, y + 40, 16, on ? kText : kDim, tw);
     }
     // over the rows that slid out: the logo above, ZL and ZR
-    ui::fill(cv, 0, 0, kSideW, kListTop - 4, ground);
-    ui::fill(cv, 0, kListBottom, kSideW, cv.h - 72 - kListBottom, ground);
-    const Pic &lg = logo();
-    if (!lg.px.empty()) draw_pic(cv, lg, (kSideW - lg.w) / 2, 22);
+    ui::fill(cv, 0, 0, side_w, kListTop - 4, ground);
+    ui::fill(cv, 0, kListBottom, side_w, cv.h - 72 - kListBottom, ground);
+    const Pic &lg = logo(v.narrow);
+    if (!lg.px.empty()) draw_pic(cv, lg, (side_w - lg.w) / 2, v.narrow ? 30 : 22);
     else f.draw(cv, "Retro Switch", 26, 40, 34, kText);
     auto badge = [&](const char *b, const char *what, int y) {
-        const int w = f.width(b, 17) + 18, tw = f.width(what, 17), x = (kSideW - w - 8 - tw) / 2;
+        if (v.narrow) what = "";
+        const int w = f.width(b, 17) + 18, tw = *what ? f.width(what, 17) + 8 : 0, x = (side_w - w - tw) / 2;
         ui::round_rect(cv, x, y, w, 26, 13, kBadge);
         f.draw_centred(cv, b, x + w / 2, y + 3, 17, kGround);
-        f.draw(cv, what, x + w + 8, y + 3, 17, kDim);
+        if (*what) f.draw(cv, what, x + w + 8, y + 3, 17, kDim);
     };
     if (all.size() > 1) badge("ZL", "console précédente", kListTop - 36);
     if (all.size() > 1) badge("ZR", "console suivante", kListBottom + 8);
-    ui::fill(cv, kSideW - 1, 0, 1, cv.h - 72, ui::rgb(56, 58, 66));
+    ui::fill(cv, side_w - 1, 0, 1, cv.h - 72, ui::rgb(56, 58, 66));
 }
 
 
@@ -1505,7 +1512,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
         f.draw(cv, usb, right - fw - 24 - uw, 80, 17, us.available && us.connected ? kAccent : kDim, 300);
     }
     // the console shown: its name, how many games, how to move among them
-    const int head_x = kSideW + 40;
+    const int head_x = side_w + 40;
     ui::round_rect(cv, head_x, 34, 8, 64, 4, s.accent);
     f.draw(cv, s.search ? "Recherche " + std::string(s.name) : std::string(s.name), head_x + 22, 30, 34, kText, head_end - head_x - 22);
     char count[96];
@@ -1515,19 +1522,19 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     f.draw(cv, sub, head_x + 22, 76, 19, kDim, 360);
 
     if (s.items.empty() && s.search) {
-        f.draw_centred(cv, "Aucun jeu ne s'appelle " + std::string(s.name), kMainCX, 300, 34, kText, kMainW - 80);
-        f.draw_centred(cv, "Clic du stick gauche : une autre recherche.", kMainCX, 360, 22, kDim, kMainW - 80);
+        f.draw_centred(cv, "Aucun jeu ne s'appelle " + std::string(s.name), main_cx, 300, 34, kText, main_w - 80);
+        f.draw_centred(cv, "Clic du stick gauche : une autre recherche.", main_cx, 360, 22, kDim, main_w - 80);
     } else if (s.items.empty() && s.collection) {
-        f.draw_centred(cv, "Aucun jeu dans « " + std::string(s.name) + " »", kMainCX, 300, 34, kText, kMainW - 80);
-        f.draw_centred(cv, "B : Collections, pour y ajouter une recherche (« mario »…) ou un jeu.", kMainCX, 360, 22, kDim, kMainW - 80);
+        f.draw_centred(cv, "Aucun jeu dans « " + std::string(s.name) + " »", main_cx, 300, 34, kText, main_w - 80);
+        f.draw_centred(cv, "B : Collections, pour y ajouter une recherche (« mario »…) ou un jeu.", main_cx, 360, 22, kDim, main_w - 80);
     } else if (s.items.empty()) {
-        f.draw_centred(cv, "Aucun jeu " + std::string(s.name), kMainCX, 300, 34, kText, kMainW - 80);
+        f.draw_centred(cv, "Aucun jeu " + std::string(s.name), main_cx, 300, 34, kText, main_w - 80);
         if (!s.exts) {
-            f.draw_centred(cv, "Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi.", kMainCX, 360, 22, kDim, kMainW - 60);
-            f.draw_centred(cv, "/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/", kMainCX, 394, 22, kDim, kMainW - 60);
+            f.draw_centred(cv, "Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi.", main_cx, 360, 22, kDim, main_w - 60);
+            f.draw_centred(cv, "/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/", main_cx, 394, 22, kDim, main_w - 60);
         } else {
-            f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", kMainCX, 360, 22, kDim, kMainW - 60);
-            f.draw_centred(cv, rom_dir("", s) + "/", kMainCX, 394, 22, kDim, kMainW - 60);
+            f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", main_cx, 360, 22, kDim, main_w - 60);
+            f.draw_centred(cv, rom_dir("", s) + "/", main_cx, 394, 22, kDim, main_w - 60);
         }
     } else if (v.flow) {
         draw_flow(cv, f, s, v.pos, v.sel[v.sys]);
@@ -1549,13 +1556,13 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
             }
         }
         const Item &g = s.items[sel];
-        f.draw_centred(cv, g.title, kMainCX, kRowY + kTileSize + 44, 30, kText, kMainW - 80);
-        if (!g.detail.empty()) f.draw_centred(cv, g.detail, kMainCX, kRowY + kTileSize + 88, 22, kDim, kMainW - 80);
+        f.draw_centred(cv, g.title, main_cx, kRowY + kTileSize + 44, 30, kText, main_w - 80);
+        if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, kRowY + kTileSize + 88, 22, kDim, main_w - 80);
     }
     int warn_y = cv.h - 72 - 44;
-    if (s.exts && !s.core_note.empty() && !s.items.empty()) f.draw_centred(cv, s.core_note, kMainCX, warn_y, 20, kWarn, kMainW - 60), warn_y -= 28;
-    if (!app_mode && !s.exts) f.draw_centred(cv, "Lancé depuis l'album : un jeu 3DS a besoin du mode application (R en lançant un jeu).", kMainCX, warn_y, 20, kWarn, kMainW - 60), warn_y -= 28;
-    if (!note.empty()) f.draw_centred(cv, note, kMainCX, warn_y, 20, kWarn, kMainW - 60);
+    if (s.exts && !s.core_note.empty() && !s.items.empty()) f.draw_centred(cv, s.core_note, main_cx, warn_y, 20, kWarn, main_w - 60), warn_y -= 28;
+    if (!app_mode && !s.exts) f.draw_centred(cv, "Lancé depuis l'album : un jeu 3DS a besoin du mode application (R en lançant un jeu).", main_cx, warn_y, 20, kWarn, main_w - 60), warn_y -= 28;
+    if (!note.empty()) f.draw_centred(cv, note, main_cx, warn_y, 20, kWarn, main_w - 60);
     draw_side(cv, f, all, v);  // (over the covers that slid out to the left)
 
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
@@ -1569,6 +1576,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     }
     hints.push_back({"B", "Collections"});
     hints.push_back({"LS", "Chercher"});
+    hints.push_back({"RS", v.narrow ? "Noms" : "Réduire"});
     hints.push_back({"−", "Réglages"});
     hints.push_back({"+", "Quitter"});
     int hx = cv.w - 40 + 30;
@@ -1609,6 +1617,8 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < all.size(); i++)
         if (last_sys == all[i].id) v.sys = (int)i;
     v.flow = read_line(state + "/view.txt") != "icons";
+    v.narrow = read_line(state + "/column.txt") == "narrow";
+    side_set(v.narrow ? kSideNarrow : kSideFull);
     const bool app_mode = nxhost::is_application();
     std::string note;
     ui::Repeat repeat(60);
@@ -1805,6 +1815,11 @@ int main(int argc, char **argv) {
             else ftp::stop();
             write_line(ftp_file, ftp_on ? "on" : "off");
         }
+        if (in.down & ui::BTN_RS) {  // the column narrow (its pictures, the square logo) or whole again
+            v.narrow = !v.narrow;
+            side_set(v.narrow ? kSideNarrow : kSideFull);
+            write_line(state + "/column.txt", v.narrow ? "narrow" : "full");
+        }
         if (in.down & ui::BTN_Y) {
             v.flow = !v.flow;
             write_line(state + "/view.txt", v.flow ? "covers" : "icons");
@@ -1831,7 +1846,7 @@ int main(int argc, char **argv) {
             v.pos = v.scroll = 0;
         }
         // a tap on a console in the column
-        if (in.screen_touch && !touching && in.sx < kSideW && in.sy >= kListTop && in.sy < kListBottom) {
+        if (in.screen_touch && !touching && in.sx < side_w && in.sy >= kListTop && in.sy < kListBottom) {
             for (int i = 0; i < (int)all.size(); i++) {
                 const int y = side_row_y(i, v.side);
                 if (in.sy >= y && in.sy < y + kSideRowH) switch_to(i);
@@ -1883,7 +1898,7 @@ int main(int argc, char **argv) {
             }
         }
         touching = in.screen_touch;
-        const float want = std::max(0.0f, (float)(sel * (kTileSize + kGap)) - (kMainW - 80 - kTileSize) / 2.0f);
+        const float want = std::max(0.0f, (float)(sel * (kTileSize + kGap)) - (main_w - 80 - kTileSize) / 2.0f);
         v.scroll += (want - v.scroll) * 0.25f;
         {  // the column: the console shown kept in view, near the middle
             const float room = kListBottom - kListTop;

@@ -47,16 +47,25 @@ def main():
     lock = Image.new('RGBA', (p.width + 12 + w.width, H), (0, 0, 0, 0))
     lock.alpha_composite(p, (0, 0))
     lock.alpha_composite(w, (p.width + 12, (H - th) // 2))
-    buf = io.BytesIO()
-    lock.save(buf, 'PNG')
-    data = buf.getvalue()
+    # the narrow column's: the Joy-Con alone, in a square of 84
+    sq84 = Image.new('RGBA', (84, 84), (0, 0, 0, 0))
+    pj = high(pads, 84)
+    sq84.alpha_composite(pj, ((84 - pj.width) // 2, 0))
+
+    def png(img):
+        b = io.BytesIO()
+        img.save(b, 'PNG')
+        return b.getvalue()
+    data, square = png(lock), png(sq84)
     with open(os.path.join(ROOT, 'port', 'launcher', 'logo_png.h'), 'w', encoding='utf-8') as o:
-        o.write('// The Retro Switch logo for the menu: the Joy-Con, « RETRO SWITCH » beside them (tools/make_logo.py, from\n'
-                '// assets/logo/retro-switch-logo.png). A PNG, %dx%d.\n#pragma once\n\n' % lock.size)
-        o.write('static const unsigned char kLogoPng[] = {\n')
-        for i in range(0, len(data), 20):
-            o.write('    ' + ', '.join(str(b) for b in data[i:i + 20]) + ',\n')
-        o.write('};\n')
+        o.write('// The Retro Switch logo for the menu (tools/make_logo.py, from assets/logo/retro-switch-logo.png), PNGs: kLogoPng the\n'
+                '// Joy-Con with « RETRO SWITCH » beside them, %dx%d; kLogoSquarePng the Joy-Con alone, 84x84 (the narrow column).\n'
+                '#pragma once\n\n' % lock.size)
+        for name, d in (('kLogoPng', data), ('kLogoSquarePng', square)):
+            o.write(f'static const unsigned char {name}[] = {{\n')
+            for i in range(0, len(d), 20):
+                o.write('    ' + ', '.join(str(b) for b in d[i:i + 20]) + ',\n')
+            o.write('};\n')
     # the PC app's
     sq = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
     pp = high(pads, 240)
