@@ -1190,6 +1190,11 @@ CONSOLE_PICTURE = {
 CONSOLE_PICTURE_THEMES = ('systematic', 'automatic')
 CONSOLE_PICTURE_H = 128
 CARD_CONSOLE_PICTURES = '/retro-switch/launcher/consoles'
+# the menu's own look: a picture (128x128) and a background (1280x720) for each of its tabs, Retro Switch's (data/menu/), the player's
+# in their place (covers/consoles/<id>.png, covers/consoles/backgrounds/<id>.jpg); the backgrounds shown behind the games when no
+# theme is chosen
+MENU_DEFAULTS = os.path.join(HERE, 'data', 'menu')
+CARD_BACKGROUNDS = '/retro-switch/launcher/backgrounds'
 RA_ASSETS_URL = 'https://raw.githubusercontent.com/libretro/retroarch-assets/master/xmb/{theme}/png/{name}.png'
 
 
@@ -1243,6 +1248,8 @@ def console_picture(mid, fetch=True, log=print):
     mine = os.path.join(console_pictures_dir(), mid + '.png')
     if os.path.isfile(mine):
         return mine
+    if os.path.isfile(default := os.path.join(MENU_DEFAULTS, 'consoles', mid + '.png')):  # (Retro Switch's own: data/menu/consoles)
+        return default
     made = os.path.join(console_pictures_dir(), 'retroarch', mid + '.png')
     if os.path.isfile(made):
         return made
@@ -1294,7 +1301,14 @@ def send_console_pictures(s, link, ids=None, log=print):
     (default every one). Returns how many went"""
     there = link.listdir(CARD_CONSOLE_PICTURES) or {}
     sent = 0
-    for mid in ids or list(CONSOLE_PICTURE) + [m for m in own_console_pictures() if m not in CONSOLE_PICTURE]:
+    defaults = os.path.join(MENU_DEFAULTS, 'consoles')
+    ids = ids or list(dict.fromkeys(list(CONSOLE_PICTURE) + [f[:-4] for f in (os.listdir(defaults) if os.path.isdir(defaults) else [])]
+                                    + own_console_pictures() + own_backgrounds()))
+    try:
+        send_backgrounds(link, ids, log)  # (and their backgrounds)
+    except Exception as e:
+        log(f"⚠ Fonds d'écran : {e}\n")
+    for mid in ids:
         try:
             pic = console_picture(mid, log=log)
         except Exception as e:
@@ -1307,6 +1321,51 @@ def send_console_pictures(s, link, ids=None, log=print):
     if sent:
         log(f'{sent} image(s) de console envoyée(s) pour le menu\n')
     return sent
+
+
+def background_of(mid):
+    """a tab's background: the player's, else Retro Switch's; None when there's none"""
+    for p in (os.path.join(console_pictures_dir(), 'backgrounds', mid + '.jpg'), os.path.join(MENU_DEFAULTS, 'backgrounds', mid + '.jpg')):
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def set_background(sid, src):
+    """the player's own background for a console of the app or a tab of the menu (as set_console_picture), 1280x720 cropped to fill;
+    src None: Retro Switch's again"""
+    import themes
+    for mid in [sid] if sid in ('switch', 'switch2') else menu_ids(sid):
+        mine = os.path.join(console_pictures_dir(), 'backgrounds', mid + '.jpg')
+        if src is None:
+            if os.path.isfile(mine):
+                os.remove(mine)
+        elif not themes.save_background(src, mine):
+            raise ValueError("ce n'est pas une image")
+
+
+def send_backgrounds(link, ids, log=print):
+    """the tabs' backgrounds onto the card (CARD_BACKGROUNDS), those there of the same size left, those with none any more taken off"""
+    there = link.listdir(CARD_BACKGROUNDS) or {}
+    sent = 0
+    for mid in ids:
+        bg = background_of(mid)
+        if not bg:
+            if there.get(mid + '.jpg') is not None:
+                link.rmtree(f'{CARD_BACKGROUNDS}/{mid}.jpg')
+            continue
+        if there.get(mid + '.jpg') == os.path.getsize(bg):
+            continue
+        link.put(bg, f'{CARD_BACKGROUNDS}/{mid}.jpg')
+        sent += 1
+    if sent:
+        log(f'{sent} fond(s) d\'écran envoyé(s) pour le menu\n')
+    return sent
+
+
+def own_backgrounds():
+    d = os.path.join(console_pictures_dir(), 'backgrounds')
+    return sorted(f[:-4] for f in os.listdir(d) if f.endswith('.jpg')) if os.path.isdir(d) else []
 
 
 def own_console_pictures():
@@ -1378,13 +1437,14 @@ def read_collections(s, log=print):
 def send_collection_pictures(s, log=print):
     """the collections' pictures onto the card, and those the player took away taken off it. Returns how many went"""
     mine = [m for m in own_console_pictures() if m.startswith('collection_')]
+    names = {c['id'] for c in known_collections()} | set(mine) | {m for m in own_backgrounds() if m.startswith('collection_')}
     link = open_link(s)
     try:
         for f in (link.listdir(CARD_CONSOLE_PICTURES) or {}):
             if f.startswith('collection_') and f.endswith('.png') and f[:-4] not in mine:
                 link.rmtree(f'{CARD_CONSOLE_PICTURES}/{f}')
                 log(f"Image de la collection {f[11:-4]} retirée de la console\n")
-        return send_console_pictures(s, link, mine, log) if mine else 0
+        return send_console_pictures(s, link, sorted(names), log) if names else 0  # (a background taken away: off the card too)
     finally:
         link.close()
 

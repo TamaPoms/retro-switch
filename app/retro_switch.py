@@ -554,6 +554,24 @@ class Bridge(QObject):
             p = None
         return QUrl.fromLocalFile(p).toString() if p else ''
 
+    @Slot(str, result=str)
+    def background(self, sid):
+        """a console's (or a tab's) background in the menu, as a file URL; "" none"""
+        p = be.background_of(sid if sid in ('switch', 'switch2') or sid.startswith('collection_') else be.menu_ids(sid)[0])
+        return QUrl.fromLocalFile(p).toString() if p else ''
+
+    @Slot(str, str)
+    def setBackground(self, sid, url):
+        """a picture of the player's as a console's background in the menu ("": Retro Switch's again); sent with its games"""
+        try:
+            be.set_background(sid, path_of(url) if url else None)
+            self.changed.emit()
+            self.collectionsChanged.emit()
+            self.toast.emit("Fond d'écran changé : il part sur la carte avec les jeux (ou « Installer le menu », ou « Envoyer les images »)" if url
+                            else "Fond d'écran : celui de Retro Switch")
+        except (OSError, ValueError) as e:
+            self.toast.emit(f"Fond d'écran : {e}")
+
     @Slot(str, str)
     def setConsolePicture(self, sid, url):
         """a picture of the player's as a console's, in the menu's column ("": RetroArch's icon again); sent with its games"""
@@ -762,7 +780,8 @@ class Bridge(QObject):
     # ---------------------------------------------------------------- the menu's collections (made on the console): a picture each
     @Property('QVariantList', notify=collectionsChanged)
     def collections(self):
-        return [dict(c, picture=QUrl.fromLocalFile(p).toString() if (p := be.console_picture(c['id'], fetch=False)) else '')
+        return [dict(c, picture=QUrl.fromLocalFile(p).toString() if (p := be.console_picture(c['id'], fetch=False)) else '',
+                     background=QUrl.fromLocalFile(b).toString() if (b := be.background_of(c['id'])) else '')
                 for c in be.known_collections()]
 
     @Slot()

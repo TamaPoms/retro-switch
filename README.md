@@ -57,7 +57,9 @@ résumé (haut et bas le font défiler) et deux captures ; gauche et droite pass
 la fiche ouvre son **manuel** : gauche et droite tournent les pages, L et R de 10, **Y** zoome (haut et bas descendent la page).
 Le FTP s'allume ou se coupe dans **−** (Réglages) → Toutes les consoles → **FTP (Wi-Fi)** ; **Ordre des jeux** y range les jeux par nom
 ou par année (celle des fiches).
-**Images des onglets** : sur la page d'une console, « Image de la console… » (Switch / Switch 2 : une pour chacun de ses deux
+**Images et fonds d'écran** : le menu a les siens pour chaque onglet (dans `app/data/menu/`), envoyés avec les jeux ou par
+« Installer le menu » ; le fond d'écran s'affiche derrière les jeux quand aucun thème n'est choisi. Sur la page d'une console,
+« Image de la console… » et « Fond d'écran… » mettent les tiens (clic droit : revenir à ceux de Retro Switch ; Switch / Switch 2 : pour chacun de ses deux
 onglets ; Portages : celle de l'onglet Portages). **Collections** : elles se font sur la Switch (B → Collections) ; dans l'app,
 « Collections du menu » → « Lire les collections » les prend sur la console, « Image… » en donne une à chacune (clic droit : la
 retirer), « Envoyer les images » les met dans la colonne du menu.

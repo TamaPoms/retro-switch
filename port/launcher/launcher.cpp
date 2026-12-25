@@ -1553,24 +1553,29 @@ std::vector<ThemeInfo> theme_list(const std::string &root) {
     return out;
 }
 
-// the background of the console shown, in the theme: 1280x720, darkened so that the covers and words stay clear; made once a console
+// the background of the console shown: the theme's (darkened so that the covers and words stay clear), or with none chosen the menu's
+// own (launcher/backgrounds/<id>.jpg, Retro Switch's or the player's, from the PC app: made dark already, only its bottom a little
+// darker, under the titles); 1280x720; made once a console
+std::string backgrounds_dir;
 struct Background {
     std::string of;  // the console's id it was made for ("": none looked for yet)
     std::vector<uint32_t> px;
 };
 Background shown_bg;
 const std::vector<uint32_t> *background(const System &s) {
-    if (theme_dir.empty() || s.collection) return nullptr;
+    if (s.search || (s.collection && !theme_dir.empty())) return nullptr;
     if (shown_bg.of != s.id) {
         shown_bg.of = s.id;
         shown_bg.px.clear();
         int w = 0, h = 0, n = 0;
-        if (unsigned char *d = stbi_load((theme_dir + "/backgrounds/" + s.id + ".jpg").c_str(), &w, &h, &n, 4)) {
+        const bool own = theme_dir.empty();
+        if (unsigned char *d = stbi_load(((own ? backgrounds_dir : theme_dir + "/backgrounds") + "/" + s.id + ".jpg").c_str(), &w, &h, &n, 4)) {
             if (w == layout::OUT_W && h == layout::OUT_H) {
                 shown_bg.px.resize((size_t)w * h);
                 const uint32_t *src = (const uint32_t *)d;
                 for (int y = 0; y < h; y++) {
-                    const int k = 100 + 40 * y / h;  // (darker at the bottom, under the titles: 100 to 140 of 256 taken away)
+                    // (darker at the bottom, under the titles: a theme's 100 to 140 of 256 taken away, the menu's own 0 to 50)
+                    const int k = own ? 50 * y / h : 100 + 40 * y / h;
                     for (int x = 0; x < w; x++) {
                         const uint32_t c = src[(size_t)y * w + x];
                         const uint32_t rb = ((c & 0x00FF00FFu) * (256 - k) >> 8) & 0x00FF00FFu, g = ((c & 0x0000FF00u) * (256 - k) >> 8) & 0x0000FF00u;
@@ -2599,6 +2604,7 @@ int main(int argc, char **argv) {
     mkdir((root + "/retro-switch").c_str(), 0777);
     mkdir(state.c_str(), 0777);
     pictures_dir = state + "/consoles";
+    backgrounds_dir = state + "/backgrounds";
     {  // the menu's theme (« Réglages »), if it's still on the card
         const std::string t = read_line(state + "/theme.txt");
         if (!t.empty() && is_file(root + "/retro-switch/themes/" + t + "/theme.txt")) theme_dir = root + "/retro-switch/themes/" + t;

@@ -80,6 +80,8 @@ def main():
     # the consoles' pictures in the menu's column: RetroArch's icon from the PC's RetroArch (made 128 high), else from GitHub; one of the
     # player's in its place; sent with the console's games, not again when the card has it
     from PIL import Image as _Im
+    _md0 = be.MENU_DEFAULTS
+    be.MENU_DEFAULTS = os.path.join(tmp, 'no-defaults')  # (RetroArch's icons: for a console without Retro Switch's own picture)
     icons = os.path.join(be.core.HOME, 'retroarch-s2', 'switch2-v9', 'retroarch', 'assets', 'xmb', 'systematic', 'png')
     os.makedirs(icons, exist_ok=True)
     _Im.new('RGBA', (256, 256), (200, 200, 190, 255)).save(os.path.join(icons, 'Nintendo - Super Nintendo Entertainment System.png'))
@@ -112,6 +114,23 @@ def main():
     check(be.send_console_pictures(s, _link, ['snes'], lambda l: None) == 0, 'not again when the card has it')
     be.set_console_picture('snes', None)
     check(be.console_picture('snes', fetch=False).endswith(os.path.join('retroarch', 'snes.png')), "RetroArch's again")
+    be.MENU_DEFAULTS = _md0
+    # Retro Switch's own pictures and backgrounds for the menu's tabs (data/menu/), the player's in their place, sent, Retro Switch's back
+    _bgs = os.path.join(card, 'retro-switch', 'launcher', 'backgrounds')
+    check(be.console_picture('snes', fetch=False) == os.path.join(be.MENU_DEFAULTS, 'consoles', 'snes.png')
+          and be.background_of('ports') == os.path.join(be.MENU_DEFAULTS, 'backgrounds', 'ports.jpg'), "Retro Switch's own picture and background")
+    _Im.new('RGB', (1920, 1200), (10, 200, 10)).save(os.path.join(src, 'wall.png'))
+    be.set_background('switch2', os.path.join(src, 'wall.png'))
+    with _Im.open(be.background_of('switch2')) as _im:
+        _ok = _im.size == (1280, 720) and _im.getpixel((640, 360))[1] > 180
+    _link = _cl.CardLink(card)
+    be.send_console_pictures(s, _link, ['switch', 'switch2'], lambda l: None)
+    _sent = os.path.getsize(os.path.join(_bgs, 'switch2.jpg')) == os.path.getsize(be.background_of('switch2')) and os.path.isfile(os.path.join(_bgs, 'switch.jpg'))
+    be.set_background('switch2', None)
+    be.send_console_pictures(s, _link, ['switch2'], lambda l: None)
+    check(_ok and _sent and be.background_of('switch') == os.path.join(be.MENU_DEFAULTS, 'backgrounds', 'switch.jpg')
+          and os.path.getsize(os.path.join(_bgs, 'switch2.jpg')) == os.path.getsize(os.path.join(be.MENU_DEFAULTS, 'backgrounds', 'switch2.jpg')),
+          "a background of the player's for the Switch 2's tab, sent; Retro Switch's back on the card when taken away")
     be.remove_rom(s, 'snes', 'Super Mario World (USA).sfc')
     # the Switch's two tabs in the menu: a picture for each
     _Im.new('RGB', (200, 100), (0, 0, 255)).save(os.path.join(src, 'sw2.png'))

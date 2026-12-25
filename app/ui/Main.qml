@@ -234,6 +234,13 @@ ApplicationWindow {
         onAccepted: app.setConsolePicture(target, selectedFile)
     }
     FileDialog {
+        id: bgDlg
+        property string target
+        title: "Un fond d'écran pour cet onglet du menu (1280×720, recadré)"
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
+        onAccepted: app.setBackground(target, selectedFile)
+    }
+    FileDialog {
         id: colPicDlg
         property string target
         title: "Une image pour la collection (dans le menu de la Switch)"
@@ -1249,9 +1256,26 @@ ApplicationWindow {
                                     Btn {
                                         text: "Image " + modelData.name + "…"
                                         onClicked: { consolePicDlg.target = modelData.id; consolePicDlg.open() }
-                                        ToolTip.text: "Son image dans la colonne du menu de la Switch (une icône de RetroArch au départ). Clic droit : remettre celle de RetroArch"
+                                        ToolTip.text: "Son image dans la colonne du menu de la Switch (celle de Retro Switch au départ). Clic droit : remettre celle de Retro Switch"
                                         ToolTip.visible: hovered; ToolTip.delay: 400
                                         MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setConsolePicture(modelData.id, "") }
+                                    }
+                                    // its background behind the games (Retro Switch's at first, or the player's)
+                                    Image {
+                                        source: { app.games; return app.background(modelData.id) }
+                                        visible: source != ""
+                                        cache: false
+                                        Layout.preferredHeight: 40
+                                        Layout.preferredWidth: 71
+                                        fillMode: Image.PreserveAspectCrop
+                                        smooth: true; mipmap: true
+                                    }
+                                    Btn {
+                                        text: "Fond d'écran…"
+                                        onClicked: { bgDlg.target = modelData.id; bgDlg.open() }
+                                        ToolTip.text: "L'image derrière les jeux de cet onglet dans le menu (1280×720, recadrée ; celle de Retro Switch au départ). Clic droit : remettre celle de Retro Switch"
+                                        ToolTip.visible: hovered; ToolTip.delay: 400
+                                        MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setBackground(modelData.id, "") }
                                     }
                                 }
                             }
@@ -1993,7 +2017,7 @@ ApplicationWindow {
                                 Text { text: "Collections du menu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap
-                                    text: "Les collections se font sur la Switch (B → Collections). « Lire les collections » les prend sur la console ; une image pour chacune s'affiche dans la colonne du menu, à côté de son nom. Clic droit sur « Image… » : la retirer."
+                                    text: "Les collections se font sur la Switch (B → Collections). « Lire les collections » les prend sur la console ; une image pour chacune s'affiche dans la colonne du menu, à côté de son nom, et un fond d'écran derrière ses jeux. Clic droit sur un bouton : retirer."
                                 }
                                 Repeater {
                                     model: app.collections
@@ -2012,6 +2036,15 @@ ApplicationWindow {
                                             text: "Image…"; implicitHeight: 30
                                             onClicked: { colPicDlg.target = modelData.id; colPicDlg.open() }
                                             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setCollectionPicture(modelData.id, "") }
+                                        }
+                                        Image {
+                                            source: modelData.background; visible: source != ""; cache: false
+                                            Layout.preferredHeight: 30; Layout.preferredWidth: 53; fillMode: Image.PreserveAspectCrop; smooth: true
+                                        }
+                                        Btn {
+                                            text: "Fond d'écran…"; implicitHeight: 30
+                                            onClicked: { bgDlg.target = modelData.id; bgDlg.open() }
+                                            MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setBackground(modelData.id, "") }
                                         }
                                     }
                                 }
