@@ -911,6 +911,53 @@ class Bridge(QObject):
     def installLauncher(self):
         self._bg('Menu Retro Switch', lambda log: be.install_launcher(self.s, log) or 'Menu installé sur la console')
 
+    # ---------------------------------------------------------------- the menu's themes (Recalbox's, translated: themes.py)
+    @Property('QVariantList', notify=changed)
+    def menuThemes(self):
+        import themes
+        return themes.themes()
+
+    @Slot(str)
+    def importTheme(self, url):
+        """a Recalbox theme (its folder or a .zip) translated for the menu, in a thread; sent with « Envoyer les thèmes » or the menu"""
+        import themes
+        src = path_of(url)
+
+        def go(log):
+            _out, name, got = themes.import_theme(src, log)
+            self._refresh.emit()
+            return f"Thème « {name} » traduit ({len(got)} consoles) : « Envoyer les thèmes » le met sur la carte"
+        self._bg('Thème Recalbox', go)
+
+    @Slot(str)
+    def removeTheme(self, tid):
+        """a theme taken away: from the PC, and from the card when it's reachable"""
+        import themes
+        themes.remove_theme(tid)
+        self.changed.emit()
+
+        def go(log):
+            link = be.open_link(self.s)
+            try:
+                themes.remove_from_card(link, tid)
+            finally:
+                link.close()
+            return 'Thème retiré de la carte'
+        self._bg('Thème retiré', go)
+
+    @Slot()
+    def sendThemes(self):
+        import themes
+
+        def go(log):
+            link = be.open_link(self.s)
+            try:
+                n = themes.send_themes(link, log)
+            finally:
+                link.close()
+            return f'Thèmes du menu sur la carte ({n} fichier(s) envoyé(s)) : à choisir dans Réglages → « Thème du menu »'
+        self._bg('Thèmes du menu', go)
+
     # ---------------------------------------------------------------- what's needed
     @Slot()
     def checkRequirements(self):

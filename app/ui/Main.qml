@@ -200,6 +200,13 @@ ApplicationWindow {
         fileMode: FileDialog.OpenFiles
         onAccepted: app.addRoms(retroSys, selectedFiles)
     }
+    FolderDialog { id: themeDirDlg; title: "Le dossier d'un thème Recalbox (celui avec theme.xml)"; onAccepted: app.importTheme(selectedFolder) }
+    FileDialog {
+        id: themeZipDlg
+        title: "Un thème Recalbox en .zip"
+        nameFilters: ["Archive zip (*.zip)"]
+        onAccepted: app.importTheme(selectedFile)
+    }
     FileDialog {
         id: consolePicDlg
         title: "Une image pour la console (dans le menu de la Switch)"
@@ -1639,6 +1646,42 @@ ApplicationWindow {
                                     Dim { Layout.fillWidth: true; text: "Tous tes jeux, console par console, sur la Switch : /switch/retro-switch.nro. La première fois, copie-le sur la carte SD (ou par le FTP du menu Homebrew)."; font.pixelSize: 13 }
                                 }
                                 Btn { text: "Installer le menu"; primary: true; onClicked: app.installLauncher() }
+                            }
+                        }
+                        // the menu's themes: Recalbox's, translated (their consoles' pictures, logos and backgrounds); chosen on the Switch
+                        Card {
+                            Layout.fillWidth: true
+                            implicitHeight: themesCol.implicitHeight + 40
+                            ColumnLayout {
+                                id: themesCol
+                                x: 20; y: 20; width: parent.width - 40
+                                spacing: 10
+                                Text { text: "Thèmes du menu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Dim {
+                                    Layout.fillWidth: true; font.pixelSize: 13
+                                    text: "Le menu garde son look, « Retro Switch ». Un thème de Recalbox (son dossier, ou son .zip) peut s'y ajouter : l'app en traduit les images et les logos des consoles et leurs fonds. Sur la Switch : Réglages (−) → Toutes les consoles → « Thème du menu »."
+                                }
+                                Repeater {
+                                    model: app.menuThemes
+                                    delegate: RowLayout {
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        spacing: 12
+                                        Text { text: modelData.name; color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                                        Dim {
+                                            Layout.fillWidth: true; font.pixelSize: 12
+                                            text: modelData.logos + " logos · " + modelData.consoles + " images de console · " + modelData.backgrounds + " fonds"
+                                        }
+                                        Btn { text: "Retirer"; implicitHeight: 30; onClicked: app.removeTheme(modelData.id) }
+                                    }
+                                }
+                                Flow {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Btn { text: "Importer un thème (dossier)…"; onClicked: themeDirDlg.open() }
+                                    Btn { text: "Importer un thème (.zip)…"; onClicked: themeZipDlg.open() }
+                                    Btn { text: "Envoyer les thèmes"; enabled: app.menuThemes.length > 0; onClicked: { app.sendThemes(); logOpen = true } }
+                                }
                             }
                         }
                     }

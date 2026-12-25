@@ -112,6 +112,53 @@ def main():
     be.set_console_picture('snes', None)
     check(be.console_picture('snes', fetch=False).endswith(os.path.join('retroarch', 'snes.png')), "RetroArch's again")
     be.remove_rom(s, 'snes', 'Super Mario World (USA).sfc')
+    # a Recalbox theme translated for the menu: its consoles' folders (megadrive the Mega Drive's), an include and $system, an SVG logo,
+    # a console picture, a background; the clear edges of the logo taken off; a folder or a .zip of it; sent; taken away
+    import themes as _th
+    import zipfile as _zf
+    rb = os.path.join(src, 'MyTheme')
+    for d in ('snes/art', 'megadrive/art', 'art', 'kodi'):
+        os.makedirs(os.path.join(rb, d), exist_ok=True)
+    open(os.path.join(rb, 'main.xml'), 'w').write('<theme><view name="system, basic"><image name="background"><path>./art/$system.jpg</path></image></view></theme>')
+    for d in ('snes', 'megadrive'):
+        open(os.path.join(rb, d, 'theme.xml'), 'w').write(
+            '<theme><formatVersion>4</formatVersion><include>./../main.xml</include>'
+            '<view name="system"><image name="logo"><path>./art/logo.svg</path></image>'
+            '<image name="console" extra="true" path="./art/console.png" /></view></theme>')
+        open(os.path.join(rb, d, 'art', 'logo.svg'), 'w').write(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400"><rect x="100" y="100" width="800" height="200" fill="#ff0000"/></svg>')
+        _Im.new('RGBA', (300, 200), (0, 255, 0, 255)).save(os.path.join(rb, d, 'art', 'console.png'))
+        _Im.new('RGB', (1920, 1080), (0, 0, 200)).save(os.path.join(rb, 'art', d + '.jpg'))
+    open(os.path.join(rb, 'kodi', 'theme.xml'), 'w').write('<theme/>')
+    open(os.path.join(rb, 'theme.xml'), 'w').write('<theme name="Mon thème"></theme>')
+    out, name, got = _th.import_theme(rb, lambda l: None)
+    with _Im.open(os.path.join(out, 'logos', 'md.png')) as _l, _Im.open(os.path.join(out, 'backgrounds', 'snes.jpg')) as _b, \
+            _Im.open(os.path.join(out, 'consoles', 'snes.png')) as _c:
+        check(name == 'Mon thème' and sorted(got) == ['md', 'snes'] and _l.size[0] == 360 and 86 <= _l.size[1] <= 94 and _b.size == (1280, 720) and
+              _c.size == (192, 128) and _b.getpixel((640, 360))[2] > 180,
+              f"a Recalbox theme translated: logo trimmed and fitted, background filled, console picture ({name} {got} {_l.size} {_c.size})")
+    zp = os.path.join(src, 'Autre.zip')
+    with _zf.ZipFile(zp, 'w') as z:
+        for base, _d, files in os.walk(rb):
+            for n in files:
+                z.write(os.path.join(base, n), os.path.join('Autre', os.path.relpath(os.path.join(base, n), rb)))
+    _th.import_theme(zp, lambda l: None)
+    check([t['name'] for t in _th.themes()] == ['Mon thème'] and len(os.listdir(_th.themes_dir())) == 1,
+          f'a .zip of it: the same name, put in its place ({_th.themes()})')
+    _link = _cl.CardLink(card)
+    n_sent = _th.send_themes(_link, lambda l: None)
+    tid = _th.themes()[0]['id']
+    check(n_sent == 7 and os.path.isfile(os.path.join(card, 'retro-switch', 'themes', tid, 'theme.txt')) and
+          _th.send_themes(_link, lambda l: None) == 0, f'sent to the card, not again ({n_sent})')
+    empty = os.path.join(src, 'Vide'); os.makedirs(os.path.join(empty, 'snes')); open(os.path.join(empty, 'snes', 'theme.xml'), 'w').write('<theme/>')
+    try:
+        _th.import_theme(empty, lambda l: None)
+        said = ''
+    except ValueError as e:
+        said = str(e)
+    check('aucune console' in said, f'a theme with nothing the menu can show: said ({said!r})')
+    _th.remove_theme(tid); _th.remove_from_card(_link, tid)
+    check(_th.themes() == [] and not os.path.exists(os.path.join(card, 'retro-switch', 'themes', tid)), 'taken away, from the card too')
     check(be.roms(s, 'snes') == [] and not [n for n in os.listdir(os.path.join(be.system_dir(s, 'snes'), 'covers')) if n != 'sources.json'],
           'remove_rom takes its cover too')
     # a job: lines, progress, the end

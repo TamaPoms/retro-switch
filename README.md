@@ -49,6 +49,14 @@ droite, les jeux de la console : **gauche** et **droite** d'un jeu, **L**, **R**
 passe des jaquettes en carrousel aux icônes, **X** coupe ou rallume le FTP. Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.
+**Thèmes** : le menu garde son look, « Retro Switch », et peut prendre ceux de Recalbox. Dans l'app, page Console → « Thèmes du
+menu » → « Importer un thème » (le dossier d'un thème Recalbox, ou son .zip) : l'app le traduit (`app/themes.py`) en ce que le menu
+montre, pour chaque console, son image, son logo (à la place de son nom) et son fond (derrière ses jeux, assombri), et « Envoyer les
+thèmes » (ou « Installer le menu ») les met dans `/retro-switch/themes/<nom>/`. Autant de thèmes qu'on veut : sur la Switch, **−**
+(Réglages) → Toutes les consoles → **Thème du menu** choisit (Y : « Retro Switch » à nouveau). La mise en page, les vidéos et les menus
+d'un thème Recalbox ne sont pas repris ; un thème qui prend ses images dans un autre (recalbox-next, pour Next Pixel) n'a rien à
+traduire seul.
+
 Un **clic sur le stick droit** réduit la colonne à ses images (le logo en carré, sans les noms des consoles), pour laisser plus de
 place aux jeux ; un autre clic remet les noms. Le menu s'en souvient.
 

@@ -2138,6 +2138,11 @@ def install_launcher(s, log=print):
             send_console_pictures(s, link, log=log)
         except Exception as e:
             log(f"⚠ Images des consoles pas envoyées : {e}\n")
+        try:  # (the Recalbox themes translated: the menu's settings choose among them)
+            import themes
+            themes.send_themes(link, log)
+        except Exception as e:
+            log(f"⚠ Thèmes du menu pas envoyés : {e}\n")
     finally:
         link.close()
     log(f'Menu Retro Switch installé : {LAUNCHER_NRO}\n')

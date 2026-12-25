@@ -26,9 +26,9 @@ def main():
     open(os.path.join(card, 'retroarch', 'retroarch.cfg'), 'w').write('video_driver = "vulkan"\nfps_show = "false"\n')
     open(os.path.join(card, 'retro-switch', 'launcher', 'console.txt'), 'w').write('nds\n')
     # − opens the DS's page: emulator → melonDS, threaded renderer → yes, JIT → no then Y (default); R: every console's page,
-    # its 9th row (FPS) → yes
+    # its 10th row (FPS, after « Thème du menu ») → yes
     press = ['30:minus', '40:right', '50:down', '52:right', '60:down', '62:a', '70:y', '80:r']
-    press += [f'{90 + 2 * i}:down' for i in range(8)] + ['110:a', '130:b']
+    press += [f'{90 + 2 * i}:down' for i in range(9)] + ['112:a', '130:b']
     env = dict(os.environ, RECOMP_FRAMES='150', RECOMP_SHOT_EVERY='100000', RECOMP_PRESS=','.join(press))
     subprocess.run([exe, card], env=env, cwd=card, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
     opt = open(os.path.join(card, 'retroarch', 'config', 'melonDS', 'melonDS.opt')).read()

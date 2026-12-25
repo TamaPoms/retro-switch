@@ -58,6 +58,13 @@ namespace {
 struct Pic {
     std::vector<uint32_t> px;  // w x h, R G B A
     int w = 0, h = 0;
+    // dark: what it shows is dark (a theme's logo made for a light ground): shown on a light plate
+    bool dark() const {
+        uint64_t sum = 0, n = 0;
+        for (uint32_t c : px)
+            if ((c >> 24) > 128) sum += (c & 255) * 3 + (c >> 8 & 255) * 6 + (c >> 16 & 255), n += 10;
+        return n && sum / n < 80;
+    }
 };
 
 struct Item {
@@ -85,6 +92,8 @@ struct System {
     bool collection = false;      // a collection of the player's (collections.txt), its games from every console
     bool search = false;          // the games a search found (the left stick's click), on every console
     Pic pic;                      // its picture in the column (launcher/consoles/<id>.png, the PC app's), once looked for
+    Pic logo_wide, logo_small;    // the theme's logo of it (themes/<theme>/logos/<id>.png): in place of its name, or of its picture
+    bool logo_dark = false;       // (a dark logo: on a light plate)
     bool pic_tried = false;
 };
 
@@ -931,6 +940,70 @@ int flow_hit(System &s, float pos, int x, int y) {
     return best;
 }
 
+// The menu's theme: « Retro Switch », its own look (theme_dir ""), or one of /retro-switch/themes/<id>/ the PC app translated from
+// Recalbox's: its consoles' pictures (consoles/<id>.png), their logos (logos/<id>.png) and backgrounds (backgrounds/<id>.jpg)
+std::string theme_dir;
+bool theme_changed = false;  // (set by the settings: the pictures and the background looked for again)
+
+struct ThemeInfo {
+    std::string id, name;
+};
+std::vector<ThemeInfo> theme_list(const std::string &root) {
+    std::vector<ThemeInfo> out;
+    const std::string dir = root + "/retro-switch/themes";
+    if (DIR *d = opendir(dir.c_str())) {
+        while (dirent *e = readdir(d)) {
+            if (e->d_name[0] == '.') continue;
+            const std::string id = e->d_name, txt = dir + "/" + id + "/theme.txt";
+            FILE *f = fopen(txt.c_str(), "rb");
+            if (!f) continue;
+            std::string name = id;
+            char line[256];
+            while (fgets(line, sizeof line, f)) {
+                std::string l = line;
+                while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) l.pop_back();
+                if (!l.compare(0, 5, "name=") && l.size() > 5) name = l.substr(5);
+            }
+            fclose(f);
+            out.push_back({id, name});
+        }
+        closedir(d);
+    }
+    std::sort(out.begin(), out.end(), [](const ThemeInfo &a, const ThemeInfo &b) { return lower(a.name) < lower(b.name); });
+    return out;
+}
+
+// the background of the console shown, in the theme: 1280x720, darkened so that the covers and words stay clear; made once a console
+struct Background {
+    std::string of;  // the console's id it was made for ("": none looked for yet)
+    std::vector<uint32_t> px;
+};
+Background shown_bg;
+const std::vector<uint32_t> *background(const System &s) {
+    if (theme_dir.empty() || s.collection) return nullptr;
+    if (shown_bg.of != s.id) {
+        shown_bg.of = s.id;
+        shown_bg.px.clear();
+        int w = 0, h = 0, n = 0;
+        if (unsigned char *d = stbi_load((theme_dir + "/backgrounds/" + s.id + ".jpg").c_str(), &w, &h, &n, 4)) {
+            if (w == layout::OUT_W && h == layout::OUT_H) {
+                shown_bg.px.resize((size_t)w * h);
+                const uint32_t *src = (const uint32_t *)d;
+                for (int y = 0; y < h; y++) {
+                    const int k = 100 + 40 * y / h;  // (darker at the bottom, under the titles: 100 to 140 of 256 taken away)
+                    for (int x = 0; x < w; x++) {
+                        const uint32_t c = src[(size_t)y * w + x];
+                        const uint32_t rb = ((c & 0x00FF00FFu) * (256 - k) >> 8) & 0x00FF00FFu, g = ((c & 0x0000FF00u) * (256 - k) >> 8) & 0x0000FF00u;
+                        shown_bg.px[(size_t)y * w + x] = rb | g | 0xFF000000u;
+                    }
+                }
+            }
+            stbi_image_free(d);
+        }
+    }
+    return shown_bg.px.empty() ? nullptr : &shown_bg.px;
+}
+
 // ---------------------------------------------------------------- « Réglages » (−): RetroArch's settings, in French (ra_settings.h)
 // Two pages: those for every console (retroarch.cfg), and those of the console shown: its emulator (cores.txt) and its core's options.
 // A change is written at once; RetroArch reads it at the next game.
@@ -938,6 +1011,7 @@ struct Row {
     std::string label, help, file, key, def, value;
     std::vector<std::pair<std::string, std::string>> choices;  // (value, what it reads as)
     bool emulator = false;                                       // the console's core: cores.txt
+    bool menu_theme = false;                                     // the menu's theme: launcher/theme.txt
 };
 
 struct SettingsView {
@@ -988,7 +1062,16 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         rows.push_back(std::move(r));
     };
     if (page == 0) {
-        intro = "Pour toutes les consoles de RetroArch. Compte au prochain lancement d'un jeu.";
+        Row th{"Thème du menu", "Le look de ce menu : Retro Switch (le sien), ou un thème de Recalbox que l'app PC a traduit (« Thèmes du menu ») : "
+               "les images et les logos des consoles, un fond derrière leurs jeux.",
+               root + "/retro-switch/launcher/theme.txt", "", "", read_line(root + "/retro-switch/launcher/theme.txt"), {}};
+        th.menu_theme = true;
+        th.choices.emplace_back("", "Retro Switch (de base)");
+        for (const ThemeInfo &t : theme_list(root)) th.choices.emplace_back(t.id, t.name);
+        if (!th.value.empty() && std::none_of(th.choices.begin(), th.choices.end(), [&](auto &c) { return c.first == th.value; }))
+            th.choices.emplace_back(th.value, th.value + " (plus sur la carte)");
+        rows.push_back(std::move(th));
+        intro = "Le thème du menu, puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).";
         for (const ra::Setting &st : ra::global()) add(st, root + "/retroarch/retroarch.cfg");
         return rows;
     }
@@ -1050,10 +1133,15 @@ void row_step(const std::string &root, const System &s, Row &r, int step) {
         if (r.choices[k].first == v) i = (int)k;
     i = ((i + step) % (int)r.choices.size() + (int)r.choices.size()) % (int)r.choices.size();
     r.value = r.choices[i].first;
-    if (r.emulator)
+    if (r.menu_theme) {
+        write_line(r.file, r.value);
+        theme_dir = r.value.empty() ? "" : root + "/retro-switch/themes/" + r.value;
+        theme_changed = true;
+    } else if (r.emulator) {
         set_core_override(root, s.id, r.value.empty() ? "" : root + "/retroarch/cores/" + r.value + "_libretro_libnx.nro");
-    else
+    } else {
         ra::cfg_set(r.file, r.key, r.value);
+    }
 }
 
 // text cut into lines that fit max_w
@@ -1419,6 +1507,7 @@ struct View {
 // the consoles' column: the logo, then a row each (its picture, its name, how many games), the one shown lit
 constexpr int kListTop = 172, kListBottom = layout::OUT_H - 72 - 40, kSideRowH = 68, kPicW = 64, kPicH = 50;
 std::string pictures_dir;  // launcher/consoles/: the consoles' pictures (the PC app puts them there)
+constexpr int kLogoWideW = kSideFull - 26 - kPicW - 14 - 22, kLogoWideH = 26, kLogoSmallW = kSideNarrow - 24, kLogoSmallH = 46;
 
 int side_row_y(int i, float side) { return kListTop + i * kSideRowH - (int)std::lround(side); }
 
@@ -1433,13 +1522,27 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
         if (on) ui::round_rect(cv, v.narrow ? 10 : 12, y + 2, side_w - (v.narrow ? 20 : 24), kSideRowH - 4, 16, s.accent);
         if (!s.pic_tried) {
             s.pic_tried = true;
+            s.pic = {}, s.logo_wide = {}, s.logo_small = {};
             if (!s.collection) {
-                s.pic = load_pic(pictures_dir + "/" + s.id + ".png", kPicW, kPicH);
+                if (!theme_dir.empty()) {
+                    s.pic = load_pic(theme_dir + "/consoles/" + s.id + ".png", kPicW, kPicH);
+                    s.logo_wide = load_pic(theme_dir + "/logos/" + s.id + ".png", kLogoWideW, kLogoWideH);
+                    s.logo_small = load_pic(theme_dir + "/logos/" + s.id + ".png", kLogoSmallW, kLogoSmallH);
+                    s.logo_dark = s.logo_wide.dark();
+                }
+                if (s.pic.px.empty()) s.pic = load_pic(pictures_dir + "/" + s.id + ".png", kPicW, kPicH);
                 if (s.pic.px.empty()) s.pic = load_pic(pictures_dir + "/" + s.id + ".jpg", kPicW, kPicH);
             }
         }
         const int px = v.narrow ? (side_w - kPicW) / 2 : 26, py = y + (kSideRowH - kPicH) / 2;
-        if (!s.pic.px.empty()) {
+        auto plate = [&](const Pic &l, int x, int ly) {  // (a dark logo: a light plate behind it)
+            if (s.logo_dark) ui::round_rect(cv, x - 6, ly - 4, l.w + 12, l.h + 8, 8, ui::rgb(225, 226, 232));
+        };
+        if (v.narrow && s.pic.px.empty() && !s.logo_small.px.empty()) {  // (narrow, no picture: the theme's logo)
+            const int lx = (side_w - s.logo_small.w) / 2, ly = y + (kSideRowH - s.logo_small.h) / 2;
+            plate(s.logo_small, lx, ly);
+            draw_pic(cv, s.logo_small, lx, ly);
+        } else if (!s.pic.px.empty()) {
             draw_pic(cv, s.pic, px + (kPicW - s.pic.w) / 2, py + (kPicH - s.pic.h) / 2);
         } else {  // (no picture: its tag on its colour; a collection's and the search's, gold and blue)
             ui::round_rect(cv, px, py + 4, kPicW, kPicH - 8, 10, on ? ui::rgb(255, 255, 255, 60) : s.accent);
@@ -1447,10 +1550,15 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
         }
         if (v.narrow) continue;  // (the pictures alone)
         const int tx = px + kPicW + 14, tw = side_w - tx - 22;
-        f.draw(cv, s.name, tx, y + 12, 22, kText, tw);
+        if (!s.logo_wide.px.empty()) {  // (the theme's logo for its name)
+            const int ly = y + 7 + (kLogoWideH - s.logo_wide.h) / 2;
+            plate(s.logo_wide, tx, ly);
+            draw_pic(cv, s.logo_wide, tx, ly);
+        }
+        else f.draw(cv, s.name, tx, y + 12, 22, kText, tw);
         char count[32];
         snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
-        f.draw(cv, count, tx, y + 40, 16, on ? kText : kDim, tw);
+        f.draw(cv, count, tx, y + (s.logo_wide.px.empty() ? 40 : 43), 16, on ? kText : kDim, tw);
     }
     // over the rows that slid out: the logo above, ZL and ZR
     ui::fill(cv, 0, 0, side_w, kListTop - 4, ground);
@@ -1474,7 +1582,11 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
 void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, bool app_mode, const std::string &note, bool ftp_on,
           const ftp::Status &fs, const mtp::Status &us) {
     System &s = all[v.sys];
-    ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
+    if (const std::vector<uint32_t> *bg = background(s)) {  // (the theme's background of the console)
+        for (int y = 0; y < cv.h; y++) memcpy(cv.row(y), bg->data() + (size_t)y * layout::OUT_W, layout::OUT_W * 4);
+    } else {
+        ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
+    }
     // the time and the battery
     const time_t now = time(nullptr) + switch_utc_offset();
     char clock[16];
@@ -1598,6 +1710,10 @@ int main(int argc, char **argv) {
     mkdir((root + "/retro-switch").c_str(), 0777);
     mkdir(state.c_str(), 0777);
     pictures_dir = state + "/consoles";
+    {  // the menu's theme (« Réglages »), if it's still on the card
+        const std::string t = read_line(state + "/theme.txt");
+        if (!t.empty() && is_file(root + "/retro-switch/themes/" + t + "/theme.txt")) theme_dir = root + "/retro-switch/themes/" + t;
+    }
 
     const char *why = nullptr;
     if (!nxhost::init(&why, false)) {
@@ -1696,7 +1812,8 @@ int main(int argc, char **argv) {
                         row_step(root, all[v.sys], cur, step);
                         if (cur.emulator) sv.cores_changed = true, find_all(root, all, state), settings_load();
                     }
-                    if ((in.down & ui::BTN_Y) && !cur.emulator) cur.value.clear(), ra::cfg_set(cur.file, cur.key, "");
+                    if ((in.down & ui::BTN_Y) && cur.menu_theme) cur.value = "", row_step(root, all[v.sys], cur, 0);
+                    if ((in.down & ui::BTN_Y) && !cur.emulator && !cur.menu_theme) cur.value.clear(), ra::cfg_set(cur.file, cur.key, "");
                     if ((in.down & ui::BTN_Y) && cur.emulator) set_core_override(root, all[v.sys].id, ""), cur.value.clear(), sv.cores_changed = true;
                 }
                 if (in.screen_touch && !touching && in.sy >= kTabsY && in.sy < kTabsY + kTabH && in.sx < 700) {
@@ -1823,6 +1940,11 @@ int main(int argc, char **argv) {
         if (in.down & ui::BTN_Y) {
             v.flow = !v.flow;
             write_line(state + "/view.txt", v.flow ? "covers" : "icons");
+        }
+        if (theme_changed) {  // (another theme: the column's pictures and the background looked for again)
+            theme_changed = false;
+            for (System &x : all) x.pic_tried = false;
+            shown_bg = {};
         }
         const ftp::Status fs = ftp::status();
         const mtp::Status us = mtp::status();
