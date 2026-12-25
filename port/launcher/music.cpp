@@ -184,6 +184,7 @@ void start(bool next) {
     else if (next && !tracks_.empty()) track_ = (track_ + 1) % tracks_.size();
     for (size_t tries = 0; tries < tracks_.size(); tries++) {
         if (dec.open(tracks_[track_])) {
+            nxhost::audio_start();  // (the menu's sound output: started for the first track)
             printf("[music] %s\n", tracks_[track_].c_str());
             fflush(stdout);
             return;
@@ -221,7 +222,7 @@ void tick() {
     int16_t buf[kChunk * 2];
     for (int k = 0; k < 4; k++) {
         const int queued = nxhost::audio_queued();
-        if (queued < 0 || queued >= kQueue) break;
+        if (queued < 0 || queued + kChunk > kQueue) break;  // (never past the quarter second the output brings back)
         const size_t n = dec.pull(buf, kChunk);
         if (n) nxhost::audio_push(buf, n);
         if (n < kChunk) {  // (its end: the next track)

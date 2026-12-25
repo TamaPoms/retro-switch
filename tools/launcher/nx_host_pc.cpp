@@ -201,6 +201,7 @@ void present(const uint32_t *top, const uint32_t *bottom, Overlay overlay) {
 void audio_push(const int16_t *, size_t frames) { pushed += (long)frames; }
 int audio_queued() { return (int)std::max(0L, pushed - taken); }
 void audio_rate(int) {}
+bool audio_start() { return true; }
 void audio_volume(float) {}
 void audio_mute(bool) {}
 

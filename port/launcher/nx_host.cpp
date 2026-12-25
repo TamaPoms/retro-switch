@@ -368,9 +368,10 @@ static void fill(AudioOutBuffer &b, u32 out_rate) {
     const double step = (double)src_rate.load() / out_rate;
     int16_t *out = (int16_t *)b.buffer;
     u32 r = ring_r.load(std::memory_order_relaxed);
-    // a ring that grew past a quarter of a second (a clock drifting, a stall) is brought back, or the delay would stay
+    // a ring that grew past a quarter of a second (a clock drifting, a stall) is brought back, or the delay would stay (a quarter of
+    // the rate pushed: the DSP's 32728 Hz, the menu's music 48000)
     const u32 w = ring_w.load(std::memory_order_acquire);
-    if (w - r > 8192) r = w - 2048;
+    if (w - r > (u32)src_rate.load() / 4) r = w - 2048;
     const float g = muted ? 0.0f : volume.load();
     for (u32 i = 0; i < OUT_FRAMES; i++) {
         while (pos >= 1.0) {
@@ -434,6 +435,13 @@ static bool audio_init() {
     audio_ok = true;
     spawn(audio_thread);
     return true;
+}
+
+bool audio_start() {
+    static bool tried;  // (once: an output that won't start isn't asked again)
+    if (audio_ok || tried) return audio_ok;
+    tried = true;
+    return audio_init();
 }
 
 // ---------------------------------------------------------------- the CPU
