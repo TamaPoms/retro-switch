@@ -913,6 +913,82 @@ def main():
           and open(os.path.join(ex, 'notices', 'F-Zero (USA)', 'done')).read().endswith(' 2'),
           f"sent with the covers (not the ROMs), the manual's pages by « Envoyer les manuels » alone ({got_covers}, {no_notices}, {pages}, {page})")
     s['a_library'] = lib0
+    # a Switch game's mods (switch_mods.py): its title id (its name, its NSP's ticket, or typed), a mod's romfs/ found in its layouts and
+    # kept as BreRun keeps it, sent to the game's folder of the right BreRun and turned on in its selection, the player's packs kept
+    import switch_mods as swm
+    import struct as st
+    swm_home0 = swm.home
+    swm.home = lambda: os.path.join(tmp, 'switch-mods')
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-swmods'), s['a_library']
+    swd = be.system_dir(s, 'switch')
+    os.makedirs(swd)
+    open(os.path.join(swd, 'Super Mario Odyssey [0100000000010000][v0].nsp'), 'wb').write(b'x')
+    names = b'0100A0D004FB00000000000000000005.tik\0' + b'0100A0D004FB0000000000000000000a.cert\0'
+    open(os.path.join(swd, 'Mystery.nsp'), 'wb').write(b'PFS0' + st.pack('<III', 2, len(names), 0) + b'\0' * 48 + names)
+    open(os.path.join(swd, 'Untitled.xci'), 'wb').write(b'x')
+    open(os.path.join(swd, 'Zelda TOTK NS2 [0400B2D00B0A0000].nup'), 'wb').write(b'x')
+    smo = 'Super Mario Odyssey [0100000000010000][v0].nsp'
+    tids = (swm.game_tid(s, smo), swm.game_tid(s, 'Mystery.nsp'), swm.game_tid(s, 'Untitled.xci'))
+    try:
+        swm.set_tid(s, 'Untitled.xci', 'nope')
+        bad = False
+    except swm.ModError:
+        bad = True
+    swm.set_tid(s, 'Untitled.xci', '0100abcd12340000')
+    check(tids == ('0100000000010000', '0100A0D004FB0000', None) and bad and swm.game_tid(s, 'Untitled.xci') == '0100ABCD12340000'
+          and swm.card_dir(smo, tids[0]) == '/switch/nx2-brerun-sw1/contents/0100000000010000'
+          and swm.card_dir('Zelda TOTK NS2 [0400B2D00B0A0000].nup', '0400B2D00B0A0000').startswith('/switch/nx2-brerun/contents/'),
+          f"a Switch game's title id: its name's, its NSP ticket's, or typed; BreRun SW1 or SW2's folder for it ({tids})")
+    mdir = os.path.join(tmp, 'mods-src')
+    os.makedirs(mdir)
+    with zipfile.ZipFile(os.path.join(mdir, 'Cappy Skin.zip'), 'w') as z:
+        z.writestr('Cappy Skin/atmosphere/contents/0100000000010000/romfs/ObjectData/Cappy.szs', b'c' * 100)
+        z.writestr('Cappy Skin/atmosphere/contents/0100000000010000/cheats/abcd.txt', b'cheat')
+        z.writestr('Cappy Skin/about.txt', b'A skin')
+    with zipfile.ZipFile(os.path.join(mdir, 'Colors.zip'), 'w') as z:
+        z.writestr('Red/romfs/a.bin', b'r')
+        z.writestr('Blue/romfs/a.bin', b'b')
+    with zipfile.ZipFile(os.path.join(mdir, 'Other.zip'), 'w') as z:
+        z.writestr('atmosphere/contents/01006F8002326000/romfs/x.bin', b'x')
+    with zipfile.ZipFile(os.path.join(mdir, '60fps.zip'), 'w') as z:
+        z.writestr('atmosphere/exefs_patches/SMO60/3CA12DFAAF9C82DA064D1698DF79CDA1.ips', b'PATCH' + b'\0' * 8 + b'EOF')
+    said0 = len(lines)
+    got_names = [swm.add(s, smo, os.path.join(mdir, n), lines.append) for n in ('Cappy Skin.zip', 'Colors.zip', '60fps.zip')]
+    try:
+        swm.add(s, smo, os.path.join(mdir, 'Other.zip'), lines.append)
+        other = ''
+    except swm.ModError as e:
+        other = str(e)
+    page = swm.game_mods(s, smo)
+    store = os.path.join(swm.store('0100000000010000'), 'card')
+    check(got_names == [['Cappy Skin'], ['Colors - Blue', 'Colors - Red'], ['60fps - SMO60']] and '01006F8002326000' in other
+          and [(m['name'], m['kind'], m['on']) for m in page['mods']] == [('Cappy Skin', 'romfs', True), ('Colors - Blue', 'romfs', False),
+                                                                          ('Colors - Red', 'romfs', False), ('60fps - SMO60', 'patch', True)]
+          and os.path.isfile(os.path.join(store, 'mods', 'Cappy Skin', 'romfs', 'ObjectData', 'Cappy.szs'))
+          and os.path.isfile(os.path.join(store, 'mods', 'Cappy Skin', 'about.txt'))
+          and os.path.isfile(os.path.join(store, 'exefs_patches', '60fps - SMO60', '3CA12DFAAF9C82DA064D1698DF79CDA1.ips'))
+          and os.path.isfile(os.path.join(store, 'downloads', 'ips', '60fps - SMO60', '3CA12DFAAF9C82DA064D1698DF79CDA1.ips'))
+          and any('cheats' in x for x in lines[said0:]),
+          f"a mod's romfs/ found in its layouts (variants each a pack, off), its patches, another game's refused ({got_names}, {other!r}, {page['mods']})")
+    on_card = os.path.join(s['m_dest'], 'switch', 'nx2-brerun-sw1', 'contents', '0100000000010000')
+    os.makedirs(os.path.join(on_card, 'profiles'))
+    with open(os.path.join(on_card, 'profiles', 'selection.txt'), 'w') as f:
+        f.write('/slot=2\nMy Own Pack\n')
+    swm.set_on(s, smo, 'Colors - Blue', True)
+    swm.move(s, smo, 'Cappy Skin', 5)
+    swm.send(s, smo, be.LogJob(lines.append))
+    sel1 = open(os.path.join(on_card, 'profiles', 'selection.txt')).read()
+    there = os.path.isfile(os.path.join(on_card, 'mods', 'Cappy Skin', 'romfs', 'ObjectData', 'Cappy.szs'))
+    swm.remove(s, smo, 'Cappy Skin')
+    swm.send(s, smo, be.LogJob(lines.append))
+    sel2 = open(os.path.join(on_card, 'profiles', 'selection.txt')).read()
+    check(there and sel1 == '/slot=2\nMy Own Pack\nColors - Blue\nCappy Skin\n' and sel2 == '/slot=2\nMy Own Pack\nColors - Blue\n'
+          and not os.path.exists(os.path.join(on_card, 'mods', 'Cappy Skin'))
+          and os.path.isdir(os.path.join(on_card, 'mods', 'Colors - Red'))
+          and 'Cappy Skin' not in open(os.path.join(on_card, swm.MARK)).read(),
+          f"sent to BreRun SW1's folder for the game, on in its selection after the player's own (its slot kept), taken off ({sel1!r}, {sel2!r})")
+    swm.home = swm_home0
+    s['a_library'] = lib0
     # what the card holds of a console's games, and only some games sent (with their covers), the scraper's files never
     s['a_library'], lib0 = os.path.join(tmp, 'lib-pick'), s['a_library']
     pk = be.system_dir(s, 'snes')

@@ -24,6 +24,7 @@ sys.path.insert(0, HERE)
 import backend as be  # noqa: E402
 import randomizer as rando  # noqa: E402
 import saves  # noqa: E402
+import switch_mods  # noqa: E402
 core = be.core
 
 
@@ -40,6 +41,7 @@ class Bridge(QObject):
     toast = Signal(str)         # a short message at the bottom
     randoChanged = Signal()     # the randomizer's page: its options, its seeds
     jksvChanged = Signal()      # the games' folders JKSV-NS2 has on the card
+    switchModsChanged = Signal()  # a Switch game's mods (switch_mods.py)
     _line = Signal(str)
     _prog = Signal('QVariantMap')
     _done = Signal(bool, str)
@@ -130,8 +132,14 @@ class Bridge(QObject):
     @Slot(str, result='QVariantList')
     def roms(self, sid):
         on = (self._card.get(sid) or {}).get('files') or {}
+
+        def mods(file):  # (a Switch game's mods: shown on its box)
+            if sid != 'switch':
+                return 0
+            tid = switch_mods.game_tid(self.s, file)
+            return len(switch_mods.read_list(tid)) if tid else 0
         return [dict(r, cover=QUrl.fromLocalFile(r['cover']).toString() if r['cover'] else '', sizeText=core.size_text(r['size']),
-                     onCard=on.get(r['file'], '')) for r in be.roms(self.s, sid)]
+                     onCard=on.get(r['file'], ''), mods=mods(r['file'])) for r in be.roms(self.s, sid)]
 
     @Slot(str, result='QVariantMap')
     def cardInfo(self, sid):
@@ -631,6 +639,71 @@ class Bridge(QObject):
         d = be.system_dir(self.s, sid)
         os.makedirs(d, exist_ok=True)
         core.open_folder(d)
+
+    # ---------------------------------------------------------------- a Switch game's mods (switch_mods.py), for NX2 BreRun
+    @Slot(str, result='QVariantMap')
+    def switchMods(self, file):
+        return switch_mods.game_mods(self.s, file)
+
+    @Slot(str, str, result=str)
+    def setSwitchTid(self, file, tid):
+        try:
+            switch_mods.set_tid(self.s, file, tid)
+        except Exception as e:
+            return str(e)
+        self.switchModsChanged.emit()
+        return ''
+
+    def _mods_send(self, file, label, first=None, again=False):
+        """a change made (first, on the PC), then the game's mods onto the card"""
+        def add_step(job):
+            if first:
+                try:
+                    first(job.on_line)
+                finally:
+                    self.switchModsChanged.emit()
+
+        def send_step(job):
+            try:
+                switch_mods.send(self.s, file, job, again)
+            finally:
+                self.switchModsChanged.emit()
+        self._steps(label, ([add_step] if first else []) + [send_step])
+
+    @Slot(str, 'QVariant')
+    def addSwitchMod(self, file, url):
+        src = path_of(url)
+        self._mods_send(file, f'Mod pour {os.path.splitext(file)[0]}', lambda log: switch_mods.add(self.s, file, src, log))
+
+    @Slot(str, str, bool)
+    def setSwitchModOn(self, file, name, on):
+        switch_mods.set_on(self.s, file, name, on)
+        self.switchModsChanged.emit()
+        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}')
+
+    @Slot(str, str, int)
+    def moveSwitchMod(self, file, name, delta):
+        switch_mods.move(self.s, file, name, delta)
+        self.switchModsChanged.emit()
+        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}')
+
+    @Slot(str, str)
+    def removeSwitchMod(self, file, name):
+        switch_mods.remove(self.s, file, name)
+        self.switchModsChanged.emit()
+        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}')
+
+    @Slot(str)
+    def sendSwitchMods(self, file):
+        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}', again=True)
+
+    @Slot(str)
+    def openSwitchMods(self, file):
+        tid = switch_mods.game_tid(self.s, file)
+        if tid:
+            d = os.path.join(switch_mods.store(tid), 'card')
+            os.makedirs(d, exist_ok=True)
+            core.open_folder(d)
 
     # ---------------------------------------------------------------- a Switch 1 save onto the Switch 2 (saves.py)
     @Slot(result='QVariantList')

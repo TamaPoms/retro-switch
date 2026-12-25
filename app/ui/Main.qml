@@ -219,6 +219,107 @@ ApplicationWindow {
         nameFilters: ["Images (*.png *.jpg *.jpeg)"]
         onAccepted: { app.coverFromFile(retroSys, coverPop.rom.file, selectedFile); coverPop.close() }
     }
+    // a Switch game's mods (switch_mods.py): kept on the PC as on the card, sent to NX2 BreRun's folder for the game, turned on there
+    FileDialog {
+        id: swModFileDlg
+        title: "Un mod pour ce jeu (.zip, .7z, .rar, ou un patch .ips / .pchtxt)"
+        nameFilters: ["Mods (*.zip *.7z *.rar *.ips *.ips32 *.pchtxt)", "Tous les fichiers (*)"]
+        onAccepted: app.addSwitchMod(swModPop.file, selectedFile)
+    }
+    FolderDialog { id: swModDirDlg; title: "Le dossier du mod (déjà décompressé)"; onAccepted: app.addSwitchMod(swModPop.file, selectedFolder) }
+    Popup {
+        id: swModPop
+        property string file: ""
+        property string title: ""
+        property var info: ({})
+        property string tidError: ""
+        function openFor(r) { file = r.file; title = r.title; tidError = ""; reload(); tidField.text = info.tid || ""; open() }
+        function reload() { info = app.switchMods(file) }
+        Connections { target: app; function onSwitchModsChanged() { if (swModPop.visible) swModPop.reload() } }
+        anchors.centerIn: Overlay.overlay
+        width: 780; height: 620
+        modal: true
+        padding: 22
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 10
+            Text { text: "Mods de « " + swModPop.title + " »"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+            Dim {
+                Layout.fillWidth: true; font.pixelSize: 12
+                text: swModPop.info.tid
+                      ? "Title id " + swModPop.info.tid + " · " + swModPop.info.brerun + " · sur la console : " + swModPop.info.folder + "/"
+                      : "Le nom du dump ne dit pas son title id : mets celui que BreRun affiche pour ce jeu (Y sur le jeu), 16 caractères comme 0100152000022000."
+            }
+            RowLayout {
+                visible: !swModPop.info.tid || swModPop.info.typed
+                spacing: 8
+                TextField {
+                    id: tidField
+                    Layout.preferredWidth: 240
+                    color: c.text; font.pixelSize: 14; font.family: "monospace"
+                    placeholderText: "0100…000"
+                    background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
+                    onAccepted: { swModPop.tidError = app.setSwitchTid(swModPop.file, text) }
+                }
+                Btn { text: "Garder ce title id"; onClicked: swModPop.tidError = app.setSwitchTid(swModPop.file, tidField.text) }
+                Dim { visible: !!swModPop.tidError; color: c.warn; font.pixelSize: 12; Layout.fillWidth: true; text: swModPop.tidError }
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                enabled: !!swModPop.info.tid
+                Btn { primary: true; text: "Ajouter un mod (.zip, .7z, .rar, .ips)…"; onClicked: swModFileDlg.open() }
+                Btn { text: "Ajouter un dossier…"; onClicked: swModDirDlg.open() }
+                Btn { text: "Renvoyer sur la console"; enabled: (swModPop.info.mods || []).length > 0; onClicked: app.sendSwitchMods(swModPop.file) }
+                Btn { text: "Dossier sur ce PC"; onClicked: app.openSwitchMods(swModPop.file) }
+            }
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 6
+                model: swModPop.info.mods || []
+                ScrollBar.vertical: ScrollBar {}
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width; height: 58; radius: 10
+                    color: c.card; border.color: c.line
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10
+                        spacing: 8
+                        Text { text: (index + 1) + "."; color: c.dim; font.pixelSize: 13 }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text { text: modelData.name; color: c.text; font.pixelSize: 14; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Dim {
+                                font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.NoWrap
+                                text: modelData.kind === "romfs" ? "Pack RomFS · " + modelData.files + " fichiers · " + modelData.size
+                                                                 : "Patchs de code (.ips) · " + modelData.files + " fichier(s) · à allumer dans BreRun en mode Direct"
+                            }
+                        }
+                        Pill {
+                            visible: modelData.kind === "romfs"
+                            label: modelData.on ? "Allumé" : "Éteint"; on: modelData.on
+                            onClicked: app.setSwitchModOn(swModPop.file, modelData.name, !modelData.on)
+                        }
+                        Btn { text: "↑"; implicitHeight: 34; leftPadding: 12; rightPadding: 12; enabled: index > 0; onClicked: app.moveSwitchMod(swModPop.file, modelData.name, -1) }
+                        Btn { text: "↓"; implicitHeight: 34; leftPadding: 12; rightPadding: 12; enabled: index < (swModPop.info.mods || []).length - 1; onClicked: app.moveSwitchMod(swModPop.file, modelData.name, 1) }
+                        Btn { text: "Retirer"; implicitHeight: 34; onClicked: app.removeSwitchMod(swModPop.file, modelData.name) }
+                    }
+                }
+                Dim { anchors.centerIn: parent; width: parent.width - 40; horizontalAlignment: Text.AlignHCenter; visible: (swModPop.info.mods || []).length === 0
+                      text: "Pas encore de mod pour ce jeu. Un mod de GameBanana ou d'ailleurs (son .zip, tel quel) : l'app trouve son romfs/, le range comme BreRun le veut et l'allume." }
+            }
+            Dim {
+                Layout.fillWidth: true; font.pixelSize: 12
+                text: "Chaque changement part tout de suite sur la console (USB ou FTP). Les packs allumés le sont aussi dans BreRun (Y sur le jeu → Mods) ; le dernier de la liste gagne quand deux changent le même fichier. Prends un mod fait pour ta version du jeu."
+            }
+            RowLayout { Item { Layout.fillWidth: true } Btn { text: "Fermer"; onClicked: swModPop.close() } }
+        }
+    }
     // the list of tasks: the one running, then those waiting their turn (each starts by itself when the one before ends)
     // a Switch 1 save onto the Switch 2: into a BreRun slot of a dump's game, or beside JKSV-NS2's backups of an installed game
     FolderDialog { id: saveDirDlg; title: "La sauvegarde Switch 1 (son dossier, fait par JKSV)"; onAccepted: savePop.src = selectedFolder }
@@ -1064,7 +1165,7 @@ ApplicationWindow {
                         cellHeight: 250
                         property int stamp: 0
                         model: { app.games; stamp; return app.roms(retroSys) }
-                        Connections { target: app; function onChanged() { romGrid.stamp++ } }
+                        Connections { target: app; function onChanged() { romGrid.stamp++ } function onSwitchModsChanged() { romGrid.stamp++ } }
                         delegate: Item {
                             required property var modelData
                             width: 190; height: 250
@@ -1103,6 +1204,18 @@ ApplicationWindow {
                                     color: modelData.onCard === "ok" ? c.ok : modelData.onCard === "other" ? c.warn : c.dim; font.pixelSize: 11
                                 }
                                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.RightButton; onClicked: romMenu.popup() }
+                                // a Switch game's mods (NX2 BreRun): how many, and the button that opens them
+                                Rectangle {
+                                    z: 2
+                                    visible: retroSys === "switch" && (rm.containsMouse || modelData.mods > 0)
+                                    anchors.left: parent.left; anchors.leftMargin: 6
+                                    anchors.bottom: cover.bottom
+                                    width: mt.implicitWidth + 18; height: 24; radius: 12
+                                    color: modelData.mods > 0 ? c.accent : c.card2; border.color: c.line
+                                    Text { id: mt; anchors.centerIn: parent; text: modelData.mods > 0 ? modelData.mods + (modelData.mods > 1 ? " mods" : " mod") : "Mods…"
+                                           color: modelData.mods > 0 ? c.bg : c.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: swModPop.openFor(modelData) }
+                                }
                                 Rectangle {
                                     z: 2
                                     visible: rm.containsMouse
@@ -1127,6 +1240,7 @@ ApplicationWindow {
                                     MenuItem { text: picked[modelData.file] ? "Décocher" : "Cocher pour l'envoi"; onTriggered: togglePick(modelData.file) }
                                     MenuItem { text: "Envoyer ce jeu seulement"; onTriggered: app.sendSomeRoms(retroSys, [modelData.file]) }
                                     MenuItem { text: "Choisir la jaquette…"; onTriggered: coverPop.openFor(modelData) }
+                                    MenuItem { visible: retroSys === "switch"; height: visible ? implicitHeight : 0; text: "Mods…"; onTriggered: swModPop.openFor(modelData) }
                                     MenuItem { text: "Retirer de la bibliothèque"; onTriggered: app.removeRom(retroSys, modelData.file) }
                                 }
                                 // a click on the box: its cover chosen by hand
