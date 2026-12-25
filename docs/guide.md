@@ -1,7 +1,7 @@
 # Guide de Retro Switch
 
 Tout ce que fait Retro Switch, page par page et console par console. Pour une présentation rapide, voir le
-[README](../README.md).
+[README](../README.fr.md).
 
 ## Démarrer
 
