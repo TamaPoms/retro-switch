@@ -63,6 +63,8 @@ movable.sed
 # Only the recompiler is tracked. The CafeGLSL compilers are downloads, or built by tools/win/build_cafeglsl.ps1.
 /third_party/*
 !/third_party/stb/
+# minimp3 (CC0), the menu's MP3 music
+!/third_party/minimp3/
 !/third_party/3dsrecomp/
 # uam, the deko3d shader compiler the console build compiles in (third_party/uam/README-retro-switch.md)
 !/third_party/uam/
