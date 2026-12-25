@@ -92,9 +92,13 @@ def parse(xml_bytes, site):
                'titles': titles, 'synopsis': synopsis, 'year': year if re.fullmatch(r'\d{4}', year) else '',
                'developer': (g.findtext('developer') or '').strip(), 'publisher': (g.findtext('publisher') or '').strip(),
                'genre': (g.findtext('genre') or '').strip(), 'players': (inp.get('players') or '').strip() if inp is not None else ''}
+        # (a game in several languages, each its own entry: « (French) Pokémon FireRed Version »: found by its name alone, the
+        # French one first)
+        rec['french'] = any(re.match(r'\((French|Français)\)', t) for t in titles.values())
         games[code] = rec
         for t in set(titles.values()):
-            names.setdefault(be.plain_title(t), []).append(code)
+            for x in {t, re.sub(r'^\([^)]*\)\s*', '', t)}:
+                names.setdefault(be.plain_title(x), []).append(code)
         g.clear()
     return {'games': games, 'names': names, 'genres': genres}
 
@@ -178,7 +182,7 @@ def _rank(rec):
     """of a game's entries, the box's scan (Switch) before the eShop's picture, then France, Europe, everywhere, the USA..."""
     regions = (rec.get('region') or '').split(',')
     best = min((REGION_RANK.index(r) for r in regions if r in REGION_RANK), default=len(REGION_RANK))
-    return (rec.get('type') != 'Switch', best)
+    return (rec.get('type') != 'Switch', not rec.get('french'), best)
 
 
 # a dump's name, as scene groups and tools write them: the words that aren't its game's

@@ -553,6 +553,13 @@ private:
         if (props) respond(OK, {kStorage, p, h, 0});
         else respond(OK, {kStorage, p, h});
     }
+    // a file the card wouldn't make: why, in /retro-switch/launcher/usb-errors.txt (the PC app tells the player to look there)
+    void note_error(const std::string &path, int err) {
+        if (FILE *f = fopen((root_ + (root_.back() == '/' ? "" : "/") + "retro-switch/launcher/usb-errors.txt").c_str(), "a")) {
+            fprintf(f, "%s : %s (%d)\n", path.c_str(), strerror(err), err);
+            fclose(f);
+        }
+    }
     // SendObject: the announced file's bytes. A command where the data should go on is a PC that gave up on the file (Windows does
     // after a while without progress): the file is dropped, and that command answered.
     void receive_file(const std::atomic<bool> &q) {
@@ -566,6 +573,7 @@ private:
         memcpy(&len, buf_, 4);
         Obj *ob = obj(pending_);
         const int fd = ob ? ::open(ob->path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666) : -1;
+        if (ob && fd < 0) note_error(ob->path, errno);
         // the length the header gives, or (4 GB and more) the one announced
         const u64 total = len != 0xffffffff ? (u64)len - 12 : pending_size_;
         u64 got = 0;

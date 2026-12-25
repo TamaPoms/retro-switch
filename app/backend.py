@@ -2859,6 +2859,9 @@ def send_robust(s, folder, job, remote_root='/', tries=4, what='', skip=None):
                 job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi ({name}) : {rel}' if rel else f'Envoi ({name})'})
             n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root, skip=skip)
             job.on_line(f'{what}{n} fichiers ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
+            for rel, why in getattr(link, 'refused', []):
+                job.on_line(f"⚠ La console a refusé {rel} ({why}) : le reste est passé. Son nom peut gêner la carte de la console "
+                            "(un caractère spécial) : renomme le jeu sur le PC et renvoie ; launcher/usb-errors.txt sur la carte dit pourquoi\n")
             return n, total, name
         except (core.Cancelled, NoRoom):
             raise

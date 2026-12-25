@@ -398,6 +398,16 @@ def copy_tree(link, folder, remote_root='/', progress=None, skip_same=True, sent
                     continue
             if sent is not None:
                 sent.pop(rel, None)
-            link.put(local, remote, (lambda d, s, rel=rel: progress(rel, d, s)) if progress else None)
+            try:
+                link.put(local, remote, (lambda d, s, rel=rel: progress(rel, d, s)) if progress else None)
+            except Exception as e:
+                # (the console refused this one file, its name or its writing, the link still there: the others go on, and the file is
+                # told at the end; a link that went raises on the next file)
+                if type(e).__name__ != 'Refused' or 'cut short' in str(e):
+                    raise
+                if not hasattr(link, 'refused'):
+                    link.refused = []
+                link.refused.append((rel, str(e)))
+                continue
             if sent is not None:
                 sent[rel] = mark
