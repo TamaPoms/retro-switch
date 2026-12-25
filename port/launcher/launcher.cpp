@@ -481,10 +481,13 @@ void find_vita(const std::string &root, System &s) {
 
 // the plain boxes made so far, by their game's address (find_all drops them: a new list may put another game there)
 std::vector<std::pair<const Item *, std::vector<uint32_t>>> boxes;
+std::vector<std::pair<const Item *, std::vector<uint32_t>>> cases;  // (the shelf's and the grid's cases, made once a game)
+void clear_cases() { cases.clear(); }
 
 // The consoles with games on the card (the 3DS always), their games found
 void find_consoles(const std::string &root, std::vector<System> &all, const std::string &state) {
     boxes.clear();
+    clear_cases();
     all = systems();
     for (System &s : all) {
         s.items.clear();
@@ -631,6 +634,7 @@ constexpr uint32_t kSearchAccent = ui::rgb(0, 150, 200);
 void add_collections(std::vector<System> &all, const std::vector<Collection> &cols, const std::string &state) {
     all.erase(std::remove_if(all.begin(), all.end(), [](const System &s) { return s.collection && !s.search; }), all.end());
     boxes.clear();
+    clear_cases();
     collection_names.clear();
     std::vector<System> found;  // (the search's tab stays the last)
     for (auto it = all.begin(); it != all.end();)
@@ -679,6 +683,8 @@ void add_collections(std::vector<System> &all, const std::vector<Collection> &co
 // as a collection's are; none when the search is empty
 std::string search_name;
 void add_search(std::vector<System> &all, const std::string &q) {
+    boxes.clear();
+    clear_cases();
     all.erase(std::remove_if(all.begin(), all.end(), [](const System &s) { return s.search; }), all.end());
     if (q.empty()) return;
     search_name = "« " + q + " »";
@@ -924,6 +930,121 @@ void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel)
     const Item &g = s.items[sel];
     f.draw_centred(cv, g.title, main_cx, kFlowY + kFlowH / 2 + 46, 30, kText, main_w - 80);
     if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, kFlowY + kFlowH / 2 + 86, 22, kDim, main_w - 80);
+}
+
+// ---------------------------------------------------------------- the shelf and the grid: the games in their cases
+// A case: a plastic box, a band of its console's colour along its top with the console's tag, the cover in it (cropped to fill), made
+// once a game; the shelf turns them as the covers' flow does, their spine on the side seen, the grid shows them flat, ten a page.
+constexpr int kCaseW = 210, kCaseH = 300, kCaseBand = 30;
+constexpr uint32_t kCasePlastic = ui::rgb(30, 31, 36), kCaseEdge = ui::rgb(78, 80, 90);
+
+// src (sw x sh) into the canvas's rectangle, cropped to fill it, its centre kept
+void fill_crop(const ui::Canvas &c, const uint32_t *src, int sw, int sh, int x, int y, int w, int h) {
+    const double k = std::max((double)w / sw, (double)h / sh);
+    const double ox = (sw - w / k) / 2, oy = (sh - h / k) / 2;
+    for (int yy = 0; yy < h; yy++) {
+        const int sy = std::clamp((int)(oy + (yy + 0.5) / k), 0, sh - 1);
+        uint32_t *row = c.row(y + yy) + x;
+        for (int xx = 0; xx < w; xx++) row[xx] = src[(size_t)sy * sw + std::clamp((int)(ox + (xx + 0.5) / k), 0, sw - 1)] | 0xFF000000u;
+    }
+}
+
+const uint32_t *case_pic(Item &g, const System &s, ui::Font &f) {
+    for (auto &[k, v] : cases)
+        if (k == &g) return v.data();
+    if (cases.size() > 48) cases.clear();
+    std::vector<uint32_t> px((size_t)kCaseW * kCaseH, kCasePlastic | 0xFF000000u);
+    const ui::Canvas c{px.data(), kCaseW, kCaseH, kCaseW};
+    const uint32_t accent = g.sys_tag ? g.sys_accent : s.accent;
+    ui::fill(c, 0, 0, kCaseW, 3, kCaseEdge), ui::fill(c, 0, kCaseH - 3, kCaseW, 3, kCaseEdge);
+    ui::fill(c, 0, 0, 3, kCaseH, kCaseEdge), ui::fill(c, kCaseW - 3, 0, 3, kCaseH, kCaseEdge);
+    ui::fill(c, 7, 7, kCaseW - 14, kCaseBand - 6, accent);
+    f.draw(c, g.sys_tag ? g.sys_tag : s.tag, 14, 9, 19, kText, kCaseW - 28);
+    const int cx = 7, cy = kCaseBand + 4, cw = kCaseW - 14, ch = kCaseH - cy - 7;
+    load_art(g);
+    if (!g.cover.empty()) {
+        fill_crop(c, g.cover.data(), g.cw, g.ch, cx, cy, cw, ch);
+    } else {
+        ui::fill(c, cx, cy, cw, ch, kTile);
+        if (!g.icon.empty()) ui::image(c, g.icon.data(), 48, 48, {cx + (cw - 144) / 2, cy + 30, 144, 144}, false);
+        else f.draw_centred(c, g.sys_tag ? g.sys_tag : s.tag, kCaseW / 2, cy + 60, 52, kDim, cw - 10);
+        f.draw_centred(c, g.title, kCaseW / 2, cy + ch - 60, 20, kText, cw - 16);
+    }
+    for (int y = 0; y < kCaseH; y++)  // (the plastic's sheen: a light line down the left of the cover)
+        for (int x = 0; x < 3; x++) ui::blend(c.row(y)[cx + 6 + x], ui::rgb(255, 255, 255, 40));
+    cases.emplace_back(&g, std::move(px));
+    return cases.back().second.data();
+}
+
+void draw_shelf(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel) {
+    static uint32_t spine[2 * kCaseH];  // (the spine: the case's plastic, an edge each side)
+    if (!spine[0])
+        for (int y = 0; y < kCaseH; y++) spine[2 * y] = ui::rgb(18, 19, 22), spine[2 * y + 1] = ui::rgb(52, 54, 62);
+    std::vector<int> order(s.items.size());
+    for (size_t i = 0; i < order.size(); i++) order[i] = (int)i;
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return std::fabs(a - pos) > std::fabs(b - pos); });
+    for (int i : order) {
+        const float d = i - pos;
+        if (std::fabs(d) > 6) continue;
+        const Placed p = place(d, (float)kCaseW / kCaseH);
+        const float depth = 22 * std::min(std::fabs(d), 1.0f);  // (the spine seen: on the outer side, as the case turns)
+        if (d < -0.02f) draw_turned(cv, spine, 2, kCaseH, p.x0 - depth, p.x0, p.h0 * 0.97f, p.h0, p.shade * 3 / 4);
+        if (d > 0.02f) draw_turned(cv, spine, 2, kCaseH, p.x1, p.x1 + depth, p.h1, p.h1 * 0.97f, p.shade * 3 / 4);
+        draw_turned(cv, case_pic(s.items[i], s, f), kCaseW, kCaseH, p.x0, p.x1, p.h0, p.h1, p.shade);
+    }
+    const Item &g = s.items[sel];
+    f.draw_centred(cv, g.title, main_cx, kFlowY + kFlowH / 2 + 46, 30, kText, main_w - 80);
+    if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, kFlowY + kFlowH / 2 + 86, 22, kDim, main_w - 80);
+}
+
+int shelf_hit(System &s, float pos, int x, int y) {
+    if (y < kFlowY - kFlowH / 2 || y > kFlowY + kFlowH / 2) return -1;
+    int best = -1;
+    float best_d = 1e9f;
+    for (int i = 0; i < (int)s.items.size(); i++) {
+        const float d = i - pos;
+        if (std::fabs(d) > 6) continue;
+        const Placed p = place(d, (float)kCaseW / kCaseH);
+        if (x >= std::min(p.x0, p.x1) && x < std::max(p.x0, p.x1) && std::fabs(d) < best_d) best = i, best_d = std::fabs(d);
+    }
+    return best;
+}
+
+// the grid: 5 cases by 2, a page of ten (L R up down: the next page)
+constexpr int kGridCols = 5, kGridRows = 2, kGridW = 136, kGridH = 194, kGridGap = 20, kGridTop = 126;
+layout::Rect grid_cell(int k) {  // k: 0..9 on the page
+    const int total = kGridCols * kGridW + (kGridCols - 1) * kGridGap, x0 = main_cx - total / 2;
+    return {x0 + (k % kGridCols) * (kGridW + kGridGap), kGridTop + (k / kGridCols) * (kGridH + kGridGap), kGridW, kGridH};
+}
+
+void draw_grid(const ui::Canvas &cv, ui::Font &f, System &s, int sel) {
+    const int per = kGridCols * kGridRows, page = sel / per, pages = ((int)s.items.size() + per - 1) / per;
+    for (int k = 0; k < per; k++) {
+        const int i = page * per + k;
+        if (i >= (int)s.items.size()) break;
+        const layout::Rect r = grid_cell(k);
+        if (i == sel) ui::round_rect(cv, r.x - 8, r.y - 8, r.w + 16, r.h + 16, 12, s.items[i].sys_tag ? s.items[i].sys_accent : s.accent);
+        ui::image(cv, case_pic(s.items[i], s, f), kCaseW, kCaseH, r, true);
+        if (i != sel)  // (the others a little darker)
+            for (int y = r.y; y < r.y + r.h; y++)
+                for (int x = r.x; x < r.x + r.w; x++) ui::blend(cv.row(y)[x], ui::rgb(0, 0, 0, 70));
+    }
+    if (pages > 1) {
+        char pg[32];
+        snprintf(pg, sizeof pg, "page %d / %d", page + 1, pages);
+        f.draw_centred(cv, pg, main_cx, kGridTop + kGridRows * (kGridH + kGridGap) - 8, 17, kDim);
+    }
+    const Item &g = s.items[sel];
+    const int ty = kGridTop + kGridRows * (kGridH + kGridGap) + 16;
+    f.draw_centred(cv, g.title, main_cx, ty, 28, kText, main_w - 80);
+    if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, ty + 38, 20, kDim, main_w - 80);
+}
+
+int grid_hit(System &s, int sel, int x, int y) {
+    const int per = kGridCols * kGridRows, page = sel / per;
+    for (int k = 0; k < per && page * per + k < (int)s.items.size(); k++)
+        if (grid_cell(k).contains(x, y)) return page * per + k;
+    return -1;
 }
 
 int flow_hit(System &s, float pos, int x, int y) {
@@ -1495,12 +1616,16 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
     }
 }
 
+enum Style { kShelf, kCovers, kGrid, kIcons, kStyles };
+const char *style_id[kStyles] = {"shelf", "covers", "grid", "icons"};
+const char *style_name[kStyles] = {"Étagère", "Jaquettes", "Grille", "Icônes"};
+
 struct View {
     int sys = 0;
     std::vector<int> sel;  // the chosen game, on each console
     float scroll = 0, pos = 0;
     float side = 0;  // the consoles' column, scrolled
-    bool flow = true;
+    int style = 0;  // kShelf, kCovers, kGrid or kIcons (Y: the next one; launcher/view.txt)
     bool narrow = false;  // the column's pictures alone, no names (the right stick's click)
 };
 
@@ -1648,8 +1773,12 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
             f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", main_cx, 360, 22, kDim, main_w - 60);
             f.draw_centred(cv, rom_dir("", s) + "/", main_cx, 394, 22, kDim, main_w - 60);
         }
-    } else if (v.flow) {
+    } else if (v.style == kShelf) {
+        draw_shelf(cv, f, s, v.pos, v.sel[v.sys]);
+    } else if (v.style == kCovers) {
         draw_flow(cv, f, s, v.pos, v.sel[v.sys]);
+    } else if (v.style == kGrid) {
+        draw_grid(cv, f, s, v.sel[v.sys]);
     } else {
         const int sel = v.sel[v.sys];
         for (int i = 0; i < (int)s.items.size(); i++) {
@@ -1679,9 +1808,9 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
 
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
     // the buttons' hints, right-aligned: their width measured
-    std::vector<std::pair<const char *, std::string>> hints = {{"X", ftp_on ? "Couper FTP" : "FTP"}};
+    std::vector<std::pair<const char *, std::string>> hints = {{"X", "FTP"}};  // (on or off: shown at the top right)
     if (!s.items.empty()) {
-        hints.push_back({"Y", v.flow ? "Icônes" : "Jaquettes"});
+        hints.push_back({"Y", style_name[(v.style + 1) % kStyles]});
         const Item &shown = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
         const bool dump = shown.sys_id ? !strcmp(shown.sys_id, "switch") || !strcmp(shown.sys_id, "switch2") : is_switch_dumps(s);
         hints.push_back({"A", dump ? "BreRun" : "Lancer"});
@@ -1732,7 +1861,11 @@ int main(int argc, char **argv) {
     const std::string last_sys = read_line(state + "/console.txt");
     for (size_t i = 0; i < all.size(); i++)
         if (last_sys == all[i].id) v.sys = (int)i;
-    v.flow = read_line(state + "/view.txt") != "icons";
+    {  // the layout (Y): the shelf, unless another was chosen
+        const std::string st = read_line(state + "/view.txt");
+        for (int k = 0; k < kStyles; k++)
+            if (st == style_id[k]) v.style = k;
+    }
     v.narrow = read_line(state + "/column.txt") == "narrow";
     side_set(v.narrow ? kSideNarrow : kSideFull);
     const bool app_mode = nxhost::is_application();
@@ -1938,8 +2071,8 @@ int main(int argc, char **argv) {
             write_line(state + "/column.txt", v.narrow ? "narrow" : "full");
         }
         if (in.down & ui::BTN_Y) {
-            v.flow = !v.flow;
-            write_line(state + "/view.txt", v.flow ? "covers" : "icons");
+            v.style = (v.style + 1) % kStyles;
+            write_line(state + "/view.txt", style_id[v.style]);
         }
         if (theme_changed) {  // (another theme: the column's pictures and the background looked for again)
             theme_changed = false;
@@ -1985,8 +2118,9 @@ int main(int argc, char **argv) {
             if ((press & ui::BTN_UP) || (in.down & ui::BTN_L)) sel = std::max(sel - 10, 0);
             bool launch = in.down & ui::BTN_A;
             if (in.screen_touch && !touching) {
-                if (v.flow) {
-                    const int i = flow_hit(s, v.pos, in.sx, in.sy);
+                if (v.style == kShelf || v.style == kCovers || v.style == kGrid) {
+                    const int i = v.style == kShelf ? shelf_hit(s, v.pos, in.sx, in.sy)
+                                  : v.style == kCovers ? flow_hit(s, v.pos, in.sx, in.sy) : grid_hit(s, sel, in.sx, in.sy);
                     if (i >= 0) launch |= i == sel, sel = i;
                 } else if (in.sy >= kRowY && in.sy < kRowY + kTileSize) {
                     for (int i = 0; i < n; i++) {
