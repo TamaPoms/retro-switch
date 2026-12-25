@@ -7,6 +7,7 @@ import os
 import shutil
 
 import backend as be
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 core = be.core
 CARD = '/retro-switch/music'
@@ -58,19 +59,19 @@ def add(target, paths, log=print):
         name = os.path.basename(p)
         ext = os.path.splitext(name)[1].lower()
         if ext not in KINDS:
-            refused.append(f"{name} : le menu lit les MP3, OGG et WAV ; convertis-le en MP3 (Audacity, VLC…)")
+            refused.append(_L('{0} : le menu lit les MP3, OGG et WAV ; convertis-le en MP3 (Audacity, VLC…)', name))
             continue
         if ext == '.wav' and not _wav_ok(p):
-            refused.append(f"{name} : un WAV de 16 bits est attendu ; convertis-le en MP3")
+            refused.append(_L('{0} : un WAV de 16 bits est attendu ; convertis-le en MP3', name))
             continue
         for tab in tabs(target):
             d = os.path.join(home(), tab)
             os.makedirs(d, exist_ok=True)
             shutil.copy2(p, os.path.join(d, name))
         added += 1
-        log(f"Musique « {name} » pour {'toutes les consoles' if target == ALL else be.SYSTEM[target]['name']}\n")
+        log(_L('Musique « {0} » pour {1}\n', name, 'toutes les consoles' if target == ALL else be.SYSTEM[target]['name']))
     for r in refused:
-        log(f'refusée : {r}\n')
+        log(_L('refusée : {0}\n', r))
     return added, refused
 
 
@@ -114,7 +115,7 @@ def send(s, job):
         link.close()
     files = 0
     if any(fs for _b, _d, fs in os.walk(home())):
-        files, _total, _name = be.send_robust(s, home(), job, CARD, what='Musique du menu : ')
+        files, _total, _name = be.send_robust(s, home(), job, CARD, what=_L('Musique du menu : '))
     if gone:
-        job.on_line(f'{gone} musique(s) retirée(s) de la console\n')
+        job.on_line(_L('{0} musique(s) retirée(s) de la console\n', gone))
     return files

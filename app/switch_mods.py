@@ -22,6 +22,7 @@ import tempfile
 import zipfile
 
 import backend as be
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 core = be.core
 SW1_DATA, SW2_DATA = '/switch/nx2-brerun-sw1', '/switch/nx2-brerun'
@@ -86,8 +87,7 @@ def game_tid(s, file):
 def set_tid(s, file, tid):
     tid = (tid or '').strip().upper()
     if tid and not TID.match(tid):
-        raise ModError(f"« {tid} » n'est pas un title id : 16 chiffres et lettres de A à F, qui commencent par 0100 (Switch 1) ou 0400 "
-                       "(Switch 2), comme BreRun l'affiche (Y sur le jeu)")
+        raise ModError(_L("« {0} » n'est pas un title id : 16 chiffres et lettres de A à F, qui commencent par 0100 (Switch 1) ou 0400 (Switch 2), comme BreRun l'affiche (Y sur le jeu)", tid))
     d = dict(s.get('a_switch_tids') or {})
     if tid:
         d[file] = tid
@@ -169,31 +169,30 @@ def unpack(src, log=print):
                 for m in z.infolist():
                     out = os.path.realpath(os.path.join(tmp, m.filename))
                     if not out.startswith(os.path.realpath(tmp) + os.sep) and out != os.path.realpath(tmp):
-                        raise ModError(f'chemin refusé dans le .zip ({m.filename})')
+                        raise ModError(_L('chemin refusé dans le .zip ({0})', m.filename))
                     if m.flag_bits & 1:
-                        raise ModError(f'{os.path.basename(src)} a un mot de passe : décompresse-le toi-même, puis choisis le dossier')
+                        raise ModError(_L('{0} a un mot de passe : décompresse-le toi-même, puis choisis le dossier', os.path.basename(src)))
                 z.extractall(tmp)
         elif src.lower().endswith(('.7z', '.rar')):
             try:
                 arc = core_mods().archive_tool()
             except Exception:
-                raise ModError(f"lire un {os.path.splitext(src)[1]} demande tar.exe (Windows 10 et après l'ont) : sinon décompresse-le "
-                               "avec 7-Zip et choisis le dossier")
+                raise ModError(_L("lire un {0} demande tar.exe (Windows 10 et après l'ont) : sinon décompresse-le avec 7-Zip et choisis le dossier", os.path.splitext(src)[1]))
             r = subprocess.run([arc, '-tf', src], capture_output=True, text=True, encoding='utf-8', errors='replace')
             if r.returncode:
                 raise ModError(f'{os.path.basename(src)} illisible : {(r.stderr or "").strip()[:200]}')
             for n in r.stdout.splitlines():
                 out = os.path.realpath(os.path.join(tmp, n.strip()))
                 if n.strip() and not (out.startswith(os.path.realpath(tmp) + os.sep) or out == os.path.realpath(tmp)):
-                    raise ModError(f'chemin refusé dans {os.path.basename(src)} ({n.strip()})')
-            log(f'Décompression de {os.path.basename(src)}…\n')
+                    raise ModError(_L('chemin refusé dans {0} ({1})', os.path.basename(src), n.strip()))
+            log(_L('Décompression de {0}…\n', os.path.basename(src)))
             r = subprocess.run([arc, '-xf', src, '-C', tmp], capture_output=True, text=True, errors='replace')
             if r.returncode:
-                raise ModError(f'{os.path.basename(src)} pas décompressé : {(r.stderr or "").strip()[:200]}')
+                raise ModError(_L('{0} pas décompressé : {1}', os.path.basename(src), (r.stderr or "").strip()[:200]))
         elif src.lower().endswith(PATCH_EXTS):
             shutil.copy2(src, os.path.join(tmp, os.path.basename(src)))
         else:
-            raise ModError(f"{os.path.basename(src)} n'est pas un mod : choisis son .zip, .7z, .rar, son dossier, ou un patch .ips / .pchtxt")
+            raise ModError(_L("{0} n'est pas un mod : choisis son .zip, .7z, .rar, son dossier, ou un patch .ips / .pchtxt", os.path.basename(src)))
     except Exception:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
@@ -230,16 +229,16 @@ def find(folder, tid):
             dirs[:] = []  # (what's in a romfs/ is the game's files)
             continue
         if low == 'cheats' and mine:
-            left.add('codes de triche (cheats/)')
+            left.add(_L('codes de triche (cheats/)'))
             dirs[:] = []
             continue
         if low == 'exefs' and mine and any(f.lower() in ('main', 'main.npdm', 'rtld') or f.lower().startswith('subsdk') for f in files):
-            left.add('exécutables remplacés (exefs/)')
+            left.add(_L('exécutables remplacés (exefs/)'))
         for f in files:
             if f.lower().endswith(PATCH_EXTS) and mine:
                 stem = os.path.splitext(f)[0]
                 if f.lower().endswith(('.ips', '.ips32')) and not BUILD_ID.match(stem):
-                    left.add(f'patch {f} (son nom n\'est pas un Build ID)')
+                    left.add(_L("patch {0} (son nom n'est pas un Build ID)", f))
                     continue
                 parts = [p for p in rel.split('/') if p and p.lower() not in ('atmosphere', 'exefs_patches', 'exefs', 'contents',
                                                                                'titles', 'ips') and not TID.match(p)]
@@ -250,7 +249,7 @@ def find(folder, tid):
         if top and all(os.path.isdir(os.path.join(folder, n)) for n in top) and \
                 not any(n.lower() in ('atmosphere', 'switch', 'contents', 'exefs', 'cheats') for n in top):
             romfs.append((folder, ''))
-            left.add('pas de dossier romfs/ : ses dossiers sont pris pour celui du jeu')
+            left.add(_L('pas de dossier romfs/ : ses dossiers sont pris pour celui du jeu'))
     return {'romfs': romfs, 'patches': patches, 'left': sorted(left), 'others': sorted(others)}
 
 
@@ -272,7 +271,7 @@ def add(s, file, src, log=print):
     """a mod (.zip, .7z, .rar, folder, patch) for the dump: kept on the PC as on the card. Returns the names it made"""
     tid = game_tid(s, file)
     if not tid:
-        raise ModError("ce jeu n'a pas encore de title id : son nom n'en a pas ([0100…]) ; mets celui que BreRun affiche (Y sur le jeu)")
+        raise ModError(_L("ce jeu n'a pas encore de title id : son nom n'en a pas ([0100…]) ; mets celui que BreRun affiche (Y sur le jeu)"))
     src = src.rstrip('/\\')
     base = clean_name(re.sub(r'\.(zip|7z|rar|ips32|ips|pchtxt)$', '', os.path.basename(src), flags=re.I))
     folder, temp = unpack(src, log)
@@ -280,8 +279,8 @@ def add(s, file, src, log=print):
         got = find(folder, tid)
         if not got['romfs'] and not got['patches']:
             if got['others']:
-                raise ModError(f"ce mod est fait pour un autre jeu ({', '.join(got['others'])}) : ce jeu-ci est {tid}")
-            raise ModError("rien pour le jeu dans ce mod : ni dossier romfs/, ni patch .ips / .pchtxt")
+                raise ModError(_L('ce mod est fait pour un autre jeu ({0}) : ce jeu-ci est {1}', ', '.join(got['others']), tid))
+            raise ModError(_L("rien pour le jeu dans ce mod : ni dossier romfs/, ni patch .ips / .pchtxt"))
         for m in [m for m in read_list(tid) if m.get('source') == src]:  # (the same mod chosen again: it takes its own place)
             remove(s, file, m['name'])
         mods = read_list(tid)
@@ -317,13 +316,13 @@ def add(s, file, src, log=print):
             made.append({'name': name, 'kind': 'patch', 'on': True, 'source': src})
         write_list(tid, mods + made)
         n_files = sum(len(_files(os.path.join(card, 'mods', m['name']))) for m in made if m['kind'] == 'romfs')
-        log(f"Mod « {base} » pour {tid} : " + ', '.join(
+        log(_L('Mod « {0} » pour {1} : ', base, tid) + ', '.join(
             (f"pack « {m['name']} »" if m['kind'] == 'romfs' else f"patchs « {m['name']} »") for m in made) +
             (f' ({n_files} fichiers)' if n_files else '') + '\n')
         if len(got['romfs']) > 1:
-            log(f"Ce mod a {len(got['romfs'])} variantes : allume celle que tu veux (une seule, d'habitude)\n")
+            log(_L("Ce mod a {0} variantes : allume celle que tu veux (une seule, d'habitude)\n", len(got['romfs'])))
         for x in got['left']:
-            log(f'Pas repris : {x}\n')
+            log(_L('Pas repris : {0}\n', x))
         return [m['name'] for m in made]
     finally:
         if temp:
@@ -392,7 +391,7 @@ def send(s, file, job, again=False):
     import randomizer
     tid = game_tid(s, file)
     if not tid:
-        raise ModError("ce jeu n'a pas de title id")
+        raise ModError(_L("ce jeu n'a pas de title id"))
     remote = card_dir(file, tid)
     mods = read_list(tid)
     card = os.path.join(store(tid), 'card')
@@ -410,7 +409,7 @@ def send(s, file, job, again=False):
             if old and old not in names and not old.startswith('#'):
                 for d in (f'mods/{old}', f'exefs_patches/{old}', f'downloads/ips/{old}'):
                     link.rmtree(f'{remote}/{d}')
-                job.on_line(f'Mod « {old} » retiré de la console\n')
+                job.on_line(_L('Mod « {0} » retiré de la console\n', old))
     finally:
         link.close()
     files = 0
@@ -424,16 +423,16 @@ def send(s, file, job, again=False):
         want = selection_with(now, [m['name'] for m in mods if m['kind'] == 'romfs'] + _old_names(before), on)
         if want != (now or '') and (want or now is not None):
             randomizer._write_card(link, sel, want)
-        randomizer._write_card(link, f'{remote}/{MARK}', '# Retro Switch : les mods que l\'app a mis ici (les autres ne sont pas touchés)\n' +
+        randomizer._write_card(link, f'{remote}/{MARK}', _L('# Retro Switch : les mods que l\'app a mis ici (les autres ne sont pas touchés)\n') +
                                ''.join(m['name'] + '\n' for m in mods))
     finally:
         link.close()
     brerun = 'NX2 BreRun SW2' if data_root(file, tid) == SW2_DATA else 'NX2 BreRun SW1'
     if mods:
-        job.on_line(f"{len(on)} pack(s) allumé(s) dans {brerun} ({remote}) : Y sur le jeu → Mods les montre sur On\n")
+        job.on_line(_L('{0} pack(s) allumé(s) dans {1} ({2}) : Y sur le jeu → Mods les montre sur On\n', len(on), brerun, remote))
     if any(m['kind'] == 'patch' for m in mods):
-        job.on_line("Patchs de code : pris tels quels en LayeredFS ; en Direct (le mode de base), importe-les une fois dans BreRun : Y sur "
-                    "le jeu → IPS patches → Import from SD card → downloads/ips/<le mod>, puis A pour l'allumer\n")
+        job.on_line(_L("Patchs de code : pris tels quels en LayeredFS ; en Direct (le mode de base), importe-les une fois dans BreRun : Y sur "
+                    "le jeu → IPS patches → Import from SD card → downloads/ips/<le mod>, puis A pour l'allumer\n"))
     return files
 
 

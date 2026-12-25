@@ -17,6 +17,7 @@ import time
 import zipfile
 
 import backend as be
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 core = be.core
 BRERUN_DATA = '/switch/nx2-brerun-sw1/contents'  # (NX2 BreRun SW1's: it runs the Switch 1 games)
@@ -39,12 +40,12 @@ def stage(src, log=print):
     os.makedirs(dest)
     if os.path.isfile(src):
         if not zipfile.is_zipfile(src):
-            raise RuntimeError("une sauvegarde est un dossier (celui que JKSV a fait pour elle) ou son .zip")
+            raise RuntimeError(_L("une sauvegarde est un dossier (celui que JKSV a fait pour elle) ou son .zip"))
         with zipfile.ZipFile(src) as z:
             for m in z.namelist():
                 out = os.path.realpath(os.path.join(dest, m))
                 if not out.startswith(os.path.realpath(dest) + os.sep):
-                    raise RuntimeError(f'chemin refusé dans le .zip ({m})')
+                    raise RuntimeError(_L('chemin refusé dans le .zip ({0})', m))
             z.extractall(dest)
     else:
         shutil.copytree(src, dest, dirs_exist_ok=True)
@@ -58,7 +59,7 @@ def stage(src, log=print):
     files = [os.path.relpath(os.path.join(b, f), dest).replace(os.sep, '/') for b, _d, fs in os.walk(dest) for f in fs]
     if not files:
         shutil.rmtree(dest, ignore_errors=True)
-        raise RuntimeError("cette sauvegarde est vide")
+        raise RuntimeError(_L("cette sauvegarde est vide"))
     log(f"Sauvegarde « {name} » : {len(files)} fichier(s), {core.size_text(sum(os.path.getsize(os.path.join(dest, f)) for f in files))}\n")
     return dest, files
 
@@ -91,27 +92,25 @@ def free_slot(link, tid):
             return n
         if f'slot-{n}' not in backups:
             return n
-    raise RuntimeError("les 9 emplacements de BreRun pour ce jeu sont pris : libères-en un dans BreRun (Y > Données sauvegardées)")
+    raise RuntimeError(_L("les 9 emplacements de BreRun pour ce jeu sont pris : libères-en un dans BreRun (Y > Données sauvegardées)"))
 
 
 def to_brerun(s, dump, src, job):
     """a Switch 1 backup into a free BreRun Direct slot of the game. Returns the slot"""
     tid = title_of(dump)
     if not tid:
-        raise RuntimeError(f"le nom du dump ne dit pas son title id ([0100…]) : {dump}. Renomme-le avec, comme BreRun l'affiche")
+        raise RuntimeError(_L("le nom du dump ne dit pas son title id ([0100…]) : {0}. Renomme-le avec, comme BreRun l'affiche", dump))
     folder, _files = stage(src, job.on_line)
     link = be.open_link(s)
     try:
         if not hasattr(link, 'listdir'):
-            raise RuntimeError(f"cette connexion ({link.name}) ne sait pas lister la carte : USB, FTP ou carte dans le PC")
+            raise RuntimeError(_L('cette connexion ({0}) ne sait pas lister la carte : USB, FTP ou carte dans le PC', link.name))
         slot = free_slot(link, tid)
     finally:
         link.close()
     dest = f'{BRERUN_DATA}/{tid}/saves/direct/slot-{slot}'
     be.send_robust(s, folder, job, dest, what='Sauvegarde : ')
-    job.on_line(f"Sauvegarde mise dans l'emplacement {slot} de BreRun ({dest}). Dans BreRun : le jeu → Y → Données sauvegardées → "
-                f"Y (emplacement Direct) → {slot} → A (Utiliser), puis lance le jeu en mode Direct. Tes autres emplacements ne sont pas "
-                "touchés.\n")
+    job.on_line(_L("Sauvegarde mise dans l'emplacement {0} de BreRun ({1}). Dans BreRun : le jeu → Y → Données sauvegardées → Y (emplacement Direct) → {2} → A (Utiliser), puis lance le jeu en mode Direct. Tes autres emplacements ne sont pas touchés.\n", slot, dest, slot))
     return slot
 
 
@@ -120,7 +119,7 @@ def jksv_games(s):
     link = be.open_link(s)
     try:
         if not hasattr(link, 'listdir'):
-            raise RuntimeError(f"cette connexion ({link.name}) ne sait pas lister la carte : USB, FTP ou carte dans le PC")
+            raise RuntimeError(_L('cette connexion ({0}) ne sait pas lister la carte : USB, FTP ou carte dans le PC', link.name))
         top = link.listdir(JKSV_ROOT)
         out = []
         for name, size in sorted(top.items(), key=lambda x: x[0].lower()):
@@ -134,12 +133,10 @@ def jksv_games(s):
 def to_jksv(s, game_folder, src, job):
     """a Switch 1 backup beside JKSV-NS2's backups of the game, named so it's told apart. Returns its name there"""
     if not game_folder or '/' in game_folder or '\\' in game_folder or game_folder in ('.', '..'):
-        raise RuntimeError('dossier de jeu de JKSV invalide')
+        raise RuntimeError(_L('dossier de jeu de JKSV invalide'))
     folder, _files = stage(src, job.on_line)
     name = 'Switch 1 - ' + os.path.basename(folder).split('_', 1)[1] + ' - ' + time.strftime('%Y-%m-%d %H.%M')
     dest = f'{JKSV_ROOT}/{game_folder}/{name}'
     be.send_robust(s, folder, job, dest, what='Sauvegarde : ')
-    job.on_line(f"Sauvegarde mise dans {dest}. Dans JKSV-NS2 : choisis ton profil, le jeu, puis la sauvegarde « {name} » → Restaurer. "
-                "JKSV te demande de confirmer : la sauvegarde actuelle du jeu est remplacée (fais-en une copie avant dans JKSV si tu "
-                "veux la garder).\n")
+    job.on_line(_L('Sauvegarde mise dans {0}. Dans JKSV-NS2 : choisis ton profil, le jeu, puis la sauvegarde « {1} » → Restaurer. JKSV te demande de confirmer : la sauvegarde actuelle du jeu est remplacée (fais-en une copie avant dans JKSV si tu veux la garder).\n', dest, name))
     return name

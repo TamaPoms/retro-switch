@@ -10,6 +10,7 @@ again only when Skraper's changed."""
 import os
 import re
 import xml.etree.ElementTree as ET
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 MD5_TAIL = re.compile(r'\s+[0-9A-Fa-f]{32}$')
 PICTURE_EXTS = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp')
@@ -138,7 +139,7 @@ def save_picture(src, dest, fmt, box):
         p.end()
         ok = out.save(dest, 'JPG', 86)
     if not ok:
-        raise ValueError("image pas écrite")
+        raise ValueError(_L("image pas écrite"))
 
 
 def _flat(text):
@@ -214,11 +215,11 @@ def make(folder, games, log=print, stop=lambda: False):
         if got['manuals'].get(key):
             have['manuals'] = have.get('manuals', 0) + 1
     names = {'spines': ('tranche', 'tranches'), 'backs': ('dos', 'dos'), 'supports': ('support', 'supports'),
-             'logos': ('logo', 'logos'), 'shots': ('capture', 'captures'), 'titles': ('écran titre', 'écrans titres'),
+             'logos': ('logo', 'logos'), 'shots': ('capture', 'captures'), 'titles': (_L('écran titre'), _L('écrans titres')),
              'info': ('fiche', 'fiches'), 'manuals': ('manuel', 'manuels')}
     if have:
-        log('De Skraper : ' + ', '.join(f'{n} {names[k][n > 1]}' for k, n in have.items()) +
-            (f' ({made} fichier{"s" if made > 1 else ""} fait{"s" if made > 1 else ""})' if made else ' (rien de nouveau)') + '\n')
+        log(_L('De Skraper : ') + ', '.join(f'{n} {names[k][n > 1]}' for k, n in have.items()) +
+            (f' ({made} fichier{"s" if made > 1 else ""} fait{"s" if made > 1 else ""})' if made else _L(' (rien de nouveau)')) + '\n')
     return have
 
 
@@ -270,7 +271,7 @@ def pages_of(src, dest_dir, log=print, stop=lambda: False):
                 p.end()
                 count += 1
                 if not out.save(os.path.join(dest_dir, f'{count:03d}.jpg'), 'JPG', 80):
-                    raise ValueError('page pas écrite')
+                    raise ValueError(_L('page pas écrite'))
         finally:
             doc.close()
     if not stop():
@@ -292,7 +293,7 @@ def make_manuals(folder, games, log=print, stop=lambda: False):
         try:
             k = pages_of(src, os.path.join(folder, NOTICES, base), log, stop)
         except Exception as e:
-            log(f'Manuel de {base} pas lu : {e}\n')
+            log(_L('Manuel de {0} pas lu : {1}\n', base, e))
             continue
         n += 1
         pages += k

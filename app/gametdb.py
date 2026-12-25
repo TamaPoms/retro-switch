@@ -18,6 +18,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 import backend as be
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 core = be.core
 SITES = {'switch': 'https://www.gametdb.com/switchtdb.zip?LANG=FR', 'switch2': 'https://www.gametdb.com/switch2tdb.zip?LANG=FR'}
@@ -52,10 +53,10 @@ def _xml_of(data):
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             names = [n for n in z.namelist() if n.lower().endswith('.xml')]
             if not names:
-                raise GameTDBError("ce .zip n'a pas la base de GameTDB (pas de .xml dedans)")
+                raise GameTDBError(_L("ce .zip n'a pas la base de GameTDB (pas de .xml dedans)"))
             return z.read(names[0])
     if data.lstrip()[:1] != b'<':
-        raise GameTDBError("ce n'est pas la base de GameTDB (ni .zip ni .xml)")
+        raise GameTDBError(_L("ce n'est pas la base de GameTDB (ni .zip ni .xml)"))
     return data
 
 
@@ -120,7 +121,7 @@ def index(log=print, site='switch'):
         with open(given, 'rb') as f:
             data = f.read()
     else:
-        log(f"Base de GameTDB ({'Switch 2' if site == 'switch2' else 'Switch'}, une fois par mois)…\n")
+        log(_L('Base de GameTDB ({0}, une fois par mois)…\n', 'Switch 2' if site == 'switch2' else 'Switch'))
         try:
             tmp = os.path.join(folder(), f'{site}tdb.download')
             be.fetch(SITES[site], tmp, timeout=300)
@@ -137,8 +138,7 @@ def index(log=print, site='switch'):
                 with open(given, 'rb') as f:
                     data = f.read()  # (an older one: better than none)
             elif site == 'switch':
-                raise GameTDBError(f"GameTDB a refusé le téléchargement de sa base (HTTP {e.code}) : télécharge switchtdb.zip avec ton "
-                                   "navigateur (www.gametdb.com → Switch → Downloads) et donne-le à l'app (« Base GameTDB… »)")
+                raise GameTDBError(_L("GameTDB a refusé le téléchargement de sa base (HTTP {0}) : télécharge switchtdb.zip avec ton navigateur (www.gametdb.com → Switch → Downloads) et donne-le à l'app (« Base GameTDB… »)", e.code))
             else:
                 open(none, 'w').close()
                 return None
@@ -147,8 +147,7 @@ def index(log=print, site='switch'):
                 open(none, 'w').close()
                 return None
             if not os.path.isfile(given):
-                raise GameTDBError(f"base de GameTDB pas téléchargée ({e}) : télécharge switchtdb.zip avec ton navigateur "
-                                   "(www.gametdb.com → Switch → Downloads) et donne-le à l'app (« Base GameTDB… »)")
+                raise GameTDBError(_L("base de GameTDB pas téléchargée ({0}) : télécharge switchtdb.zip avec ton navigateur (www.gametdb.com → Switch → Downloads) et donne-le à l'app (« Base GameTDB… »)", e))
             with open(given, 'rb') as f:
                 data = f.read()
     idx = parse(_xml_of(data), site)
@@ -165,13 +164,13 @@ def import_db(path, log=print):
     site = 'switch2' if 'switch2' in os.path.basename(path).lower() or 'Switch 2' in root[:2000] else 'switch'
     idx = parse(data, site)
     if not idx['games']:
-        raise GameTDBError("cette base de GameTDB n'a aucun jeu")
+        raise GameTDBError(_L("cette base de GameTDB n'a aucun jeu"))
     os.makedirs(folder(), exist_ok=True)
     with open(os.path.join(folder(), f'{site}tdb.xml'), 'wb') as f:
         f.write(data)
     with open(os.path.join(folder(), f'{site}.json'), 'w', encoding='utf-8') as f:
         json.dump(idx, f, ensure_ascii=False)
-    log(f"Base de GameTDB ({site}) : {len(idx['games'])} jeux\n")
+    log(_L('Base de GameTDB ({0}) : {1} jeux\n', site, len(idx['games'])))
     return len(idx['games'])
 
 
@@ -366,7 +365,7 @@ def fetch_all(s, sid, log=print, stop=lambda: False):
         code, idx = pick(indexes, names, chosen.get(r['file']))
         if not code:
             missing += 1
-            log(f"{r['title']} : pas trouvé dans GameTDB (donne-lui son code GameTDB : clic sur sa jaquette)\n")
+            log(_L('{0} : pas trouvé dans GameTDB (donne-lui son code GameTDB : clic sur sa jaquette)\n', r['title']))
             continue
         rec, site = idx['games'][code], idx['games'][code]['site']
         was = str(sources.get(base, 'manual' if r['cover'] else ''))
@@ -400,15 +399,14 @@ def fetch_all(s, sid, log=print, stop=lambda: False):
                 f.write(text)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
-    log(f'GameTDB : {got} jaquette(s)' + (f', {missing} jeu(x) pas trouvé(s)' if missing else '') + '\n')
+    log(f'GameTDB : {got} jaquette(s)' + (_L(', {0} jeu(x) pas trouvé(s)', missing) if missing else '') + '\n')
     return got, missing
 
 
 def set_code(s, file, code):
     code = (code or '').strip().upper()
     if code and not CODE.match(code):
-        raise GameTDBError(f"« {code} » n'est pas un code GameTDB : cinq lettres et chiffres, comme AAACA (sur www.gametdb.com, "
-                           "dans l'adresse de la page du jeu)")
+        raise GameTDBError(_L("« {0} » n'est pas un code GameTDB : cinq lettres et chiffres, comme AAACA (sur www.gametdb.com, dans l'adresse de la page du jeu)", code))
     d = dict(s.get('a_gametdb_codes') or {})
     if code:
         d[file] = code

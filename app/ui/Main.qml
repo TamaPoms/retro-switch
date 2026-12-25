@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 1000
     minimumHeight: 640
     visible: true
-    title: "Retro Switch"
+    title: app.tr("Retro Switch", app.lang)
     color: c.bg
 
     QtObject {
@@ -183,7 +183,7 @@ ApplicationWindow {
             }
             Btn {
                 visible: f.folder
-                text: "Choisir…"
+                text: app.tr("Choisir…", app.lang)
                 onClicked: { folderDlg.key = f.key; folderDlg.open() }
             }
         }
@@ -196,75 +196,75 @@ ApplicationWindow {
     }
     FileDialog {
         id: dumpDlg
-        title: "Des jeux 3DS (dumps)"
+        title: app.tr("Des jeux 3DS (dumps)", app.lang)
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["Jeux 3DS (*.3ds *.cci *.cia *.cxi *.app)", "Tous les fichiers (*)"]
+        nameFilters: [app.tr("Jeux 3DS (*.3ds *.cci *.cia *.cxi *.app)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: { var k = app.addDumps(selectedFiles); if (k) selectedGame = k; page = "games" }
     }
     FileDialog {
         id: modFileDlg
-        title: "Des mods (fichiers)"
+        title: app.tr("Des mods (fichiers)", app.lang)
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["Mods (*.zip *.7z *.ips *.bps *.bin)", "Tous les fichiers (*)"]
+        nameFilters: [app.tr("Mods (*.zip *.7z *.ips *.bps *.bin)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: app.addMods(selectedGame, selectedFiles)
     }
     FolderDialog {
         id: modDirDlg
-        title: "Un mod (dossier : romfs/, code.ips, textures...)"
+        title: app.tr("Un mod (dossier : romfs/, code.ips, textures...)", app.lang)
         onAccepted: app.addMods(selectedGame, [selectedFolder])
     }
     FileDialog {
         id: romDlg
-        title: "Des ROM"
+        title: app.tr("Des ROM", app.lang)
         fileMode: FileDialog.OpenFiles
         onAccepted: app.addRoms(retroSys, selectedFiles)
     }
-    FolderDialog { id: themeDirDlg; title: "Le dossier d'un thème Recalbox (celui avec theme.xml)"; onAccepted: app.importTheme(selectedFolder) }
+    FolderDialog { id: themeDirDlg; title: app.tr("Le dossier d'un thème Recalbox (celui avec theme.xml)", app.lang); onAccepted: app.importTheme(selectedFolder) }
     FileDialog {
         id: themeZipDlg
-        title: "Un thème Recalbox en .zip"
-        nameFilters: ["Archive zip (*.zip)"]
+        title: app.tr("Un thème Recalbox en .zip", app.lang)
+        nameFilters: [app.tr("Archive zip (*.zip)", app.lang)]
         onAccepted: app.importTheme(selectedFile)
     }
     FileDialog {
         id: consolePicDlg
         property string target: retroSys  // (the Switch's dumps: the Switch's tab or the Switch 2's)
-        title: "Une image pour la console (dans le menu de la Switch)"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
+        title: app.tr("Une image pour la console (dans le menu de la Switch)", app.lang)
+        nameFilters: [app.tr("Images (*.png *.jpg *.jpeg *.webp)", app.lang)]
         onAccepted: app.setConsolePicture(target, selectedFile)
     }
     FileDialog {
         id: bgDlg
         property string target
-        title: "Un fond d'écran pour cet onglet du menu (1280×720, recadré)"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
+        title: app.tr("Un fond d'écran pour cet onglet du menu (1280×720, recadré)", app.lang)
+        nameFilters: [app.tr("Images (*.png *.jpg *.jpeg *.webp)", app.lang)]
         onAccepted: app.setBackground(target, selectedFile)
     }
     FileDialog {
         id: colPicDlg
         property string target
-        title: "Une image pour la collection (dans le menu de la Switch)"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
+        title: app.tr("Une image pour la collection (dans le menu de la Switch)", app.lang)
+        nameFilters: [app.tr("Images (*.png *.jpg *.jpeg *.webp)", app.lang)]
         onAccepted: app.setCollectionPicture(target, selectedFile)
     }
     FileDialog {
         id: musicDlg
-        title: "Des musiques pour le menu (MP3, OGG, WAV)"
+        title: app.tr("Des musiques pour le menu (MP3, OGG, WAV)", app.lang)
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["Musiques (*.mp3 *.ogg *.wav)", "Tous les fichiers (*)"]
+        nameFilters: [app.tr("Musiques (*.mp3 *.ogg *.wav)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: app.addMusic(musicCol.target, selectedFiles)
     }
-    FolderDialog { id: mugenDirDlg; title: "Un pack M.U.G.E.N (son dossier : chars/, stages/…, ou un personnage)"; onAccepted: app.addMugenPack(selectedFolder) }
+    FolderDialog { id: mugenDirDlg; title: app.tr("Un pack M.U.G.E.N (son dossier : chars/, stages/…, ou un personnage)", app.lang); onAccepted: app.addMugenPack(selectedFolder) }
     FileDialog {
         id: mugenZipDlg
-        title: "Un pack M.U.G.E.N en .zip"
-        nameFilters: ["Pack (*.zip)"]
+        title: app.tr("Un pack M.U.G.E.N en .zip", app.lang)
+        nameFilters: [app.tr("Pack (*.zip)", app.lang)]
         onAccepted: app.addMugenPack(selectedFile)
     }
     FileDialog {
         id: nroDlg
-        title: "Le .nro de l'émulateur"
-        nameFilters: ["Programme Switch (*.nro)"]
+        title: app.tr("Le .nro de l'émulateur", app.lang)
+        nameFilters: [app.tr("Programme Switch (*.nro)", app.lang)]
         // (which one: the console's own program, else its first emulator of its own)
         onAccepted: {
             var sys = null
@@ -278,14 +278,14 @@ ApplicationWindow {
     }
     FileDialog {
         id: gametdbDlg
-        title: "La base de GameTDB (switchtdb.zip, téléchargé sur www.gametdb.com)"
-        nameFilters: ["Base GameTDB (*.zip *.xml)", "Tous les fichiers (*)"]
+        title: app.tr("La base de GameTDB (switchtdb.zip, téléchargé sur www.gametdb.com)", app.lang)
+        nameFilters: [app.tr("Base GameTDB (*.zip *.xml)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: app.importGameTdb(selectedFile)
     }
     FileDialog {
         id: coverFileDlg
-        title: "Une image pour la jaquette"
-        nameFilters: ["Images (*.png *.jpg *.jpeg)"]
+        title: app.tr("Une image pour la jaquette", app.lang)
+        nameFilters: [app.tr("Images (*.png *.jpg *.jpeg)", app.lang)]
         onAccepted: { app.coverFromFile(retroSys, coverPop.rom.file, selectedFile); coverPop.close() }
     }
     // a game deleted: from the library and from the console's card (its saves stay), after a yes
@@ -301,28 +301,28 @@ ApplicationWindow {
         ColumnLayout {
             width: parent.width
             spacing: 12
-            Text { text: "Supprimer « " + (removePop.rom.title || "") + " » ?"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+            Text { text: app.tr("Supprimer « ", app.lang) + (removePop.rom.title || "") + " » ?"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
             Dim {
                 Layout.fillWidth: true; font.pixelSize: 13
-                text: (removePop.rom.onCard === "only" ? "Il est retiré de la carte de la console (il n'est pas sur ce PC)."
-                                                       : "Il est retiré de la bibliothèque de ce PC, et de la carte de la console (tout de suite si elle est branchée, sinon la prochaine fois).")
-                      + " Ses jaquettes et images partent avec lui ; ses sauvegardes restent. On ne peut pas le récupérer ensuite."
+                text: (removePop.rom.onCard === "only" ? app.tr("Il est retiré de la carte de la console (il n'est pas sur ce PC).", app.lang)
+                                                       : app.tr("Il est retiré de la bibliothèque de ce PC, et de la carte de la console (tout de suite si elle est branchée, sinon la prochaine fois).", app.lang))
+                      + app.tr(" Ses jaquettes et images partent avec lui ; ses sauvegardes restent. On ne peut pas le récupérer ensuite.", app.lang)
             }
             RowLayout {
                 Item { Layout.fillWidth: true }
-                Btn { text: "Annuler"; onClicked: removePop.close() }
-                Btn { primary: true; text: "Supprimer"; onClicked: { app.removeRom(retroSys, removePop.rom.file); removePop.close() } }
+                Btn { text: app.tr("Annuler", app.lang); onClicked: removePop.close() }
+                Btn { primary: true; text: app.tr("Supprimer", app.lang); onClicked: { app.removeRom(retroSys, removePop.rom.file); removePop.close() } }
             }
         }
     }
     // a Switch game's mods (switch_mods.py): kept on the PC as on the card, sent to NX2 BreRun's folder for the game, turned on there
     FileDialog {
         id: swModFileDlg
-        title: "Un mod pour ce jeu (.zip, .7z, .rar, ou un patch .ips / .pchtxt)"
-        nameFilters: ["Mods (*.zip *.7z *.rar *.ips *.ips32 *.pchtxt)", "Tous les fichiers (*)"]
+        title: app.tr("Un mod pour ce jeu (.zip, .7z, .rar, ou un patch .ips / .pchtxt)", app.lang)
+        nameFilters: [app.tr("Mods (*.zip *.7z *.rar *.ips *.ips32 *.pchtxt)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: app.addSwitchMod(swModPop.file, selectedFile)
     }
-    FolderDialog { id: swModDirDlg; title: "Le dossier du mod (déjà décompressé)"; onAccepted: app.addSwitchMod(swModPop.file, selectedFolder) }
+    FolderDialog { id: swModDirDlg; title: app.tr("Le dossier du mod (déjà décompressé)", app.lang); onAccepted: app.addSwitchMod(swModPop.file, selectedFolder) }
     Popup {
         id: swModPop
         property string file: ""
@@ -340,12 +340,12 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             spacing: 10
-            Text { text: "Mods de « " + swModPop.title + " »"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+            Text { text: app.tr("Mods de « ", app.lang) + swModPop.title + " »"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
             Dim {
                 Layout.fillWidth: true; font.pixelSize: 12
                 text: swModPop.info.tid
-                      ? "Title id " + swModPop.info.tid + " · " + swModPop.info.brerun + " · sur la console : " + swModPop.info.folder + "/"
-                      : "Le nom du dump ne dit pas son title id : mets celui que BreRun affiche pour ce jeu (Y sur le jeu), 16 caractères comme 0100152000022000."
+                      ? app.tr("Title id ", app.lang) + swModPop.info.tid + " · " + swModPop.info.brerun + app.tr(" · sur la console : ", app.lang) + swModPop.info.folder + "/"
+                      : app.tr("Le nom du dump ne dit pas son title id : mets celui que BreRun affiche pour ce jeu (Y sur le jeu), 16 caractères comme 0100152000022000.", app.lang)
             }
             RowLayout {
                 visible: !swModPop.info.tid || swModPop.info.typed
@@ -358,17 +358,17 @@ ApplicationWindow {
                     background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
                     onAccepted: { swModPop.tidError = app.setSwitchTid(swModPop.file, text) }
                 }
-                Btn { text: "Garder ce title id"; onClicked: swModPop.tidError = app.setSwitchTid(swModPop.file, tidField.text) }
+                Btn { text: app.tr("Garder ce title id", app.lang); onClicked: swModPop.tidError = app.setSwitchTid(swModPop.file, tidField.text) }
                 Dim { visible: !!swModPop.tidError; color: c.warn; font.pixelSize: 12; Layout.fillWidth: true; text: swModPop.tidError }
             }
             Flow {
                 Layout.fillWidth: true
                 spacing: 8
                 enabled: !!swModPop.info.tid
-                Btn { primary: true; text: "Ajouter un mod (.zip, .7z, .rar, .ips)…"; onClicked: swModFileDlg.open() }
-                Btn { text: "Ajouter un dossier…"; onClicked: swModDirDlg.open() }
-                Btn { text: "Renvoyer sur la console"; enabled: (swModPop.info.mods || []).length > 0; onClicked: app.sendSwitchMods(swModPop.file) }
-                Btn { text: "Dossier sur ce PC"; onClicked: app.openSwitchMods(swModPop.file) }
+                Btn { primary: true; text: app.tr("Ajouter un mod (.zip, .7z, .rar, .ips)…", app.lang); onClicked: swModFileDlg.open() }
+                Btn { text: app.tr("Ajouter un dossier…", app.lang); onClicked: swModDirDlg.open() }
+                Btn { text: app.tr("Renvoyer sur la console", app.lang); enabled: (swModPop.info.mods || []).length > 0; onClicked: app.sendSwitchMods(swModPop.file) }
+                Btn { text: app.tr("Dossier sur ce PC", app.lang); onClicked: app.openSwitchMods(swModPop.file) }
             }
             ListView {
                 Layout.fillWidth: true
@@ -392,34 +392,34 @@ ApplicationWindow {
                             Text { text: modelData.name; color: c.text; font.pixelSize: 14; elide: Text.ElideRight; Layout.fillWidth: true }
                             Dim {
                                 font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.NoWrap
-                                text: modelData.kind === "romfs" ? "Pack RomFS · " + modelData.files + " fichiers · " + modelData.size
-                                                                 : "Patchs de code (.ips) · " + modelData.files + " fichier(s) · à allumer dans BreRun en mode Direct"
+                                text: modelData.kind === "romfs" ? app.tr("Pack RomFS · ", app.lang) + modelData.files + app.tr(" fichiers · ", app.lang) + modelData.size
+                                                                 : app.tr("Patchs de code (.ips) · ", app.lang) + modelData.files + app.tr(" fichier(s) · à allumer dans BreRun en mode Direct", app.lang)
                             }
                         }
                         Pill {
                             visible: modelData.kind === "romfs"
-                            label: modelData.on ? "Allumé" : "Éteint"; on: modelData.on
+                            label: modelData.on ? app.tr("Allumé", app.lang) : app.tr("Éteint", app.lang); on: modelData.on
                             onClicked: app.setSwitchModOn(swModPop.file, modelData.name, !modelData.on)
                         }
                         Btn { text: "↑"; implicitHeight: 34; leftPadding: 12; rightPadding: 12; enabled: index > 0; onClicked: app.moveSwitchMod(swModPop.file, modelData.name, -1) }
                         Btn { text: "↓"; implicitHeight: 34; leftPadding: 12; rightPadding: 12; enabled: index < (swModPop.info.mods || []).length - 1; onClicked: app.moveSwitchMod(swModPop.file, modelData.name, 1) }
-                        Btn { text: "Retirer"; implicitHeight: 34; onClicked: app.removeSwitchMod(swModPop.file, modelData.name) }
+                        Btn { text: app.tr("Retirer", app.lang); implicitHeight: 34; onClicked: app.removeSwitchMod(swModPop.file, modelData.name) }
                     }
                 }
                 Dim { anchors.centerIn: parent; width: parent.width - 40; horizontalAlignment: Text.AlignHCenter; visible: (swModPop.info.mods || []).length === 0
-                      text: "Pas encore de mod pour ce jeu. Un mod de GameBanana ou d'ailleurs (son .zip, tel quel) : l'app trouve son romfs/, le range comme BreRun le veut et l'allume." }
+                      text: app.tr("Pas encore de mod pour ce jeu. Un mod de GameBanana ou d'ailleurs (son .zip, tel quel) : l'app trouve son romfs/, le range comme BreRun le veut et l'allume.", app.lang) }
             }
             Dim {
                 Layout.fillWidth: true; font.pixelSize: 12
-                text: "Chaque changement part tout de suite sur la console (USB ou FTP). Les packs allumés le sont aussi dans BreRun (Y sur le jeu → Mods) ; le dernier de la liste gagne quand deux changent le même fichier. Prends un mod fait pour ta version du jeu."
+                text: app.tr("Chaque changement part tout de suite sur la console (USB ou FTP). Les packs allumés le sont aussi dans BreRun (Y sur le jeu → Mods) ; le dernier de la liste gagne quand deux changent le même fichier. Prends un mod fait pour ta version du jeu.", app.lang)
             }
-            RowLayout { Item { Layout.fillWidth: true } Btn { text: "Fermer"; onClicked: swModPop.close() } }
+            RowLayout { Item { Layout.fillWidth: true } Btn { text: app.tr("Fermer", app.lang); onClicked: swModPop.close() } }
         }
     }
     // the list of tasks: the one running, then those waiting their turn (each starts by itself when the one before ends)
     // a Switch 1 save onto the Switch 2: into a BreRun slot of a dump's game, or beside JKSV-NS2's backups of an installed game
-    FolderDialog { id: saveDirDlg; title: "La sauvegarde Switch 1 (son dossier, fait par JKSV)"; onAccepted: savePop.src = selectedFolder }
-    FileDialog { id: saveZipDlg; title: "La sauvegarde Switch 1 (.zip de JKSV)"; nameFilters: ["Sauvegarde JKSV (*.zip)", "Tous les fichiers (*)"]; onAccepted: savePop.src = selectedFile }
+    FolderDialog { id: saveDirDlg; title: app.tr("La sauvegarde Switch 1 (son dossier, fait par JKSV)", app.lang); onAccepted: savePop.src = selectedFolder }
+    FileDialog { id: saveZipDlg; title: app.tr("La sauvegarde Switch 1 (.zip de JKSV)", app.lang); nameFilters: [app.tr("Sauvegarde JKSV (*.zip)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]; onAccepted: savePop.src = selectedFile }
     Popup {
         id: savePop
         property var src: ""
@@ -435,31 +435,31 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             spacing: 12
-            Text { text: "Sauvegarde Switch 1 → Switch 2"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+            Text { text: app.tr("Sauvegarde Switch 1 → Switch 2", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
             Dim {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12
-                text: "Sur la Switch 1, JKSV range ses sauvegardes dans /JKSV/<le jeu>/<la sauvegarde>/ (un dossier, ou un .zip). Copie-la sur le PC (carte de la Switch 1 dans le PC, ou FTP de JKSV), puis choisis-la ici. Le même jeu, dans sa version Switch 1."
+                text: app.tr("Sur la Switch 1, JKSV range ses sauvegardes dans /JKSV/<le jeu>/<la sauvegarde>/ (un dossier, ou un .zip). Copie-la sur le PC (carte de la Switch 1 dans le PC, ou FTP de JKSV), puis choisis-la ici. Le même jeu, dans sa version Switch 1.", app.lang)
             }
             RowLayout {
                 spacing: 8
                 Text { text: "1."; color: c.accent; font.pixelSize: 15; font.weight: Font.DemiBold }
-                Btn { text: "Son dossier…"; onClicked: saveDirDlg.open() }
-                Btn { text: "Son .zip…"; onClicked: saveZipDlg.open() }
-                Dim { Layout.fillWidth: true; font.pixelSize: 12; elide: Text.ElideMiddle; text: savePop.src ? decodeURIComponent(String(savePop.src).replace("file:///", "").replace("file://", "")) : "Pas encore choisie" }
+                Btn { text: app.tr("Son dossier…", app.lang); onClicked: saveDirDlg.open() }
+                Btn { text: app.tr("Son .zip…", app.lang); onClicked: saveZipDlg.open() }
+                Dim { Layout.fillWidth: true; font.pixelSize: 12; elide: Text.ElideMiddle; text: savePop.src ? decodeURIComponent(String(savePop.src).replace(app.tr("file:///", app.lang), "").replace("file://", "")) : app.tr("Pas encore choisie", app.lang) }
             }
             RowLayout {
                 spacing: 8
                 Text { text: "2."; color: c.accent; font.pixelSize: 15; font.weight: Font.DemiBold }
-                Pill { label: "Jeu lancé par NX2 BreRun (dump)"; on: savePop.mode === "brerun"; onClicked: { savePop.mode = "brerun"; savePop.target = "" } }
-                Pill { label: "Jeu installé (JKSV-NS2)"; on: savePop.mode === "jksv"; onClicked: { savePop.mode = "jksv"; savePop.target = "" } }
+                Pill { label: app.tr("Jeu lancé par NX2 BreRun (dump)", app.lang); on: savePop.mode === "brerun"; onClicked: { savePop.mode = "brerun"; savePop.target = "" } }
+                Pill { label: app.tr("Jeu installé (JKSV-NS2)", app.lang); on: savePop.mode === "jksv"; onClicked: { savePop.mode = "jksv"; savePop.target = "" } }
             }
             Dim {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12
                 text: savePop.mode === "brerun"
-                      ? "La sauvegarde va dans un emplacement libre de BreRun pour ce jeu (contents/[title id]/saves/direct/slot-N/) : rien n'est écrasé. Il suffira de choisir cet emplacement dans BreRun."
-                      : "JKSV-NS2 doit déjà avoir un dossier pour ce jeu : ouvre-le une fois sur la Switch 2 et fais une sauvegarde du jeu. La sauvegarde Switch 1 va à côté, tu la restaures dans JKSV-NS2."
+                      ? app.tr("La sauvegarde va dans un emplacement libre de BreRun pour ce jeu (contents/[title id]/saves/direct/slot-N/) : rien n'est écrasé. Il suffira de choisir cet emplacement dans BreRun.", app.lang)
+                      : app.tr("JKSV-NS2 doit déjà avoir un dossier pour ce jeu : ouvre-le une fois sur la Switch 2 et fais une sauvegarde du jeu. La sauvegarde Switch 1 va à côté, tu la restaures dans JKSV-NS2.", app.lang)
             }
-            Btn { visible: savePop.mode === "jksv"; text: app.jksv.read ? "Relire les jeux de JKSV-NS2 sur la console" : "Lire les jeux de JKSV-NS2 sur la console"; onClicked: app.readJksv() }
+            Btn { visible: savePop.mode === "jksv"; text: app.jksv.read ? app.tr("Relire les jeux de JKSV-NS2 sur la console", app.lang) : app.tr("Lire les jeux de JKSV-NS2 sur la console", app.lang); onClicked: app.readJksv() }
             Dim { visible: savePop.mode === "jksv" && !!app.jksv.error; color: c.warn; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: app.jksv.error || "" }
             Flickable {
                 Layout.fillWidth: true
@@ -476,7 +476,7 @@ ApplicationWindow {
                         delegate: Pill {
                             required property var modelData
                             property string key: savePop.mode === "brerun" ? modelData.file : modelData.folder
-                            label: savePop.mode === "brerun" ? (modelData.title + (modelData.tid ? "" : "  (sans title id)")) : (modelData.folder + "  (" + modelData.backups.length + ")")
+                            label: savePop.mode === "brerun" ? (modelData.title + (modelData.tid ? "" : app.tr("  (sans title id)", app.lang))) : (modelData.folder + "  (" + modelData.backups.length + ")")
                             on: savePop.target === key
                             opacity: savePop.mode === "brerun" && !modelData.tid ? 0.4 : 1
                             onClicked: if (savePop.mode !== "brerun" || modelData.tid) savePop.target = key
@@ -486,18 +486,18 @@ ApplicationWindow {
                 Dim {
                     anchors.centerIn: parent
                     visible: targetFlow.children.length <= 1
-                    text: savePop.mode === "brerun" ? "Aucun dump Switch dans la bibliothèque." : app.jksv.read ? "Aucun dossier de jeu de JKSV-NS2 sur la console." : ""
+                    text: savePop.mode === "brerun" ? app.tr("Aucun dump Switch dans la bibliothèque.", app.lang) : app.jksv.read ? app.tr("Aucun dossier de jeu de JKSV-NS2 sur la console.", app.lang) : ""
                 }
             }
             RowLayout {
                 Layout.fillWidth: true
-                Btn { text: "Installer JKSV-NS2"; visible: savePop.mode === "jksv"; onClicked: app.installJksv() }
+                Btn { text: app.tr("Installer JKSV-NS2", app.lang); visible: savePop.mode === "jksv"; onClicked: app.installJksv() }
                 Item { Layout.fillWidth: true }
-                Btn { text: "Fermer"; onClicked: savePop.close() }
+                Btn { text: app.tr("Fermer", app.lang); onClicked: savePop.close() }
                 Btn {
                     primary: true
                     enabled: !!savePop.src && savePop.target !== ""
-                    text: "Envoyer la sauvegarde"
+                    text: app.tr("Envoyer la sauvegarde", app.lang)
                     onClicked: {
                         if (savePop.mode === "brerun") app.sendSaveBrerun(savePop.target, savePop.src)
                         else app.sendSaveJksv(savePop.target, savePop.src)
@@ -517,11 +517,11 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             spacing: 12
-            Text { text: "File des tâches"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
-            Dim { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "Chaque tâche démarre toute seule quand celle d'avant est finie, même si elle a échoué. Tu peux en ajouter à tout moment : compilations, ROM, envois…" }
+            Text { text: app.tr("File des tâches", app.lang); color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Dim { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: app.tr("Chaque tâche démarre toute seule quand celle d'avant est finie, même si elle a échoué. Tu peux en ajouter à tout moment : compilations, ROM, envois…", app.lang) }
             Rectangle {
                 Layout.fillWidth: true; height: 40; radius: 8; color: c.card2; visible: app.busy
-                Text { anchors.verticalCenter: parent.verticalCenter; x: 12; width: parent.width - 24; text: "En cours : " + app.progressLabel; color: c.accent; font.pixelSize: 13; elide: Text.ElideRight }
+                Text { anchors.verticalCenter: parent.verticalCenter; x: 12; width: parent.width - 24; text: app.tr("En cours : ", app.lang) + app.progressLabel; color: c.accent; font.pixelSize: 13; elide: Text.ElideRight }
             }
             ListView {
                 Layout.fillWidth: true
@@ -536,13 +536,13 @@ ApplicationWindow {
                     Text { anchors.verticalCenter: parent.verticalCenter; x: 12; width: parent.width - 70; text: (index + 1) + ". " + modelData; color: c.text; font.pixelSize: 13; elide: Text.ElideRight }
                     Btn { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; text: "✕"; implicitHeight: 30; onClicked: app.removeQueued(index) }
                 }
-                Dim { anchors.centerIn: parent; visible: app.queue.length === 0; text: "Rien en attente." }
+                Dim { anchors.centerIn: parent; visible: app.queue.length === 0; text: app.tr("Rien en attente.", app.lang) }
             }
             RowLayout {
                 Layout.fillWidth: true
-                Btn { text: "Vider la file"; visible: app.queue.length > 0; onClicked: app.clearQueue() }
+                Btn { text: app.tr("Vider la file", app.lang); visible: app.queue.length > 0; onClicked: app.clearQueue() }
                 Item { Layout.fillWidth: true }
-                Btn { text: "Fermer"; onClicked: queuePop.close() }
+                Btn { text: app.tr("Fermer", app.lang); onClicked: queuePop.close() }
             }
         }
     }
@@ -561,7 +561,7 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             spacing: 12
-            Text { text: "Jaquette de « " + (coverPop.rom.title || "") + " »"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+            Text { text: app.tr("Jaquette de « ", app.lang) + (coverPop.rom.title || "") + " »"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
@@ -569,11 +569,11 @@ ApplicationWindow {
                     id: query
                     Layout.fillWidth: true
                     color: c.text; font.pixelSize: 14
-                    placeholderText: "Nom du jeu (en anglais souvent : libretro suit No-Intro)"
+                    placeholderText: app.tr("Nom du jeu (en anglais souvent : libretro suit No-Intro)", app.lang)
                     background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
                     onAccepted: coverPop.search()
                 }
-                Btn { text: "Chercher"; onClicked: coverPop.search() }
+                Btn { text: app.tr("Chercher", app.lang); onClicked: coverPop.search() }
             }
             ListView {
                 Layout.fillWidth: true
@@ -589,32 +589,32 @@ ApplicationWindow {
                     MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: { app.pickCover(retroSys, coverPop.rom.file, modelData.repo, modelData.name); coverPop.close() } }
                 }
-                Dim { anchors.centerIn: parent; visible: coverPop.found.length === 0; text: "Aucune jaquette trouvée : essaie un autre nom, ou une image à toi." }
+                Dim { anchors.centerIn: parent; visible: coverPop.found.length === 0; text: app.tr("Aucune jaquette trouvée : essaie un autre nom, ou une image à toi.", app.lang) }
             }
             RowLayout {  // (a Switch game: its code on GameTDB, when its name isn't enough to find it there)
                 visible: retroSys === "switch"
                 Layout.fillWidth: true
                 spacing: 8
-                Dim { text: "Code GameTDB :"; font.pixelSize: 13 }
+                Dim { text: app.tr("Code GameTDB :", app.lang); font.pixelSize: 13 }
                 TextField {
                     id: tdbCode
                     Layout.preferredWidth: 120
                     color: c.text; font.pixelSize: 14; font.family: "monospace"
-                    placeholderText: "AAACA"
+                    placeholderText: app.tr("AAACA", app.lang)
                     background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
                 }
-                Btn { text: "Garder"; onClicked: { var e = app.setGameTdbCode(coverPop.rom.file, tdbCode.text); tdbErr.text = e; if (!e) coverPop.close() } }
+                Btn { text: app.tr("Garder", app.lang); onClicked: { var e = app.setGameTdbCode(coverPop.rom.file, tdbCode.text); tdbErr.text = e; if (!e) coverPop.close() } }
                 Dim { id: tdbErr; color: c.warn; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.NoWrap
                       text: ""; visible: text !== "" }
                 Dim { visible: tdbErr.text === ""; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.NoWrap
-                      text: "celui de l'adresse de sa page (gametdb.com/Switch/AAACA)" }
+                      text: app.tr("celui de l'adresse de sa page (gametdb.com/Switch/AAACA)", app.lang) }
             }
             RowLayout {
                 Layout.fillWidth: true
-                Btn { text: "Image sur ce PC…"; onClicked: coverFileDlg.open() }
-                Btn { text: "Image en URL…"; onClicked: { coverUrl.text = ""; coverUrlPop.open(); coverUrl.forceActiveFocus() } }
+                Btn { text: app.tr("Image sur ce PC…", app.lang); onClicked: coverFileDlg.open() }
+                Btn { text: app.tr("Image en URL…", app.lang); onClicked: { coverUrl.text = ""; coverUrlPop.open(); coverUrl.forceActiveFocus() } }
                 Item { Layout.fillWidth: true }
-                Btn { text: "Fermer"; onClicked: coverPop.close() }
+                Btn { text: app.tr("Fermer", app.lang); onClicked: coverPop.close() }
             }
         }
     }
@@ -634,13 +634,13 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             spacing: 12
-            Text { text: "Jaquette depuis un lien"; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
-            Dim { text: "Sur le site, clic droit sur l'image → « Copier l'adresse de l'image », puis colle-la ici (Ctrl+V). L'image est téléchargée, réduite, renommée comme la ROM et rangée avec les jaquettes.\nSi le site refuse le téléchargement : clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée »."; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            Text { text: app.tr("Jaquette depuis un lien", app.lang); color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Dim { text: app.tr("Sur le site, clic droit sur l'image → « Copier l'adresse de l'image », puis colle-la ici (Ctrl+V). L'image est téléchargée, réduite, renommée comme la ROM et rangée avec les jaquettes.\nSi le site refuse le téléchargement : clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée ».", app.lang); wrapMode: Text.WordWrap; Layout.fillWidth: true }
             TextField {
                 id: coverUrl
                 Layout.fillWidth: true
                 color: c.text; font.pixelSize: 14
-                placeholderText: "https://…/jaquette.jpg"
+                placeholderText: app.tr("https://…/jaquette.jpg", app.lang)
                 selectByMouse: true
                 background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
                 onAccepted: coverUrlPop.go()
@@ -648,7 +648,7 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Btn {
-                    text: "Coller l'image copiée"
+                    text: app.tr("Coller l'image copiée", app.lang)
                     onClicked: {
                         var said = app.coverFromClipboard(retroSys, coverPop.rom.file)
                         if (said === "ok") { coverUrlPop.close(); coverPop.close() }
@@ -656,23 +656,23 @@ ApplicationWindow {
                     }
                 }
                 Item { Layout.fillWidth: true }
-                Btn { text: "Annuler"; onClicked: coverUrlPop.close() }
-                Btn { text: "Télécharger"; enabled: coverUrl.text.trim().length > 0; onClicked: coverUrlPop.go() }
+                Btn { text: app.tr("Annuler", app.lang); onClicked: coverUrlPop.close() }
+                Btn { text: app.tr("Télécharger", app.lang); enabled: coverUrl.text.trim().length > 0; onClicked: coverUrlPop.go() }
             }
         }
     }
     FileDialog {
         id: biosDlg
-        title: "Le BIOS de la console (scph5502.bin pour une PlayStation européenne…)"
+        title: app.tr("Le BIOS de la console (scph5502.bin pour une PlayStation européenne…)", app.lang)
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["BIOS (*.bin *.BIN)", "Tous les fichiers (*)"]
+        nameFilters: [app.tr("BIOS (*.bin *.BIN)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: app.installBios(retroSys, selectedFiles)
     }
     FileDialog {
         id: firmDlg
-        title: "Les fichiers du firmware de la PS Vita (PSP2UPDAT.PUP, PSVUPDAT.PUP…)"
+        title: app.tr("Les fichiers du firmware de la PS Vita (PSP2UPDAT.PUP, PSVUPDAT.PUP…)", app.lang)
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["Firmware (*.PUP *.pup)", "Tous les fichiers (*)"]
+        nameFilters: [app.tr("Firmware (*.PUP *.pup)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: { app.vitaFirmware(selectedFiles); logOpen = true }
     }
     FileDialog {
@@ -688,8 +688,8 @@ ApplicationWindow {
 
     FileDialog {
         id: ootDlg
-        title: "Ocarina of Time (Switch 2) : son .nup"
-        nameFilters: ["Ocarina of Time (*.nup *.nx)", "Tous les fichiers (*)"]
+        title: app.tr("Ocarina of Time (Switch 2) : son .nup", app.lang)
+        nameFilters: [app.tr("Ocarina of Time (*.nup *.nx)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: app.randoPickGame(selectedFile)
     }
 
@@ -718,19 +718,19 @@ ApplicationWindow {
                     }
                     ColumnLayout {
                         spacing: 0
-                        Text { text: "Retro Switch"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
-                        Text { text: "v" + app.version; color: c.dim; font.pixelSize: 12 }
+                        Text { text: app.tr("Retro Switch", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+                        Text { text: app.tr("v", app.lang) + app.version; color: c.dim; font.pixelSize: 12 }
                     }
                 }
                 Repeater {
                     model: [
-                        { id: "home", label: "Accueil", glyph: "◆" },
-                        { id: "games", label: "Jeux 3DS", glyph: "▲" },
-                        { id: "retro", label: "Consoles rétro", glyph: "●" },
-                        { id: "rando", label: "Randomizer OoT", glyph: "✦" },
-                        { id: "console", label: "Console", glyph: "⇄" },
-                        { id: "setup", label: "Prérequis", glyph: "✓" },
-                        { id: "settings", label: "Réglages", glyph: "≡" }
+                        { id: "home", label: app.tr("Accueil", app.lang), glyph: "◆" },
+                        { id: "games", label: app.tr("Jeux 3DS", app.lang), glyph: "▲" },
+                        { id: "retro", label: app.tr("Consoles rétro", app.lang), glyph: "●" },
+                        { id: "rando", label: app.tr("Randomizer OoT", app.lang), glyph: "✦" },
+                        { id: "console", label: app.tr("Console", app.lang), glyph: "⇄" },
+                        { id: "setup", label: app.tr("Prérequis", app.lang), glyph: "✓" },
+                        { id: "settings", label: app.tr("Réglages", app.lang), glyph: "≡" }
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -764,12 +764,12 @@ ApplicationWindow {
                         anchors.fill: parent
                         anchors.margins: 12
                         spacing: 2
-                        Text { text: "Connexion"; color: c.dim; font.pixelSize: 12 }
+                        Text { text: app.tr("Connexion", app.lang); color: c.dim; font.pixelSize: 12 }
                         Text {
-                            text: ({ usb: "USB", ftp: "Wi-Fi (FTP)", sd: "Carte SD", folder: "Dossier" })[app.settings.a_link] || "USB"
+                            text: ({ usb: app.tr("USB", app.lang), ftp: app.tr("Wi-Fi (FTP)", app.lang), sd: app.tr("Carte SD", app.lang), folder: app.tr("Dossier", app.lang) })[app.settings.a_link] || app.tr("USB", app.lang)
                             color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold
                         }
-                        Text { text: app.linkInfo || "pas encore testée"; color: c.dim; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Text { text: app.linkInfo || app.tr("pas encore testée", app.lang); color: c.dim; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
                     }
                 }
             }
@@ -795,10 +795,10 @@ ApplicationWindow {
                         x: 40; y: 36
                         width: parent.width - 80
                         spacing: 22
-                        Heading { text: "Bienvenue dans Retro Switch" }
+                        Heading { text: app.tr("Bienvenue dans Retro Switch", app.lang) }
                         Dim {
                             Layout.fillWidth: true
-                            text: "Tes jeux 3DS recompilés pour la Switch et la Switch 2, tes jeux rétro (de la Game Boy à la PS Vita) avec leurs émulateurs, tes dumps Switch et les portages : tout se range dans un seul menu sur la console, Retro Switch."
+                            text: app.tr("Tes jeux 3DS recompilés pour la Switch et la Switch 2, tes jeux rétro (de la Game Boy à la PS Vita) avec leurs émulateurs, tes dumps Switch et les portages : tout se range dans un seul menu sur la console, Retro Switch.", app.lang)
                         }
                         GridLayout {
                             Layout.fillWidth: true
@@ -807,9 +807,9 @@ ApplicationWindow {
                             rowSpacing: 18
                             Repeater {
                                 model: [
-                                    { title: "Jeux 3DS", value: app.games.length, sub: "compilés ou prêts à l'être", go: "games", tone: c.red },
-                                    { title: "Consoles rétro", value: app.romCount(), sub: "ROM dans ta bibliothèque", go: "retro", tone: "#7C4DFF" },
-                                    { title: "Console", value: ({ usb: "USB", ftp: "Wi-Fi", sd: "SD", folder: "Dossier" })[app.settings.a_link] || "USB", sub: "connexion choisie", go: "console", tone: c.accent }
+                                    { title: app.tr("Jeux 3DS", app.lang), value: app.games.length, sub: app.tr("compilés ou prêts à l'être", app.lang), go: "games", tone: c.red },
+                                    { title: app.tr("Consoles rétro", app.lang), value: app.romCount(), sub: app.tr("ROM dans ta bibliothèque", app.lang), go: "retro", tone: "#7C4DFF" },
+                                    { title: app.tr("Console", app.lang), value: ({ usb: app.tr("USB", app.lang), ftp: app.tr("Wi-Fi", app.lang), sd: app.tr("SD", app.lang), folder: app.tr("Dossier", app.lang) })[app.settings.a_link] || app.tr("USB", app.lang), sub: app.tr("connexion choisie", app.lang), go: "console", tone: c.accent }
                                 ]
                                 delegate: Card {
                                     required property var modelData
@@ -827,12 +827,12 @@ ApplicationWindow {
                                 }
                             }
                         }
-                        Text { text: "Pour commencer"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold; Layout.topMargin: 8 }
+                        Text { text: app.tr("Pour commencer", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold; Layout.topMargin: 8 }
                         Repeater {
                             model: [
-                                { n: "1", t: "Vérifie les prérequis", d: "devkitPro et ses paquets Switch pour compiler les jeux 3DS. Les consoles rétro n'en ont pas besoin.", go: "setup" },
-                                { n: "2", t: "Installe le menu sur la console", d: "Ouvre Retro Switch sur la Switch (R en lançant un jeu), branche le câble USB ou choisis le Wi-Fi, puis « Installer le menu ».", go: "console" },
-                                { n: "3", t: "Ajoute des jeux", d: "Un dump 3DS à compiler, ou des ROM rétro avec leurs jaquettes et leur émulateur : ils partent sur la console d'un clic.", go: "games" }
+                                { n: "1", t: app.tr("Vérifie les prérequis", app.lang), d: app.tr("devkitPro et ses paquets Switch pour compiler les jeux 3DS. Les consoles rétro n'en ont pas besoin.", app.lang), go: "setup" },
+                                { n: "2", t: app.tr("Installe le menu sur la console", app.lang), d: app.tr("Ouvre Retro Switch sur la Switch (R en lançant un jeu), branche le câble USB ou choisis le Wi-Fi, puis « Installer le menu ».", app.lang), go: "console" },
+                                { n: "3", t: app.tr("Ajoute des jeux", app.lang), d: app.tr("Un dump 3DS à compiler, ou des ROM rétro avec leurs jaquettes et leur émulateur : ils partent sur la console d'un clic.", app.lang), go: "games" }
                             ]
                             delegate: Card {
                                 required property var modelData
@@ -850,7 +850,7 @@ ApplicationWindow {
                                     Text { text: modelData.t; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold }
                                     Dim { text: modelData.d; Layout.fillWidth: true; font.pixelSize: 13; elide: Text.ElideRight; maximumLineCount: 2 }
                                 }
-                                Btn { text: "Ouvrir"; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; onClicked: { page = modelData.go; if (page === "setup") app.checkRequirements() } }
+                                Btn { text: app.tr("Ouvrir", app.lang); anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; onClicked: { page = modelData.go; if (page === "setup") app.checkRequirements() } }
                             }
                         }
                     }
@@ -866,24 +866,24 @@ ApplicationWindow {
                         Layout.maximumWidth: 420
                         Layout.margins: 28
                         spacing: 14
-                        Heading { text: "Jeux 3DS" }
+                        Heading { text: app.tr("Jeux 3DS", app.lang) }
                         RowLayout {
                             spacing: 10
-                            Btn { text: "Ajouter des dumps…"; primary: true; onClicked: dumpDlg.open() }
-                            Btn { text: "Dossier des jeux"; onClicked: app.openFolder(app.settings.m_games) }
+                            Btn { text: app.tr("Ajouter des dumps…", app.lang); primary: true; onClicked: dumpDlg.open() }
+                            Btn { text: app.tr("Dossier des jeux", app.lang); onClicked: app.openFolder(app.settings.m_games) }
                         }
                         // several games at once: the ticked ones
                         RowLayout {
                             visible: app.games.length > 0
                             spacing: 8
                             Toggle {
-                                label: app.selection.length ? app.selection.length + " coché(s)" : "Tout cocher"
+                                label: app.selection.length ? app.selection.length + app.tr(" coché(s)", app.lang) : app.tr("Tout cocher", app.lang)
                                 on: app.selection.length > 0 && app.selection.length === app.games.length
                                 onClicked: app.selectAll(!(app.selection.length === app.games.length))
                             }
                             Item { Layout.fillWidth: true }
-                            Btn { text: "Compiler"; implicitHeight: 34; enabled: app.selection.length > 0; onClicked: app.buildSelected() }
-                            Btn { text: "Envoyer"; implicitHeight: 34; enabled: app.selection.length > 0; onClicked: app.sendSelected() }
+                            Btn { text: app.tr("Compiler", app.lang); implicitHeight: 34; enabled: app.selection.length > 0; onClicked: app.buildSelected() }
+                            Btn { text: app.tr("Envoyer", app.lang); implicitHeight: 34; enabled: app.selection.length > 0; onClicked: app.sendSelected() }
                         }
                         ListView {
                             Layout.fillWidth: true
@@ -925,10 +925,10 @@ ApplicationWindow {
                                         Rectangle {
                                             visible: gd.modelData.pending === true
                                             width: nt.implicitWidth + 14; height: 20; radius: 10; color: Qt.rgba(0, 0.76, 0.89, 0.18)
-                                            Text { id: nt; anchors.centerIn: parent; text: "Nouveau dump"; font.pixelSize: 11; color: c.accent }
+                                            Text { id: nt; anchors.centerIn: parent; text: app.tr("Nouveau dump", app.lang); font.pixelSize: 11; color: c.accent }
                                         }
                                         Repeater {
-                                            model: gd.modelData.pending ? [] : [{ k: "switch", t: "Switch" }, { k: "switch2", t: "Switch 2" }]
+                                            model: gd.modelData.pending ? [] : [{ k: "switch", t: app.tr("Switch", app.lang) }, { k: "switch2", t: app.tr("Switch 2", app.lang) }]
                                             delegate: Rectangle {
                                                 required property var modelData
                                                 property bool done: gd.modelData.built[modelData.k] === true
@@ -940,12 +940,12 @@ ApplicationWindow {
                                         Rectangle {
                                             visible: gd.modelData.missing_sys !== undefined && gd.modelData.missing_sys.length > 0
                                             width: st.implicitWidth + 14; height: 20; radius: 10; color: Qt.rgba(1, 0.6, 0.2, 0.2)
-                                            Text { id: st; anchors.centerIn: parent; text: "Fichiers 3DS manquants"; font.pixelSize: 11; color: c.warn }
+                                            Text { id: st; anchors.centerIn: parent; text: app.tr("Fichiers 3DS manquants", app.lang); font.pixelSize: 11; color: c.warn }
                                         }
                                         Rectangle {
                                             visible: gd.modelData.mods > 0
                                             width: mt.implicitWidth + 14; height: 20; radius: 10; color: Qt.rgba(0.49, 0.3, 1, 0.2)
-                                            Text { id: mt; anchors.centerIn: parent; text: gd.modelData.mods + " mod" + (gd.modelData.mods > 1 ? "s" : ""); font.pixelSize: 11; color: "#B39DFF" }
+                                            Text { id: mt; anchors.centerIn: parent; text: gd.modelData.mods + app.tr(" mod", app.lang) + (gd.modelData.mods > 1 ? "s" : ""); font.pixelSize: 11; color: "#B39DFF" }
                                         }
                                     }
                                 }
@@ -955,7 +955,7 @@ ApplicationWindow {
                                 width: parent.width - 40
                                 horizontalAlignment: Text.AlignHCenter
                                 visible: app.games.length === 0
-                                text: "Aucun jeu pour l'instant.\nAjoute les dumps de tes jeux 3DS (.3ds, .cci, .cia) : un ou plusieurs à la fois."
+                                text: app.tr("Aucun jeu pour l'instant.\nAjoute les dumps de tes jeux 3DS (.3ds, .cci, .cia) : un ou plusieurs à la fois.", app.lang)
                             }
                         }
                     }
@@ -976,7 +976,7 @@ ApplicationWindow {
                         Dim {
                             x: (detail.width - width) / 2; y: detail.height / 2 - 20
                             visible: detail.info === null
-                            text: "Choisis un jeu à gauche, ou ajoute des dumps."
+                            text: app.tr("Choisis un jeu à gauche, ou ajoute des dumps.", app.lang)
                         }
                         ColumnLayout {
                             id: dcol
@@ -996,12 +996,12 @@ ApplicationWindow {
                                 ColumnLayout {
                                     spacing: 6
                                     Layout.fillWidth: true
-                                    Text { text: detail.info ? (detail.info.name || "Jeu sans nom") : ""; color: c.text; font.pixelSize: 24; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                    Text { text: detail.info ? (detail.info.name || app.tr("Jeu sans nom", app.lang)) : ""; color: c.text; font.pixelSize: 24; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                                     Dim { text: detail.info ? (detail.info.publisher || "") : "" }
-                                    Dim { text: detail.info ? ("Title ID " + (detail.info.title_id || "?") + " · games/" + detail.info.key) : ""; font.family: "monospace"; font.pixelSize: 12 }
+                                    Dim { text: detail.info ? (app.tr("Title ID ", app.lang) + (detail.info.title_id || "?") + app.tr(" · games/", app.lang) + detail.info.key) : ""; font.family: "monospace"; font.pixelSize: 12 }
                                     Text {
                                         visible: detail.isDump
-                                        text: detail.info && detail.info.error ? ("⚠ " + detail.info.error) : (detail.info && detail.info.encrypted ? "Dump chiffré : tes clés 3DS (boot9.bin, seeddb.bin) le déchiffrent" : "Nouveau dump : il sera extrait puis compilé")
+                                        text: detail.info && detail.info.error ? ("⚠ " + detail.info.error) : (detail.info && detail.info.encrypted ? app.tr("Dump chiffré : tes clés 3DS (boot9.bin, seeddb.bin) le déchiffrent", app.lang) : app.tr("Nouveau dump : il sera extrait puis compilé", app.lang))
                                         color: detail.info && detail.info.error ? c.warn : c.dim; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true
                                     }
                                 }
@@ -1021,9 +1021,9 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
                                         color: c.text; font.pixelSize: 13
-                                        text: "Ce jeu a besoin des fichiers système de la 3DS (" + (detail.info && detail.info.missing_sys && detail.info.missing_sys.indexOf("0004009b00010202") >= 0 ? "données Mii" : "archives système") + ") : sans eux il s'arrête au démarrage. Importe-les depuis le dossier d'Azahar ou de Citra, celui de l'ancienne version 3Dii U, ou ta 3DS (GodMode9 : CTRNAND/title), puis renvoie le jeu."
+                                        text: app.tr("Ce jeu a besoin des fichiers système de la 3DS (", app.lang) + (detail.info && detail.info.missing_sys && detail.info.missing_sys.indexOf("0004009b00010202") >= 0 ? app.tr("données Mii", app.lang) : app.tr("archives système", app.lang)) + app.tr(") : sans eux il s'arrête au démarrage. Importe-les depuis le dossier d'Azahar ou de Citra, celui de l'ancienne version 3Dii U, ou ta 3DS (GodMode9 : CTRNAND/title), puis renvoie le jeu.", app.lang)
                                     }
-                                    Btn { text: "Importer…"; onClicked: { pickDirDlg.key = "sysarc"; pickDirDlg.open() } }
+                                    Btn { text: app.tr("Importer…", app.lang); onClicked: { pickDirDlg.key = "sysarc"; pickDirDlg.open() } }
                                 }
                             }
                             Card {
@@ -1033,11 +1033,11 @@ ApplicationWindow {
                                     id: tcol
                                     x: 20; y: 20; width: parent.width - 40
                                     spacing: 12
-                                    Text { text: "Pour quelle console ?"; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold }
+                                    Text { text: app.tr("Pour quelle console ?", app.lang); color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold }
                                     Row {
                                         spacing: 10
                                         Repeater {
-                                            model: [{ k: "switch", t: "Switch" }, { k: "switch2", t: "Switch 2" }, { k: "both", t: "Les deux" }]
+                                            model: [{ k: "switch", t: app.tr("Switch", app.lang) }, { k: "switch2", t: app.tr("Switch 2", app.lang) }, { k: "both", t: app.tr("Les deux", app.lang) }]
                                             delegate: Pill { required property var modelData; label: modelData.t; on: app.settings.a_target === modelData.k; onClicked: app.set("a_target", modelData.k) }
                                         }
                                     }
@@ -1050,11 +1050,11 @@ ApplicationWindow {
                                             wrapMode: Text.WordWrap
                                             color: c.warn
                                             font.pixelSize: 13
-                                            text: "Le kit Switch 2 (ounce-devkit) n'est pas encore sur ce PC : il faut l'installer une fois pour compiler pour la Switch 2."
+                                            text: app.tr("Le kit Switch 2 (ounce-devkit) n'est pas encore sur ce PC : il faut l'installer une fois pour compiler pour la Switch 2.", app.lang)
                                         }
-                                        Btn { text: "Installer le kit Switch 2"; implicitHeight: 34; onClicked: app.installOunce() }
+                                        Btn { text: app.tr("Installer le kit Switch 2", app.lang); implicitHeight: 34; onClicked: app.installOunce() }
                                     }
-                                    Toggle { label: "L'envoyer à la console une fois compilé"; on: app.settings.a_send_after === true; onClicked: app.set("a_send_after", !on) }
+                                    Toggle { label: app.tr("L'envoyer à la console une fois compilé", app.lang); on: app.settings.a_send_after === true; onClicked: app.set("a_send_after", !on) }
                                 }
                             }
                             Card {
@@ -1066,16 +1066,16 @@ ApplicationWindow {
                                     spacing: 10
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        Text { text: "Mods"; color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                                        Btn { text: "Fichiers…"; implicitHeight: 34; onClicked: modFileDlg.open() }
-                                        Btn { text: "Dossier…"; implicitHeight: 34; onClicked: modDirDlg.open() }
-                                        Btn { text: "Depuis Azahar/Citra"; implicitHeight: 34; onClicked: app.importEmuMod(selectedGame) }
+                                        Text { text: app.tr("Mods", app.lang); color: c.text; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                                        Btn { text: app.tr("Fichiers…", app.lang); implicitHeight: 34; onClicked: modFileDlg.open() }
+                                        Btn { text: app.tr("Dossier…", app.lang); implicitHeight: 34; onClicked: modDirDlg.open() }
+                                        Btn { text: app.tr("Depuis Azahar/Citra", app.lang); implicitHeight: 34; onClicked: app.importEmuMod(selectedGame) }
                                     }
                                     Dim {
                                         visible: detail.mods.length === 0
                                         Layout.fillWidth: true
                                         font.pixelSize: 12
-                                        text: "Mods au format de Luma (un dossier avec romfs/, code.ips ou code.bps, exheader.bin), patchs .ips/.bps, archives .zip, et packs de textures (Citra/Azahar). Ce qui se compile dans le jeu demande son dump ; les packs de textures vont sur la carte. Un randomizer (OoT3D Randomizer…) : lance son .3dsx dans Azahar, génère une graine, puis « Depuis Azahar/Citra »."
+                                        text: app.tr("Mods au format de Luma (un dossier avec romfs/, code.ips ou code.bps, exheader.bin), patchs .ips/.bps, archives .zip, et packs de textures (Citra/Azahar). Ce qui se compile dans le jeu demande son dump ; les packs de textures vont sur la carte. Un randomizer (OoT3D Randomizer…) : lance son .3dsx dans Azahar, génère une graine, puis « Depuis Azahar/Citra ».", app.lang)
                                     }
                                     Repeater {
                                         model: detail.mods
@@ -1099,7 +1099,7 @@ ApplicationWindow {
                                                         color: modelData.ok ? c.dim : c.warn; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true
                                                     }
                                                 }
-                                                Btn { text: "Retirer"; implicitHeight: 30; onClicked: { app.removeMod(selectedGame, modelData.path); detail.modStamp++ } }
+                                                Btn { text: app.tr("Retirer", app.lang); implicitHeight: 30; onClicked: { app.removeMod(selectedGame, modelData.path); detail.modStamp++ } }
                                             }
                                         }
                                     }
@@ -1109,17 +1109,17 @@ ApplicationWindow {
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 10
-                                Btn { text: "Compiler"; primary: true; onClicked: app.buildGame(selectedGame) }
-                                Btn { visible: !detail.isDump; text: "Envoyer à la console"; onClicked: app.sendGame(selectedGame) }
-                                Btn { visible: !detail.isDump; text: "Code manquant (console)"; onClicked: app.missingCode(selectedGame) }
-                                Btn { visible: !detail.isDump; text: "Log de la console"; onClicked: { app.gameLog(selectedGame); logOpen = true } }
-                                Btn { visible: !detail.isDump; text: "Le .nro (sur ce PC)"; onClicked: app.openCardFolder(selectedGame) }
-                                Btn { visible: !detail.isDump; text: "Dossier du jeu"; onClicked: app.openGameFolder(selectedGame) }
-                                Btn { visible: detail.isDump; text: "Retirer de la liste"; onClicked: app.forgetPending(selectedGame) }
+                                Btn { text: app.tr("Compiler", app.lang); primary: true; onClicked: app.buildGame(selectedGame) }
+                                Btn { visible: !detail.isDump; text: app.tr("Envoyer à la console", app.lang); onClicked: app.sendGame(selectedGame) }
+                                Btn { visible: !detail.isDump; text: app.tr("Code manquant (console)", app.lang); onClicked: app.missingCode(selectedGame) }
+                                Btn { visible: !detail.isDump; text: app.tr("Log de la console", app.lang); onClicked: { app.gameLog(selectedGame); logOpen = true } }
+                                Btn { visible: !detail.isDump; text: app.tr("Le .nro (sur ce PC)", app.lang); onClicked: app.openCardFolder(selectedGame) }
+                                Btn { visible: !detail.isDump; text: app.tr("Dossier du jeu", app.lang); onClicked: app.openGameFolder(selectedGame) }
+                                Btn { visible: detail.isDump; text: app.tr("Retirer de la liste", app.lang); onClicked: app.forgetPending(selectedGame) }
                             }
                             Dim {
                                 Layout.fillWidth: true
-                                text: "La première compilation d'un jeu prend du temps (la traduction de tout son code). Pour plusieurs jeux d'un coup, coche-les à gauche : ils passent l'un après l'autre, et un échec n'arrête pas les suivants. Si un jeu s'arrête sur la console, « Code manquant » lit ce qui lui a manqué et le recompile ; en attendant, ce code est interprété."
+                                text: app.tr("La première compilation d'un jeu prend du temps (la traduction de tout son code). Pour plusieurs jeux d'un coup, coche-les à gauche : ils passent l'un après l'autre, et un échec n'arrête pas les suivants. Si un jeu s'arrête sur la console, « Code manquant » lit ce qui lui a manqué et le recompile ; en attendant, ce code est interprété.", app.lang)
                                 font.pixelSize: 12
                             }
                         }
@@ -1131,10 +1131,10 @@ ApplicationWindow {
                     spacing: 16
                     Layout.margins: 0
                     Item { height: 12 }
-                    Heading { text: "Consoles rétro"; Layout.leftMargin: 36 }
+                    Heading { text: app.tr("Consoles rétro", app.lang); Layout.leftMargin: 36 }
                     Item { height: 4 }
                     Section {
-                        title: "CONSOLE"
+                        title: app.tr("CONSOLE", app.lang)
                         tone: "#00C3E3"
                         Flow {
                             Layout.fillWidth: true
@@ -1147,11 +1147,11 @@ ApplicationWindow {
                     }
                     // the ports: games remade to run as programs of their own (one tab for them all in the menu: « Portages »)
                     Section {
-                        title: "PORTAGES"
+                        title: app.tr("PORTAGES", app.lang)
                         tone: "#F5A524"
                         Dim {
                             Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap
-                            text: "Des jeux refaits pour tourner sur la console comme un programme à eux (Switch 2, kaiHEN). Il leur faut ta propre copie du jeu ; le menu les range dans l'onglet « Portages »."
+                            text: app.tr("Des jeux refaits pour tourner sur la console comme un programme à eux (Switch 2, kaiHEN). Il leur faut ta propre copie du jeu ; le menu les range dans l'onglet « Portages ».", app.lang)
                         }
                         Flow {
                             Layout.fillWidth: true
@@ -1163,84 +1163,84 @@ ApplicationWindow {
                         }
                     }
                     Section {
-                        title: "SUR LE PC : TA BIBLIOTHÈQUE"
+                        title: app.tr("SUR LE PC : TA BIBLIOTHÈQUE", app.lang)
                         tone: "#A78BFA"
                         Flow {  // (to the next line when the window is too narrow for them all)
                             Layout.fillWidth: true
                             spacing: 10
-                            Btn { visible: retroSys !== "mugen"; text: curSys && curSys.port ? "Ajouter ton disque…" : "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
-                            Btn { visible: retroSys === "mugen"; text: "Ajouter un pack (dossier)…"; primary: true; onClicked: mugenDirDlg.open() }
-                            Btn { visible: retroSys === "mugen"; text: "Pack en .zip…"; onClicked: mugenZipDlg.open() }
+                            Btn { visible: retroSys !== "mugen"; text: curSys && curSys.port ? app.tr("Ajouter ton disque…", app.lang) : app.tr("Ajouter des ROM…", app.lang); primary: true; onClicked: romDlg.open() }
+                            Btn { visible: retroSys === "mugen"; text: app.tr("Ajouter un pack (dossier)…", app.lang); primary: true; onClicked: mugenDirDlg.open() }
+                            Btn { visible: retroSys === "mugen"; text: app.tr("Pack en .zip…", app.lang); onClicked: mugenZipDlg.open() }
                             Btn {
-                                text: "Jaquettes"; onClicked: app.fetchCovers(retroSys)
-                                ToolTip.text: "Celles de Skraper d'abord (s'il est passé sur ce dossier), puis celles de libretro pour les jeux sans jaquette"
+                                text: app.tr("Jaquettes", app.lang); onClicked: app.fetchCovers(retroSys)
+                                ToolTip.text: app.tr("Celles de Skraper d'abord (s'il est passé sur ce dossier), puis celles de libretro pour les jeux sans jaquette", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn {
                                 primary: true
-                                text: "Tout envoyer (images et manuels)"; onClicked: { app.sendAllPictures(); logOpen = true }
-                                ToolTip.text: "Pour toutes les consoles qui ont des jeux : reprend ce que Skraper a fait (jaquettes, dos, tranches, supports, logos, captures, infos, et GameTDB pour la Switch), l'envoie à la console, puis les manuels. Les ROM ne sont pas renvoyées."
+                                text: app.tr("Tout envoyer (images et manuels)", app.lang); onClicked: { app.sendAllPictures(); logOpen = true }
+                                ToolTip.text: app.tr("Pour toutes les consoles qui ont des jeux : reprend ce que Skraper a fait (jaquettes, dos, tranches, supports, logos, captures, infos, et GameTDB pour la Switch), l'envoie à la console, puis les manuels. Les ROM ne sont pas renvoyées.", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn {
-                                text: "Images de Skraper"; onClicked: app.scraperCovers()
-                                ToolTip.text: "Reprend pour toutes les consoles ce que Skraper a mis dans la bibliothèque : boîtes (devant, dos, tranche), supports, logos, captures, et les infos de gamelist.xml"
+                                text: app.tr("Images de Skraper", app.lang); onClicked: app.scraperCovers()
+                                ToolTip.text: app.tr("Reprend pour toutes les consoles ce que Skraper a mis dans la bibliothèque : boîtes (devant, dos, tranche), supports, logos, captures, et les infos de gamelist.xml", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn {
                                 property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                                text: sys && sys.appName ? "Installer " + sys.appName : "Installer l'émulateur"; onClicked: app.installCore(retroSys)
+                                text: sys && sys.appName ? app.tr("Installer ", app.lang) + sys.appName : app.tr("Installer l'émulateur", app.lang); onClicked: app.installCore(retroSys)
                             }
                             Repeater {  // (the emulators of their own that can take this console's games: chosen in the menu's Réglages)
                                 model: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i].alts; return [] }
                                 delegate: Btn {
                                     required property var modelData
-                                    text: "Installer " + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
-                                    ToolTip.text: modelData.id === "dusklight-nx2" ? "L'autre portage Switch 2 de Twilight Princess (Pyro1992) : mods, 120 Hz. Même place que Dusklight : il le remplace"
-                                              : modelData.id === "n-launcher" ? "N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur"
-                                                  : modelData.name + " (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur"
+                                    text: app.tr("Installer ", app.lang) + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
+                                    ToolTip.text: modelData.id === "dusklight-nx2" ? app.tr("L'autre portage Switch 2 de Twilight Princess (Pyro1992) : mods, 120 Hz. Même place que Dusklight : il le remplace", app.lang)
+                                              : modelData.id === "n-launcher" ? app.tr("N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur", app.lang)
+                                                  : modelData.name + app.tr(" (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur", app.lang)
                                     ToolTip.visible: hovered; ToolTip.delay: 400
                                 }
                             }
                             Btn {
                                 property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                                 visible: sys !== null && (sys.alts.length > 0 || sys.app !== "")
-                                text: "Installer depuis un .nro…"; onClicked: nroDlg.open()
-                                ToolTip.text: "Le .nro d'un émulateur que tu as déjà (mGBA NX2 n'en publie pas sur GitHub) : mis là où le menu le cherche"
+                                text: app.tr("Installer depuis un .nro…", app.lang); onClicked: nroDlg.open()
+                                ToolTip.text: app.tr("Le .nro d'un émulateur que tu as déjà (mGBA NX2 n'en publie pas sur GitHub) : mis là où le menu le cherche", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn {
                                 visible: retroSys === "vita"
-                                text: "Firmware Vita"; onClicked: { app.vitaFirmware([]); logOpen = true }
-                                ToolTip.text: "Télécharge sur le PC les trois fichiers du firmware chez Sony (≈ 320 Mo, une fois) et les met dans /switch/vita3k/install/ : la console reste hors ligne"
+                                text: app.tr("Firmware Vita", app.lang); onClicked: { app.vitaFirmware([]); logOpen = true }
+                                ToolTip.text: app.tr("Télécharge sur le PC les trois fichiers du firmware chez Sony (≈ 320 Mo, une fois) et les met dans /switch/vita3k/install/ : la console reste hors ligne", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn {
                                 visible: retroSys === "vita"
-                                text: "Mes .PUP…"; onClicked: firmDlg.open()
-                                ToolTip.text: "Les fichiers .PUP du firmware que tu as déjà (reconnus à leur taille et leur SHA-256)"
+                                text: app.tr("Mes .PUP…", app.lang); onClicked: firmDlg.open()
+                                ToolTip.text: app.tr("Les fichiers .PUP du firmware que tu as déjà (reconnus à leur taille et leur SHA-256)", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn {
                                 property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                                 visible: sys !== null && sys.bios !== ""
-                                text: retroSys === "ps2" ? "BIOS PS2…" : retroSys === "wiiu" ? "Clés Wii U (keys.txt)…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
+                                text: retroSys === "ps2" ? app.tr("BIOS PS2…", app.lang) : retroSys === "wiiu" ? app.tr("Clés Wii U (keys.txt)…", app.lang) : app.tr("BIOS (facultatif)…", app.lang); onClicked: biosDlg.open()
                             }
-                            Btn { visible: retroSys === "switch"; text: "Sauvegarde Switch 1…"; onClicked: savePop.openIt() }
+                            Btn { visible: retroSys === "switch"; text: app.tr("Sauvegarde Switch 1…", app.lang); onClicked: savePop.openIt() }
                             Btn {
-                                visible: retroSys === "switch"; text: "Base GameTDB…"; onClicked: gametdbDlg.open()
+                                visible: retroSys === "switch"; text: app.tr("Base GameTDB…", app.lang); onClicked: gametdbDlg.open()
                                 ToolTip.visible: hovered; ToolTip.delay: 400
-                                ToolTip.text: "Si GameTDB refuse le téléchargement de l'app : télécharge switchtdb.zip avec ton navigateur (www.gametdb.com → Switch → Downloads) et choisis-le ici"
+                                ToolTip.text: app.tr("Si GameTDB refuse le téléchargement de l'app : télécharge switchtdb.zip avec ton navigateur (www.gametdb.com → Switch → Downloads) et choisis-le ici", app.lang)
                             }
-                            Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
-                            Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
+                            Btn { text: app.tr("Vérifier les émulateurs", app.lang); onClicked: { app.checkEmulators(); logOpen = true } }
+                            Btn { text: app.tr("Dossier", app.lang); onClicked: app.openRomFolder(retroSys) }
                             Item { Layout.fillWidth: true }
                             // the console's picture in the menu's column: RetroArch's icon, or one of the player's (the Switch's dumps:
                             // two tabs in the menu, Switch and Switch 2, each its own)
                             Repeater {
-                                model: retroSys === "switch" ? [{id: "switch", name: "de la Switch"}, {id: "switch2", name: "de la Switch 2"}]
-                                       : curSys && curSys.port ? [{id: retroSys, name: "de l'onglet Portages"}]
-                                                             : [{id: retroSys, name: "de la console"}]
+                                model: retroSys === "switch" ? [{id: "switch", name: app.tr("de la Switch", app.lang)}, {id: "switch2", name: app.tr("de la Switch 2", app.lang)}]
+                                       : curSys && curSys.port ? [{id: retroSys, name: app.tr("de l'onglet Portages", app.lang)}]
+                                                             : [{id: retroSys, name: app.tr("de la console", app.lang)}]
                                 delegate: RowLayout {
                                     required property var modelData
                                     spacing: 8
@@ -1254,9 +1254,9 @@ ApplicationWindow {
                                         smooth: true; mipmap: true
                                     }
                                     Btn {
-                                        text: "Image " + modelData.name + "…"
+                                        text: app.tr("Image ", app.lang) + modelData.name + "…"
                                         onClicked: { consolePicDlg.target = modelData.id; consolePicDlg.open() }
-                                        ToolTip.text: "Son image dans la colonne du menu de la Switch (celle de Retro Switch au départ). Clic droit : remettre celle de Retro Switch"
+                                        ToolTip.text: app.tr("Son image dans la colonne du menu de la Switch (celle de Retro Switch au départ). Clic droit : remettre celle de Retro Switch", app.lang)
                                         ToolTip.visible: hovered; ToolTip.delay: 400
                                         MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setConsolePicture(modelData.id, "") }
                                     }
@@ -1271,9 +1271,9 @@ ApplicationWindow {
                                         smooth: true; mipmap: true
                                     }
                                     Btn {
-                                        text: "Fond d'écran…"
+                                        text: app.tr("Fond d'écran…", app.lang)
                                         onClicked: { bgDlg.target = modelData.id; bgDlg.open() }
-                                        ToolTip.text: "L'image derrière les jeux de cet onglet dans le menu (1280×720, recadrée ; celle de Retro Switch au départ). Clic droit : remettre celle de Retro Switch"
+                                        ToolTip.text: app.tr("L'image derrière les jeux de cet onglet dans le menu (1280×720, recadrée ; celle de Retro Switch au départ). Clic droit : remettre celle de Retro Switch", app.lang)
                                         ToolTip.visible: hovered; ToolTip.delay: 400
                                         MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setBackground(modelData.id, "") }
                                     }
@@ -1284,34 +1284,34 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             font.pixelSize: 12
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                            text: sys && sys.port ? ("Ton disque : " + sys.discName + ", en " + sys.exts + " (un autre jeu va dans sa console, lu dedans) · le portage : " + sys.appName +
-                                         ", sur Switch 2 avec kaiHEN : « Installer " + sys.appName + " » le met sur la carte (ou l'autre version, Dusklight NX2, à sa place) · sur la console : " + sys.card +
-                                         " (à côté du portage) · le menu Retro Switch, onglet Portages, le lance sur ton disque · son premier démarrage prépare ses shaders (environ 18 minutes, une fois)")
-                                : sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
-                                         " · « Jaquettes » : les boîtes de GameTDB (devant, dos, tranche, et ses infos), sinon les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
-                                : sys && sys.app === "sw2ps2" ? ("Fichiers " + sys.exts + " (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · " +
-                                         "ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : " + sys.card + " · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
-                                : sys && sys.app === "ppsspp" ? ("Fichiers " + sys.exts + " · émulateur : PPSSPP, programme à part (ppsspp-nx : " +
-                                         (app.settings.a_target === "switch2" ? "PPSSPP-NX2 pour Switch 2" : "PPSSPP pour Switch") +
-                                         ") : « Installer PPSSPP » le met dans /switch/ppsspp-nx/ · sur la console : " + sys.card +
-                                         " (sa propre bibliothèque) · aucun BIOS à fournir · le menu Retro Switch lance le jeu choisi directement · un .iso de PS2 donné ici va dans PlayStation 2 (lu dedans)")
-                                : sys && sys.app === "vita3k" ? ("Paquets " + sys.exts + " · émulateur : Vita3K, programme à part (Vita3K-nx) : « Installer Vita3K » le met dans /switch/vita3k/ · " +
-                                         "« Firmware Vita » met le firmware de Sony sur la carte (à installer une fois dans Vita3K : Firmware → fichiers locaux) · " +
-                                         "les paquets vont dans " + sys.card + " : dans Vita3K, Fichiers → ce dossier → le jeu → Installer · " +
-                                         "ensuite le menu Retro Switch montre les jeux installés et les lance directement · un .pkg demande aussi sa licence (zRIF), un .vpk non")
-                                : sys && sys.app === "dolphin" ? ("Fichiers " + sys.exts + " · émulateur : Dolphin, programme à part (" +
-                                         (app.settings.a_target === "switch2" ? "dolphin-nx2 pour Switch 2, avec kaiHEN" : "dolphin-nx pour Switch, ou dolphin-nx2 pour une carte de Switch 2") +
-                                         ") : « Installer Dolphin » le met dans /switch/dolphin/ · sur la console : " + sys.card +
-                                         " · le menu Retro Switch lance le jeu choisi directement · bien plus fluide sur Switch 2 · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
-                                : sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core +
-                                         (app.settings.a_target === "switch2" ? " (RetroArch pour Switch 2, retroarch-s2)" : " (RetroArch, téléchargé chez libretro)") +
-                                         (sys.heavy && app.settings.a_target !== "switch2" ? " · console exigeante : bien plus fluide sur Switch 2" : "") +
-                                         " · sur la console : " + sys.card +
-                                         (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
+                            text: sys && sys.port ? (app.tr("Ton disque : ", app.lang) + sys.discName + app.tr(", en ", app.lang) + sys.exts + app.tr(" (un autre jeu va dans sa console, lu dedans) · le portage : ", app.lang) + sys.appName +
+                                         app.tr(", sur Switch 2 avec kaiHEN : « Installer ", app.lang) + sys.appName + app.tr(" » le met sur la carte (ou l'autre version, Dusklight NX2, à sa place) · sur la console : ", app.lang) + sys.card +
+                                         app.tr(" (à côté du portage) · le menu Retro Switch, onglet Portages, le lance sur ton disque · son premier démarrage prépare ses shaders (environ 18 minutes, une fois)", app.lang))
+                                : sys && sys.app === "brerun" ? (app.tr("Tes dumps ", app.lang) + sys.exts + app.tr(" (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : ", app.lang) + sys.card +
+                                         app.tr(" · « Jaquettes » : les boîtes de GameTDB (devant, dos, tranche, et ses infos), sinon les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite", app.lang))
+                                : sys && sys.app === "sw2ps2" ? (app.tr("Fichiers ", app.lang) + sys.exts + app.tr(" (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · ", app.lang) +
+                                         app.tr("ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : ", app.lang) + sys.card + app.tr(" · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite", app.lang))
+                                : sys && sys.app === "ppsspp" ? (app.tr("Fichiers ", app.lang) + sys.exts + app.tr(" · émulateur : PPSSPP, programme à part (ppsspp-nx : ", app.lang) +
+                                         (app.settings.a_target === "switch2" ? app.tr("PPSSPP-NX2 pour Switch 2", app.lang) : app.tr("PPSSPP pour Switch", app.lang)) +
+                                         app.tr(") : « Installer PPSSPP » le met dans /switch/ppsspp-nx/ · sur la console : ", app.lang) + sys.card +
+                                         app.tr(" (sa propre bibliothèque) · aucun BIOS à fournir · le menu Retro Switch lance le jeu choisi directement · un .iso de PS2 donné ici va dans PlayStation 2 (lu dedans)", app.lang))
+                                : sys && sys.app === "vita3k" ? (app.tr("Paquets ", app.lang) + sys.exts + app.tr(" · émulateur : Vita3K, programme à part (Vita3K-nx) : « Installer Vita3K » le met dans /switch/vita3k/ · ", app.lang) +
+                                         app.tr("« Firmware Vita » met le firmware de Sony sur la carte (à installer une fois dans Vita3K : Firmware → fichiers locaux) · ", app.lang) +
+                                         app.tr("les paquets vont dans ", app.lang) + sys.card + app.tr(" : dans Vita3K, Fichiers → ce dossier → le jeu → Installer · ", app.lang) +
+                                         app.tr("ensuite le menu Retro Switch montre les jeux installés et les lance directement · un .pkg demande aussi sa licence (zRIF), un .vpk non", app.lang))
+                                : sys && sys.app === "dolphin" ? (app.tr("Fichiers ", app.lang) + sys.exts + app.tr(" · émulateur : Dolphin, programme à part (", app.lang) +
+                                         (app.settings.a_target === "switch2" ? app.tr("dolphin-nx2 pour Switch 2, avec kaiHEN", app.lang) : app.tr("dolphin-nx pour Switch, ou dolphin-nx2 pour une carte de Switch 2", app.lang)) +
+                                         app.tr(") : « Installer Dolphin » le met dans /switch/dolphin/ · sur la console : ", app.lang) + sys.card +
+                                         app.tr(" · le menu Retro Switch lance le jeu choisi directement · bien plus fluide sur Switch 2 · gros fichiers : la carte dans le PC (connexion SD) va le plus vite", app.lang))
+                                : sys ? (app.tr("Fichiers ", app.lang) + sys.exts + app.tr(" · émulateur : ", app.lang) + sys.core +
+                                         (app.settings.a_target === "switch2" ? app.tr(" (RetroArch pour Switch 2, retroarch-s2)", app.lang) : app.tr(" (RetroArch, téléchargé chez libretro)", app.lang)) +
+                                         (sys.heavy && app.settings.a_target !== "switch2" ? app.tr(" · console exigeante : bien plus fluide sur Switch 2", app.lang) : "") +
+                                         app.tr(" · sur la console : ", app.lang) + sys.card +
+                                         (retroSys === "psx" ? app.tr(" · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin", app.lang) : "")) : ""
                         }
                     }
                     Section {
-                        title: "SUR LA CONSOLE"
+                        title: app.tr("SUR LA CONSOLE", app.lang)
                         tone: "#3DDC84"
                         // the card: what it holds of these games, and what to send (all, or the games ticked)
                         Flow {
@@ -1319,36 +1319,36 @@ ApplicationWindow {
                             spacing: 10
                             property var info: { app.games; romGrid.stamp; return app.cardInfo(retroSys) }
                             Btn {
-                                text: "Voir ce qui est sur la console"
+                                text: app.tr("Voir ce qui est sur la console", app.lang)
                                 onClicked: app.checkCard(retroSys)
-                                ToolTip.text: "Lit la carte par la connexion choisie (USB avec Retro Switch ou NS2xUSBDirect, FTP, ou la carte dans le PC) et marque les jeux déjà dessus"
+                                ToolTip.text: app.tr("Lit la carte par la connexion choisie (USB avec Retro Switch ou NS2xUSBDirect, FTP, ou la carte dans le PC) et marque les jeux déjà dessus", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Dim {
                                 height: 36; verticalAlignment: Text.AlignVCenter
                                 font.pixelSize: 12
                                 color: parent.info.error ? c.warn : c.dim
-                                text: parent.info.error ? ("Carte illisible : " + parent.info.error)
-                                    : parent.info.checked ? ("✓ " + parent.info.ok + " sur " + (romGrid.count - (parent.info.only || 0)) + " déjà sur la console" + (parent.info.other ? " · " + parent.info.other + " à renvoyer (incomplet ou différent)" : "") + (parent.info.only ? " · " + parent.info.only + " sur la console seulement" : "") + " · vu à " + parent.info.when)
-                                    : "Pas encore regardé"
+                                text: parent.info.error ? (app.tr("Carte illisible : ", app.lang) + parent.info.error)
+                                    : parent.info.checked ? ("✓ " + parent.info.ok + app.tr(" sur ", app.lang) + (romGrid.count - (parent.info.only || 0)) + app.tr(" déjà sur la console", app.lang) + (parent.info.other ? " · " + parent.info.other + app.tr(" à renvoyer (incomplet ou différent)", app.lang) : "") + (parent.info.only ? " · " + parent.info.only + app.tr(" sur la console seulement", app.lang) : "") + app.tr(" · vu à ", app.lang) + parent.info.when)
+                                    : app.tr("Pas encore regardé", app.lang)
                             }
                             Item { Layout.fillWidth: true }
-                            Text { text: "Cocher :"; color: c.dim; font.pixelSize: 12; height: 34; verticalAlignment: Text.AlignVCenter }
-                            Btn { text: "Absents"; implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" && r.onCard !== "only" }) }
-                            Btn { text: "Tous"; implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "only" }) }
-                            Btn { text: "Aucun"; implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }
+                            Text { text: app.tr("Cocher :", app.lang); color: c.dim; font.pixelSize: 12; height: 34; verticalAlignment: Text.AlignVCenter }
+                            Btn { text: app.tr("Absents", app.lang); implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" && r.onCard !== "only" }) }
+                            Btn { text: app.tr("Tous", app.lang); implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "only" }) }
+                            Btn { text: app.tr("Aucun", app.lang); implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }
                             Btn {
                                 primary: pickedCount > 0
                                 enabled: pickedCount > 0
-                                text: "Envoyer la sélection (" + pickedCount + ")"
+                                text: app.tr("Envoyer la sélection (", app.lang) + pickedCount + ")"
                                 onClicked: { app.sendSomeRoms(retroSys, Object.keys(picked)); pickWhere([], function (r) { return false }) }
                             }
-                            Btn { text: "Envoyer tout"; onClicked: app.sendRoms(retroSys) }
-                            Btn { text: "Envoyer les jaquettes"; onClicked: app.sendCovers(retroSys) }
+                            Btn { text: app.tr("Envoyer tout", app.lang); onClicked: app.sendRoms(retroSys) }
+                            Btn { text: app.tr("Envoyer les jaquettes", app.lang); onClicked: app.sendCovers(retroSys) }
                             Btn {
-                                text: "Envoyer les manuels"; onClicked: app.sendManuals(retroSys)
+                                text: app.tr("Envoyer les manuels", app.lang); onClicked: app.sendManuals(retroSys)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
-                                ToolTip.text: "Les manuels que Skraper a mis dans la bibliothèque (media/manual/, PDF) : l'app en fait des pages, lisibles sur la console (X sur un jeu, puis Manuel)"
+                                ToolTip.text: app.tr("Les manuels que Skraper a mis dans la bibliothèque (media/manual/, PDF) : l'app en fait des pages, lisibles sur la console (X sur un jeu, puis Manuel)", app.lang)
                             }
                         }
                     }
@@ -1399,8 +1399,8 @@ ApplicationWindow {
                                 }
                                 Text {
                                     anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter
-                                    text: modelData.onCard === "ok" ? "✓ sur la console · " + modelData.sizeText : modelData.onCard === "other" ? "⚠ à renvoyer · " + modelData.sizeText
-                                          : modelData.onCard === "only" ? "▣ sur la console seulement · " + modelData.sizeText : modelData.sizeText
+                                    text: modelData.onCard === "ok" ? app.tr("✓ sur la console · ", app.lang) + modelData.sizeText : modelData.onCard === "other" ? app.tr("⚠ à renvoyer · ", app.lang) + modelData.sizeText
+                                          : modelData.onCard === "only" ? app.tr("▣ sur la console seulement · ", app.lang) + modelData.sizeText : modelData.sizeText
                                     color: modelData.onCard === "ok" ? c.ok : modelData.onCard === "other" ? c.warn : modelData.onCard === "only" ? c.accent : c.dim; font.pixelSize: 11
                                 }
                                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.RightButton; onClicked: romMenu.popup() }
@@ -1412,7 +1412,7 @@ ApplicationWindow {
                                     anchors.bottom: cover.bottom
                                     width: mt.implicitWidth + 18; height: 24; radius: 12
                                     color: modelData.mods > 0 ? c.accent : c.card2; border.color: c.line
-                                    Text { id: mt; anchors.centerIn: parent; text: modelData.mods > 0 ? modelData.mods + (modelData.mods > 1 ? " mods" : " mod") : "Mods…"
+                                    Text { id: mt; anchors.centerIn: parent; text: modelData.mods > 0 ? modelData.mods + (modelData.mods > 1 ? app.tr(" mods", app.lang) : app.tr(" mod", app.lang)) : app.tr("Mods…", app.lang)
                                            color: modelData.mods > 0 ? c.bg : c.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: swModPop.openFor(modelData) }
                                 }
@@ -1437,12 +1437,12 @@ ApplicationWindow {
                                 }
                                 Menu {
                                     id: romMenu
-                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: picked[modelData.file] ? "Décocher" : "Cocher pour l'envoi"; onTriggered: togglePick(modelData.file) }
-                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: "Envoyer ce jeu seulement"; onTriggered: app.sendSomeRoms(retroSys, [modelData.file]) }
-                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: "Choisir la jaquette…"; onTriggered: coverPop.openFor(modelData) }
-                                    MenuItem { visible: retroSys === "switch" && modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: "Mods…"; onTriggered: swModPop.openFor(modelData) }
-                                    MenuItem { visible: modelData.onCard === "only"; height: visible ? implicitHeight : 0; text: "Copier sur le PC"; onTriggered: app.copyFromCard(retroSys, modelData.file) }
-                                    MenuItem { text: modelData.onCard === "only" ? "Supprimer de la console…" : "Supprimer (PC et console)…"; onTriggered: removePop.openFor(modelData) }
+                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: picked[modelData.file] ? app.tr("Décocher", app.lang) : app.tr("Cocher pour l'envoi", app.lang); onTriggered: togglePick(modelData.file) }
+                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: app.tr("Envoyer ce jeu seulement", app.lang); onTriggered: app.sendSomeRoms(retroSys, [modelData.file]) }
+                                    MenuItem { visible: modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: app.tr("Choisir la jaquette…", app.lang); onTriggered: coverPop.openFor(modelData) }
+                                    MenuItem { visible: retroSys === "switch" && modelData.onCard !== "only"; height: visible ? implicitHeight : 0; text: app.tr("Mods…", app.lang); onTriggered: swModPop.openFor(modelData) }
+                                    MenuItem { visible: modelData.onCard === "only"; height: visible ? implicitHeight : 0; text: app.tr("Copier sur le PC", app.lang); onTriggered: app.copyFromCard(retroSys, modelData.file) }
+                                    MenuItem { text: modelData.onCard === "only" ? app.tr("Supprimer de la console…", app.lang) : app.tr("Supprimer (PC et console)…", app.lang); onTriggered: removePop.openFor(modelData) }
                                 }
                                 // a click on the box: its cover chosen by hand
                                 MouseArea {
@@ -1453,7 +1453,7 @@ ApplicationWindow {
                                     visible: !modelData.cover && rm.containsMouse
                                     anchors.bottom: cover.bottom; anchors.horizontalCenter: cover.horizontalCenter
                                     width: ct.implicitWidth + 16; height: 22; radius: 11; color: c.card2
-                                    Text { id: ct; anchors.centerIn: parent; text: "Choisir la jaquette"; color: c.accent; font.pixelSize: 11 }
+                                    Text { id: ct; anchors.centerIn: parent; text: app.tr("Choisir la jaquette", app.lang); color: c.accent; font.pixelSize: 11 }
                                 }
                             }
                         }
@@ -1461,8 +1461,8 @@ ApplicationWindow {
                             anchors.centerIn: parent
                             visible: romGrid.count === 0
                             horizontalAlignment: Text.AlignHCenter
-                            text: curSys && curSys.port ? "Pas encore ton disque : il faut " + curSys.discName + ".\n« Ajouter ton disque… » le copie dans ta bibliothèque ; « Envoyer tout » le met sur la carte, à côté du portage."
-                                  : "Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer tout » les met sur la carte."
+                            text: curSys && curSys.port ? app.tr("Pas encore ton disque : il faut ", app.lang) + curSys.discName + app.tr(".\n« Ajouter ton disque… » le copie dans ta bibliothèque ; « Envoyer tout » le met sur la carte, à côté du portage.", app.lang)
+                                  : app.tr("Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer tout » les met sur la carte.", app.lang)
                         }
                     }
                 }
@@ -1489,10 +1489,10 @@ ApplicationWindow {
                             x: 36; y: 28
                             width: parent.width - 72
                             spacing: 14
-                            Heading { text: "Randomizer Ocarina of Time" }
+                            Heading { text: app.tr("Randomizer Ocarina of Time", app.lang) }
                             Dim {
                                 Layout.fillWidth: true
-                                text: "Le remake Switch 2 avec ses objets mélangés selon tes options. OOTRR (github.com/ootrando/ootrr) fait la seed et son mod à partir de ton .nup ; Retro Switch met le mod sur la console à la place de l'ancien, et garde chaque seed sur ce PC pour la remettre plus tard."
+                                text: app.tr("Le remake Switch 2 avec ses objets mélangés selon tes options. OOTRR (github.com/ootrando/ootrr) fait la seed et son mod à partir de ton .nup ; Retro Switch met le mod sur la console à la place de l'ancien, et garde chaque seed sur ce PC pour la remettre plus tard.", app.lang)
                             }
                             Card {
                                 visible: !randoPage.rv.ready
@@ -1503,18 +1503,18 @@ ApplicationWindow {
                                     x: 20; y: 18; width: parent.width - 40
                                     spacing: 10
                                     Text {
-                                        text: randoPage.rv.loading ? "Chargement d'OOTRR et de ses options…" : randoPage.rv.error ? "OOTRR n'a pas pu être chargé" : "Les options d'OOTRR ne sont pas encore chargées"
+                                        text: randoPage.rv.loading ? app.tr("Chargement d'OOTRR et de ses options…", app.lang) : randoPage.rv.error ? app.tr("OOTRR n'a pas pu être chargé", app.lang) : app.tr("Les options d'OOTRR ne sont pas encore chargées", app.lang)
                                         color: randoPage.rv.error && !randoPage.rv.loading ? c.warn : c.text; font.pixelSize: 16; font.weight: Font.DemiBold
                                     }
                                     Dim {
                                         Layout.fillWidth: true
-                                        text: randoPage.rv.loading ? "La première fois, OOTRR est téléchargé depuis sa page GitHub et vérifié (SHA-256) : il faut Internet sur le PC, pas sur la console."
+                                        text: randoPage.rv.loading ? app.tr("La première fois, OOTRR est téléchargé depuis sa page GitHub et vérifié (SHA-256) : il faut Internet sur le PC, pas sur la console.", app.lang)
                                                                    : (randoPage.rv.error || "")
                                     }
-                                    Btn { visible: !randoPage.rv.loading; text: "Charger les options"; primary: true; onClicked: app.randoLoad(true) }
+                                    Btn { visible: !randoPage.rv.loading; text: app.tr("Charger les options", app.lang); primary: true; onClicked: app.randoLoad(true) }
                                 }
                             }
-                            Text { visible: randoPage.rv.ready; text: "Préréglages"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+                            Text { visible: randoPage.rv.ready; text: app.tr("Préréglages", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
                             Flow {
                                 visible: randoPage.rv.ready
                                 Layout.fillWidth: true
@@ -1539,7 +1539,7 @@ ApplicationWindow {
                                 text: {
                                     var ps = randoPage.rv.presets || []
                                     for (var i = 0; i < ps.length; i++) if (ps[i].id === randoPage.rv.preset) return ps[i].tip
-                                    return randoPage.rv.preset === "" ? "Réglages importés d'un code." : ""
+                                    return randoPage.rv.preset === "" ? app.tr("Réglages importés d'un code.", app.lang) : ""
                                 }
                             }
                             RowLayout {
@@ -1550,21 +1550,21 @@ ApplicationWindow {
                                     id: presetName
                                     Layout.preferredWidth: 260
                                     color: c.text; font.pixelSize: 13
-                                    placeholderText: "Nom de mon préréglage"; placeholderTextColor: c.dim
+                                    placeholderText: app.tr("Nom de mon préréglage", app.lang); placeholderTextColor: c.dim
                                     text: (randoPage.rv.preset || "").indexOf("perso:") === 0 ? randoPage.rv.preset.substring(6) : ""
                                     background: Rectangle { radius: 10; color: c.bg; border.color: presetName.activeFocus ? c.accent : c.line }
                                     onAccepted: app.randoSavePreset(text)
                                 }
-                                Btn { text: "Enregistrer mes réglages"; enabled: presetName.text.trim() !== ""; onClicked: app.randoSavePreset(presetName.text) }
+                                Btn { text: app.tr("Enregistrer mes réglages", app.lang); enabled: presetName.text.trim() !== ""; onClicked: app.randoSavePreset(presetName.text) }
                                 Btn {
                                     visible: (randoPage.rv.preset || "").indexOf("perso:") === 0
-                                    text: "Supprimer ce préréglage"
+                                    text: app.tr("Supprimer ce préréglage", app.lang)
                                     onClicked: app.randoDeletePreset(randoPage.rv.preset)
                                 }
                             }
                             Toggle {
                                 visible: randoPage.rv.ready
-                                label: "Montrer aussi les options avancées"
+                                label: app.tr("Montrer aussi les options avancées", app.lang)
                                 on: !!randoPage.rv.niche
                                 onClicked: app.randoOption("niche", !randoPage.rv.niche)
                             }
@@ -1598,7 +1598,7 @@ ApplicationWindow {
                                                     Text { text: opt.modelData.label; color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                                                     Toggle {
                                                         visible: opt.modelData.kind === "toggle"
-                                                        label: opt.modelData.value ? "Oui" : "Non"
+                                                        label: opt.modelData.value ? app.tr("Oui", app.lang) : app.tr("Non", app.lang)
                                                         on: opt.modelData.value === true
                                                         onClicked: app.randoSet(opt.modelData.id, !opt.modelData.value)
                                                     }
@@ -1614,11 +1614,11 @@ ApplicationWindow {
                                                         implicitHeight: 36
                                                         textFromValue: function (v, locale) {
                                                             if (v === from && opt.modelData.min_label) return opt.modelData.min_label
-                                                            return opt.modelData.times ? Number(v / opt.modelData.times).toLocaleString(Qt.locale("fr_FR"), "f", v % opt.modelData.times ? 2 : 0) + " ×" : String(v)
+                                                            return opt.modelData.times ? Number(v / opt.modelData.times).toLocaleString(Qt.locale(app.tr("fr_FR", app.lang)), "f", v % opt.modelData.times ? 2 : 0) + app.tr(" ×", app.lang) : String(v)
                                                         }
                                                         valueFromText: function (text, locale) {
                                                             if (opt.modelData.min_label && text === opt.modelData.min_label) return from
-                                                            var x = Number(String(text).replace("×", "").replace(",", ".").trim())
+                                                            var x = Number(String(text).replace(app.tr("×", app.lang), "").replace(",", ".").trim())
                                                             return isNaN(x) ? value : Math.round(opt.modelData.times ? x * opt.modelData.times : x)
                                                         }
                                                         onValueModified: app.randoSet(opt.modelData.id, value)
@@ -1657,7 +1657,7 @@ ApplicationWindow {
                                                             opacity: modelData.ok || modelData.on ? 1 : 0.4
                                                             implicitHeight: 32
                                                             onClicked: if (modelData.ok || modelData.on) { if (opt.modelData.kind === "choice") app.randoSet(opt.modelData.id, modelData.id); else app.randoTick(opt.modelData.id, modelData.id) }
-                                                            ToolTip.text: modelData.ok ? modelData.tip : ("Pas possible : " + modelData.why)
+                                                            ToolTip.text: modelData.ok ? modelData.tip : (app.tr("Pas possible : ", app.lang) + modelData.why)
                                                             ToolTip.visible: hovered && ToolTip.text !== ""
                                                             ToolTip.delay: 300
                                                         }
@@ -1668,7 +1668,7 @@ ApplicationWindow {
                                                     Layout.fillWidth: true
                                                     Layout.preferredHeight: 90
                                                     text: opt.modelData.text || ""
-                                                    placeholderText: "Un emplacement par ligne, avec le nom qu'OOTRR lui donne (ex. KF Midos Top Left Chest)"
+                                                    placeholderText: app.tr("Un emplacement par ligne, avec le nom qu'OOTRR lui donne (ex. KF Midos Top Left Chest)", app.lang)
                                                     placeholderTextColor: c.dim
                                                     color: c.text; font.pixelSize: 13; wrapMode: TextEdit.NoWrap
                                                     background: Rectangle { radius: 10; color: c.bg; border.color: c.line }
@@ -1696,7 +1696,7 @@ ApplicationWindow {
                                 }
                                 ColorDialog {
                                     id: colorDlg
-                                    title: "Couleur"
+                                    title: app.tr("Couleur", app.lang)
                                     onAccepted: app.randoPartColor(looks.picking, "" + selectedColor.toString().substring(0, 7))
                                 }
                                 ColumnLayout {
@@ -1706,26 +1706,26 @@ ApplicationWindow {
                                     ColumnLayout {
                                         spacing: 2
                                         Layout.fillWidth: true
-                                        Text { text: "Apparence de Link"; color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
-                                        Dim { Layout.fillWidth: true; font.pixelSize: 13; text: "Les couleurs des tuniques, de l'équipement, des cheveux, de Navi… sont mises dans le mod. Elles ne changent pas la seed : « Couleurs » sur une seed refait son mod avec celles d'ici." }
+                                        Text { text: app.tr("Apparence de Link", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+                                        Dim { Layout.fillWidth: true; font.pixelSize: 13; text: app.tr("Les couleurs des tuniques, de l'équipement, des cheveux, de Navi… sont mises dans le mod. Elles ne changent pas la seed : « Couleurs » sur une seed refait son mod avec celles d'ici.", app.lang) }
                                     }
                                     Flow {
                                         Layout.fillWidth: true
                                         spacing: 8
                                         Repeater {
-                                            model: [{ k: "off", t: "Couleurs d'origine" }, { k: "random", t: "Tout au hasard" }, { k: "shared", t: "Une teinte au hasard" }, { k: "custom", t: "Je choisis" }]
+                                            model: [{ k: "off", t: app.tr("Couleurs d'origine", app.lang) }, { k: "random", t: app.tr("Tout au hasard", app.lang) }, { k: "shared", t: app.tr("Une teinte au hasard", app.lang) }, { k: "custom", t: app.tr("Je choisis", app.lang) }]
                                             delegate: Pill { required property var modelData; label: modelData.t; on: looks.cos.colors === modelData.k; implicitHeight: 32; onClicked: app.randoColors(modelData.k) }
                                         }
                                     }
                                     Dim {
                                         Layout.fillWidth: true; font.pixelSize: 12
-                                        text: looks.cos.colors === "off" ? "Link garde ses couleurs." :
-                                              looks.cos.colors === "random" ? "Chaque partie prend une couleur au hasard, sauf celles choisies ci-dessous." :
-                                              looks.cos.colors === "shared" ? "Une teinte au hasard, chaque partie dans une nuance d'elle, sauf celles choisies ci-dessous." :
-                                              "Seules les parties choisies ci-dessous changent."
+                                        text: looks.cos.colors === "off" ? app.tr("Link garde ses couleurs.", app.lang) :
+                                              looks.cos.colors === "random" ? app.tr("Chaque partie prend une couleur au hasard, sauf celles choisies ci-dessous.", app.lang) :
+                                              looks.cos.colors === "shared" ? app.tr("Une teinte au hasard, chaque partie dans une nuance d'elle, sauf celles choisies ci-dessous.", app.lang) :
+                                              app.tr("Seules les parties choisies ci-dessous changent.", app.lang)
                                     }
-                                    Dim { visible: looks.cos.colors !== "off" && looks.parts.length === 0; Layout.fillWidth: true; color: c.warn; text: "Cette version d'OOTRR ne donne pas la liste des parties : « Recharger » les options." }
-                                    Toggle { visible: looks.cos.colors !== "off" && looks.parts.length > 0; label: "Montrer le détail (tissage, cordons, bordures…)"; on: looks.detail; onClicked: looks.detail = !looks.detail }
+                                    Dim { visible: looks.cos.colors !== "off" && looks.parts.length === 0; Layout.fillWidth: true; color: c.warn; text: app.tr("Cette version d'OOTRR ne donne pas la liste des parties : « Recharger » les options.", app.lang) }
+                                    Toggle { visible: looks.cos.colors !== "off" && looks.parts.length > 0; label: app.tr("Montrer le détail (tissage, cordons, bordures…)", app.lang); on: looks.detail; onClicked: looks.detail = !looks.detail }
                                     Repeater {
                                         model: looks.cos.colors !== "off" ? looks.groups() : []
                                         delegate: ColumnLayout {
@@ -1765,7 +1765,7 @@ ApplicationWindow {
                                                                 else { looks.picking = sw.modelData.id; if (sw.val.charAt(0) === "#") colorDlg.selectedColor = sw.val; colorDlg.open() }
                                                             }
                                                         }
-                                                        ToolTip.text: "Clic : choisir la couleur · clic droit : d'origine, au hasard, ou comme le reste"
+                                                        ToolTip.text: app.tr("Clic : choisir la couleur · clic droit : d'origine, au hasard, ou comme le reste", app.lang)
                                                         ToolTip.visible: swHover.hovered; ToolTip.delay: 500
                                                         HoverHandler { id: swHover }
                                                     }
@@ -1776,19 +1776,19 @@ ApplicationWindow {
                                     Menu {
                                         id: partMenu
                                         property string part: ""
-                                        MenuItem { text: "Choisir une couleur…"; onTriggered: { looks.picking = partMenu.part; colorDlg.open() } }
-                                        MenuItem { text: "Garder la couleur d'origine"; onTriggered: app.randoPartColor(partMenu.part, "original") }
-                                        MenuItem { text: "Au hasard"; onTriggered: app.randoPartColor(partMenu.part, "random") }
-                                        MenuItem { text: "Comme le reste (pas de choix)"; onTriggered: app.randoPartColor(partMenu.part, "") }
+                                        MenuItem { text: app.tr("Choisir une couleur…", app.lang); onTriggered: { looks.picking = partMenu.part; colorDlg.open() } }
+                                        MenuItem { text: app.tr("Garder la couleur d'origine", app.lang); onTriggered: app.randoPartColor(partMenu.part, "original") }
+                                        MenuItem { text: app.tr("Au hasard", app.lang); onTriggered: app.randoPartColor(partMenu.part, "random") }
+                                        MenuItem { text: app.tr("Comme le reste (pas de choix)", app.lang); onTriggered: app.randoPartColor(partMenu.part, "") }
                                     }
-                                    Btn { visible: looks.cos.colors !== "off" && Object.keys(looks.cos.parts || {}).length > 0; text: "Effacer mes choix de couleurs"; onClicked: app.randoClearColors() }
-                                    Toggle { label: "Ligne « Randomizer » sous le logo du titre (pour voir que le mod est chargé)"; on: looks.cos.title_logo !== false; onClicked: app.randoTitleLogo(looks.cos.title_logo === false) }
+                                    Btn { visible: looks.cos.colors !== "off" && Object.keys(looks.cos.parts || {}).length > 0; text: app.tr("Effacer mes choix de couleurs", app.lang); onClicked: app.randoClearColors() }
+                                    Toggle { label: app.tr("Ligne « Randomizer » sous le logo du titre (pour voir que le mod est chargé)", app.lang); on: looks.cos.title_logo !== false; onClicked: app.randoTitleLogo(looks.cos.title_logo === false) }
                                 }
                             }
                             Dim {
                                 visible: randoPage.rv.ready && randoPage.rv.english > 0
                                 Layout.fillWidth: true; font.pixelSize: 12
-                                text: randoPage.rv.english + " texte(s) d'une version plus récente d'OOTRR restent en anglais."
+                                text: randoPage.rv.english + app.tr(" texte(s) d'une version plus récente d'OOTRR restent en anglais.", app.lang)
                             }
                         }
                     }
@@ -1807,56 +1807,56 @@ ApplicationWindow {
                                 x: 20; y: 24
                                 width: parent.width - 40
                                 spacing: 12
-                                Text { text: "Le jeu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Text { text: app.tr("Le jeu", app.lang); color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 12
                                     color: randoPage.rv.game ? c.ok : c.warn
-                                    text: randoPage.rv.game ? ("✓ " + randoPage.rv.game.split(/[\\/]/).pop() + (randoPage.rv.update ? "\n+ " + randoPage.rv.update.split(/[\\/]/).pop() : ""))
+                                    text: randoPage.rv.game ? ("✓ " + randoPage.rv.game.split(/[\\/]/).pop() + (randoPage.rv.update ? app.tr("\n+ ", app.lang) + randoPage.rv.update.split(/[\\/]/).pop() : ""))
                                                             : (randoPage.rv.gameError || "")
                                 }
-                                Btn { text: "Choisir le .nup du jeu…"; onClicked: ootDlg.open() }
+                                Btn { text: app.tr("Choisir le .nup du jeu…", app.lang); onClicked: ootDlg.open() }
                                 Rectangle { Layout.fillWidth: true; height: 1; color: c.line }
-                                Text { text: "Nouvelle seed"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
-                                Text { text: "Texte de la seed (vide : au hasard)"; color: c.dim; font.pixelSize: 12 }
+                                Text { text: app.tr("Nouvelle seed", app.lang); color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Text { text: app.tr("Texte de la seed (vide : au hasard)", app.lang); color: c.dim; font.pixelSize: 12 }
                                 TextField {
                                     Layout.fillWidth: true
                                     text: randoPage.rv.seed || ""
                                     color: c.text; font.pixelSize: 14
-                                    placeholderText: "au hasard"; placeholderTextColor: c.dim
+                                    placeholderText: app.tr("au hasard", app.lang); placeholderTextColor: c.dim
                                     background: Rectangle { radius: 10; color: c.bg; border.color: parent.activeFocus ? c.accent : c.line }
                                     onEditingFinished: app.randoOption("seed", text)
                                 }
-                                Toggle { label: "Garder la solution (spoiler) sur ce PC"; on: !!randoPage.rv.spoiler; onClicked: app.randoOption("spoiler", !randoPage.rv.spoiler) }
-                                Toggle { label: "Seed de course (pas de solution)"; on: !!randoPage.rv.race; onClicked: app.randoOption("race", !randoPage.rv.race) }
+                                Toggle { label: app.tr("Garder la solution (spoiler) sur ce PC", app.lang); on: !!randoPage.rv.spoiler; onClicked: app.randoOption("spoiler", !randoPage.rv.spoiler) }
+                                Toggle { label: app.tr("Seed de course (pas de solution)", app.lang); on: !!randoPage.rv.race; onClicked: app.randoOption("race", !randoPage.rv.race) }
                                 Btn {
                                     Layout.fillWidth: true
                                     primary: true
                                     enabled: randoPage.rv.ready && !!randoPage.rv.game
-                                    text: "Créer la seed et l'installer"
+                                    text: app.tr("Créer la seed et l'installer", app.lang)
                                     onClicked: { app.randoMake(true); logOpen = true }
                                 }
                                 Btn {
                                     Layout.fillWidth: true
                                     enabled: randoPage.rv.ready && !!randoPage.rv.game
-                                    text: "Créer sans l'envoyer"
+                                    text: app.tr("Créer sans l'envoyer", app.lang)
                                     onClicked: { app.randoMake(false); logOpen = true }
                                 }
-                                Text { text: "Code des réglages (pour les partager)"; color: c.dim; font.pixelSize: 12 }
+                                Text { text: app.tr("Code des réglages (pour les partager)", app.lang); color: c.dim; font.pixelSize: 12 }
                                 TextField {
                                     id: codeField
                                     Layout.fillWidth: true
                                     color: c.text; font.pixelSize: 12
-                                    placeholderText: "colle un code ici pour l'importer"; placeholderTextColor: c.dim
+                                    placeholderText: app.tr("colle un code ici pour l'importer", app.lang); placeholderTextColor: c.dim
                                     background: Rectangle { radius: 10; color: c.bg; border.color: codeField.activeFocus ? c.accent : c.line }
                                 }
                                 RowLayout {
                                     spacing: 8
-                                    Btn { text: "Obtenir le code"; enabled: randoPage.rv.ready; onClicked: { codeField.text = app.randoString(); codeField.selectAll(); codeField.copy() } }
-                                    Btn { text: "Importer"; enabled: randoPage.rv.ready && codeField.text !== ""; onClicked: app.randoImport(codeField.text) }
+                                    Btn { text: app.tr("Obtenir le code", app.lang); enabled: randoPage.rv.ready; onClicked: { codeField.text = app.randoString(); codeField.selectAll(); codeField.copy() } }
+                                    Btn { text: app.tr("Importer", app.lang); enabled: randoPage.rv.ready && codeField.text !== ""; onClicked: app.randoImport(codeField.text) }
                                 }
                                 Rectangle { Layout.fillWidth: true; height: 1; color: c.line }
-                                Text { text: "Mes seeds (" + (randoPage.rv.history || []).length + ")"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
-                                Dim { visible: (randoPage.rv.history || []).length === 0; Layout.fillWidth: true; font.pixelSize: 12; text: "Aucune pour l'instant. Chaque seed créée reste ici : la console n'en a qu'une, les autres attendent sur ce PC." }
+                                Text { text: app.tr("Mes seeds (", app.lang) + (randoPage.rv.history || []).length + ")"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Dim { visible: (randoPage.rv.history || []).length === 0; Layout.fillWidth: true; font.pixelSize: 12; text: app.tr("Aucune pour l'instant. Chaque seed créée reste ici : la console n'en a qu'une, les autres attendent sur ce PC.", app.lang) }
                                 Repeater {
                                     model: randoPage.rv.history || []
                                     delegate: Card {
@@ -1873,35 +1873,35 @@ ApplicationWindow {
                                             RowLayout {
                                                 Layout.fillWidth: true
                                                 Text { text: sd.modelData.seed; color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                                                Text { visible: sd.modelData.current; text: "Sur la console"; color: c.accent; font.pixelSize: 12 }
+                                                Text { visible: sd.modelData.current; text: app.tr("Sur la console", app.lang); color: c.accent; font.pixelSize: 12 }
                                             }
                                             Dim {
                                                 Layout.fillWidth: true; font.pixelSize: 11
-                                                text: sd.modelData.date + (sd.modelData.race ? " · course" : "") + (sd.modelData.look ? " · " + sd.modelData.look : "") + (sd.modelData.built ? "" : " · mod refait à l'installation")
+                                                text: sd.modelData.date + (sd.modelData.race ? app.tr(" · course", app.lang) : "") + (sd.modelData.look ? " · " + sd.modelData.look : "") + (sd.modelData.built ? "" : app.tr(" · mod refait à l'installation", app.lang))
                                             }
                                             RowLayout {
                                                 spacing: 6
-                                                Btn { visible: !sd.modelData.current; text: "Installer"; implicitHeight: 32; onClicked: { app.randoInstall(sd.modelData.id); logOpen = true } }
+                                                Btn { visible: !sd.modelData.current; text: app.tr("Installer", app.lang); implicitHeight: 32; onClicked: { app.randoInstall(sd.modelData.id); logOpen = true } }
                                                 Btn {
-                                                    text: "Couleurs"; implicitHeight: 32; onClicked: { app.randoRecolor(sd.modelData.id); logOpen = true }
-                                                    ToolTip.text: "Refait le mod de cette seed avec l'apparence choisie à gauche, et le met sur la console (la seed ne change pas)"
+                                                    text: app.tr("Couleurs", app.lang); implicitHeight: 32; onClicked: { app.randoRecolor(sd.modelData.id); logOpen = true }
+                                                    ToolTip.text: app.tr("Refait le mod de cette seed avec l'apparence choisie à gauche, et le met sur la console (la seed ne change pas)", app.lang)
                                                     ToolTip.visible: hovered; ToolTip.delay: 400
                                                 }
-                                                Btn { text: sd.modelData.spoiler_file ? "Solution" : "Dossier"; implicitHeight: 32; onClicked: app.randoOpen(sd.modelData.id) }
+                                                Btn { text: sd.modelData.spoiler_file ? app.tr("Solution", app.lang) : app.tr("Dossier", app.lang); implicitHeight: 32; onClicked: app.randoOpen(sd.modelData.id) }
                                                 Btn { visible: !sd.modelData.current; text: "✕"; implicitHeight: 32; onClicked: app.randoForget(sd.modelData.id) }
                                             }
                                         }
                                     }
                                 }
-                                Btn { visible: !!randoPage.rv.current; text: "Retirer le randomizer de la console"; onClicked: { app.randoUninstall(); logOpen = true } }
+                                Btn { visible: !!randoPage.rv.current; text: app.tr("Retirer le randomizer de la console", app.lang); onClicked: { app.randoUninstall(); logOpen = true } }
                                 Btn {
-                                    text: "Journaux de NX2 BreRun"; onClicked: { app.randoBrerunLogs(); logOpen = true }
-                                    ToolTip.text: "Copie depuis la console ce que NX2 BreRun a noté au dernier lancement du jeu (mods appliqués, erreurs, plantage)"
+                                    text: app.tr("Journaux de NX2 BreRun", app.lang); onClicked: { app.randoBrerunLogs(); logOpen = true }
+                                    ToolTip.text: app.tr("Copie depuis la console ce que NX2 BreRun a noté au dernier lancement du jeu (mods appliqués, erreurs, plantage)", app.lang)
                                     ToolTip.visible: hovered; ToolTip.delay: 400
                                 }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 12
-                                    text: "Sur la Switch 2 : dans NX2 BreRun, Y sur Ocarina of Time → Mods : le pack « OOTRR » doit être sur On. Au lancement, la ligne « Randomizer » sous le logo montre que le mod est chargé. Commence une nouvelle partie pour chaque seed. Il faut la version 1.1.1 du jeu."
+                                    text: app.tr("Sur la Switch 2 : dans NX2 BreRun, Y sur Ocarina of Time → Mods : le pack « OOTRR » doit être sur On. Au lancement, la ligne « Randomizer » sous le logo montre que le mod est chargé. Commence une nouvelle partie pour chaque seed. Il faut la version 1.1.1 du jeu.", app.lang)
                                 }
                             }
                         }
@@ -1917,12 +1917,12 @@ ApplicationWindow {
                         x: 40; y: 36
                         width: parent.width - 80
                         spacing: 18
-                        Heading { text: "Console" }
-                        Dim { Layout.fillWidth: true; text: "Sur la Switch, ouvre Retro Switch (en maintenant R au lancement d'un jeu, pour avoir toute la mémoire). Tant qu'il est à l'écran, la carte SD est joignable par câble USB et par Wi-Fi." }
+                        Heading { text: app.tr("Console", app.lang) }
+                        Dim { Layout.fillWidth: true; text: app.tr("Sur la Switch, ouvre Retro Switch (en maintenant R au lancement d'un jeu, pour avoir toute la mémoire). Tant qu'il est à l'écran, la carte SD est joignable par câble USB et par Wi-Fi.", app.lang) }
                         Row {
                             spacing: 10
                             Repeater {
-                                model: [{ k: "usb", t: "USB" }, { k: "ftp", t: "Wi-Fi (FTP)" }, { k: "sd", t: "Carte SD sur ce PC" }, { k: "folder", t: "Dossier" }]
+                                model: [{ k: "usb", t: app.tr("USB", app.lang) }, { k: "ftp", t: app.tr("Wi-Fi (FTP)", app.lang) }, { k: "sd", t: app.tr("Carte SD sur ce PC", app.lang) }, { k: "folder", t: app.tr("Dossier", app.lang) }]
                                 delegate: Pill { required property var modelData; label: modelData.t; on: app.settings.a_link === modelData.k; onClicked: app.set("a_link", modelData.k) }
                             }
                         }
@@ -1936,19 +1936,19 @@ ApplicationWindow {
                                 Dim {
                                     visible: app.settings.a_link === "usb"
                                     Layout.fillWidth: true
-                                    text: "Branche la Switch au PC avec un câble USB-C : elle apparaît comme un téléphone (MTP), sans pilote à installer. Windows uniquement."
+                                    text: app.tr("Branche la Switch au PC avec un câble USB-C : elle apparaît comme un téléphone (MTP), sans pilote à installer. Windows uniquement.", app.lang)
                                 }
                                 RowLayout {
                                     visible: app.settings.a_link === "ftp"
                                     spacing: 12
-                                    Field { label: "Adresse de la console (affichée en bas du menu)"; key: "ftp_host"; folder: false }
-                                    Field { label: "Port"; key: "ftp_port"; folder: false; Layout.preferredWidth: 120; Layout.fillWidth: false }
+                                    Field { label: app.tr("Adresse de la console (affichée en bas du menu)", app.lang); key: "ftp_host"; folder: false }
+                                    Field { label: app.tr("Port", app.lang); key: "ftp_port"; folder: false; Layout.preferredWidth: 120; Layout.fillWidth: false }
                                 }
-                                Field { visible: app.settings.a_link === "sd"; label: "La carte SD de la Switch (son lecteur)"; key: "m_sd" }
-                                Field { visible: app.settings.a_link === "folder"; label: "Un dossier rangé comme la carte, à copier plus tard"; key: "m_dest" }
+                                Field { visible: app.settings.a_link === "sd"; label: app.tr("La carte SD de la Switch (son lecteur)", app.lang); key: "m_sd" }
+                                Field { visible: app.settings.a_link === "folder"; label: app.tr("Un dossier rangé comme la carte, à copier plus tard", app.lang); key: "m_dest" }
                                 RowLayout {
                                     spacing: 10
-                                    Btn { text: "Tester la connexion"; onClicked: app.testLink() }
+                                    Btn { text: app.tr("Tester la connexion", app.lang); onClicked: app.testLink() }
                                     Text { text: app.linkInfo; color: c.ok; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
                                 }
                             }
@@ -1963,10 +1963,10 @@ ApplicationWindow {
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 4
-                                    Text { text: "Le menu Retro Switch"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
-                                    Dim { Layout.fillWidth: true; text: "Tous tes jeux, console par console, sur la Switch : /switch/retro-switch.nro. La première fois, copie-le sur la carte SD (ou par le FTP du menu Homebrew)."; font.pixelSize: 13 }
+                                    Text { text: app.tr("Le menu Retro Switch", app.lang); color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                    Dim { Layout.fillWidth: true; text: app.tr("Tous tes jeux, console par console, sur la Switch : /switch/retro-switch.nro. La première fois, copie-le sur la carte SD (ou par le FTP du menu Homebrew).", app.lang); font.pixelSize: 13 }
                                 }
-                                Btn { text: "Installer le menu"; primary: true; onClicked: app.installLauncher() }
+                                Btn { text: app.tr("Installer le menu", app.lang); primary: true; onClicked: app.installLauncher() }
                             }
                         }
                         // the menu's themes: Recalbox's, translated (their consoles' pictures, logos and backgrounds); chosen on the Switch
@@ -1977,10 +1977,10 @@ ApplicationWindow {
                                 id: themesCol
                                 x: 20; y: 20; width: parent.width - 40
                                 spacing: 10
-                                Text { text: "Thèmes du menu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Text { text: app.tr("Thèmes du menu", app.lang); color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 13
-                                    text: "Le menu garde son look, « Retro Switch ». Un thème de Recalbox (son dossier, ou son .zip) peut s'y ajouter : l'app en traduit les images et les logos des consoles et leurs fonds. Sur la Switch : Réglages (−) → Toutes les consoles → « Thème du menu »."
+                                    text: app.tr("Le menu garde son look, « Retro Switch ». Un thème de Recalbox (son dossier, ou son .zip) peut s'y ajouter : l'app en traduit les images et les logos des consoles et leurs fonds. Sur la Switch : Réglages (−) → Toutes les consoles → « Thème du menu ».", app.lang)
                                 }
                                 Repeater {
                                     model: app.menuThemes
@@ -1991,17 +1991,17 @@ ApplicationWindow {
                                         Text { text: modelData.name; color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold }
                                         Dim {
                                             Layout.fillWidth: true; font.pixelSize: 12
-                                            text: modelData.logos + " logos · " + modelData.consoles + " images de console · " + modelData.backgrounds + " fonds"
+                                            text: modelData.logos + app.tr(" logos · ", app.lang) + modelData.consoles + app.tr(" images de console · ", app.lang) + modelData.backgrounds + app.tr(" fonds", app.lang)
                                         }
-                                        Btn { text: "Retirer"; implicitHeight: 30; onClicked: app.removeTheme(modelData.id) }
+                                        Btn { text: app.tr("Retirer", app.lang); implicitHeight: 30; onClicked: app.removeTheme(modelData.id) }
                                     }
                                 }
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: 10
-                                    Btn { text: "Importer un thème (dossier)…"; onClicked: themeDirDlg.open() }
-                                    Btn { text: "Importer un thème (.zip)…"; onClicked: themeZipDlg.open() }
-                                    Btn { text: "Envoyer les thèmes"; enabled: app.menuThemes.length > 0; onClicked: { app.sendThemes(); logOpen = true } }
+                                    Btn { text: app.tr("Importer un thème (dossier)…", app.lang); onClicked: themeDirDlg.open() }
+                                    Btn { text: app.tr("Importer un thème (.zip)…", app.lang); onClicked: themeZipDlg.open() }
+                                    Btn { text: app.tr("Envoyer les thèmes", app.lang); enabled: app.menuThemes.length > 0; onClicked: { app.sendThemes(); logOpen = true } }
                                 }
                             }
                         }
@@ -2014,10 +2014,10 @@ ApplicationWindow {
                                 id: colsCol
                                 x: 20; y: 20; width: parent.width - 40
                                 spacing: 10
-                                Text { text: "Collections du menu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Text { text: app.tr("Collections du menu", app.lang); color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap
-                                    text: "Les collections se font sur la Switch (B → Collections). « Lire les collections » les prend sur la console ; une image pour chacune s'affiche dans la colonne du menu, à côté de son nom, et un fond d'écran derrière ses jeux. Clic droit sur un bouton : retirer."
+                                    text: app.tr("Les collections se font sur la Switch (B → Collections). « Lire les collections » les prend sur la console ; une image pour chacune s'affiche dans la colonne du menu, à côté de son nom, et un fond d'écran derrière ses jeux. Clic droit sur un bouton : retirer.", app.lang)
                                 }
                                 Repeater {
                                     model: app.collections
@@ -2031,9 +2031,9 @@ ApplicationWindow {
                                             Image { anchors.fill: parent; anchors.margins: 4; source: modelData.picture; cache: false; fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true }
                                         }
                                         Text { text: modelData.name; color: c.text; font.pixelSize: 14; elide: Text.ElideRight; Layout.fillWidth: true }
-                                        Dim { text: modelData.rules + " règle(s)"; font.pixelSize: 12 }
+                                        Dim { text: modelData.rules + app.tr(" règle(s)", app.lang); font.pixelSize: 12 }
                                         Btn {
-                                            text: "Image…"; implicitHeight: 30
+                                            text: app.tr("Image…", app.lang); implicitHeight: 30
                                             onClicked: { colPicDlg.target = modelData.id; colPicDlg.open() }
                                             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setCollectionPicture(modelData.id, "") }
                                         }
@@ -2042,18 +2042,18 @@ ApplicationWindow {
                                             Layout.preferredHeight: 30; Layout.preferredWidth: 53; fillMode: Image.PreserveAspectCrop; smooth: true
                                         }
                                         Btn {
-                                            text: "Fond d'écran…"; implicitHeight: 30
+                                            text: app.tr("Fond d'écran…", app.lang); implicitHeight: 30
                                             onClicked: { bgDlg.target = modelData.id; bgDlg.open() }
                                             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setBackground(modelData.id, "") }
                                         }
                                     }
                                 }
-                                Dim { visible: app.collections.length === 0; text: "Pas encore lues (ou aucune sur la console)."; font.pixelSize: 13 }
+                                Dim { visible: app.collections.length === 0; text: app.tr("Pas encore lues (ou aucune sur la console).", app.lang); font.pixelSize: 13 }
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: 10
-                                    Btn { text: "Lire les collections"; primary: true; onClicked: { app.readCollections(); logOpen = true } }
-                                    Btn { text: "Envoyer les images"; enabled: app.collections.length > 0; onClicked: { app.sendCollectionPictures(); logOpen = true } }
+                                    Btn { text: app.tr("Lire les collections", app.lang); primary: true; onClicked: { app.readCollections(); logOpen = true } }
+                                    Btn { text: app.tr("Envoyer les images", app.lang); enabled: app.collections.length > 0; onClicked: { app.sendCollectionPictures(); logOpen = true } }
                                 }
                             }
                         }
@@ -2069,14 +2069,14 @@ ApplicationWindow {
                                 property var list: app.musicTracks(target)
                                 Connections { target: app; function onMusicChanged() { musicCol.list = app.musicTracks(musicCol.target) } }
                                 onTargetChanged: list = app.musicTracks(target)
-                                Text { text: "Musique du menu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Text { text: app.tr("Musique du menu", app.lang); color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 13
-                                    text: "Des MP3, OGG ou WAV, joués l'un après l'autre derrière le menu : ceux d'une console sur son onglet, sinon ceux pour toutes. Sur la Switch : Réglages (−) → Toutes les consoles → « Musique du menu » (allumée ou coupée) et son volume."
+                                    text: app.tr("Des MP3, OGG ou WAV, joués l'un après l'autre derrière le menu : ceux d'une console sur son onglet, sinon ceux pour toutes. Sur la Switch : Réglages (−) → Toutes les consoles → « Musique du menu » (allumée ou coupée) et son volume.", app.lang)
                                 }
                                 RowLayout {
                                     spacing: 10
-                                    Dim { text: "Pour :"; font.pixelSize: 13 }
+                                    Dim { text: app.tr("Pour :", app.lang); font.pixelSize: 13 }
                                     ComboBox {
                                         id: musicTarget
                                         Layout.preferredWidth: 260
@@ -2084,7 +2084,7 @@ ApplicationWindow {
                                         textRole: "name"
                                         onActivated: musicCol.target = app.musicTargets[currentIndex].id
                                     }
-                                    Dim { text: musicCol.list.length ? musicCol.list.length + " musique(s)" : "aucune"; font.pixelSize: 13 }
+                                    Dim { text: musicCol.list.length ? musicCol.list.length + app.tr(" musique(s)", app.lang) : app.tr("aucune", app.lang); font.pixelSize: 13 }
                                 }
                                 Repeater {
                                     model: musicCol.list
@@ -2094,14 +2094,14 @@ ApplicationWindow {
                                         spacing: 12
                                         Text { text: "♪ " + modelData.name; color: c.text; font.pixelSize: 14; elide: Text.ElideRight; Layout.fillWidth: true }
                                         Dim { text: modelData.sizeText; font.pixelSize: 12 }
-                                        Btn { text: "Retirer"; implicitHeight: 30; onClicked: app.removeMusic(musicCol.target, modelData.name) }
+                                        Btn { text: app.tr("Retirer", app.lang); implicitHeight: 30; onClicked: app.removeMusic(musicCol.target, modelData.name) }
                                     }
                                 }
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: 10
-                                    Btn { text: "Ajouter des musiques…"; primary: true; onClicked: musicDlg.open() }
-                                    Btn { text: "Envoyer les musiques"; onClicked: { app.sendMusic(); logOpen = true } }
+                                    Btn { text: app.tr("Ajouter des musiques…", app.lang); primary: true; onClicked: musicDlg.open() }
+                                    Btn { text: app.tr("Envoyer les musiques", app.lang); onClicked: { app.sendMusic(); logOpen = true } }
                                 }
                             }
                         }
@@ -2119,10 +2119,10 @@ ApplicationWindow {
                         spacing: 12
                         RowLayout {
                             Layout.fillWidth: true
-                            Heading { text: "Prérequis"; Layout.fillWidth: true }
-                            Btn { text: "Vérifier à nouveau"; onClicked: app.checkRequirements() }
+                            Heading { text: app.tr("Prérequis", app.lang); Layout.fillWidth: true }
+                            Btn { text: app.tr("Vérifier à nouveau", app.lang); onClicked: app.checkRequirements() }
                         }
-                        Dim { Layout.fillWidth: true; text: "Ce qu'il faut pour compiler les jeux 3DS. Les consoles rétro n'ont besoin de rien de tout ça." }
+                        Dim { Layout.fillWidth: true; text: app.tr("Ce qu'il faut pour compiler les jeux 3DS. Les consoles rétro n'ont besoin de rien de tout ça.", app.lang) }
                         Repeater {
                             model: app.requirements
                             delegate: Card {
@@ -2141,7 +2141,7 @@ ApplicationWindow {
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         spacing: 2
-                                        Text { text: modelData.name + (modelData.optional ? "  (facultatif)" : ""); color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                                        Text { text: modelData.name + (modelData.optional ? app.tr("  (facultatif)", app.lang) : ""); color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold }
                                         Dim { text: modelData.used + " · " + modelData.detail; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideMiddle; wrapMode: Text.NoWrap }
                                     }
                                     Repeater {
@@ -2174,14 +2174,21 @@ ApplicationWindow {
                         x: 40; y: 36
                         width: Math.min(parent.width - 80, 900)
                         spacing: 18
-                        Heading { text: "Réglages" }
-                        Field { label: "Les jeux 3DS extraits (un dossier par jeu)"; key: "m_games" }
-                        Field { label: "Dossier de compilation (court : Windows limite les chemins à 260 caractères)"; key: "work" }
-                        Field { label: "Ta bibliothèque de ROM rétro"; key: "a_library" }
-                        Field { label: "Tes clés 3DS (boot9.bin, seeddb.bin), pour les dumps chiffrés"; key: "m_3ds_keys" }
-                        Field { label: "devkitPro"; key: "devkitpro" }
-                        Field { label: "Compilations en parallèle"; key: "m_jobs"; folder: false }
-                        Dim { Layout.fillWidth: true; font.pixelSize: 12; text: "Retro Switch réunit 3ds-nx (Olmectron) et 3Dii U Switch, sur le recompilateur 3dsrecomp, sous licence EUPL-1.2. Les émulateurs sont ceux de RetroArch (libretro), téléchargés chez eux. Utilise uniquement tes propres dumps et ROM." }
+                        Heading { text: app.tr("Réglages", app.lang) }
+                        // the window's language (and its messages): French or English
+                        RowLayout {
+                            spacing: 12
+                            Text { text: "Langue / Language"; color: c.text; font.pixelSize: 14 }
+                            Pill { label: "Français"; tone: c.accent; on: app.lang === "fr"; onClicked: app.setLang("fr") }
+                            Pill { label: "English"; tone: c.accent; on: app.lang === "en"; onClicked: app.setLang("en") }
+                        }
+                        Field { label: app.tr("Les jeux 3DS extraits (un dossier par jeu)", app.lang); key: "m_games" }
+                        Field { label: app.tr("Dossier de compilation (court : Windows limite les chemins à 260 caractères)", app.lang); key: "work" }
+                        Field { label: app.tr("Ta bibliothèque de ROM rétro", app.lang); key: "a_library" }
+                        Field { label: app.tr("Tes clés 3DS (boot9.bin, seeddb.bin), pour les dumps chiffrés", app.lang); key: "m_3ds_keys" }
+                        Field { label: app.tr("devkitPro", app.lang); key: "devkitpro" }
+                        Field { label: app.tr("Compilations en parallèle", app.lang); key: "m_jobs"; folder: false }
+                        Dim { Layout.fillWidth: true; font.pixelSize: 12; text: app.tr("Retro Switch réunit 3ds-nx (Olmectron) et 3Dii U Switch, sur le recompilateur 3dsrecomp, sous licence EUPL-1.2. Les émulateurs sont ceux de RetroArch (libretro), téléchargés chez eux. Utilise uniquement tes propres dumps et ROM.", app.lang) }
                     }
                 }
             }
@@ -2202,11 +2209,11 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 14
-                        Text { text: app.busy ? "En cours" : "Prêt"; color: app.busy ? c.accent : c.dim; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { text: app.busy ? app.tr("En cours", app.lang) : app.tr("Prêt", app.lang); color: app.busy ? c.accent : c.dim; font.pixelSize: 13; font.weight: Font.DemiBold }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 4
-                            Text { text: app.progressLabel || "Aucune tâche"; color: c.text; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { text: app.progressLabel || app.tr("Aucune tâche", app.lang); color: c.text; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
                             ProgressBar {
                                 Layout.fillWidth: true
                                 visible: app.busy
@@ -2218,12 +2225,12 @@ ApplicationWindow {
                         }
                         Btn {
                             visible: app.queue.length > 0
-                            text: "File (" + app.queue.length + ")"
+                            text: app.tr("File (", app.lang) + app.queue.length + ")"
                             implicitHeight: 34
                             onClicked: queuePop.open()
                         }
-                        Btn { visible: app.busy; text: "Arrêter"; implicitHeight: 34; onClicked: app.stop() }
-                        Btn { text: logOpen ? "Masquer le journal" : "Journal"; implicitHeight: 34; onClicked: logOpen = !logOpen }
+                        Btn { visible: app.busy; text: app.tr("Arrêter", app.lang); implicitHeight: 34; onClicked: app.stop() }
+                        Btn { text: logOpen ? app.tr("Masquer le journal", app.lang) : app.tr("Journal", app.lang); implicitHeight: 34; onClicked: logOpen = !logOpen }
                     }
                     ScrollView {
                         visible: logOpen

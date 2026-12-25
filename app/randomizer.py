@@ -22,6 +22,7 @@ import urllib.request
 import zipfile
 
 import backend as be
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 core = be.core
 REPO = 'ootrando/ootrr'
@@ -89,7 +90,7 @@ def ootrr_exe(s, log=print):
     mine = (s.get('a_ootrr') or '').strip()
     if mine:
         if not os.path.isfile(mine):
-            raise RuntimeError(f"OOTRR choisi dans les réglages introuvable : {mine}")
+            raise RuntimeError(_L('OOTRR choisi dans les réglages introuvable : {0}', mine))
         return mine
     root = os.path.join(core.HOME, 'ootrr')
     try:
@@ -100,12 +101,12 @@ def ootrr_exe(s, log=print):
     except Exception as e:
         here = sorted((d for d in os.listdir(root) if _find_exe(os.path.join(root, d))), reverse=True) if os.path.isdir(root) else []
         if here:
-            log(f"GitHub injoignable ({e}) : OOTRR {here[0]} déjà sur ce PC\n")
+            log(_L('GitHub injoignable ({0}) : OOTRR {1} déjà sur ce PC\n', e, here[0]))
             return _find_exe(os.path.join(root, here[0]))
         found = shutil.which('ootrr')
         if found:
             return found
-        raise RuntimeError(f"OOTRR n'est pas encore sur ce PC et GitHub ne répond pas ({e}) : il faut Internet sur le PC la première fois")
+        raise RuntimeError(_L("OOTRR n'est pas encore sur ce PC et GitHub ne répond pas ({0}) : il faut Internet sur le PC la première fois", e))
     tag = rel.get('tag_name') or 'latest'
     folder = os.path.join(root, tag)
     exe = _find_exe(folder)
@@ -114,10 +115,10 @@ def ootrr_exe(s, log=print):
     assets = {a['name']: a for a in rel.get('assets', [])}
     name = asset_name(tag)
     if name not in assets:
-        raise RuntimeError(f"OOTRR {tag} : pas de {name} dans la version (github.com/{REPO}/releases)")
+        raise RuntimeError(_L('OOTRR {0} : pas de {1} dans la version (github.com/{2}/releases)', tag, name, REPO))
     os.makedirs(root, exist_ok=True)
     arch = os.path.join(root, name)
-    log(f"Téléchargement d'OOTRR {tag} ({name})…\n")
+    log(_L("Téléchargement d'OOTRR {0} ({1})…\n", tag, name))
     be.fetch(assets[name]['browser_download_url'], arch, timeout=600)
     wants = {str(assets[name].get('digest') or '').removeprefix('sha256:').lower()} - {''}  # (GitHub's, and the release's list)
     if 'SHA256SUMS.txt' in assets:
@@ -128,9 +129,9 @@ def ootrr_exe(s, log=print):
     got = _sha256(arch)
     if not wants or wants != {got}:
         os.remove(arch)
-        why = "la version n'en donne pas" if not wants else 'téléchargement abîmé ?'
-        raise RuntimeError(f"OOTRR {tag} : la somme SHA-256 du fichier téléchargé ne correspond pas à celle de la version ({why})")
-    log(f"OOTRR {tag} vérifié (SHA-256 {got[:16]}…)\n")
+        why = _L("la version n'en donne pas") if not wants else _L('téléchargement abîmé ?')
+        raise RuntimeError(_L('OOTRR {0} : la somme SHA-256 du fichier téléchargé ne correspond pas à celle de la version ({1})', tag, why))
+    log(_L('OOTRR {0} vérifié (SHA-256 {1}…)\n', tag, got[:16]))
     part = folder + '.part'
     shutil.rmtree(part, ignore_errors=True)
     os.makedirs(part)
@@ -139,7 +140,7 @@ def ootrr_exe(s, log=print):
             for m in z.namelist():
                 dest = os.path.realpath(os.path.join(part, m))
                 if not dest.startswith(os.path.realpath(part) + os.sep):
-                    raise RuntimeError(f'OOTRR {tag} : chemin refusé dans l\'archive ({m})')
+                    raise RuntimeError(_L("OOTRR {0} : chemin refusé dans l'archive ({1})", tag, m))
             z.extractall(part)
     else:
         with tarfile.open(arch) as t:
@@ -148,14 +149,14 @@ def ootrr_exe(s, log=print):
             except TypeError:  # (a Python without extraction filters: the names checked here)
                 for m in t.getmembers():
                     if m.name.startswith('/') or '..' in m.name.split('/') or m.issym() or m.islnk():
-                        raise RuntimeError(f"OOTRR {tag} : chemin refusé dans l'archive ({m.name})")
+                        raise RuntimeError(_L("OOTRR {0} : chemin refusé dans l'archive ({1})", tag, m.name))
                 t.extractall(part)
     os.remove(arch)
     shutil.rmtree(folder, ignore_errors=True)
     os.replace(part, folder)
     exe = _find_exe(folder)
     if not exe:
-        raise RuntimeError(f"OOTRR {tag} : pas de programme ootrr dans l'archive")
+        raise RuntimeError(_L("OOTRR {0} : pas de programme ootrr dans l'archive", tag))
     if os.name != 'nt':
         os.chmod(exe, 0o755)
     return exe
@@ -182,7 +183,7 @@ class Server:
         hello = self.p.stdout.readline().decode('utf-8', 'replace').strip()
         if hello != f'OOTRR stdio {self.token}':
             self.close()
-            raise OotrrError(f"OOTRR ne répond pas comme prévu ({hello or 'rien'}{' ; ' + self.errors[-1] if self.errors else ''})")
+            raise OotrrError(_L('OOTRR ne répond pas comme prévu ({0}{1})', hello or 'rien', ' ; ' + self.errors[-1] if self.errors else ''))
 
     def _drain(self):
         for line in self.p.stderr:
@@ -199,15 +200,15 @@ class Server:
         if method == 'POST':
             head += f'Origin: http://127.0.0.1:1\r\nContent-Type: application/json\r\nContent-Length: {len(data)}\r\n'
         if not self.lock.acquire(timeout=-1 if wait is None else wait):
-            raise OotrrError("OOTRR est occupé (une seed est en cours) : réessaie quand elle est finie")
+            raise OotrrError(_L("OOTRR est occupé (une seed est en cours) : réessaie quand elle est finie"))
         try:
             if not self.alive():
-                raise OotrrError('OOTRR s\'est arrêté' + (f" ({self.errors[-1]})" if self.errors else ''))
+                raise OotrrError(_L('OOTRR s\'est arrêté') + (f" ({self.errors[-1]})" if self.errors else ''))
             self.p.stdin.write(head.encode('ascii') + b'\r\n' + data)
             self.p.stdin.flush()
             status = self.p.stdout.readline().decode('latin-1')
             if not status:
-                raise OotrrError('OOTRR s\'est arrêté' + (f" ({self.errors[-1]})" if self.errors else ''))
+                raise OotrrError(_L('OOTRR s\'est arrêté') + (f" ({self.errors[-1]})" if self.errors else ''))
             length = 0
             while True:
                 line = self.p.stdout.readline().decode('latin-1').strip()
@@ -222,7 +223,7 @@ class Server:
         try:
             code = int(status.split()[1])
         except (IndexError, ValueError):
-            raise OotrrError(f'réponse illisible d\'OOTRR : {status.strip()}')
+            raise OotrrError(_L("réponse illisible d'OOTRR : {0}", status.strip()))
         try:
             out = json.loads(raw.decode('utf-8')) if raw else {}
         except ValueError:
@@ -338,7 +339,7 @@ def cosmetics_body(cos, known=None):
 def cosmetics_text(cos):
     """the look in a few words (the seeds list)"""
     cos = cosmetics_of({'cosmetics': cos})
-    mode = {'off': '', 'random': 'couleurs au hasard', 'shared': 'une teinte au hasard', 'custom': 'couleurs choisies'}[cos['colors']]
+    mode = {'off': '', 'random': _L('couleurs au hasard'), 'shared': _L('une teinte au hasard'), 'custom': 'couleurs choisies'}[cos['colors']]
     n = len(cos['parts']) if cos['colors'] != 'off' else 0
     return mode + (f" ({n} partie{'s' if n > 1 else ''} choisie{'s' if n > 1 else ''})" if n and cos['colors'] != 'custom' else
                    f" ({n})" if n else '')
@@ -478,9 +479,9 @@ def refusal_why(sch, sid):
     e = refused(sch).get(sid) or {}
     st = next((x for x in sch.get('settings', []) if x['id'] == sid), {})
     if e.get('only') is None:
-        return "Pas encore pris en charge par cette version d'OOTRR : seul le réglage par défaut marche."
+        return _L("Pas encore pris en charge par cette version d'OOTRR : seul le réglage par défaut marche.")
     names = {c['id']: c.get('label', c['id']) for c in st.get('choices', [])}
-    return "Pas encore pris en charge par cette version d'OOTRR (seulement : " + ', '.join(f"« {names.get(v, v)} »" for v in e['only']) + ')'
+    return _L("Pas encore pris en charge par cette version d'OOTRR (seulement : ") + ', '.join(f"« {names.get(v, v)} »" for v in e['only']) + ')'
 
 
 def refusal_text(sch, text):
@@ -493,11 +494,11 @@ def refusal_text(sch, text):
     for sid, val, only in got:
         s = st.get(sid, {})
         names = {c['id']: c.get('label', c['id']) for c in s.get('choices', [])}
-        what = f"« {s.get('label', sid)} » sur « {names.get(val, val)} »"
-        lines.append(f"  • {what} : " + ('seul le réglage par défaut marche' if only is None else
+        what = _L('« {0} » sur « {1} »', s.get('label', sid), names.get(val, val))
+        lines.append(f"  • {what} : " + (_L('seul le réglage par défaut marche') if only is None else
                                          'seulement ' + ', '.join(f"« {names.get(v, v)} »" for v in only)))
-    return "Cette version d'OOTRR ne sait pas encore faire :\n" + '\n'.join(lines) + \
-        "\nCes choix sont maintenant grisés dans la page ; change-les et recommence."
+    return _L("Cette version d'OOTRR ne sait pas encore faire :\n") + '\n'.join(lines) + \
+        _L("\nCes choix sont maintenant grisés dans la page ; change-les et recommence.")
 
 
 # ---------------------------------------------------------------- the user's own presets
@@ -512,7 +513,7 @@ def my_presets():
             got = json.load(f)
     except (OSError, ValueError):
         return []
-    return [dict(p, id='perso:' + p['name'], mine=True, tip=p.get('tip') or f"Ton préréglage, enregistré le {p.get('date', '')}")
+    return [dict(p, id='perso:' + p['name'], mine=True, tip=p.get('tip') or _L('Ton préréglage, enregistré le {0}', p.get('date', '')))
             for p in got if p.get('name')]
 
 
@@ -520,7 +521,7 @@ def save_preset(name, values):
     """the options as a preset of the user's (the same name: replaced). Returns its id"""
     name = ' '.join(str(name).split())[:40]
     if not name:
-        raise ValueError('donne un nom au préréglage')
+        raise ValueError(_L('donne un nom au préréglage'))
     got = [p for p in my_presets() if p['name'] != name]
     got.append({'name': name, 'date': time.strftime('%Y-%m-%d %H:%M'), 'settings': values})
     os.makedirs(home(), exist_ok=True)
@@ -591,10 +592,10 @@ def view(sch, values, niche=False):
             row['text'] = '\n'.join(v or [])
         row['warn'] = ''
         if st.get('kind') != 'multi' and not value_ok(ref, st['id'], v, st.get('default')):
-            row['warn'] = '⚠ ' + refusal_why(sch, st['id']) + ' : choisis une autre valeur.'
+            row['warn'] = '⚠ ' + refusal_why(sch, st['id']) + _L(' : choisis une autre valeur.')
         elif st['id'] == 'key_rings' and v not in ('off', None) and values.get('shuffle_smallkeys') == 'vanilla':
-            row['warn'] = ("⚠ Sans effet pour l'instant : les trousseaux ne marchent que si « Petites clés » (plus bas) n'est pas sur "
-                           "« Place d'origine ».")
+            row['warn'] = (_L("⚠ Sans effet pour l'instant : les trousseaux ne marchent que si « Petites clés » (plus bas) n'est pas sur "
+                           "« Place d'origine »."))
         by_group.setdefault(st.get('group'), []).append(row)
     for g in sch.get('groups', []):
         if by_group.get(g['id']):
@@ -691,7 +692,7 @@ def find_game(s):
     mine = (s.get('a_oot_game') or '').strip()
     if mine:
         if not os.path.exists(mine):
-            raise RuntimeError(f"le jeu choisi n'existe plus : {mine}")
+            raise RuntimeError(_L("le jeu choisi n'existe plus : {0}", mine))
         return mine, update
     for n in names:
         if TITLE.lower() in n.lower() and n.lower().endswith(GAME_EXTS):
@@ -702,10 +703,9 @@ def find_game(s):
         return joined(lib, parts[0]), update
     other = [n for n in names if TITLE.lower() in n.lower()]
     if other:
-        raise RuntimeError(f"OOTRR lit le jeu en .nup (ou un dossier extrait), pas {other[0]} : ajoute le .nup du jeu à la bibliothèque "
-                           f"Switch, ou choisis-le dans le randomizer")
-    raise RuntimeError("Ocarina of Time (Switch 2, [0400486024dec000]) n'est pas dans la bibliothèque Switch : ajoute son .nup (onglet "
-                       "Consoles rétro, Switch / Switch 2) ou choisis-le dans le randomizer")
+        raise RuntimeError(_L('OOTRR lit le jeu en .nup (ou un dossier extrait), pas {0} : ajoute le .nup du jeu à la bibliothèque Switch, ou choisis-le dans le randomizer', other[0]))
+    raise RuntimeError(_L("Ocarina of Time (Switch 2, [0400486024dec000]) n'est pas dans la bibliothèque Switch : ajoute son .nup (onglet "
+                       "Consoles rétro, Switch / Switch 2) ou choisis-le dans le randomizer"))
 
 
 def joined(lib, first):
@@ -867,10 +867,10 @@ def history():
 
 def spoiler_text(sp, i):
     """the solution in French words: where each item is, then the order to find what's needed (OOTRR's names of places and items)"""
-    lines = [f"Ocarina of Time Randomizer (OOTRR) — seed « {i.get('seed', '')} »", f"Créée le {i.get('date', '')}",
-             f"Réglages : {i.get('settings_string', '')}", '']
+    lines = [f"Ocarina of Time Randomizer (OOTRR) — seed « {i.get('seed', '')} »", _L('Créée le {0}', i.get('date', '')),
+             _L('Réglages : {0}', i.get('settings_string', '')), '']
     if not sp or not sp.get('available'):
-        lines.append('Pas de solution pour cette seed (seed de course, ou solution non demandée).')
+        lines.append(_L('Pas de solution pour cette seed (seed de course, ou solution non demandée).'))
         return '\n'.join(lines) + '\n'
 
     def row(r):
@@ -879,22 +879,22 @@ def spoiler_text(sp, i):
         return f'  {label} : {item}'
     steps = sp.get('playthrough') or []
     if steps:
-        lines.append('== Parcours (ce qu\'il faut trouver, dans l\'ordre)')
+        lines.append(_L('== Parcours (ce qu\'il faut trouver, dans l\'ordre)'))
         for n, step in enumerate(steps, 1):
-            lines.append(f'Étape {n}')
+            lines.append(_L('Étape {0}', n))
             lines += [row(r) for r in step]
         lines.append('')
-    lines.append('== Tous les emplacements')
+    lines.append(_L('== Tous les emplacements'))
     lines += [row(r) for r in sorted(sp.get('locations') or [], key=lambda r: (r[2] if len(r) > 2 and r[2] else r[0]))]
     if sp.get('loot_pool'):
-        lines += ['', '== Réserve d\'objets', sp['loot_pool']]
+        lines += ['', _L('== Réserve d\'objets'), sp['loot_pool']]
     return '\n'.join(lines) + '\n'
 
 
 def generate(s, values, seed='', spoiler=True, race=False, preset='', log=print, job=None):
     """a new seed (POST /api/generate): its folder in seeds/, the .ootrr file OOTRR builds the mod from, the solution. Returns its id.
     job: stopping it stops OOTRR (started again for the next ask)"""
-    log("Création de la seed…\n")
+    log(_L("Création de la seed…\n"))
     t0 = time.time()
     srv = server(s, log)
     if job is not None:
@@ -912,7 +912,7 @@ def generate(s, values, seed='', spoiler=True, race=False, preset='', log=print,
         if job is not None:
             job.proc = None
     if not g.get('seed_text'):
-        raise OotrrError('OOTRR n\'a pas rendu de seed')
+        raise OotrrError(_L('OOTRR n\'a pas rendu de seed'))
     for w in g.get('warnings') or []:
         log(f'OOTRR : {w}\n')
     name = g.get('seed') or seed or 'seed'
@@ -933,7 +933,7 @@ def generate(s, values, seed='', spoiler=True, race=False, preset='', log=print,
     if g.get('report'):
         with open(os.path.join(d, 'rapport.txt'), 'w', encoding='utf-8') as f:
             f.write(g['report'])
-    log(f"Seed « {name} » : {i['placements']} objets placés en {core.clock(time.time() - t0)}\n")
+    log(_L('Seed « {0} » : {1} objets placés en {2}\n', name, i['placements'], core.clock(time.time() - t0)))
     return eid
 
 
@@ -954,19 +954,19 @@ def build(s, eid, job, cosmetics=None):
     work = os.path.join(d, 'build')
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
-    job.on_line(f"Fabrication du mod depuis {os.path.basename(game)}" + (f" (+ mise à jour {os.path.basename(update)})" if update else '') + '…\n')
+    job.on_line(_L('Fabrication du mod depuis {0}', os.path.basename(game)) + (_L(' (+ mise à jour {0})', os.path.basename(update)) if update else '') + '…\n')
     body = {'seed_text': seed_text, 'game_dir': os.path.abspath(game), 'host': 'eden', 'mod_dir': os.path.abspath(work),
             'install': True, 'mod_name': MOD_NAME}
     body.update(cosmetics_body(cos, known))
     if cos['colors'] != 'off':
-        job.on_line(f"Couleurs de Link : {cosmetics_text(cos)}\n")
+        job.on_line(_L('Couleurs de Link : {0}\n', cosmetics_text(cos)))
     if update:
         body['update_dir'] = os.path.abspath(update)
     srv = server(s, job.on_line)
     jid = srv.call('POST', '/api/build', body).get('job_id')
     job.proc = srv.p  # (stopping the step stops OOTRR and its build)
     if jid is None:
-        raise OotrrError('OOTRR n\'a pas lancé la fabrication du mod')
+        raise OotrrError(_L('OOTRR n\'a pas lancé la fabrication du mod'))
     said = set()
     while True:
         if job.stopped:
@@ -983,18 +983,18 @@ def build(s, eid, job, cosmetics=None):
                 said.add(key)
                 label = st.get('label', '')
                 m = re.fullmatch(r'Seed file checked, (\d+) placements', label)
-                label = f'Seed vérifiée, {m.group(1)} objets placés' if m else fr(label)
+                label = _L('Seed vérifiée, {0} objets placés', m.group(1)) if m else fr(label)
                 job.on_line(f"  {'✓' if st['state'] == 'done' else '✗'} {label}\n")
-        job.on_progress({'phase': 'rando', 'fraction': (j.get('percent') or 0) / 100, 'label': f"Mod du randomizer · {j.get('percent') or 0} %"})
+        job.on_progress({'phase': 'rando', 'fraction': (j.get('percent') or 0) / 100, 'label': _L('Mod du randomizer · {0} %', j.get('percent') or 0)})
         if j.get('finished'):
             break
         time.sleep(0.5)
     job.proc = None
     if j.get('state') != 'done':
-        raise OotrrError(f"le mod n'a pas pu être fabriqué : {j.get('message') or j.get('state')}")
+        raise OotrrError(_L("le mod n'a pas pu être fabriqué : {0}", j.get('message') or j.get('state')))
     romfs = found_romfs(work) or _romfs_from_zip(work)
     if not romfs:
-        raise OotrrError(f'OOTRR a fini sans dossier romfs dans {work}')
+        raise OotrrError(_L('OOTRR a fini sans dossier romfs dans {0}', work))
     card = card_folder(eid)
     shutil.rmtree(card, ignore_errors=True)
     dest = card + CARD_ROMFS.replace('/', os.sep)
@@ -1013,7 +1013,7 @@ def build(s, eid, job, cosmetics=None):
     if j.get('message') and j['message'] != 'ok':
         with open(os.path.join(d, 'rapport-mod.txt'), 'w', encoding='utf-8') as f:
             f.write(j['message'])
-    job.on_line(f"Mod prêt : {core.size_text(size)}\n")
+    job.on_line(_L('Mod prêt : {0}\n', core.size_text(size)))
     prune(keep=eid)
 
 
@@ -1098,7 +1098,7 @@ def clear_card(link, log, on=None):
         if os.path.exists(p):
             os.remove(p)
     if on:
-        log(f"Seed {on} retirée de la carte (elle reste sur ce PC)\n")
+        log(_L('Seed {0} retirée de la carte (elle reste sur ce PC)\n', on))
 
 
 def install(s, eid, job):
@@ -1106,7 +1106,7 @@ def install(s, eid, job):
     if not built(eid):
         build(s, eid, job)
     if be.card_console(s) != 'switch2':
-        job.on_line("⚠ La carte ne semble pas être celle de la Switch 2 (kaiHEN) : le randomizer se joue avec NX2 BreRun sur la Switch 2\n")
+        job.on_line(_L("⚠ La carte ne semble pas être celle de la Switch 2 (kaiHEN) : le randomizer se joue avec NX2 BreRun sur la Switch 2\n"))
     link = be.open_link(s)
     try:
         on = card_mark(link)
@@ -1126,7 +1126,7 @@ def install(s, eid, job):
                 os.remove(card_folder(eid) + '.sent.json')
         try:
             if link.exists(OLD_ROMFS):
-                job.on_line(f"ⓘ Il y a aussi un dossier {OLD_ROMFS} sur la carte (un autre mod ?) : NX2 BreRun l'applique avant le pack OOTRR\n")
+                job.on_line(_L("ⓘ Il y a aussi un dossier {0} sur la carte (un autre mod ?) : NX2 BreRun l'applique avant le pack OOTRR\n", OLD_ROMFS))
         except Exception:
             pass
     finally:
@@ -1141,8 +1141,7 @@ def install(s, eid, job):
     i = info(eid)
     i['installed'] = time.strftime('%Y-%m-%d %H:%M')
     write_info(eid, i)
-    job.on_line(f"Seed « {i.get('seed')} » sur la console : dans NX2 BreRun, Y sur Ocarina of Time → Mods montre « {MOD_NAME} » sur On. "
-                f"Lance le jeu et commence une nouvelle partie pour cette seed.\n")
+    job.on_line(_L('Seed « {0} » sur la console : dans NX2 BreRun, Y sur Ocarina of Time → Mods montre « {1} » sur On. Lance le jeu et commence une nouvelle partie pour cette seed.\n', i.get('seed'), MOD_NAME))
 
 
 def recolor(s, eid, cosmetics, job):
@@ -1189,7 +1188,7 @@ def brerun_logs(s, job):
         for remote, what in BRERUN_LOGS:
             text = _read_card(link, remote)
             if text is None:
-                job.on_line(f"— {what} : pas sur la carte ({remote})\n")
+                job.on_line(_L('— {0} : pas sur la carte ({1})\n', what, remote))
                 continue
             got += 1
             with open(os.path.join(out, os.path.basename(remote)), 'w', encoding='utf-8') as f:
@@ -1198,7 +1197,7 @@ def brerun_logs(s, job):
                 job.on_line(h + "\n")
             lines = [x for x in text.splitlines() if x.strip()]
             mods = [x for x in lines if re.search(r'mod|romfs|OOTRR|layered|pack', x, re.I)]
-            job.on_line(f"— {what} ({len(lines)} lignes), ce qui parle des mods :\n" + ''.join(f"   {x}\n" for x in mods[-25:]) +
+            job.on_line(_L('— {0} ({1} lignes), ce qui parle des mods :\n', what, len(lines)) + ''.join(f"   {x}\n" for x in mods[-25:]) +
                         ("   (rien)\n" if not mods else '') + "   fin :\n" + ''.join(f"   {x}\n" for x in lines[-12:]))
         for remote in (CARD_SELECTION, CARD_MARK):
             text = _read_card(link, remote)
@@ -1211,10 +1210,10 @@ def brerun_logs(s, job):
             p = link._p(CARD_ROMFS)
             files = {os.path.relpath(os.path.join(b, f), p): 0 for b, _d, fs in os.walk(p) for f in fs} if os.path.isdir(p) else {}
         if files is not None:
-            job.on_line(f"— {CARD_ROMFS} : {len(files)} fichiers sur la carte\n")
+            job.on_line(_L('— {0} : {1} fichiers sur la carte\n', CARD_ROMFS, len(files)))
     finally:
         link.close()
-    job.on_line(f"Copiés dans {out}\n" if got else "Aucun journal de NX2 BreRun sur la carte pour ce jeu : lance-le une fois depuis NX2 BreRun\n")
+    job.on_line(_L('Copiés dans {0}\n', out) if got else _L("Aucun journal de NX2 BreRun sur la carte pour ce jeu : lance-le une fois depuis NX2 BreRun\n"))
     return out
 
 
@@ -1234,5 +1233,5 @@ def uninstall(s, job):
 def forget(eid):
     """a seed gone from this PC"""
     if eid == current():
-        raise RuntimeError("cette seed est celle de la console : retire-la de la console d'abord, ou installes-en une autre")
+        raise RuntimeError(_L("cette seed est celle de la console : retire-la de la console d'abord, ou installes-en une autre"))
     shutil.rmtree(entry_dir(eid))

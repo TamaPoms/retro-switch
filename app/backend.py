@@ -28,6 +28,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'switch'))
 sys.path.insert(0, os.path.join(ROOT, 'core'))
 import gui_core as core  # noqa: E402
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 core.LANG = 'fr'  # (gui_core's messages that have their French)
 
@@ -207,7 +208,7 @@ def pack_items(d):
         if n.lower().endswith('.def'):
             base = os.path.splitext(n)[0].lower()
             size = sum(os.path.getsize(os.path.join(stages, x)) for x in os.listdir(stages) if os.path.splitext(x)[0].lower() == base)
-            out.append({'file': f'stages/{n}', 'title': f'{os.path.splitext(n)[0]} (décor)', 'size': size, 'cover': ''})
+            out.append({'file': f'stages/{n}', 'title': _L('{0} (décor)', os.path.splitext(n)[0]), 'size': size, 'cover': ''})
     return out
 
 
@@ -234,7 +235,7 @@ def add_mugen_pack(s, src, log=print):
             for m in z.infolist():
                 out = os.path.realpath(os.path.join(tmp, m.filename))
                 if not out.startswith(os.path.realpath(tmp) + os.sep):
-                    raise RuntimeError(f'chemin refusé dans le .zip ({m.filename})')
+                    raise RuntimeError(_L('chemin refusé dans le .zip ({0})', m.filename))
             z.extractall(tmp)
         src = tmp
     try:
@@ -252,11 +253,11 @@ def add_mugen_pack(s, src, log=print):
         else:
             defs = [f for f in os.listdir(src) if f.lower().endswith('.def')]
             if not defs:
-                raise RuntimeError("ce n'est pas un pack M.U.G.E.N : ni dossiers chars/ et stages/, ni personnage (.def)")
+                raise RuntimeError(_L("ce n'est pas un pack M.U.G.E.N : ni dossiers chars/ et stages/, ni personnage (.def)"))
             shutil.copytree(src, os.path.join(d, 'chars', os.path.basename(src.rstrip('/\\')) or 'perso'), dirs_exist_ok=True)
         new = [x for x in pack_items(d) if x['file'] not in before]
         chars = sum(1 for x in new if x['file'].startswith('chars/'))
-        log(f"Pack M.U.G.E.N : {chars} personnage(s), {len(new) - chars} décor(s) ajouté(s)\n")
+        log(_L('Pack M.U.G.E.N : {0} personnage(s), {1} décor(s) ajouté(s)\n', chars, len(new) - chars))
         return len(new)
     finally:
         if tmp:
@@ -352,7 +353,7 @@ def vcd_to_cue(path, dest_dir):
     with open(path, 'rb') as f:
         hdr = f.read(0x410)
         if len(hdr) < 0x410 or hdr[0] != 0x41 or hdr[2] != 0xA0 or hdr[0xC] != 0xA1 or hdr[0x16] != 0xA2:
-            raise ValueError("pas une image POPStarter (.vcd)")
+            raise ValueError(_L("pas une image POPStarter (.vcd)"))
         last = bcd(hdr[0x11])
         base = re.sub(r'^[A-Z]{4}[_-]\d{3}\.\d{2}\.', '', os.path.splitext(os.path.basename(path))[0]).strip() or 'game'
         lines = [f'FILE "{base}.bin" BINARY']
@@ -462,7 +463,7 @@ def sort_discs(s, log=lambda line: None):
             for c in (base + '.png', base + '.jpg'):
                 if os.path.isfile(os.path.join(d, 'covers', c)) and not os.path.exists(os.path.join(to, 'covers', c)):
                     shutil.move(os.path.join(d, 'covers', c), os.path.join(to, 'covers', c))
-            log(f'{n} : disque de {SYSTEM[own]["name"]}, rangé là (il était dans {SYSTEM[sid]["name"]})\n')
+            log(_L('{0} : disque de {1}, rangé là (il était dans {2})\n', n, SYSTEM[own]["name"], SYSTEM[sid]["name"]))
             moved += 1
     return moved
 
@@ -642,18 +643,18 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
             if gid and gid not in sysd['discs']:
                 own = disc_console(p)
                 if own in SYSTEM and ext in SYSTEM[own]['exts']:
-                    say(f"{name} : ce n'est pas {sysd['disc_name']} mais {gid}, un jeu de {SYSTEM[own]['name']} : rangé là\n")
+                    say(_L("{0} : ce n'est pas {1} mais {2}, un jeu de {3} : rangé là\n", name, sysd['disc_name'], gid, SYSTEM[own]['name']))
                     track.n -= 1
                     n, bad = add_roms(s, own, [p], log, track=track)
                     added, refused = added + n, refused + bad
                 else:
-                    refused.append(f"{name} (c'est {gid}, il faut {sysd['disc_name']})")
+                    refused.append(_L("{0} (c'est {1}, il faut {2})", name, gid, sysd['disc_name']))
                 continue
         # (a disc image read for its console: a GameCube .iso given to the PlayStation 2 goes to the GameCube)
         if ext in DISC_EXTS and not sysd.get('port') and not (ext == '.bin' and os.path.isfile(os.path.splitext(p)[0] + '.cue')):
             own = disc_console(p)
             if own and own != sid and own in SYSTEM and ext in SYSTEM[own]['exts'] + SYSTEM[own].get('parts', []):
-                say(f'{name} : disque de {SYSTEM[own]["name"]} (lu dedans), rangé là\n')
+                say(_L('{0} : disque de {1} (lu dedans), rangé là\n', name, SYSTEM[own]["name"]))
                 track.n -= 1
                 n, bad = add_roms(s, own, [p], log, track=track)
                 added, refused = added + n, refused + bad
@@ -668,7 +669,7 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
                 n, bad = add_roms(s, others[0], [p], log, track=track)
                 added, refused = added + n, refused + bad
             else:
-                refused.append(f'{name} (une partie de dump : pas pour {sysd["name"]})')
+                refused.append(_L('{0} (une partie de dump : pas pour {1})', name, sysd["name"]))
             continue
         if split:
             # a split dump: its parts together (any of them given brings all), the game counted once
@@ -681,8 +682,7 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
                 for f in [first] + split_parts(src_dir, first):
                     if os.path.isfile(os.path.join(src_dir, f)):
                         how.add(link_or_copy(os.path.join(src_dir, f), os.path.join(d, f), track))
-                say(f'{track.n}/{track.count} {first} : ses {1 + len(split_parts(src_dir, first))} parties, '
-                    f'{"liées (même disque, rien copié)" if how == {"lien"} else "copiées"}\n')
+                say(_L('{0}/{1} {2} : ses {3} parties, {4}\n', track.n, track.count, first, 1 + len(split_parts(src_dir, first)), "liées (même disque, rien copié)" if how == {"lien"} else "copiées"))
                 added += 1
             except OSError as e:
                 refused.append(f'{name} ({e})')
@@ -702,11 +702,11 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
             added, refused = added + n, refused + bad
             continue
         if ext in ARCHIVES_NOT_READ:
-            refused.append(f'{name} (archive {ext} : décompresse-la d\'abord)')
+            refused.append(_L("{0} (archive {1} : décompresse-la d'abord)", name, ext))
             continue
         if ext not in known:
             many = [x['name'] for x in SYSTEMS if ext in x['exts']]
-            refused.append(f'{name} (pas un format de {sysd["name"]}' + (f' : ajoute-le dans {" ou ".join(many)}' if len(many) > 1 else '') + ')')
+            refused.append(_L('{0} (pas un format de {1}', name, sysd["name"]) + (_L(' : ajoute-le dans {0}', " ou ".join(many)) if len(many) > 1 else '') + ')')
             continue
         try:
             if ext == '.vcd':
@@ -728,7 +728,7 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
                     base = os.path.splitext(name)[0]
                     with open(os.path.join(d, base + '.cue'), 'w', encoding='utf-8', newline='\n') as c:
                         c.write(f'FILE "{name}" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
-                    say(f'{name} : seul, sans .cue : un .cue lui est écrit\n')
+                    say(_L('{0} : seul, sans .cue : un .cue lui est écrit\n', name))
                     added += 1
                     continue
             if ext == '.cue':
@@ -737,7 +737,7 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
             if sysd.get('big'):
                 how = link_or_copy(p, os.path.join(d, name), track)
                 say(f'{track.n}/{track.count} {name} ({core.size_text(os.path.getsize(p))}) : '
-                    + {'lien': 'lié (même disque, rien copié)', 'là': 'déjà dans la bibliothèque', 'copie': 'copié'}[how] + '\n')
+                    + {'lien': _L('lié (même disque, rien copié)'), 'là': _L('déjà dans la bibliothèque'), 'copie': _L('copié')}[how] + '\n')
                 added += 1
                 continue
             # (an .m3u: its discs, each with its tracks)
@@ -747,13 +747,13 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
                         add_cue(os.path.join(src_dir, f), d, say)
                     else:
                         copy_if_changed(os.path.join(src_dir, f), os.path.join(d, f), track)
-            say(f'{track.n}/{track.count} {name} : ajouté\n')
+            say(_L('{0}/{1} {2} : ajouté\n', track.n, track.count, name))
             added += ext not in parts
         except (OSError, ValueError) as e:
             refused.append(f'{name} ({e})')
     if sid == 'psx':
         for m in make_playlists(d):
-            say(f'{m} : ses disques en une seule entrée\n')
+            say(_L('{0} : ses disques en une seule entrée\n', m))
     return added, refused
 
 
@@ -811,9 +811,9 @@ def add_cue(path, d, say=lambda line: None):
         if not same and len(tracks) == 1:
             same = [b for b in bins if b.lower().startswith(base.lower()[:12])]
         if len(same) != 1:
-            raise ValueError(f'piste {t} introuvable à côté du .cue')
+            raise ValueError(_L('piste {0} introuvable à côté du .cue', t))
         text = text.replace(f'"{t}"', f'"{same[0]}"')
-        say(f'{name} : sa piste {t} est {same[0]}\n')
+        say(_L('{0} : sa piste {1} est {2}\n', name, t, same[0]))
     with open(os.path.join(d, name), 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     for t in cue_tracks(os.path.join(d, name)):
@@ -837,7 +837,7 @@ def add_from_zip(s, sid, path, log=None):
     if not main:  # (only tracks: they find their .cue, or get one)
         main = [f for f in files if os.path.splitext(f)[1].lower() in SYSTEM[sid].get('parts', [])]
     try:
-        return add_roms(s, sid, main, log) if main else (0, [f'{os.path.basename(path)} (rien de {SYSTEM[sid]["name"]} dedans)'])
+        return add_roms(s, sid, main, log) if main else (0, [_L('{0} (rien de {1} dedans)', os.path.basename(path), SYSTEM[sid]["name"])])
     finally:
         shutil.rmtree(out, ignore_errors=True)
 
@@ -903,8 +903,7 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
         got, missing = fetch_titledb_covers(s, sid, log, stop)
         return got + got_tdb + taken, missing
     if not SYSTEM[sid]['thumbs']:
-        log(f"Jaquettes : libretro n'en a pas pour {SYSTEM[sid]['name']}. NX2 BreRun montre celles des dumps ; "
-            "pour le menu Retro Switch, choisis-en une à la main (clic sur un jeu)\n")
+        log(_L("Jaquettes : libretro n'en a pas pour {0}. NX2 BreRun montre celles des dumps ; pour le menu Retro Switch, choisis-en une à la main (clic sur un jeu)\n", SYSTEM[sid]['name']))
         return 0, 0
     record = os.path.join(folder, 'sources.json')
     try:
@@ -942,8 +941,8 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
     with open(record, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
     got += taken
-    log(f'Jaquettes : {got} téléchargées' + (f', {kept} déjà là' if kept else '') +
-        (f', {missing} introuvables (le nom de la ROM doit être celui de No-Intro)' if missing else '') + '\n')
+    log(_L('Jaquettes : {0} téléchargées', got) + (_L(', {0} déjà là', kept) if kept else '') +
+        (_L(', {0} introuvables (le nom de la ROM doit être celui de No-Intro)', missing) if missing else '') + '\n')
     return got, missing
 
 
@@ -976,7 +975,7 @@ def _set_cover(s, sid, file, src, origin):
 def set_cover_file(s, sid, file, picture):
     """a picture of the player's as a ROM's cover (a .png or .jpg)"""
     if os.path.splitext(picture)[1].lower() not in ('.png', '.jpg', '.jpeg'):
-        raise ValueError('une image .png ou .jpg')
+        raise ValueError(_L('une image .png ou .jpg'))
     _set_cover(s, sid, file, picture, 'manual:' + os.path.basename(picture))
 
 
@@ -1006,7 +1005,7 @@ def set_cover_picture(s, sid, file, src, origin):
     """a picture already on the PC (pasted from the clipboard...) as a ROM's cover: made a small JPEG, named after the ROM"""
     cover = small_cover(src, os.path.splitext(src)[0] + '-cover.jpg')
     if os.path.splitext(cover)[1].lower() not in ('.png', '.jpg', '.jpeg'):
-        raise ValueError('cette image ne peut pas être convertie ici : prends un .png ou un .jpg')
+        raise ValueError(_L('cette image ne peut pas être convertie ici : prends un .png ou un .jpg'))
     _set_cover(s, sid, file, cover, origin)
     return cover
 
@@ -1018,14 +1017,14 @@ def set_cover_url(s, sid, file, url, log=print):
     if url.lower().startswith('www.'):
         url = 'https://' + url
     if urllib.parse.urlsplit(url).scheme.lower() not in ('http', 'https') or not urllib.parse.urlsplit(url).netloc:
-        raise ValueError("un lien d'image en http:// ou https://")
+        raise ValueError(_L("un lien d'image en http:// ou https://"))
     folder = os.path.join(covers_dir(), 'picked', 'url')
     os.makedirs(folder, exist_ok=True)
     key = hashlib.sha1(url.encode('utf-8')).hexdigest()[:16]
     raw = os.path.join(folder, key + '.download')
     req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'image/*,*/*;q=0.5'})
-    log(f'Jaquette : téléchargement de {url}\n')
-    paste = "dans le navigateur, clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée » ici"
+    log(_L('Jaquette : téléchargement de {0}\n', url))
+    paste = _L("dans le navigateur, clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée » ici")
     try:
         with urllib.request.urlopen(req, timeout=30) as r, open(raw, 'wb') as f:
             got = 0
@@ -1035,33 +1034,33 @@ def set_cover_url(s, sid, file, url, log=print):
                     break
                 got += len(chunk)
                 if got > COVER_URL_MAX:
-                    raise ValueError(f'image trop grosse (plus de {COVER_URL_MAX >> 20} Mo)')
+                    raise ValueError(_L('image trop grosse (plus de {0} Mo)', COVER_URL_MAX >> 20))
                 f.write(chunk)
     except urllib.error.HTTPError as e:
         if os.path.exists(raw):
             os.remove(raw)
         if e.code in (401, 403, 429, 503):
-            raise ValueError(f"le site refuse que l'app télécharge l'image (erreur {e.code}, il n'accepte que les navigateurs) : {paste}")
+            raise ValueError(_L("le site refuse que l'app télécharge l'image (erreur {0}, il n'accepte que les navigateurs) : {1}", e.code, paste))
         if e.code == 404:
-            raise ValueError("pas d'image à ce lien (erreur 404) : vérifie le lien, ou " + paste)
-        raise ValueError(f"le site a répondu par l'erreur {e.code} : {paste}")
+            raise ValueError(_L("pas d'image à ce lien (erreur 404) : vérifie le lien, ou ") + paste)
+        raise ValueError(_L("le site a répondu par l'erreur {0} : {1}", e.code, paste))
     except urllib.error.URLError as e:
         if os.path.exists(raw):
             os.remove(raw)
-        raise ValueError(f'site injoignable ({e.reason}) : vérifie la connexion du PC, ou {paste}')
+        raise ValueError(_L('site injoignable ({0}) : vérifie la connexion du PC, ou {1}', e.reason, paste))
     with open(raw, 'rb') as f:
         kind = picture_kind(f.read(64))
     try:
         if kind == 'html':
-            raise ValueError("ce lien mène à une page web, pas à une image : fais un clic droit sur l'image, "
-                             "« Copier l'adresse de l'image », et colle ce lien-là")
+            raise ValueError(_L("ce lien mène à une page web, pas à une image : fais un clic droit sur l'image, "
+                             "« Copier l'adresse de l'image », et colle ce lien-là"))
         if kind is None:
-            raise ValueError("ce lien ne donne pas une image (png, jpg, webp, gif, bmp)")
+            raise ValueError(_L("ce lien ne donne pas une image (png, jpg, webp, gif, bmp)"))
         src = os.path.join(folder, key + '.' + kind)
         os.replace(raw, src)
         cover = small_cover(src, os.path.join(folder, key + '-cover.jpg'))
         if os.path.splitext(cover)[1].lower() not in ('.png', '.jpg', '.jpeg'):
-            raise ValueError(f'une image .{kind} ne peut pas être convertie ici (Pillow manque) : prends un lien en .png ou .jpg')
+            raise ValueError(_L('une image .{0} ne peut pas être convertie ici (Pillow manque) : prends un lien en .png ou .jpg', kind))
         _set_cover(s, sid, file, cover, 'manual:url:' + url)
     finally:
         if os.path.exists(raw):
@@ -1224,11 +1223,11 @@ def picture_png(src, dest, height=CONSOLE_PICTURE_H):
     from PySide6.QtGui import QImage
     img = QImage(src)
     if img.isNull():
-        raise ValueError("ce n'est pas une image")
+        raise ValueError(_L("ce n'est pas une image"))
     if img.height() > height:
         img = img.scaledToHeight(height, Qt.SmoothTransformation)
     if not img.save(dest, 'PNG'):
-        raise OSError(f"{dest} : pas écrit")
+        raise OSError(_L('{0} : pas écrit', dest))
     return dest
 
 
@@ -1280,7 +1279,7 @@ def console_picture(mid, fetch=True, log=print):
             return picture_png(tmp, made)
         finally:
             os.remove(tmp)
-    log(f"Pas d'image pour {name} (ni dans RetroArch sur le PC, ni sur GitHub)\n")
+    log(_L("Pas d'image pour {0} (ni dans RetroArch sur le PC, ni sur GitHub)\n", name))
     return None
 
 
@@ -1307,19 +1306,19 @@ def send_console_pictures(s, link, ids=None, log=print):
     try:
         send_backgrounds(link, ids, log)  # (and their backgrounds)
     except Exception as e:
-        log(f"⚠ Fonds d'écran : {e}\n")
+        log(_L("⚠ Fonds d'écran : {0}\n", e))
     for mid in ids:
         try:
             pic = console_picture(mid, log=log)
         except Exception as e:
-            log(f"⚠ Image de console {mid} : {e}\n")
+            log(_L('⚠ Image de console {0} : {1}\n', mid, e))
             continue
         if not pic or there.get(mid + '.png') == os.path.getsize(pic):
             continue
         link.put(pic, f'{CARD_CONSOLE_PICTURES}/{mid}.png')
         sent += 1
     if sent:
-        log(f'{sent} image(s) de console envoyée(s) pour le menu\n')
+        log(_L('{0} image(s) de console envoyée(s) pour le menu\n', sent))
     return sent
 
 
@@ -1341,7 +1340,7 @@ def set_background(sid, src):
             if os.path.isfile(mine):
                 os.remove(mine)
         elif not themes.save_background(src, mine):
-            raise ValueError("ce n'est pas une image")
+            raise ValueError(_L("ce n'est pas une image"))
 
 
 def send_backgrounds(link, ids, log=print):
@@ -1359,7 +1358,7 @@ def send_backgrounds(link, ids, log=print):
         link.put(bg, f'{CARD_BACKGROUNDS}/{mid}.jpg')
         sent += 1
     if sent:
-        log(f'{sent} fond(s) d\'écran envoyé(s) pour le menu\n')
+        log(_L("{0} fond(s) d'écran envoyé(s) pour le menu\n", sent))
     return sent
 
 
@@ -1430,7 +1429,7 @@ def read_collections(s, log=print):
     with open(collections_cache(), 'w', encoding='utf-8') as f:
         f.write(text)
     cols = parse_collections(text)
-    log(f"{len(cols)} collection(s) sur la console\n" if cols else "Pas encore de collection sur la console (B → Collections, dans le menu)\n")
+    log(_L('{0} collection(s) sur la console\n', len(cols)) if cols else _L("Pas encore de collection sur la console (B → Collections, dans le menu)\n"))
     return cols
 
 
@@ -1443,7 +1442,7 @@ def send_collection_pictures(s, log=print):
         for f in (link.listdir(CARD_CONSOLE_PICTURES) or {}):
             if f.startswith('collection_') and f.endswith('.png') and f[:-4] not in mine:
                 link.rmtree(f'{CARD_CONSOLE_PICTURES}/{f}')
-                log(f"Image de la collection {f[11:-4]} retirée de la console\n")
+                log(_L('Image de la collection {0} retirée de la console\n', f[11:-4]))
         return send_console_pictures(s, link, sorted(names), log) if names else 0  # (a background taken away: off the card too)
     finally:
         link.close()
@@ -1463,12 +1462,12 @@ def send_console_pictures_now(s, ids, log=print):
     try:
         link = open_link(s)
     except Exception as e:
-        log(f"⚠ Images des consoles pas envoyées : {e}\n")
+        log(_L('⚠ Images des consoles pas envoyées : {0}\n', e))
         return 0
     try:
         return send_console_pictures(s, link, ids, log)
     except Exception as e:
-        log(f"⚠ Images des consoles pas envoyées : {e}\n")
+        log(_L('⚠ Images des consoles pas envoyées : {0}\n', e))
         return 0
     finally:
         try:
@@ -1503,7 +1502,7 @@ def send_manuals(s, sid, job):
     d = system_dir(s, sid)
     n, pages = extras.make_manuals(d, game_bases(s, sid), job.on_line, lambda: getattr(job, 'stopped', False))
     if not n:
-        job.on_line(f"{SYSTEM[sid]['name']} : pas de manuel de Skraper (media/manual/) pour ces jeux\n")
+        job.on_line(_L('{0} : pas de manuel de Skraper (media/manual/) pour ces jeux\n', SYSTEM[sid]['name']))
         return 0, 0
     job.on_line(f"{SYSTEM[sid]['name']} : {n} manuel(s), {pages} pages\n")
     # (its pages, and « done », which says how many: the menu reads it)
@@ -1547,16 +1546,16 @@ def scraper_covers(s, sid, log=print, stop=lambda: False):
                     os.remove(os.path.join(covers, base + e))
             os.replace(made, final)
         except Exception as e:
-            log(f'Jaquette de Skraper illisible ({os.path.basename(src)}) : {e}\n')
+            log(_L('Jaquette de Skraper illisible ({0}) : {1}\n', os.path.basename(src), e))
             continue
         sources[base] = tag
         got += 1
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
     have = got + kept
-    log(f"{have} jeux sur {len(games)} ont une jaquette de Skraper" +
-        (f" ({got} nouvelle{'s' if got > 1 else ''})" if got else " (rien de nouveau depuis la dernière fois)") +
-        ("" if have >= len(games) else " : les autres viendront quand Skraper les aura faits") + '\n')
+    log(_L('{0} jeux sur {1} ont une jaquette de Skraper', have, len(games)) +
+        (f" ({got} nouvelle{'s' if got > 1 else ''})" if got else _L(" (rien de nouveau depuis la dernière fois)")) +
+        ("" if have >= len(games) else _L(" : les autres viendront quand Skraper les aura faits")) + '\n')
     return got
 
 
@@ -1581,7 +1580,7 @@ def titledb_index(log=print, which=0):
             return json.load(f)
     raw = path + '.download'
     os.makedirs(covers_dir(), exist_ok=True)
-    log(f'Liste des jeux Switch de titledb ({"français" if which == 0 else "anglais"}, ~90 Mo, une fois par mois)…\n')
+    log(_L('Liste des jeux Switch de titledb ({0}, ~90 Mo, une fois par mois)…\n', "français" if which == 0 else "anglais"))
     fetch(TITLEDB[which], raw, timeout=600)
     with open(raw, encoding='utf-8') as f:
         data = json.load(f)
@@ -1638,7 +1637,7 @@ def fetch_titledb_covers(s, sid, log=print, stop=lambda: False):
             hit = None
         if not hit:
             missing += 1
-            log(f"{r['title']} : pas trouvé dans titledb (mets son title id dans le nom, [0100…], ou choisis une image)\n")
+            log(_L('{0} : pas trouvé dans titledb (mets son title id dans le nom, [0100…], ou choisis une image)\n', r['title']))
             continue
         fetch(hit[1], os.path.join(folder, base + '.jpg'))
         if not is_picture(os.path.join(folder, base + '.jpg')):
@@ -1651,7 +1650,7 @@ def fetch_titledb_covers(s, sid, log=print, stop=lambda: False):
         got += 1
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
-    log(f'Jaquettes : {got} téléchargées (eShop, par titledb)' + (f', {kept} déjà là' if kept else '') +
+    log(_L('Jaquettes : {0} téléchargées (eShop, par titledb)', got) + (_L(', {0} déjà là', kept) if kept else '') +
         (f', {missing} introuvables' if missing else '') + '\n')
     return got, missing
 
@@ -1688,7 +1687,7 @@ def pick_cover(s, sid, file, repo, name):
     if repo == 'titledb':
         pic = next((p for n, p, _t in titledb_index(lambda line: None, 0)['names'].values() if n == name), None)
         if not pic:
-            raise RuntimeError(f'{name} : pas dans titledb')
+            raise RuntimeError(_L('{0} : pas dans titledb', name))
         tmp = os.path.join(covers_dir(), 'picked', 'titledb', plain_title(name) + '.jpg')
         os.makedirs(os.path.dirname(tmp), exist_ok=True)
         fetch(pic, tmp)
@@ -1711,7 +1710,7 @@ def download_core(sid, cache=None, log=print):
     if os.path.isfile(dest):
         return dest
     z = os.path.join(tempfile.gettempdir(), name + '.zip')
-    log(f'Téléchargement de {name} (libretro)…\n')
+    log(_L('Téléchargement de {0} (libretro)…\n', name))
     fetch(CORES_URL.format(core=SYSTEM[sid]['cores'][0]), z, timeout=120)
     with zipfile.ZipFile(z) as zf:
         member = next((m for m in zf.namelist() if m.endswith('.nro')), None)
@@ -1749,7 +1748,7 @@ def card_games(s, sid, link=None):
     link = link or open_link(s)
     try:
         if not hasattr(link, 'listdir'):
-            raise RuntimeError(f"cette connexion ({link.name}) ne sait pas lister la carte : USB, FTP ou carte dans le PC")
+            raise RuntimeError(_L('cette connexion ({0}) ne sait pas lister la carte : USB, FTP ou carte dans le PC', link.name))
         have = link.listdir(card_rom_dir(sid))
         if SYSTEM[sid].get('packs'):  # (M.U.G.E.N: its characters' and stages' folders there)
             have = {sub: link.listdir(f'{card_rom_dir(sid)}/{sub}') for sub in ('chars', 'stages')}
@@ -1803,7 +1802,7 @@ def card_check(s, sid):
     link = open_link(s)
     try:
         if not hasattr(link, 'listdir'):
-            raise RuntimeError(f"cette connexion ({link.name}) ne sait pas lister la carte : USB, FTP ou carte dans le PC")
+            raise RuntimeError(_L('cette connexion ({0}) ne sait pas lister la carte : USB, FTP ou carte dans le PC', link.name))
         owed_removals(s, link)
         have = link.listdir(card_rom_dir(sid))
         return card_games(s, sid, link), card_only(s, sid, have)
@@ -1833,7 +1832,7 @@ def remove_from_card(s, sid, file, log=print, link=None):
         link = link or open_link(s)
     except Exception as e:
         owe_removal(s, sid, file)
-        log(f"{file} : la console n'est pas joignable ({e}) ; il sera retiré de la carte la prochaine fois\n")
+        log(_L("{0} : la console n'est pas joignable ({1}) ; il sera retiré de la carte la prochaine fois\n", file, e))
         return False
     try:
         have = link.listdir(card_rom_dir(sid)) if hasattr(link, 'listdir') else {}
@@ -1854,11 +1853,11 @@ def remove_from_card(s, sid, file, log=print, link=None):
             d[sid] = [f for f in done if f != file]
             s['a_card_removals'] = d
             save(s)
-        log(f'{file} retiré de la console\n')
+        log(_L('{0} retiré de la console\n', file))
         return True
     except Exception as e:
         owe_removal(s, sid, file)
-        log(f"{file} : pas retiré de la console ({e}) ; il le sera la prochaine fois\n")
+        log(_L('{0} : pas retiré de la console ({1}) ; il le sera la prochaine fois\n', file, e))
         return False
     finally:
         if own and link:
@@ -1892,15 +1891,14 @@ def copy_from_card(s, sid, file, job):
                           SPLIT.match(k).group(1).lower() == SPLIT.match(file).group(1).lower()]
         big = [n for n in names if (have.get(n) or 0) > (2 << 30) - (64 << 20)]
         if big and type(link).__name__ == 'UsbLink':
-            raise RuntimeError(f"{file} est trop gros pour revenir par USB ({core.size_text(have[big[0]])}) : mets la carte de la console "
-                               "dans le PC (connexion « Carte SD »), ou passe par le FTP")
+            raise RuntimeError(_L('{0} est trop gros pour revenir par USB ({1}) : mets la carte de la console dans le PC (connexion « Carte SD »), ou passe par le FTP', file, core.size_text(have[big[0]])))
         got = 0
         todo = list(names)
         while todo:
             n = todo.pop(0)
             if have.get(n) is None:
                 continue
-            job.on_progress({'phase': 'send', 'fraction': got / max(1, len(names)), 'label': f'Copie sur le PC : {n}'})
+            job.on_progress({'phase': 'send', 'fraction': got / max(1, len(names)), 'label': _L('Copie sur le PC : {0}', n)})
             link.get(f'{root}/{n}', os.path.join(d, n + '.part'))
             os.replace(os.path.join(d, n + '.part'), os.path.join(d, n))
             got += 1
@@ -1915,7 +1913,7 @@ def copy_from_card(s, sid, file, job):
             if base + e in covers:
                 os.makedirs(os.path.join(d, 'covers'), exist_ok=True)
                 link.get(f'{root}/covers/{base}{e}', os.path.join(d, 'covers', base + e))
-        job.on_line(f'{file} copié de la console dans la bibliothèque ({got} fichier(s))\n')
+        job.on_line(_L('{0} copié de la console dans la bibliothèque ({1} fichier(s))\n', file, got))
         return got
     finally:
         link.close()
@@ -1950,8 +1948,7 @@ def send_roms(s, sid, job, only=None):
     if not os.path.isdir(d):
         return 0, 0
     if SYSTEM[sid].get('only') and card_console(s) != SYSTEM[sid]['only']:
-        raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec {APPS[SYSTEM[sid]['app']]['name']}, sur une Switch 2 (kaiHEN) ; "
-                           f"cette carte est celle d'une {console_name(card_console(s))}")
+        raise RuntimeError(_L("{0} : ces jeux se lancent avec {1}, sur une Switch 2 (kaiHEN) ; cette carte est celle d'une {2}", SYSTEM[sid]['name'], APPS[SYSTEM[sid]['app']]['name'], console_name(card_console(s))))
     if (s.get('a_card_removals') or {}).get(sid):  # (the games taken off in the app while the card was out of reach)
         try:
             link = open_link(s)
@@ -1960,27 +1957,27 @@ def send_roms(s, sid, job, only=None):
             finally:
                 link.close()
         except Exception as e:
-            job.on_line(f"⚠ Jeux à retirer de la console : {e}\n")
+            job.on_line(_L('⚠ Jeux à retirer de la console : {0}\n', e))
     try:  # (the covers Skraper made since: taken before the send)
         scraper_covers(s, sid, job.on_line)
     except Exception as e:
-        job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
+        job.on_line(_L('⚠ Jaquettes de Skraper : {0}\n', e))
     try:
         scraper_extras(s, sid, job.on_line)
     except Exception as e:
-        job.on_line(f"⚠ Images de Skraper : {e}\n")
+        job.on_line(_L('⚠ Images de Skraper : {0}\n', e))
     drop_stale_covers(s, sid, job.on_line)
     send_console_pictures_now(s, menu_ids(sid), job.on_line)
     skip = lambda rel: scraper_skip(rel) or rel.startswith('notices/')  # noqa: E731  (the manuals: « Envoyer les manuels »)
     if only is not None:
         wanted = game_files(s, sid, only)
         skip = lambda rel: rel not in wanted or scraper_skip(rel) or rel.startswith('notices/')  # noqa: E731
-        job.on_line(f"{SYSTEM[sid]['name']} : {len(only)} jeu(x) choisi(s) à envoyer\n")
+        job.on_line(_L('{0} : {1} jeu(x) choisi(s) à envoyer\n', SYSTEM[sid]['name'], len(only)))
     n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ', skip=skip)
     try:  # (their emulator there too, put there if not: the games must start from the menu)
         check_emulators(s, job.on_line, only=[sid])
     except Exception as e:
-        job.on_line(f"⚠ L'émulateur de {SYSTEM[sid]['name']} n'a pas pu être vérifié : {e}\n")
+        job.on_line(_L("⚠ L'émulateur de {0} n'a pas pu être vérifié : {1}\n", SYSTEM[sid]['name'], e))
     return n, total
 
 
@@ -2010,17 +2007,17 @@ def drop_stale_covers(s, sid, log=print):
     try:
         link = open_link(s)
     except Exception as e:
-        log(f'⚠ Anciennes jaquettes de la carte pas vérifiées : {e}\n')
+        log(_L('⚠ Anciennes jaquettes de la carte pas vérifiées : {0}\n', e))
         return 0
     try:
         old = stale_covers(s, sid, link)
         for p in old:
             link.rmtree(p)
         if old:
-            log(f"{SYSTEM[sid]['name']} : {len(old)} ancienne(s) jaquette(s) d'un autre format retirée(s) de la carte\n")
+            log(_L("{0} : {1} ancienne(s) jaquette(s) d'un autre format retirée(s) de la carte\n", SYSTEM[sid]['name'], len(old)))
         return len(old)
     except Exception as e:
-        log(f'⚠ Anciennes jaquettes de la carte pas retirées : {e}\n')
+        log(_L('⚠ Anciennes jaquettes de la carte pas retirées : {0}\n', e))
         return 0
     finally:
         try:
@@ -2036,13 +2033,13 @@ def send_covers(s, sid, job):
     try:  # (the covers Skraper made since: taken first)
         scraper_covers(s, sid, job.on_line)
     except Exception as e:
-        job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
+        job.on_line(_L('⚠ Jaquettes de Skraper : {0}\n', e))
     try:
         scraper_extras(s, sid, job.on_line)
     except Exception as e:
-        job.on_line(f"⚠ Images de Skraper : {e}\n")
+        job.on_line(_L('⚠ Images de Skraper : {0}\n', e))
     if not os.path.isdir(os.path.join(d, 'covers')):
-        job.on_line(f"{SYSTEM[sid]['name']} : aucune jaquette dans la bibliothèque\n")
+        job.on_line(_L('{0} : aucune jaquette dans la bibliothèque\n', SYSTEM[sid]['name']))
         return 0, 0
     drop_stale_covers(s, sid, job.on_line)
     send_console_pictures_now(s, menu_ids(sid), job.on_line)
@@ -2074,14 +2071,14 @@ def install_bios(s, sid, paths, log=print):
         for p in paths:
             name = os.path.basename(p)
             if want and name.lower() not in want:
-                log(f'{name} : pas un BIOS attendu ({", ".join(want)})\n')
+                log(_L('{0} : pas un BIOS attendu ({1})\n', name, ", ".join(want)))
                 continue
             name = name if sysd.get('bios_any') else name.lower()
             link.put(p, f'{where}/{name}')
             sent.append(name)
     finally:
         link.close()
-    log(f'BIOS envoyé(s) dans {where}/ : {", ".join(sent) or "aucun"}\n')
+    log(_L('BIOS envoyé(s) dans {0}/ : {1}\n', where, ", ".join(sent) or "aucun"))
     return sent
 
 
@@ -2150,13 +2147,13 @@ def retroarch_s2(log=print):
     tag = rel.get('tag_name', 'latest')
     asset = next((a for a in rel.get('assets', []) if a.get('name', '').lower().endswith('.zip')), None)
     if not asset:
-        raise RuntimeError(f'retroarch-s2 {tag} : pas de .zip dans la version')
+        raise RuntimeError(_L('retroarch-s2 {0} : pas de .zip dans la version', tag))
     base = os.path.join(core.HOME, 'retroarch-s2')
     folder = os.path.join(base, tag)
     if not os.path.isdir(os.path.join(folder, 'retroarch', 'cores')):
         z = os.path.join(base, asset['name'])
         if not os.path.isfile(z):
-            log(f"Téléchargement de RetroArch pour Switch 2 ({tag}, {asset['name']})…\n")
+            log(_L('Téléchargement de RetroArch pour Switch 2 ({0}, {1})…\n', tag, asset['name']))
             fetch(asset['browser_download_url'], z, timeout=600)
         shutil.rmtree(folder + '.part', ignore_errors=True)
         with zipfile.ZipFile(z) as zf:
@@ -2165,7 +2162,7 @@ def retroarch_s2(log=print):
         while not os.path.isdir(os.path.join(inner, 'retroarch')) and len(os.listdir(inner)) == 1:  # (a zip holding one folder)
             inner = os.path.join(inner, os.listdir(inner)[0])
         if not os.path.isdir(os.path.join(inner, 'retroarch', 'cores')):
-            raise RuntimeError(f'retroarch-s2 {tag} : pas de retroarch/cores/ dans {asset["name"]}')
+            raise RuntimeError(_L('retroarch-s2 {0} : pas de retroarch/cores/ dans {1}', tag, asset["name"]))
         shutil.move(inner, folder)
         shutil.rmtree(folder + '.part', ignore_errors=True)
     _ra_s2_known.update(folder=folder, at=time.time())
@@ -2259,13 +2256,13 @@ def brerun_patched(nro, log=print):
     import hashlib
     data = bytearray(open(nro, 'rb').read())
     if hashlib.sha256(data).hexdigest() != BRERUN_RELEASE_SHA:
-        log("⚠ NX2 BreRun : ce n'est pas la version 1.2, que Retro Switch sait corriger (187 000 fichiers d'Ocarina, cache de Layton) ; "
-            "elle est installée telle quelle\n")
+        log(_L("⚠ NX2 BreRun : ce n'est pas la version 1.2, que Retro Switch sait corriger (187 000 fichiers d'Ocarina, cache de Layton) ; "
+            "elle est installée telle quelle\n"))
         return nro
     for at, old, new in BRERUN_PATCH:
         old, new = bytes.fromhex(old), bytes.fromhex(new)
         if data[at:at + len(old)] != old:
-            raise RuntimeError(f"NX2 BreRun 1.2 : les octets à {at:#x} ne sont pas ceux attendus")
+            raise RuntimeError(_L('NX2 BreRun 1.2 : les octets à {0:#x} ne sont pas ceux attendus', at))
         data[at:at + len(new)] = new
     out = nro[:-4] + '-retro-switch.nro'
     with open(out + '.part', 'wb') as f:
@@ -2281,7 +2278,7 @@ def release_nro(app, target, log=print):
     a = APPS[app]
     repo = a['repos'].get(target)
     if not repo:
-        raise RuntimeError(f"{a['name']} n'existe que pour la {console_name(next(iter(a['repos'])))} ; cette carte est celle d'une {console_name(target)}")
+        raise RuntimeError(_L("{0} n'existe que pour la {1} ; cette carte est celle d'une {2}", a['name'], console_name(next(iter(a['repos']))), console_name(target)))
     url = BRERUN if app == 'brerun' else f'https://api.github.com/repos/{repo}/releases/latest'
     head = {'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'}
     try:
@@ -2299,13 +2296,13 @@ def release_nro(app, target, log=print):
         rel = next((x for x in rels if not x.get('draft') and any(re.fullmatch(app_asset(app, target), y.get('name', ''), re.I)
                                                                    for y in x.get('assets', []))), None)
         if not rel:
-            raise RuntimeError(f"{a['name']} ({repo}) n'a pas de version publiée sur GitHub : si tu as son .nro, « Installer depuis un .nro… »")
+            raise RuntimeError(_L("{0} ({1}) n'a pas de version publiée sur GitHub : si tu as son .nro, « Installer depuis un .nro… »", a['name'], repo))
     tag = rel.get('tag_name', 'latest')
     card = app_card(app, target)
     nros = [x for x in rel.get('assets', []) if re.fullmatch(app_asset(app, target), x.get('name', ''), re.I)]
     asset = next((x for x in nros if x['name'].lower() == os.path.basename(card).lower()), nros[0] if nros else None)
     if not asset:
-        raise RuntimeError(f"{a['name']} {tag} ({repo}) : pas de .nro dans la version")
+        raise RuntimeError(_L('{0} {1} ({2}) : pas de .nro dans la version', a['name'], tag, repo))
     folder = os.path.join(core.HOME, app, target, tag)
     nro = os.path.join(folder, os.path.basename(card))
     want = str(asset.get('digest') or '').removeprefix('sha256:').lower()
@@ -2318,11 +2315,11 @@ def release_nro(app, target, log=print):
         return h.hexdigest()
     if not (os.path.isfile(nro) and (not want or digest(nro) == want)):
         os.makedirs(folder, exist_ok=True)
-        log(f"Téléchargement de {a['name']} ({repo} {tag}, {asset['name']})…\n")
+        log(_L('Téléchargement de {0} ({1} {2}, {3})…\n', a['name'], repo, tag, asset['name']))
         fetch(asset['browser_download_url'], nro + '.part', timeout=600)
         if want and digest(nro + '.part') != want:
             os.remove(nro + '.part')
-            raise RuntimeError(f"{a['name']} {tag} : le fichier téléchargé n'a pas la somme SHA-256 de la version (téléchargement abîmé ?)")
+            raise RuntimeError(_L("{0} {1} : le fichier téléchargé n'a pas la somme SHA-256 de la version (téléchargement abîmé ?)", a['name'], tag))
         os.replace(nro + '.part', nro)
     return nro, tag
 
@@ -2339,11 +2336,11 @@ def install_core(s, sid, log=print):
 def install_app_file(s, app, path, log=print):
     """an emulator's .nro the player has (one whose author publishes none: mGBA NX2), onto the card where the menu looks for it"""
     if not path.lower().endswith('.nro') or not os.path.isfile(path):
-        raise RuntimeError(f"{os.path.basename(path)} n'est pas un .nro")
+        raise RuntimeError(_L("{0} n'est pas un .nro", os.path.basename(path)))
     with open(path, 'rb') as f:
         head = f.read(0x20)
     if head[0x10:0x14] != b'NRO0':
-        raise RuntimeError(f"{os.path.basename(path)} n'est pas un programme Switch (.nro)")
+        raise RuntimeError(_L("{0} n'est pas un programme Switch (.nro)", os.path.basename(path)))
     target = card_console(s)
     card = app_card(app, target)
     link = open_link(s)
@@ -2351,7 +2348,7 @@ def install_app_file(s, app, path, log=print):
         link.put(path, card)
     finally:
         link.close()
-    log(f"{APPS[app]['name']} ({os.path.basename(path)}) mis sur la console : {card}\n")
+    log(_L('{0} ({1}) mis sur la console : {2}\n', APPS[app]['name'], os.path.basename(path), card))
     return card
 
 
@@ -2359,7 +2356,7 @@ def install_app(s, app, log=print):
     """a program of its own (APPS) onto the card, its latest release for the card's console"""
     target = card_console(s)
     if target not in APPS[app]['repos']:
-        raise RuntimeError(f"{APPS[app]['name']} ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch")
+        raise RuntimeError(_L("{0} ne tourne que sur une Switch 2 avec kaiHEN : cette carte est celle d'une Switch", APPS[app]['name']))
     nro, tag = release_nro(app, target, log)
     if app == 'brerun':
         nro = brerun_patched(nro, log)
@@ -2370,27 +2367,27 @@ def install_app(s, app, log=print):
     finally:
         link.close()
     a = APPS[app]
-    log(f"{a['name']} {tag} ({a['repos'][target]}) installé pour la {console_name(target)} : {card}. "
-        + ("Le menu Retro Switch a un onglet Switch qui l'ouvre, pour les jeux Switch 1. Les jeux Switch 2 (onglet Switch 2) s'ouvrent "
-           "dans /switch/nx2-brerun/nx2-brerun.nro, ta version Switch 2 (SW2) : elle n'est pas touchée\n" if app == 'brerun' else
-           "Il s'ouvre depuis le menu homebrew (R sur un jeu) ; ses sauvegardes sont dans /JKSV/\n" if app == 'jksv' else
-           "Le menu Retro Switch a un onglet PS Vita : les jeux installés dans Vita3K, lancés directement\n" if app == 'vita3k' else
-           "Pour t'en servir à la place de RetroArch : dans le menu, l'onglet de la console, − (Réglages) → Émulateur → " + APPS[app]['name']
-           + (" (il s'ouvre sur le dossier des jeux SNES, tu choisis le jeu dedans)" if app == 'sw2snes' else " (il démarre sur le jeu choisi)")
+    log(_L('{0} {1} ({2}) installé pour la {3} : {4}. ', a['name'], tag, a['repos'][target], console_name(target), card)
+        + (_L("Le menu Retro Switch a un onglet Switch qui l'ouvre, pour les jeux Switch 1. Les jeux Switch 2 (onglet Switch 2) s'ouvrent "
+           "dans /switch/nx2-brerun/nx2-brerun.nro, ta version Switch 2 (SW2) : elle n'est pas touchée\n") if app == 'brerun' else
+           _L("Il s'ouvre depuis le menu homebrew (R sur un jeu) ; ses sauvegardes sont dans /JKSV/\n") if app == 'jksv' else
+           _L("Le menu Retro Switch a un onglet PS Vita : les jeux installés dans Vita3K, lancés directement\n") if app == 'vita3k' else
+           _L("Pour t'en servir à la place de RetroArch : dans le menu, l'onglet de la console, − (Réglages) → Émulateur → ") + APPS[app]['name']
+           + (_L(" (il s'ouvre sur le dossier des jeux SNES, tu choisis le jeu dedans)") if app == 'sw2snes' else _L(" (il démarre sur le jeu choisi)"))
            + "\n" if app in ('melonds', 'mgba', 'sw2snes') else
-           "Le menu a un onglet M.U.G.E.N qui l'ouvre ; tes personnages et décors : « Ajouter un pack… », puis « Envoyer »\n" if app == 'mugen' else
-           "Le menu a un onglet Wii U (ses jeux dans /switch/cemu/games) ; un .wud ou .wux a besoin de keys.txt (« BIOS… »), pas un .wua\n"
+           _L("Le menu a un onglet M.U.G.E.N qui l'ouvre ; tes personnages et décors : « Ajouter un pack… », puis « Envoyer »\n") if app == 'mugen' else
+           _L("Le menu a un onglet Wii U (ses jeux dans /switch/cemu/games) ; un .wud ou .wux a besoin de keys.txt (« BIOS… »), pas un .wua\n")
            if app == 'cemu' else
-           "Pour ouvrir tes dumps Switch et Switch 2 avec lui à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 (ou Switch) → "
+           _L("Pour ouvrir tes dumps Switch et Switch 2 avec lui à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 (ou Switch) → "
            "Lanceur → N Launcher. Le menu met sa bibliothèque sur SD:/Games et coupe sa recherche de mises à jour (la console reste hors ligne) ; "
-           "le jeu se choisit dedans (Y sur un jeu : mémoire, mods)\n" if app == 'n-launcher' else
-           "Le menu a un onglet Portages : Zelda : Twilight Princess s'y lance sur ton disque (GameCube ou Wii, européen, américain ou "
-           "japonais : « Ajouter ton disque… », puis « Envoyer »). " + ("Il remplace Dusklight s'il était là (même place). " if app == 'dusklight-nx2'
-           else "Son premier démarrage prépare ses shaders, environ 18 minutes, une seule fois : n'éteins pas la console pendant. ")
-           + "Ses sauvegardes restent dans /switch/dusklight/, quelle que soit la version\n" if app in ('dusklight', 'dusklight-nx2') else
-           "Le menu Retro Switch lui donne le jeu choisi\n")
-        + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else '')
-        + ("Il lui faut le firmware de la Vita : bouton « Firmware Vita » (le PC le télécharge chez Sony et le met sur la carte)\n"
+           "le jeu se choisit dedans (Y sur un jeu : mémoire, mods)\n") if app == 'n-launcher' else
+           _L("Le menu a un onglet Portages : Zelda : Twilight Princess s'y lance sur ton disque (GameCube ou Wii, européen, américain ou "
+           "japonais : « Ajouter ton disque… », puis « Envoyer »). ") + (_L("Il remplace Dusklight s'il était là (même place). ") if app == 'dusklight-nx2'
+           else _L("Son premier démarrage prépare ses shaders, environ 18 minutes, une seule fois : n'éteins pas la console pendant. "))
+           + _L("Ses sauvegardes restent dans /switch/dusklight/, quelle que soit la version\n") if app in ('dusklight', 'dusklight-nx2') else
+           _L("Le menu Retro Switch lui donne le jeu choisi\n"))
+        + (_L("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n") if app == 'sw2ps2' else '')
+        + (_L("Il lui faut le firmware de la Vita : bouton « Firmware Vita » (le PC le télécharge chez Sony et le met sur la carte)\n")
            if app == 'vita3k' else ''))
 
 
@@ -2399,9 +2396,9 @@ def _install_retroarch_core(s, sid, log=print):
         folder = retroarch_s2(log)
         have = [c for c in SYSTEM[sid]['cores'] if os.path.isfile(os.path.join(folder, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'))]
         if not have:
-            raise RuntimeError(f"RetroArch pour Switch 2 n'a pas encore d'émulateur pour {SYSTEM[sid]['name']} ({', '.join(SYSTEM[sid]['cores'])})")
+            raise RuntimeError(_L("RetroArch pour Switch 2 n'a pas encore d'émulateur pour {0} ({1})", SYSTEM[sid]['name'], ', '.join(SYSTEM[sid]['cores'])))
         try:
-            send_robust(s, folder, LogJob(log), '/', what='RetroArch pour Switch 2 : ')
+            send_robust(s, folder, LogJob(log), '/', what=_L('RetroArch pour Switch 2 : '))
         except RuntimeError as e:
             # (its menu icons go last: the emulators there, a send stopped among them is said, not failed)
             link = open_link(s)
@@ -2413,14 +2410,13 @@ def _install_retroarch_core(s, sid, log=print):
                 link.close()
             if not there:
                 raise
-            log(f"⚠ Les émulateurs de RetroArch pour Switch 2 sont sur la carte, mais pas toutes les icônes de son menu ({e}). "
-                "Les jeux se lancent ; pour les icônes, renvoie plus tard (ce qui est arrivé reste) ou passe par la carte dans le PC\n")
+            log(_L('⚠ Les émulateurs de RetroArch pour Switch 2 sont sur la carte, mais pas toutes les icônes de son menu ({0}). Les jeux se lancent ; pour les icônes, renvoie plus tard (ce qui est arrivé reste) ou passe par la carte dans le PC\n', e))
         link = open_link(s)
         try:
             retroarch_setup(s, link, log)
         finally:
             link.close()
-        log(f'{have[0]} prêt sur la Switch 2 (et tous les émulateurs de RetroArch pour Switch 2)\n')
+        log(_L('{0} prêt sur la Switch 2 (et tous les émulateurs de RetroArch pour Switch 2)\n', have[0]))
         return
     local = download_core(sid, log=log)
     link = open_link(s)
@@ -2429,7 +2425,7 @@ def _install_retroarch_core(s, sid, log=print):
         retroarch_setup(s, link, log)
     finally:
         link.close()
-    log(f'{os.path.basename(local)} installé dans {CARD_CORES}/\n')
+    log(_L('{0} installé dans {1}/\n', os.path.basename(local), CARD_CORES))
 
 
 RA_CFG = '/retroarch/retroarch.cfg'
@@ -2473,7 +2469,7 @@ def retroarch_setup(s, link, log=print):
                     "RetroArch ne propose pas de télécharger des profils (la console reste hors ligne). Mis par Retro Switch.\n")
         link.put(note, '/retroarch/autoconfig/lisez-moi.txt')
     if changed:
-        log('RetroArch réglé : il ne proposera plus de se connecter à Internet' + (', menus en français' if 'user_language' in want else '') + '\n')
+        log(_L('RetroArch réglé : il ne proposera plus de se connecter à Internet') + (_L(', menus en français') if 'user_language' in want else '') + '\n')
     # melonDS (DS) with its 3D on a thread of its own when nothing chose otherwise: much smoother on a console with several cores. The
     # menu's « Réglages » (−) changes it and the other options
     melon = '/retroarch/config/melonDS/melonDS.opt'
@@ -2482,7 +2478,7 @@ def retroarch_setup(s, link, log=print):
         with open(opt, 'w', encoding='utf-8', newline='\n') as f:
             f.write('melonds_threaded_renderer = "enabled"\nmelonds_jit_enable = "enabled"\n')
         link.put(opt, melon)
-        log('melonDS (DS) réglé pour la fluidité : rendu 3D sur un cœur à part\n')
+        log(_L('melonDS (DS) réglé pour la fluidité : rendu 3D sur un cœur à part\n'))
 
 
 # The PS Vita's firmware, as Vita3K needs it (its Switch port's firmware.cpp): Sony's three update files, under the names its
@@ -2519,7 +2515,7 @@ def vita_firmware(s, log=print, paths=None, stop=lambda: False):
             if size == want_size and _sha256(p) == want_sha:
                 have[name] = p
         if not any(have.get(n) == p for n, *_ in VITA_FIRMWARE):
-            log(f'{os.path.basename(p)} : pas un des trois fichiers du firmware que Vita3K attend\n')
+            log(_L('{0} : pas un des trois fichiers du firmware que Vita3K attend\n', os.path.basename(p)))
     for name, what, size, sha, url in VITA_FIRMWARE:
         if name in have:
             continue
@@ -2529,19 +2525,19 @@ def vita_firmware(s, log=print, paths=None, stop=lambda: False):
             continue
         if paths:
             continue  # (only the files given)
-        log(f'Téléchargement chez Sony : {what} ({core.size_text(size)})…\n')
+        log(_L('Téléchargement chez Sony : {0} ({1})…\n', what, core.size_text(size)))
         req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}'})
         with urllib.request.urlopen(req, timeout=60) as r, open(local + '.part', 'wb') as f:
             while True:
                 if stop():
-                    raise RuntimeError('arrêté')
+                    raise RuntimeError(_L('arrêté'))
                 b = r.read(1 << 20)
                 if not b:
                     break
                 f.write(b)
         if os.path.getsize(local + '.part') != size or _sha256(local + '.part') != sha:
             os.remove(local + '.part')
-            raise RuntimeError(f'{what} : le fichier téléchargé n\'est pas celui attendu (taille ou SHA-256) : réessaie')
+            raise RuntimeError(_L("{0} : le fichier téléchargé n'est pas celui attendu (taille ou SHA-256) : réessaie", what))
         os.replace(local + '.part', local)
         have[name] = local
     link = open_link(s)
@@ -2556,7 +2552,7 @@ def vita_firmware(s, log=print, paths=None, stop=lambda: False):
                 continue
             card = f'{VITA_INSTALL}/{name}'
             if there.get(name) == size:
-                log(f'✓ {what} : déjà sur la carte\n')
+                log(_L('✓ {0} : déjà sur la carte\n', what))
             else:
                 log(f'Envoi : {what} ({core.size_text(size)})…\n')
                 link.put(have[name], card)
@@ -2565,10 +2561,10 @@ def vita_firmware(s, log=print, paths=None, stop=lambda: False):
         link.close()
     missing = [what for name, what, *_ in VITA_FIRMWARE if name not in sent]
     if missing:
-        log(f"Il manque encore : {', '.join(missing)}\n")
+        log(_L('Il manque encore : {0}\n', ', '.join(missing)))
     else:
-        log('Firmware de la Vita sur la carte (/switch/vita3k/install/). Sur la console : ouvre Vita3K → Firmware → '
-            '« Use local files » (fichiers déjà copiés) : il l\'installe, une fois pour toutes\n')
+        log(_L('Firmware de la Vita sur la carte (/switch/vita3k/install/). Sur la console : ouvre Vita3K → Firmware → '
+            '« Use local files » (fichiers déjà copiés) : il l\'installe, une fois pour toutes\n'))
     return sent
 
 
@@ -2613,7 +2609,7 @@ def check_emulators(s, log=print, only=None, fix=True):
                 log(f"{sysd['name']} : {e}\n")
                 continue
             if not parts:
-                log(f"✗ {sysd['name']} : pas d'émulateur pour la {console_name(target)}\n")
+                log(_L("✗ {0} : pas d'émulateur pour la {1}\n", sysd['name'], console_name(target)))
                 continue
             for what, card, local in parts:
                 there = link.exists(card)
@@ -2628,7 +2624,7 @@ def check_emulators(s, log=print, only=None, fix=True):
                         install_core(s, sid, log)
                         link = open_link(s)
                     else:
-                        log(f'Envoi de {what} ({core.size_text(os.path.getsize(local))})…\n')
+                        log(_L('Envoi de {0} ({1})…\n', what, core.size_text(os.path.getsize(local))))
                         link.put(local, card)
                 except Exception as e:
                     log(f'✗ {what} : {e}\n')
@@ -2644,7 +2640,7 @@ def check_emulators(s, log=print, only=None, fix=True):
     finally:
         link.close()
     for name, what, before, now in rows:
-        log(f"{'✓' if now else '✗'} {name} : {what}" + (' (installé maintenant)' if now and not before else '') +
+        log(f"{'✓' if now else '✗'} {name} : {what}" + (_L(' (installé maintenant)') if now and not before else '') +
             ('' if now else ' — manquant') + '\n')
     return rows
 
@@ -2686,11 +2682,11 @@ def launcher_nro(target='switch'):
 def install_launcher(s, log=print):
     """the launcher built (when this version's isn't yet) and put on the card"""
     target = card_console(s)
-    log(f'Carte pour la {console_name(target)} : le menu de la {console_name(target)}\n')
+    log(_L('Carte pour la {0} : le menu de la {1}\n', console_name(target), console_name(target)))
     nro = launcher_nro(target)
     if not nro:
         require_devkit(s, target)
-        log(f"Compilation du menu Retro Switch (cette version, pour la {console_name(target)})…\n")
+        log(_L('Compilation du menu Retro Switch (cette version, pour la {0})…\n', console_name(target)))
         digest = launcher_sources_digest()
         r = subprocess.run([core.PYTHON, os.path.join(ROOT, 'tools', 'launcher', 'build_launcher.py'), '--target', target], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True, errors='replace', env=core.build_env(s))
@@ -2698,8 +2694,8 @@ def install_launcher(s, log=print):
         p = launcher_build_path(target)
         if r.returncode != 0 or not os.path.isfile(p):
             first = next((ln.strip() for ln in r.stdout.splitlines() if 'error' in ln.lower()), '')  # (the compiler's first error, said)
-            raise RuntimeError("le menu n'a pas pu être compilé" + (f" : {first[-300:]}" if first else
-                               " (devkitPro installé ?" + (" et ounce-devkit pour la Switch 2 ?)" if target == 'switch2' else ")")))
+            raise RuntimeError(_L("le menu n'a pas pu être compilé") + (f" : {first[-300:]}" if first else
+                               _L(" (devkitPro installé ?") + (_L(" et ounce-devkit pour la Switch 2 ?)") if target == 'switch2' else ")")))
         with open(p + '.sources', 'w', encoding='ascii') as f:
             f.write(digest)
         nro = p
@@ -2713,15 +2709,15 @@ def install_launcher(s, log=print):
         try:  # (the consoles' pictures in its column)
             send_console_pictures(s, link, log=log)
         except Exception as e:
-            log(f"⚠ Images des consoles pas envoyées : {e}\n")
+            log(_L('⚠ Images des consoles pas envoyées : {0}\n', e))
         try:  # (the Recalbox themes translated: the menu's settings choose among them)
             import themes
             themes.send_themes(link, log)
         except Exception as e:
-            log(f"⚠ Thèmes du menu pas envoyés : {e}\n")
+            log(_L('⚠ Thèmes du menu pas envoyés : {0}\n', e))
     finally:
         link.close()
-    log(f'Menu Retro Switch installé : {LAUNCHER_NRO}\n')
+    log(_L('Menu Retro Switch installé : {0}\n', LAUNCHER_NRO))
 
 
 MENU_VERSION = '/retro-switch/launcher/version.txt'
@@ -2742,11 +2738,10 @@ def check_menu(s, link, log):
         on_card = []
     target = card_console(s, link)
     if on_card[:1] == [launcher_sources_digest()] and on_card[1:2] != [target]:
-        log(f"⚠ Le menu Retro Switch sur la carte est celui de la {console_name(on_card[1] if len(on_card) > 1 else 'switch')}, "
-            f"et cette carte est pour la {console_name(target)} : page Console → « Installer le menu »\n")
+        log(_L('⚠ Le menu Retro Switch sur la carte est celui de la {0}, et cette carte est pour la {1} : page Console → « Installer le menu »\n', console_name(on_card[1] if len(on_card) > 1 else 'switch'), console_name(target)))
     elif on_card != [launcher_sources_digest(), target]:
-        log("ⓘ Le menu Retro Switch sur la console n'est pas celui de cette version (des consoles ou des corrections y manquent) : "
-            "page Console → « Installer le menu », puis relance-le sur la console\n")
+        log(_L("ⓘ Le menu Retro Switch sur la console n'est pas celui de cette version (des consoles ou des corrections y manquent) : "
+            "page Console → « Installer le menu », puis relance-le sur la console\n"))
 
 
 # ---------------------------------------------------------------- 3DS games
@@ -2822,16 +2817,16 @@ class Job:
         if self.stopped:
             raise core.Cancelled()
         if code:
-            raise RuntimeError(f'{os.path.basename(argv[2]) if len(argv) > 2 else argv[0]} a échoué (code {code})')
+            raise RuntimeError(_L('{0} a échoué (code {1})', os.path.basename(argv[2]) if len(argv) > 2 else argv[0], code))
 
     def start(self, steps):
         def go():
             try:
                 for step in steps:
                     step(self)
-                self.on_done(True, 'Terminé')
+                self.on_done(True, _L('Terminé'))
             except core.Cancelled:
-                self.on_done(False, 'Arrêté')
+                self.on_done(False, _L('Arrêté'))
             except Exception as e:
                 self.on_done(False, str(e))
         threading.Thread(target=go, daemon=True).start()
@@ -2848,9 +2843,9 @@ class DevkitMissing(RuntimeError):
 def require_devkit(s, target):
     """the Switch 2's devkit (ounce-devkit) there before a Switch 2 build, or what to do said once in place of an error a game"""
     if target == 'switch2' and core.ounce_missing(s):
-        raise DevkitMissing("le kit Switch 2 (ounce-devkit) n'est pas installé sur ce PC. Clique « Installer le kit Switch 2 » "
+        raise DevkitMissing(_L("le kit Switch 2 (ounce-devkit) n'est pas installé sur ce PC. Clique « Installer le kit Switch 2 » "
                             "(sous « Pour quelle console ? », ou dans Prérequis → ounce-devkit), attends la fin dans la console qui "
-                            "s'ouvre, puis recompile")
+                            "s'ouvre, puis recompile"))
 
 
 # ---- mods: a game's list (settings a_mods: {game: [paths]}), each a file (.zip, .ips, .bps, a texture pack) or a folder (Luma's layout:
@@ -2897,7 +2892,7 @@ def import_emulator_mod(s, key, title_id, log=print):
     so a seed made since doesn't change the game behind the player's back). Returns the copy's path"""
     found = emulator_mod_folders(title_id)
     if not found:
-        raise RuntimeError(f"aucun mod pour {title_id} dans Azahar, Citra ou Lime3DS (sdmc/luma/titles/{title_id} ou load/mods/{title_id})")
+        raise RuntimeError(_L('aucun mod pour {0} dans Azahar, Citra ou Lime3DS (sdmc/luma/titles/{1} ou load/mods/{2})', title_id, title_id, title_id))
     src, emu, when = found[0]
     label = f'{emu} {time.strftime("%Y-%m-%d %Hh%M", time.localtime(when))}'
     dest = os.path.join(core.HOME, 'mods', key, label)
@@ -2910,7 +2905,7 @@ def import_emulator_mod(s, key, title_id, log=print):
         else:
             keep.append(m)
     set_game_mods(s, key, keep + [dest])
-    log(f'{key} : mod importé de {emu} ({src}) : {label}\n')
+    log(_L('{0} : mod importé de {1} ({2}) : {3}\n', key, emu, src, label))
     others = []
     for m in keep:
         try:
@@ -2919,8 +2914,7 @@ def import_emulator_mod(s, key, title_id, log=print):
         except Exception:
             pass
     if others:
-        log(f"⚠ {key} a aussi {len(others)} autre(s) mod(s) qui modifient son code : deux mods de code (un randomizer et un autre) écrivent "
-            "souvent au même endroit. Retire les autres si le jeu plante\n")
+        log(_L('⚠ {0} a aussi {1} autre(s) mod(s) qui modifient son code : deux mods de code (un randomizer et un autre) écrivent souvent au même endroit. Retire les autres si le jeu plante\n', key, len(others)))
     return dest
 
 
@@ -2928,7 +2922,7 @@ def mod_info(path, title_id):
     """{'name', 'path', 'ok', 'error', 'built': [...], 'card': [...]}"""
     out = {'name': os.path.basename(os.path.normpath(path)), 'path': path, 'ok': False, 'error': '', 'built': [], 'card': []}
     if not title_id:
-        out['error'] = 'le Title ID du jeu est inconnu'
+        out['error'] = _L('le Title ID du jeu est inconnu')
         return out
     try:
         out.update(core.mod_summary(path, title_id))
@@ -2984,9 +2978,9 @@ def build_steps(s, source, key=None, send=None):
                 json.dump({'dump': dump, 'update': update, 'dlc': dlc}, f, indent=1)
             extracted = True
         elif not have:
-            raise RuntimeError(f"{key} : ni code.bin ni dump connu pour l'extraire")
+            raise RuntimeError(_L("{0} : ni code.bin ni dump connu pour l'extraire", key))
         elif core.mods_marker(game_dir) != mods and core.mods_marker(game_dir, 'card_mods.txt') != mods:
-            job.on_line(f"{key} : dump d'origine inconnu : seuls les packs de textures des mods sont pris. Pour le reste, ajoute son dump (« Ajouter des dumps… ») : il est retenu pour ce jeu, puis recompile\n")
+            job.on_line(_L("{0} : dump d'origine inconnu : seuls les packs de textures des mods sont pris. Pour le reste, ajoute son dump (« Ajouter des dumps… ») : il est retenu pour ce jeu, puis recompile\n", key))
             job.run_argv(core.cardmods_argv(game_dir, mods), 'extract')
         if extracted or not os.path.isfile(os.path.join(game_dir, 'functions.txt')):
             for argv in core.entries_argvs(game_dir):
@@ -3003,7 +2997,7 @@ def build_steps(s, source, key=None, send=None):
                 try:
                     card_extras(s, key, core.ready_folder(s['work'], key, t), job.on_line)
                 except Exception as e:
-                    job.on_line(f'{key} : jaquette non ajoutée ({e})\n')
+                    job.on_line(_L('{0} : jaquette non ajoutée ({1})\n', key, e))
         steps.append(build)
         if send:
             def send_it(job, t=t):
@@ -3030,7 +3024,7 @@ def many_steps(s, items, make):
                 job.on_line(f'*** {label} : {e}\n')
         job.prefix = ''
         if failed:
-            raise RuntimeError(f'{len(items) - len(failed)}/{len(items)} réussis ; en échec : ' + ', '.join(failed))
+            raise RuntimeError(_L('{0}/{1} réussis ; en échec : ', len(items) - len(failed), len(items)) + ', '.join(failed))
     return [run]
 
 
@@ -3067,7 +3061,7 @@ def system_file_places():
 
     def has(folder):
         return dumps.nand_titles(folder) or os.path.isfile(os.path.join(folder, '0004009b00010202.romfs'))
-    tops = [(os.path.join(home, d), 3) for d in ('Downloads', 'Desktop', 'Documents', 'OneDrive', 'Téléchargements', 'Bureau')]
+    tops = [(os.path.join(home, d), 3) for d in ('Downloads', 'Desktop', 'Documents', 'OneDrive', _L('Téléchargements'), 'Bureau')]
     if os.name == 'nt':
         tops += [(f'{c}:\\', 4) for c in 'CDEFGH' if os.path.isdir(f'{c}:\\')]
     mine = os.path.normcase(os.path.abspath(core.ARCHIVES))
@@ -3103,10 +3097,10 @@ def find_system_files(log=print):
         try:
             got = dumps.import_system_archives(place, core.ARCHIVES, tempfile.mkdtemp(prefix='retro-switch-sysarc-'))
         except Exception as e:
-            log(f'Fichiers système 3DS : {place} illisible ({e})\n')
+            log(_L('Fichiers système 3DS : {0} illisible ({1})\n', place, e))
             continue
         if got:
-            log(f'Fichiers système 3DS trouvés dans {place} : {len(got)} importés\n')
+            log(_L('Fichiers système 3DS trouvés dans {0} : {1} importés\n', place, len(got)))
         if dumps.have_system_archives(core.ARCHIVES):
             return True
     return dumps.have_system_archives(core.ARCHIVES)
@@ -3278,10 +3272,8 @@ def card_extras(s, key, folder, log=print):
             shutil.copyfile(src, dst)
     missing = [t for t in need if t not in system_files()]
     if missing:
-        what = 'les données Mii' if '0004009b00010202' in missing else 'des fichiers système'
-        log(f"⚠ {key} a besoin de {what} de la 3DS ({', '.join(missing)}), introuvables sur ce PC : il s'arrêtera au démarrage. "
-            "Page Prérequis → « Fichiers système 3DS » → « Importer depuis un dossier… » (le dossier d'Azahar ou de Citra, celui de "
-            "l'ancienne version 3Dii U, ou CTRNAND/title de ta 3DS via GodMode9)\n")
+        what = _L('les données Mii') if '0004009b00010202' in missing else _L('des fichiers système')
+        log(_L("⚠ {0} a besoin de {1} de la 3DS ({2}), introuvables sur ce PC : il s'arrêtera au démarrage. Page Prérequis → « Fichiers système 3DS » → « Importer depuis un dossier… » (le dossier d'Azahar ou de Citra, celui de l'ancienne version 3Dii U, ou CTRNAND/title de ta 3DS via GodMode9)\n", key, what, ', '.join(missing)))
     try:
         cover = cover_3ds(s, key)
     except Exception as e:
@@ -3327,7 +3319,7 @@ def learn_address(s, link, log):
     if host and re.fullmatch(r'[0-9.]+', host) and (host, port or '5000') != (s.get('ftp_host'), str(s.get('ftp_port'))):
         s['ftp_host'], s['ftp_port'] = host, port or '5000'
         save(s)
-        log(f'Adresse Wi-Fi de la console : {host}:{port or 5000}\n')
+        log(_L('Adresse Wi-Fi de la console : {0}:{1}\n', host, port or 5000))
 
 
 class NoRoom(RuntimeError):
@@ -3359,8 +3351,7 @@ def room_for(link, folder, skip=None):
         return
     need = to_send(folder, skip)
     if need > free:
-        raise NoRoom(f"pas assez de place sur la carte : il faut {core.size_text(need)}, il reste {core.size_text(free)}. Retire des "
-                     f"jeux de la bibliothèque (ou de la carte), ou envoie-les en plusieurs fois")
+        raise NoRoom(_L('pas assez de place sur la carte : il faut {0}, il reste {1}. Retire des jeux de la bibliothèque (ou de la carte), ou envoie-les en plusieurs fois', core.size_text(need), core.size_text(free)))
 
 
 def send_robust(s, folder, job, remote_root='/', tries=4, what='', skip=None):
@@ -3387,18 +3378,16 @@ def send_robust(s, folder, job, remote_root='/', tries=4, what='', skip=None):
             n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root, skip=skip)
             job.on_line(f'{what}{n} fichiers ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
             for rel, why in getattr(link, 'refused', []):
-                job.on_line(f"⚠ La console a refusé {rel} ({why}) : le reste est passé. Son nom peut gêner la carte de la console "
-                            "(un caractère spécial) : renomme le jeu sur le PC et renvoie ; launcher/usb-errors.txt sur la carte dit pourquoi\n")
+                job.on_line(_L('⚠ La console a refusé {0} ({1}) : le reste est passé. Son nom peut gêner la carte de la console (un caractère spécial) : renomme le jeu sur le PC et renvoie ; launcher/usb-errors.txt sur la carte dit pourquoi\n', rel, why))
             return n, total, name
         except (core.Cancelled, NoRoom):
             raise
         except Exception as e:
             errors.append(f'{name} : {e}')
             if attempt == len(kinds) or job.stopped:
-                raise RuntimeError(f"pas envoyé ({' ; '.join(errors)}). Relance Retro Switch sur la console puis renvoie : ce qui est "
-                                   f"déjà arrivé n'est pas renvoyé") from e
+                raise RuntimeError(_L("pas envoyé ({0}). Relance Retro Switch sur la console puis renvoie : ce qui est déjà arrivé n'est pas renvoyé", ' ; '.join(errors))) from e
             nxt = LINK_NAMES.get(kinds[attempt], kinds[attempt])
-            job.on_line(f"{name} a échoué ({e}) : la connexion est réinitialisée, puis la suite par {nxt} dans 5 s (ce qui est déjà arrivé reste)\n")
+            job.on_line(_L('{0} a échoué ({1}) : la connexion est réinitialisée, puis la suite par {2} dans 5 s (ce qui est déjà arrivé reste)\n', name, e, nxt))
         finally:
             if link is not None:
                 try:
@@ -3415,23 +3404,22 @@ def send_game_now(s, key, target, job, tries=4):
     """a built game onto the card (send_robust), with what goes beside it (card_extras)"""
     folder = core.ready_folder(s['work'], key, target)
     if not core.built_for(s['work'], key, target):
-        raise RuntimeError(f"{key} n'est pas encore compilé pour la {console_name(target)}")
+        raise RuntimeError(_L("{0} n'est pas encore compilé pour la {1}", key, console_name(target)))
     other = {f'switch/retro-switch/{n}' for t in ('switch', 'switch2') if t != target for n in core.nro_names(key, t)}
     card = card_console(s)
     if card != target and s.get('a_target') == 'both':
-        job.on_line(f"{key} : version {console_name(target)} gardée sur ce PC (la carte est pour la {console_name(card)})\n")
+        job.on_line(_L('{0} : version {1} gardée sur ce PC (la carte est pour la {2})\n', key, console_name(target), console_name(card)))
         return
     if card != target:
-        job.on_line(f"⚠ {key} : sa version {console_name(target)} part sur une carte de {console_name(card)}, qui ne la lancera pas : "
-                    f"compile-le pour la {console_name(card)} (« Pour quelle console ? »)\n")
+        job.on_line(_L('⚠ {0} : sa version {1} part sur une carte de {2}, qui ne la lancera pas : compile-le pour la {3} (« Pour quelle console ? »)\n', key, console_name(target), console_name(card), console_name(card)))
     try:
         card_extras(s, key, folder, job.on_line)
     except Exception as e:
-        job.on_line(f'{key} : fichiers système et jaquette non ajoutés ({e})\n')
+        job.on_line(_L('{0} : fichiers système et jaquette non ajoutés ({1})\n', key, e))
     try:
-        send_robust(s, folder, job, '/', tries, 'envoyés : ', skip=lambda rel: rel in other)  # (the other console's NRO stays here)
+        send_robust(s, folder, job, '/', tries, _L('envoyés : '), skip=lambda rel: rel in other)  # (the other console's NRO stays here)
     except RuntimeError as e:
-        raise RuntimeError(f"compilé, mais {e}. Ses fichiers pour la carte sont dans {folder}") from e
+        raise RuntimeError(_L('compilé, mais {0}. Ses fichiers pour la carte sont dans {1}', e, folder)) from e
 
 
 def missing_steps(s, key):
@@ -3440,7 +3428,7 @@ def missing_steps(s, key):
 
     def learn(job):
         found, added = core.console_missing(s['a_link'], s, game_dir)
-        job.on_line(('Aucune adresse manquante sur la console.\n' if not found else f'{added} adresse(s) nouvelle(s) ajoutée(s) au jeu.\n'))
+        job.on_line((_L('Aucune adresse manquante sur la console.\n') if not found else _L('{0} adresse(s) nouvelle(s) ajoutée(s) au jeu.\n', added)))
     return [learn] + build_steps(s, game_dir)
 
 

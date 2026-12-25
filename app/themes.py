@@ -21,6 +21,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import gui_core as core
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 CARD_THEMES = '/retro-switch/themes'
 CONSOLE_H, LOGO_W, LOGO_H, BG_W, BG_H = 128, 360, 96, 1280, 720
@@ -278,7 +279,7 @@ def import_theme(src, log=print):
             folder = src
         root = theme_root(folder)
         if not root:
-            raise ValueError("pas de theme.xml : ce n'est pas un thème Recalbox (EmulationStation)")
+            raise ValueError(_L("pas de theme.xml : ce n'est pas un thème Recalbox (EmulationStation)"))
         name = theme_name(root)
         if tmp and root == tmp:
             name = os.path.splitext(os.path.basename(src))[0]
@@ -289,13 +290,12 @@ def import_theme(src, log=print):
         got = translate(root, work, log)
         if not got:
             shutil.rmtree(work, ignore_errors=True)
-            raise ValueError(f"« {name} » : aucune console du menu n'y a d'image lisible (ce thème prend peut-être les siennes dans un "
-                             "autre, recalbox-next, ou dans les dossiers de Recalbox)")
+            raise ValueError(_L("« {0} » : aucune console du menu n'y a d'image lisible (ce thème prend peut-être les siennes dans un autre, recalbox-next, ou dans les dossiers de Recalbox)", name))
         with open(os.path.join(work, 'theme.txt'), 'w', encoding='utf-8') as f:
             f.write(f'name={name}\nfrom={os.path.basename(os.path.normpath(root))}\n')
         shutil.rmtree(out, ignore_errors=True)
         os.replace(work, out)
-        log(f"Thème « {name} » traduit : {len(got)} consoles ({', '.join(sorted(got))})\n")
+        log(_L('Thème « {0} » traduit : {1} consoles ({2})\n', name, len(got), ', '.join(sorted(got))))
         return out, name, got
     finally:
         if tmp:
@@ -346,7 +346,7 @@ def send_themes(link, log=print):
                 link.put(p, f'{remote}/{n}')
                 sent += 1
     if sent:
-        log(f'Thèmes du menu : {sent} fichier(s) envoyé(s)\n')
+        log(_L('Thèmes du menu : {0} fichier(s) envoyé(s)\n', sent))
     return sent
 
 

@@ -26,7 +26,9 @@ import randomizer as rando  # noqa: E402
 import saves  # noqa: E402
 import switch_mods  # noqa: E402
 import gametdb  # noqa: E402
+import rs_i18n  # noqa: E402
 import music  # noqa: E402
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 core = be.core
 
 
@@ -51,9 +53,12 @@ class Bridge(QObject):
     _done = Signal(bool, str)
     _refresh = Signal()
 
+    langChanged = Signal()
+
     def __init__(self):
         super().__init__()
         self.s = be.settings()
+        rs_i18n.set_lang(self.s.get('a_lang') or rs_i18n.system_lang())  # (the window and the messages: French or English)
         self._games, self._reqs = [], []
         self._pending = {}  # dumps added, not yet extracted: key -> the game's entry (games)
         self._sel = []      # the games ticked, for several at once
@@ -71,7 +76,7 @@ class Bridge(QObject):
         try:
             moved = be.sort_library(self.s)
             if moved:
-                self._log += (f'{moved} jeu(x) rangé(s) dans leur console (disques GameCube, Wii, PlayStation reconnus à leur contenu)\n')
+                self._log += (_L('{0} jeu(x) rangé(s) dans leur console (disques GameCube, Wii, PlayStation reconnus à leur contenu)\n', moved))
         except OSError:
             pass
         self._refresh.connect(self.refresh)
@@ -89,7 +94,7 @@ class Bridge(QObject):
         except Exception:
             return
         if be.system_files():
-            self.toast.emit('Fichiers système 3DS (Mii, police) trouvés sur ce PC : ils partiront avec les jeux au prochain envoi')
+            self.toast.emit(_L('Fichiers système 3DS (Mii, police) trouvés sur ce PC : ils partiront avec les jeux au prochain envoi'))
             self._refresh.emit()
 
     # ---------------------------------------------------------------- what the pages show
@@ -106,6 +111,24 @@ class Bridge(QObject):
         self._sel = [k for k in self._sel if k in have or k in self._pending]
         self.changed.emit()
         self._rando_update()
+
+    # ---------------------------------------------------------------- the window's language (rs_i18n.py: French, English)
+    @Property(str, notify=langChanged)
+    def lang(self):
+        return rs_i18n.lang()
+
+    @Slot(str, str, result=str)
+    def tr(self, text, _lang=''):
+        """a text of the window in the language chosen (_lang: app.lang, so that a binding is made again when it changes)"""
+        return rs_i18n.tr(text)
+
+    @Slot(str)
+    def setLang(self, lang):
+        rs_i18n.set_lang(lang)
+        self.s['a_lang'] = rs_i18n.lang()
+        be.save(self.s)
+        self.langChanged.emit()
+        self.changed.emit()
 
     @Property('QVariantMap', notify=changed)
     def settings(self):
@@ -126,13 +149,13 @@ class Bridge(QObject):
     def games(self):
         return self._games
 
-    @Property('QVariantList', constant=True)
+    @Property('QVariantList', notify=langChanged)
     def systems(self):
-        return [{'id': s['id'], 'name': s['name'], 'color': s['color'], 'exts': ' '.join(e for e in s['exts'] + s.get('parts', [])),
+        return [{'id': s['id'], 'name': rs_i18n.tr(s['name']), 'color': s['color'], 'exts': ' '.join(e for e in s['exts'] + s.get('parts', [])),
                  'core': s['cores'][0], 'bios': ' '.join(s.get('bios', [])), 'heavy': bool(s.get('heavy')), 'app': s.get('app', ''),
                  'appName': be.APPS[s['app']]['name'] if s.get('app') else '', 'firmware': bool(s.get('firmware')),
                  'alts': [{'id': a, 'name': be.APPS[a]['name']} for a in be.ALT_APPS.get(s['id'], [])], 'packs': bool(s.get('packs')),
-                 'port': bool(s.get('port')), 'discName': s.get('disc_name', ''),
+                 'port': bool(s.get('port')), 'discName': rs_i18n.tr(s.get('disc_name', '')),
                  'card': be.card_rom_dir(s['id']) + '/'} for s in be.SYSTEMS]
 
     @Slot(str, result='QVariantList')
@@ -180,9 +203,9 @@ class Bridge(QObject):
             self._refresh.emit()
             ok = sum(1 for v in files.values() if v == 'ok')
             other = len(files) - ok
-            return f"{be.SYSTEM[sid]['name']} : {ok} jeu(x) sur la console" + (f', {other} incomplet(s) ou différent(s)' if other else '') + \
-                (f", {len(only)} sur la console seulement (montrés dans la liste)" if only else '')
-        self._bg(f"Jeux {be.SYSTEM[sid]['name']} sur la console", go)
+            return _L('{0} : {1} jeu(x) sur la console', be.SYSTEM[sid]['name'], ok) + (_L(', {0} incomplet(s) ou différent(s)', other) if other else '') + \
+                (_L(', {0} sur la console seulement (montrés dans la liste)', len(only)) if only else '')
+        self._bg(_L('Jeux {0} sur la console', be.SYSTEM[sid]['name']), go)
 
     @Slot(result=int)
     def romCount(self):
@@ -246,7 +269,7 @@ class Bridge(QObject):
         self.refresh()
         if self._queue:  # (the next task of the list, whether this one went well or not)
             label, start = self._queue.pop(0)
-            self._on_line(f'\n(file d\'attente : {label}, {len(self._queue)} après)\n')
+            self._on_line(_L("\n(file d'attente : {0}, {1} après)\n", label, len(self._queue)))
             start()
 
     # ---- the list of tasks: one runs, the others wait their turn
@@ -258,7 +281,7 @@ class Bridge(QObject):
     def removeQueued(self, i):
         if 0 <= i < len(self._queue):
             label, _ = self._queue.pop(i)
-            self.toast.emit(f'Retiré de la file : {label}')
+            self.toast.emit(_L('Retiré de la file : {0}', label))
             self.jobChanged.emit()
 
     @Slot()
@@ -271,8 +294,8 @@ class Bridge(QObject):
         if not self._busy:
             return False
         self._queue.append((label, start))
-        self.toast.emit(f'Ajouté à la file ({len(self._queue)}) : {label}')
-        self._on_line(f'(en file d\'attente : {label})\n')
+        self.toast.emit(_L('Ajouté à la file ({0}) : {1}', len(self._queue), label))
+        self._on_line(_L("(en file d'attente : {0})\n", label))
         self.jobChanged.emit()
         return True
 
@@ -288,7 +311,7 @@ class Bridge(QObject):
 
     def _start(self, label):
         if self._busy:
-            self.toast.emit('Une tâche est déjà en cours.')
+            self.toast.emit(_L('Une tâche est déjà en cours.'))
             return False
         self._busy, self._progress, self._label = True, -1.0, label
         self.jobChanged.emit()
@@ -309,7 +332,7 @@ class Bridge(QObject):
         def go():
             try:
                 msg = fn(self._line.emit)
-                self._done.emit(True, msg or 'Terminé')
+                self._done.emit(True, msg or _L('Terminé'))
             except Exception as e:
                 self._line.emit(traceback.format_exc())
                 self._done.emit(False, f'{label} : {e}')
@@ -357,7 +380,7 @@ class Bridge(QObject):
             last = key
             added += 1
         self.refresh()
-        self.toast.emit(f'{added} jeu(x) ajouté(s)' + (f' ; illisibles : {", ".join(errors[:3])}' if errors else ''))
+        self.toast.emit(_L('{0} jeu(x) ajouté(s)', added) + (f' ; illisibles : {", ".join(errors[:3])}' if errors else ''))
         return last
 
     @Slot(str)
@@ -377,25 +400,25 @@ class Bridge(QObject):
 
     @Slot(str)
     def buildGame(self, key):
-        self._steps(f'Compilation de {key}', be.build_steps(self.s, self._source(key), key))
+        self._steps(_L('Compilation de {0}', key), be.build_steps(self.s, self._source(key), key))
 
     @Slot()
     def buildSelected(self):
         keys = list(self._sel)
         if not keys:
             return
-        self._steps(f'Compilation de {len(keys)} jeux', be.many_steps(self.s, keys, lambda k: be.build_steps(self.s, self._source(k), k)))
+        self._steps(_L('Compilation de {0} jeux', len(keys)), be.many_steps(self.s, keys, lambda k: be.build_steps(self.s, self._source(k), k)))
 
     @Slot(str)
     def sendGame(self, key):
-        self._steps(f'Envoi de {key}', be.send_steps(self.s, key))
+        self._steps(_L('Envoi de {0}', key), be.send_steps(self.s, key))
 
     @Slot()
     def sendSelected(self):
         keys = [k for k in self._sel if k not in self._pending]
         if not keys:
             return
-        self._steps(f'Envoi de {len(keys)} jeux', be.many_steps(self.s, keys, lambda k: be.send_steps(self.s, k)))
+        self._steps(_L('Envoi de {0} jeux', len(keys)), be.many_steps(self.s, keys, lambda k: be.send_steps(self.s, k)))
 
     # ---- mods
     @Slot(str, result='QVariantList')
@@ -413,7 +436,7 @@ class Bridge(QObject):
                 mods.append(p)
         be.set_game_mods(self.s, key, mods)
         self._count_mods()
-        self.toast.emit('Mods pris en compte à la prochaine compilation')
+        self.toast.emit(_L('Mods pris en compte à la prochaine compilation'))
 
     @Slot(str)
     def importEmuMod(self, key):
@@ -423,8 +446,8 @@ class Bridge(QObject):
         def go(log):
             be.import_emulator_mod(self.s, key, tid, log)
             self._refresh.emit()
-            return 'Mod importé : recompile le jeu pour l\'avoir'
-        self._bg('Mod depuis l\'émulateur', go)
+            return _L('Mod importé : recompile le jeu pour l\'avoir')
+        self._bg(_L('Mod depuis l\'émulateur'), go)
 
     @Slot(str, str)
     def removeMod(self, key, path):
@@ -439,11 +462,11 @@ class Bridge(QObject):
 
     @Slot(str)
     def missingCode(self, key):
-        self._steps(f'Code manquant de {key}', be.missing_steps(self.s, key))
+        self._steps(_L('Code manquant de {0}', key), be.missing_steps(self.s, key))
 
     @Slot(str)
     def gameLog(self, key):
-        self._bg('Log du jeu', lambda log: log(be.game_log(self.s, key) + '\n') or 'Log récupéré (en bas)')
+        self._bg(_L('Log du jeu'), lambda log: log(be.game_log(self.s, key) + '\n') or _L('Log récupéré (en bas)'))
 
     @Slot(str)
     def openGameFolder(self, key):
@@ -453,7 +476,7 @@ class Bridge(QObject):
     def openCardFolder(self, key):
         f = be.card_folder(self.s, key)
         if not f:
-            self.toast.emit(f"{key} n'est pas encore compilé")
+            self.toast.emit(_L("{0} n'est pas encore compilé", key))
             return
         nro = os.path.join(f, 'switch', 'retro-switch')
         core.open_folder(nro if os.path.isdir(nro) else f)
@@ -466,14 +489,14 @@ class Bridge(QObject):
 
         def go(log):
             total = sum(os.path.getsize(p) for p in paths if os.path.isfile(p))
-            log(f'{len(paths)} fichier(s) à ajouter à {be.SYSTEM[sid]["name"]} ({core.size_text(total)})…\n')
+            log(_L('{0} fichier(s) à ajouter à {1} ({2})…\n', len(paths), be.SYSTEM[sid]["name"], core.size_text(total)))
             added, refused = be.add_roms(self.s, sid, paths, log,
                                          progress=lambda label, f: self._prog.emit({'fraction': f, 'label': f'Ajout {label} · {int(f * 100)} %'}))
             for r in refused:
-                log(f'refusé : {r}\n')
+                log(_L('refusé : {0}\n', r))
             self._refresh.emit()
-            return f'{added} jeu(x) ajouté(s)' + (f', {len(refused)} refusé(s) : voir le journal' if refused else '')
-        self._bg(f'Ajout de ROM {be.SYSTEM[sid]["name"]}', go)
+            return _L('{0} jeu(x) ajouté(s)', added) + (_L(', {0} refusé(s) : voir le journal', len(refused)) if refused else '')
+        self._bg(_L('Ajout de ROM {0}', be.SYSTEM[sid]["name"]), go)
 
     @Slot(str, str)
     def removeRom(self, sid, file):
@@ -483,8 +506,8 @@ class Bridge(QObject):
         (c.get('files') or {}).pop(file, None)
         c['only'] = [g for g in c.get('only') or [] if g['file'] != file]
         self.changed.emit()
-        self._bg(f'Retrait de {file} de la console', lambda log: be.remove_from_card(self.s, sid, file, log) and f'{file} retiré de la console'
-                 or f'{file} sera retiré de la console la prochaine fois qu\'elle sera joignable')
+        self._bg(_L('Retrait de {0} de la console', file), lambda log: be.remove_from_card(self.s, sid, file, log) and _L('{0} retiré de la console', file)
+                 or _L("{0} sera retiré de la console la prochaine fois qu'elle sera joignable", file))
 
     @Slot(str, str)
     def copyFromCard(self, sid, file):
@@ -495,14 +518,14 @@ class Bridge(QObject):
             c['only'] = [g for g in c.get('only') or [] if g['file'] != file]
             (c.setdefault('files', {}) or {})[file] = 'ok'
             self._refresh.emit()
-        self._steps(f'Copie de {file} sur le PC', [step])
+        self._steps(_L('Copie de {0} sur le PC', file), [step])
 
     @Slot(str)
     def fetchCovers(self, sid):
         def go(log):
             got, missing = be.fetch_covers(self.s, sid, log)
             self._refresh.emit()
-            return f'Jaquettes : {got} trouvées, {missing} introuvables'
+            return _L('Jaquettes : {0} trouvées, {1} introuvables', got, missing)
         self._bg(f'Jaquettes {be.SYSTEM[sid]["name"]}', go)
 
     @Slot()
@@ -517,8 +540,8 @@ class Bridge(QObject):
                         total += be.scraper_covers(self.s, sysd['id'], say)
                     be.scraper_extras(self.s, sysd['id'], say)  # (spines, backs, cartridges, logos, screenshots, info)
             self._refresh.emit()
-            return f'Jaquettes de Skraper : {total} nouvelles' if total else "Pas de nouvelle jaquette de Skraper depuis la dernière fois"
-        self._bg('Jaquettes de Skraper', go)
+            return _L('Jaquettes de Skraper : {0} nouvelles', total) if total else _L("Pas de nouvelle jaquette de Skraper depuis la dernière fois")
+        self._bg(_L('Jaquettes de Skraper'), go)
 
     @Slot(str, str, result='QVariantList')
     def coverSearch(self, sid, query):
@@ -567,10 +590,10 @@ class Bridge(QObject):
             be.set_background(sid, path_of(url) if url else None)
             self.changed.emit()
             self.collectionsChanged.emit()
-            self.toast.emit("Fond d'écran changé : il part sur la carte avec les jeux (ou « Installer le menu », ou « Envoyer les images »)" if url
-                            else "Fond d'écran : celui de Retro Switch")
+            self.toast.emit(_L("Fond d'écran changé : il part sur la carte avec les jeux (ou « Installer le menu », ou « Envoyer les images »)") if url
+                            else _L("Fond d'écran : celui de Retro Switch"))
         except (OSError, ValueError) as e:
-            self.toast.emit(f"Fond d'écran : {e}")
+            self.toast.emit(_L("Fond d'écran : {0}", e))
 
     @Slot(str, str)
     def setConsolePicture(self, sid, url):
@@ -578,10 +601,10 @@ class Bridge(QObject):
         try:
             be.set_console_picture(sid, path_of(url) if url else None)
             self.changed.emit()
-            self.toast.emit("Image de la console changée : elle part sur la carte avec ses jeux (ou « installer le menu »)" if url
-                            else "Image de la console : celle de RetroArch")
+            self.toast.emit(_L("Image de la console changée : elle part sur la carte avec ses jeux (ou « installer le menu »)") if url
+                            else _L("Image de la console : celle de RetroArch"))
         except (OSError, ValueError) as e:
-            self.toast.emit(f'Image de la console : {e}')
+            self.toast.emit(_L('Image de la console : {0}', e))
 
     @Slot(str, str, str)
     def coverFromUrl(self, sid, file, url):
@@ -589,7 +612,7 @@ class Bridge(QObject):
         def go(log):
             be.set_cover_url(self.s, sid, file, url, log)
             self._refresh.emit()
-            return 'Jaquette téléchargée et mise en place'
+            return _L('Jaquette téléchargée et mise en place')
         self._quick('Jaquette', go)
 
     @Slot(str, str, result=str)
@@ -603,14 +626,14 @@ class Bridge(QObject):
             text = (board.text() or '').strip()
             if text.lower().startswith(('http://', 'https://', 'www.')):
                 return 'url:' + text
-            self.toast.emit("Le presse-papiers n'a pas d'image : dans le navigateur, clic droit sur l'image → « Copier l'image ».")
+            self.toast.emit(_L("Le presse-papiers n'a pas d'image : dans le navigateur, clic droit sur l'image → « Copier l'image »."))
             return 'no'
         import hashlib
         folder = os.path.join(be.covers_dir(), 'picked', 'clipboard')
         os.makedirs(folder, exist_ok=True)
         path = os.path.join(folder, hashlib.sha1(f'{sid}/{file}'.encode('utf-8')).hexdigest()[:16] + '.png')
         if not img.save(path, 'PNG'):
-            self.toast.emit("L'image copiée n'a pas pu être enregistrée.")
+            self.toast.emit(_L("L'image copiée n'a pas pu être enregistrée."))
             return 'no'
         try:
             be.set_cover_picture(self.s, sid, file, path, 'manual:clipboard')
@@ -618,7 +641,7 @@ class Bridge(QObject):
             self.toast.emit(f'Jaquette : {e}')
             return 'no'
         self.changed.emit()
-        self.toast.emit('Jaquette collée et mise en place')
+        self.toast.emit(_L('Jaquette collée et mise en place'))
         return 'ok'
 
     @Slot()
@@ -627,25 +650,25 @@ class Bridge(QObject):
             rows = be.check_emulators(self.s, log)
             missing = [r for r in rows if not r[3]]
             if not rows:
-                return 'Aucune console avec des jeux dans la bibliothèque'
-            return (f'Émulateurs : {len(rows) - len(missing)} sur {len(rows)} sur la carte' +
-                    (f', {len(missing)} manquants (détail dans le journal)' if missing else ', tout est là'))
-        self._bg('Vérification des émulateurs', go)
+                return _L('Aucune console avec des jeux dans la bibliothèque')
+            return (_L('Émulateurs : {0} sur {1} sur la carte', len(rows) - len(missing), len(rows)) +
+                    (_L(', {0} manquants (détail dans le journal)', len(missing)) if missing else _L(', tout est là')))
+        self._bg(_L('Vérification des émulateurs'), go)
 
     @Slot(str)
     def installCore(self, sid):
-        self._bg(f'Émulateur {be.SYSTEM[sid]["name"]}', lambda log: be.install_core(self.s, sid, log) or 'Émulateur installé sur la console')
+        self._bg(_L('Émulateur {0}', be.SYSTEM[sid]["name"]), lambda log: be.install_core(self.s, sid, log) or _L('Émulateur installé sur la console'))
 
     @Slot(str)
     def installApp(self, appid):
         """an emulator of its own (melonDS NX2, mGBA NX2, SW2SNES…) onto the card, its latest release"""
-        self._bg(be.APPS[appid]['name'], lambda log: be.install_app(self.s, appid, log) or f"{be.APPS[appid]['name']} installé sur la console")
+        self._bg(be.APPS[appid]['name'], lambda log: be.install_app(self.s, appid, log) or _L('{0} installé sur la console', be.APPS[appid]['name']))
 
     @Slot(str, 'QVariant')
     def installAppFile(self, appid, url):
         """an emulator's .nro the player has, onto the card where the menu looks for it"""
         path = path_of(url)
-        self._bg(be.APPS[appid]['name'], lambda log: be.install_app_file(self.s, appid, path, log) and f"{be.APPS[appid]['name']} sur la console")
+        self._bg(be.APPS[appid]['name'], lambda log: be.install_app_file(self.s, appid, path, log) and _L('{0} sur la console', be.APPS[appid]['name']))
 
     @Slot('QVariant')
     def addMugenPack(self, url):
@@ -655,31 +678,31 @@ class Bridge(QObject):
         def go(log):
             n = be.add_mugen_pack(self.s, path, log)
             self._refresh.emit()
-            return f'{n} ajouté(s) à M.U.G.E.N'
+            return _L('{0} ajouté(s) à M.U.G.E.N', n)
         self._bg('Pack M.U.G.E.N', go)
 
     @Slot(str, 'QVariantList')
     def installBios(self, sid, urls):
         paths = [path_of(u) for u in urls]
-        self._bg('BIOS', lambda log: be.install_bios(self.s, sid, paths, log) and 'BIOS installé sur la console')
+        self._bg('BIOS', lambda log: be.install_bios(self.s, sid, paths, log) and _L('BIOS installé sur la console'))
 
     @Slot('QVariantList')
     def vitaFirmware(self, urls):
         """the PS Vita's firmware onto the card: the PUP files given, or (none) Sony's, downloaded on the PC"""
         paths = [path_of(u) for u in urls]
-        self._bg('Firmware Vita', lambda log: be.vita_firmware(self.s, log, paths or None) and 'Firmware de la Vita sur la console')
+        self._bg('Firmware Vita', lambda log: be.vita_firmware(self.s, log, paths or None) and _L('Firmware de la Vita sur la console'))
 
     @Slot(str)
     def sendRoms(self, sid):
         def step(job):
             be.send_roms(self.s, sid, job)
             self._card_sent(sid, [r['file'] for r in be.roms(self.s, sid)])
-        self._steps(f'Envoi des ROM {be.SYSTEM[sid]["name"]}', [step])
+        self._steps(_L('Envoi des ROM {0}', be.SYSTEM[sid]["name"]), [step])
 
     @Slot(str)
     def sendCovers(self, sid):
         """only the console's covers, the ROMs left as they are on the card"""
-        self._steps(f'Envoi des jaquettes {be.SYSTEM[sid]["name"]}', [lambda job: be.send_covers(self.s, sid, job)])
+        self._steps(_L('Envoi des jaquettes {0}', be.SYSTEM[sid]["name"]), [lambda job: be.send_covers(self.s, sid, job)])
 
     @Slot()
     def sendAllPictures(self):
@@ -708,7 +731,7 @@ class Bridge(QObject):
             return step
         consoles = [x for x in be.SYSTEMS if be.roms(self.s, x['id'])]
         if not consoles:
-            self.toast.emit("Pas encore de jeu dans la bibliothèque")
+            self.toast.emit(_L("Pas encore de jeu dans la bibliothèque"))
             return
         def tunes(job):  # (and the menu's music)
             try:
@@ -716,13 +739,13 @@ class Bridge(QObject):
             except be.core.Cancelled:
                 raise
             except Exception as e:
-                job.on_line(f"⚠ Musique du menu : {e}\n")
-        self._steps(f'Images et manuels de {len(consoles)} console(s) vers la console', [one(x) for x in consoles] + [tunes])
+                job.on_line(_L('⚠ Musique du menu : {0}\n', e))
+        self._steps(_L('Images et manuels de {0} console(s) vers la console', len(consoles)), [one(x) for x in consoles] + [tunes])
 
     @Slot(str)
     def sendManuals(self, sid):
         """the console's manuals (Skraper's PDF, made pages the menu shows) onto the card"""
-        self._steps(f'Envoi des manuels {be.SYSTEM[sid]["name"]}', [lambda job: be.send_manuals(self.s, sid, job)])
+        self._steps(_L('Envoi des manuels {0}', be.SYSTEM[sid]["name"]), [lambda job: be.send_manuals(self.s, sid, job)])
 
     @Slot(str, 'QVariantList')
     def sendSomeRoms(self, sid, files):
@@ -734,7 +757,7 @@ class Bridge(QObject):
         def step(job):
             be.send_roms(self.s, sid, job, only=files)
             self._card_sent(sid, files)
-        self._steps(f'Envoi de {len(files)} jeu(x) {be.SYSTEM[sid]["name"]}', [step])
+        self._steps(_L('Envoi de {0} jeu(x) {1}', len(files), be.SYSTEM[sid]["name"]), [step])
 
     def _card_sent(self, sid, files):
         """games just sent: on the card from now on, as far as the page knows"""
@@ -752,11 +775,11 @@ class Bridge(QObject):
         core.open_folder(d)
 
     # ---------------------------------------------------------------- the menu's background music (music.py)
-    @Property('QVariantList', constant=True)
+    @Property('QVariantList', notify=langChanged)
     def musicTargets(self):
         ports = [x['id'] for x in be.SYSTEMS if x.get('port')]  # (the ports: one tab in the menu, so one choice here)
-        return ([{'id': music.ALL, 'name': 'Toutes les consoles'}] + [{'id': x['id'], 'name': x['name']} for x in be.SYSTEMS if not x.get('port')]
-                + ([{'id': ports[0], 'name': 'Portages'}] if ports else []))
+        return ([{'id': music.ALL, 'name': _L('Toutes les consoles')}] + [{'id': x['id'], 'name': x['name']} for x in be.SYSTEMS if not x.get('port')]
+                + ([{'id': ports[0], 'name': _L('Portages')}] if ports else []))
 
     @Slot(str, result='QVariantList')
     def musicTracks(self, target):
@@ -769,8 +792,8 @@ class Bridge(QObject):
         def go(log):
             added, refused = music.add(target, paths, log)
             self.musicChanged.emit()
-            return f'{added} musique(s) ajoutée(s)' + (f', {len(refused)} refusée(s) : voir le journal' if refused else '')
-        self._bg('Musique du menu', go)
+            return _L('{0} musique(s) ajoutée(s)', added) + (_L(', {0} refusée(s) : voir le journal', len(refused)) if refused else '')
+        self._bg(_L('Musique du menu'), go)
 
     @Slot(str, str)
     def removeMusic(self, target, name):
@@ -789,34 +812,34 @@ class Bridge(QObject):
         def go(log):
             cols = be.read_collections(self.s, log)
             self.collectionsChanged.emit()
-            return f'{len(cols)} collection(s) lue(s) sur la console'
-        self._bg('Collections du menu', go)
+            return _L('{0} collection(s) lue(s) sur la console', len(cols))
+        self._bg(_L('Collections du menu'), go)
 
     @Slot(str, str)
     def setCollectionPicture(self, cid, url):
         try:
             be.set_console_picture(cid, path_of(url) if url else None)
             self.collectionsChanged.emit()
-            self.toast.emit("Image de la collection : « Envoyer les images » la met sur la console" if url else "Image de la collection retirée")
+            self.toast.emit(_L("Image de la collection : « Envoyer les images » la met sur la console") if url else _L("Image de la collection retirée"))
         except (OSError, ValueError) as e:
-            self.toast.emit(f'Image de la collection : {e}')
+            self.toast.emit(_L('Image de la collection : {0}', e))
 
     @Slot()
     def sendCollectionPictures(self):
         def go(log):
             n = be.send_collection_pictures(self.s, log)
-            return f'{n} image(s) de collection envoyée(s)'
-        self._bg('Images des collections vers la console', go)
+            return _L('{0} image(s) de collection envoyée(s)', n)
+        self._bg(_L('Images des collections vers la console'), go)
 
     @Slot()
     def sendMusic(self):
-        self._steps('Musique du menu vers la console', [lambda job: music.send(self.s, job)])
+        self._steps(_L('Musique du menu vers la console'), [lambda job: music.send(self.s, job)])
 
     # ---------------------------------------------------------------- GameTDB for the Switch dumps (gametdb.py)
     @Slot('QVariant')
     def importGameTdb(self, url):
         src = path_of(url)
-        self._bg('Base de GameTDB', lambda log: f"Base de GameTDB : {gametdb.import_db(src, log)} jeux" )
+        self._bg(_L('Base de GameTDB'), lambda log: _L('Base de GameTDB : {0} jeux', gametdb.import_db(src, log)) )
 
     @Slot(str, result=str)
     def gameTdbCode(self, file):
@@ -872,29 +895,29 @@ class Bridge(QObject):
     @Slot(str, 'QVariant')
     def addSwitchMod(self, file, url):
         src = path_of(url)
-        self._mods_send(file, f'Mod pour {os.path.splitext(file)[0]}', lambda log: switch_mods.add(self.s, file, src, log))
+        self._mods_send(file, _L('Mod pour {0}', os.path.splitext(file)[0]), lambda log: switch_mods.add(self.s, file, src, log))
 
     @Slot(str, str, bool)
     def setSwitchModOn(self, file, name, on):
         switch_mods.set_on(self.s, file, name, on)
         self.switchModsChanged.emit()
-        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}')
+        self._mods_send(file, _L('Mods de {0}', os.path.splitext(file)[0]))
 
     @Slot(str, str, int)
     def moveSwitchMod(self, file, name, delta):
         switch_mods.move(self.s, file, name, delta)
         self.switchModsChanged.emit()
-        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}')
+        self._mods_send(file, _L('Mods de {0}', os.path.splitext(file)[0]))
 
     @Slot(str, str)
     def removeSwitchMod(self, file, name):
         switch_mods.remove(self.s, file, name)
         self.switchModsChanged.emit()
-        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}')
+        self._mods_send(file, _L('Mods de {0}', os.path.splitext(file)[0]))
 
     @Slot(str)
     def sendSwitchMods(self, file):
-        self._mods_send(file, f'Mods de {os.path.splitext(file)[0]}', again=True)
+        self._mods_send(file, _L('Mods de {0}', os.path.splitext(file)[0]), again=True)
 
     @Slot(str)
     def openSwitchMods(self, file):
@@ -926,13 +949,13 @@ class Bridge(QObject):
                 self.jksvChanged.emit()
                 raise
             self.jksvChanged.emit()
-            return f'JKSV-NS2 : {len(games)} jeu(x) sur la console' if games else \
-                "JKSV-NS2 n'a encore aucun dossier de jeu sur la console : fais-y d'abord une sauvegarde du jeu"
-        self._bg('Jeux de JKSV-NS2 sur la console', go)
+            return _L('JKSV-NS2 : {0} jeu(x) sur la console', len(games)) if games else \
+                _L("JKSV-NS2 n'a encore aucun dossier de jeu sur la console : fais-y d'abord une sauvegarde du jeu")
+        self._bg(_L('Jeux de JKSV-NS2 sur la console'), go)
 
     @Slot()
     def installJksv(self):
-        self._bg('Installation de JKSV-NS2', lambda log: be.install_app(self.s, 'jksv', log) or 'JKSV-NS2 installé')
+        self._bg(_L('Installation de JKSV-NS2'), lambda log: be.install_app(self.s, 'jksv', log) or _L('JKSV-NS2 installé'))
 
     @Slot(str, 'QVariant')
     def sendSaveBrerun(self, dump, url):
@@ -973,7 +996,7 @@ class Bridge(QObject):
             out['english'] = len(sch.get('english') or [])
             out['presets'] = [{'id': p['id'], 'name': p.get('name', p['id']), 'mine': False,
                                'tip': p.get('tip', '') + ('' if p.get('supported', True) else
-                                                          " (Quelques réglages remis par défaut : cette version d'OOTRR ne les fait pas encore.)")}
+                                                          _L(" (Quelques réglages remis par défaut : cette version d'OOTRR ne les fait pas encore.)"))}
                               for p in sorted(sch.get('presets', []), key=lambda p: p.get('order', 100))]
             out['presets'] += [{'id': p['id'], 'name': p['name'], 'tip': p['tip'], 'mine': True} for p in rando.my_presets()]
             out['groups'] = rando.view(sch, st['values'], st['niche'])
@@ -1011,7 +1034,7 @@ class Bridge(QObject):
         try:
             st['values'] = rando.set_value(self._rando['schema'], st['values'], sid, value)
         except (KeyError, ValueError) as e:
-            self.toast.emit(f'Option refusée : {e}')
+            self.toast.emit(_L('Option refusée : {0}', e))
             return
         self._rando_save(st)
 
@@ -1034,10 +1057,10 @@ class Bridge(QObject):
         try:
             st['preset'] = rando.save_preset(name, st['values'])
         except ValueError as e:
-            self.toast.emit(f'Préréglage : {e}')
+            self.toast.emit(_L('Préréglage : {0}', e))
             return
         self._rando_save(st)
-        self.toast.emit(f"Préréglage « {st['preset'][6:]} » enregistré")
+        self.toast.emit(_L('Préréglage « {0} » enregistré', st['preset'][6:]))
 
     @Slot(str)
     def randoDeletePreset(self, pid):
@@ -1062,7 +1085,7 @@ class Bridge(QObject):
         try:
             return rando.encode(self.s, self._rando_state()['values'], self._line.emit)
         except Exception as e:
-            self.toast.emit(f'Code des réglages : {e}')
+            self.toast.emit(_L('Code des réglages : {0}', e))
             return ''
 
     @Slot(str)
@@ -1071,12 +1094,12 @@ class Bridge(QObject):
         try:
             vals = rando.decode(self.s, text, self._line.emit)
         except Exception as e:
-            self.toast.emit(f'Code des réglages refusé : {e}')
+            self.toast.emit(_L('Code des réglages refusé : {0}', e))
             return
         st = self._rando_state()
         st['values'], st['preset'] = dict(rando.defaults(self._rando['schema']), **vals), ''
         self._rando_save(st)
-        self.toast.emit('Réglages importés')
+        self.toast.emit(_L('Réglages importés'))
 
     @Slot('QVariant')
     def randoPickGame(self, url):
@@ -1091,8 +1114,8 @@ class Bridge(QObject):
         _vals, bad = rando.cleaned(self._rando['schema'], st['values'])
         if bad:
             names = {x['id']: x.get('label', x['id']) for x in self._rando['schema'].get('settings', [])}
-            self.toast.emit("Pas encore possible avec cette version d'OOTRR : " + ', '.join(f'« {names.get(b, b)} »' for b in bad) +
-                            ' (marqué ⚠ dans la page)')
+            self.toast.emit(_L("Pas encore possible avec cette version d'OOTRR : ") + ', '.join(f'« {names.get(b, b)} »' for b in bad) +
+                            _L(' (marqué ⚠ dans la page)'))
             return
 
         def step(job):
@@ -1102,7 +1125,7 @@ class Bridge(QObject):
             self._refresh.emit()
             if send:
                 rando.install(self.s, eid, job)
-        self._steps('Randomizer Ocarina of Time : nouvelle seed' + (' pour la console' if send else ''), [step])
+        self._steps('Randomizer Ocarina of Time : nouvelle seed' + (_L(' pour la console') if send else ''), [step])
 
     @Slot(str)
     def randoColors(self, mode):
@@ -1144,7 +1167,7 @@ class Bridge(QObject):
         def step(job):
             rando.recolor(self.s, eid, cos, job)
             self._refresh.emit()
-        self._steps('Randomizer Ocarina of Time : nouvelles couleurs pour la seed', [step])
+        self._steps(_L('Randomizer Ocarina of Time : nouvelles couleurs pour la seed'), [step])
 
     @Slot()
     def randoBrerunLogs(self):
@@ -1152,16 +1175,16 @@ class Bridge(QObject):
         def go(log):
             out = rando.brerun_logs(self.s, be.LogJob(log))
             core.open_folder(out)
-            return 'Journaux de NX2 BreRun copiés'
-        self._bg('Journaux de NX2 BreRun', go)
+            return _L('Journaux de NX2 BreRun copiés')
+        self._bg(_L('Journaux de NX2 BreRun'), go)
 
     @Slot(str)
     def randoInstall(self, eid):
-        self._steps('Randomizer Ocarina of Time : seed remise sur la console', [lambda job: rando.install(self.s, eid, job)])
+        self._steps(_L('Randomizer Ocarina of Time : seed remise sur la console'), [lambda job: rando.install(self.s, eid, job)])
 
     @Slot()
     def randoUninstall(self):
-        self._steps('Randomizer Ocarina of Time : retrait de la console', [lambda job: rando.uninstall(self.s, job)])
+        self._steps(_L('Randomizer Ocarina of Time : retrait de la console'), [lambda job: rando.uninstall(self.s, job)])
 
     @Slot(str)
     def randoForget(self, eid):
@@ -1183,12 +1206,12 @@ class Bridge(QObject):
             self._link_info = be.test_link(self.s)
             self._refresh.emit()
             log(self._link_info + '\n')
-            return 'Console trouvée'
-        self._bg('Test de la connexion', go)
+            return _L('Console trouvée')
+        self._bg(_L('Test de la connexion'), go)
 
     @Slot()
     def installLauncher(self):
-        self._bg('Menu Retro Switch', lambda log: be.install_launcher(self.s, log) or 'Menu installé sur la console')
+        self._bg('Menu Retro Switch', lambda log: be.install_launcher(self.s, log) or _L('Menu installé sur la console'))
 
     # ---------------------------------------------------------------- the menu's themes (Recalbox's, translated: themes.py)
     @Property('QVariantList', notify=changed)
@@ -1205,8 +1228,8 @@ class Bridge(QObject):
         def go(log):
             _out, name, got = themes.import_theme(src, log)
             self._refresh.emit()
-            return f"Thème « {name} » traduit ({len(got)} consoles) : « Envoyer les thèmes » le met sur la carte"
-        self._bg('Thème Recalbox', go)
+            return _L('Thème « {0} » traduit ({1} consoles) : « Envoyer les thèmes » le met sur la carte', name, len(got))
+        self._bg(_L('Thème Recalbox'), go)
 
     @Slot(str)
     def removeTheme(self, tid):
@@ -1221,8 +1244,8 @@ class Bridge(QObject):
                 themes.remove_from_card(link, tid)
             finally:
                 link.close()
-            return 'Thème retiré de la carte'
-        self._bg('Thème retiré', go)
+            return _L('Thème retiré de la carte')
+        self._bg(_L('Thème retiré'), go)
 
     @Slot()
     def sendThemes(self):
@@ -1234,8 +1257,8 @@ class Bridge(QObject):
                 n = themes.send_themes(link, log)
             finally:
                 link.close()
-            return f'Thèmes du menu sur la carte ({n} fichier(s) envoyé(s)) : à choisir dans Réglages → « Thème du menu »'
-        self._bg('Thèmes du menu', go)
+            return _L('Thèmes du menu sur la carte ({0} fichier(s) envoyé(s)) : à choisir dans Réglages → « Thème du menu »', n)
+        self._bg(_L('Thèmes du menu'), go)
 
     # ---------------------------------------------------------------- what's needed
     @Slot()
@@ -1257,10 +1280,10 @@ class Bridge(QObject):
         """ounce-devkit installed by devkitPro's pacman, in a console of its own (its key fetched here first)"""
         def go(log):
             if not os.path.isfile(core.dkp_path(self.s, 'msys2', 'usr', 'bin', 'bash.exe' if os.name == 'nt' else 'bash')) and os.name == 'nt':
-                raise RuntimeError("devkitPro n'est pas installé : installe-le d'abord (Prérequis → devkitPro)")
+                raise RuntimeError(_L("devkitPro n'est pas installé : installe-le d'abord (Prérequis → devkitPro)"))
             line = core.open_dkp_console(self.s, core.ounce_command())
             log(line or '')
-            return "Installation du kit Switch 2 lancée : suis-la dans la console qui s'est ouverte, puis « Vérifier à nouveau »"
+            return _L("Installation du kit Switch 2 lancée : suis-la dans la console qui s'est ouverte, puis « Vérifier à nouveau »")
         self._bg('Kit Switch 2', go)
 
     @Slot('QVariantList')
@@ -1276,21 +1299,21 @@ class Bridge(QObject):
             self.installOunce()
         elif kind == 'pip':
             self._bg(f'pip {action[1]}', lambda log: log(__import__('subprocess').run(
-                [be.core.PYTHON, '-m', 'pip', 'install', action[1]], capture_output=True, text=True).stdout) or f'{action[1]} installé')
+                [be.core.PYTHON, '-m', 'pip', 'install', action[1]], capture_output=True, text=True).stdout) or _L('{0} installé', action[1]))
         elif kind == 'hbloader':
-            self._bg('nx-hbloader', lambda log: (self.set('hbloader', core.get_hbloader(log)), 'nx-hbloader téléchargé')[1])
+            self._bg('nx-hbloader', lambda log: (self.set('hbloader', core.get_hbloader(log)), _L('nx-hbloader téléchargé'))[1])
         elif kind == 'hacbrewpack':
             core.get_hacbrewpack(self._line.emit)
         elif kind == 'keys_ftp':
-            self._bg('prod.keys', lambda log: core.get_keys(self.s, log) and 'prod.keys récupérées')
+            self._bg('prod.keys', lambda log: core.get_keys(self.s, log) and _L('prod.keys récupérées'))
         self.checkRequirements()
 
     @Slot(str, str)
     def requirementPick(self, key, url):
         p = path_of(url)
         if key == 'sysarc':
-            self._bg('Fichiers système 3DS', lambda log: core.import_archives(be.system_files_folder(p), log) and
-                     'Fichiers système importés : envoie à nouveau les jeux qui en ont besoin')
+            self._bg(_L('Fichiers système 3DS'), lambda log: core.import_archives(be.system_files_folder(p), log) and
+                     _L('Fichiers système importés : envoie à nouveau les jeux qui en ont besoin'))
         else:
             self.set(key, p)
         self.checkRequirements()

@@ -1,5 +1,7 @@
 # Retro Switch
 
+**Français** · [English](README.en.md)
+
 **Tes jeux sur la Nintendo Switch et la Switch 2, dans un seul menu.** Une app sur ton PC prépare tes jeux et les envoie sur la
 console ; un menu homebrew sur la console les range console par console, avec leurs jaquettes, leurs fiches et leurs manuels, et
 lance le bon programme pour chacun.
@@ -25,6 +27,7 @@ lance le bon programme pour chacun.
   collections, une recherche, des thèmes, des images et des fonds d'écran par console, une musique de fond.
 - **L'envoi sans se lever** : par câble USB, par Wi-Fi (FTP) ou par la carte SD. Le menu ouvert sur la console fait lui-même serveur
   USB et FTP.
+- **En français ou en anglais**, l'app comme le menu.
 
 ## C'est quoi, un homebrew ?
 
@@ -87,6 +90,9 @@ PATH »), et une Switch (Atmosphère) ou une Switch 2 (kaiHEN) qui ouvre le menu
 5. **Ajoute tes jeux** dans **Consoles rétro** ou **Jeux 3DS**, puis **Envoyer tout**. Les émulateurs s'installent d'un bouton sur la
    page de chaque console.
 6. **Sur la console** : menu homebrew (R en lançant un jeu) → **Retro Switch**.
+
+La langue se choisit dans la page **Réglages** de l'app, et sur la console dans les réglages du menu (**−** → Toutes les consoles →
+**Langue / Language**). Au départ, chacun suit la langue de son système.
 
 Le [guide complet](docs/guide.md) détaille chaque page de l'app, chaque console, les touches du menu, les mods, les sauvegardes et
 le reste. La documentation des jeux 3DS est dans [docs/](docs/).
