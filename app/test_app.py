@@ -910,7 +910,7 @@ def main():
     with PILImage.open(os.path.join(ex, 'notices', 'F-Zero (USA)', '001.jpg')) as im:
         page = im.size
     check({'backs', 'info', 'logos', 'shots', 'spines', 'supports'} <= set(got_covers) and 'F-Zero (USA).sfc' not in got_covers
-          and no_notices and pages == ['001.jpg', '002.jpg'] and files == 2 and page == (1080, 1440)
+          and no_notices and pages == ['001.jpg', '002.jpg', 'done'] and files == 3 and page == (1080, 1440)
           and open(os.path.join(ex, 'notices', 'F-Zero (USA)', 'done')).read().endswith(' 2'),
           f"sent with the covers (not the ROMs), the manual's pages by « Envoyer les manuels » alone ({got_covers}, {no_notices}, {pages}, {page})")
     s['a_library'] = lib0
@@ -1103,6 +1103,42 @@ def main():
           and not os.path.exists(os.path.join(on_card, 'A.smc')) and not (s.get('a_card_removals') or {}).get('snes') and only3 == []
           and os.path.isfile(os.path.join(on_card, 'notes.txt')),
           f"a game only on the card seen and copied; one deleted taken off the card, or owed and taken off later ({only}, {only2}, {owed_list}, {only3})")
+    s['a_library'] = lib0
+    # M.U.G.E.N's packs (a folder with chars/ and stages/, a lone character, a .zip): its library's entries, sent beside Mugen-NX2,
+    # one taken off; an emulator's own .nro put where the menu looks for it
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-mugen'), s['a_library']
+    pk = os.path.join(tmp, 'mugen-pack', 'MyPack')
+    os.makedirs(os.path.join(pk, 'chars', 'Ryu'))
+    os.makedirs(os.path.join(pk, 'stages'))
+    os.makedirs(os.path.join(pk, 'sound'))
+    open(os.path.join(pk, 'chars', 'Ryu', 'Ryu.def'), 'w').write('[Info]')
+    open(os.path.join(pk, 'stages', 'kfm.def'), 'w').write('x')
+    open(os.path.join(pk, 'stages', 'kfm.sff'), 'w').write('xx')
+    open(os.path.join(pk, 'sound', 'common.snd'), 'w').write('s')
+    lone = os.path.join(tmp, 'mugen-pack', 'Ken')
+    os.makedirs(lone)
+    open(os.path.join(lone, 'Ken.def'), 'w').write('[Info]')
+    with zipfile.ZipFile(os.path.join(tmp, 'mugen-pack', 'Guile.zip'), 'w') as z:
+        z.writestr('Pack/chars/Guile/Guile.def', '[Info]')
+    n = (be.add_mugen_pack(s, os.path.dirname(pk), lines.append), be.add_mugen_pack(s, lone, lines.append),
+         be.add_mugen_pack(s, os.path.join(tmp, 'mugen-pack', 'Guile.zip'), lines.append))
+    items = [r['file'] for r in be.roms(s, 'mugen')]
+    cc0 = be.card_console
+    be.card_console = lambda s_, link=None: 'switch2'
+    be.send_roms(s, 'mugen', be.LogJob(lines.append))
+    mug = os.path.join(s['m_dest'], 'switch', 'Mugen-NX2')
+    sent = os.path.isfile(os.path.join(mug, 'chars', 'Ryu', 'Ryu.def')) and os.path.isfile(os.path.join(mug, 'sound', 'common.snd'))
+    seen = be.card_games(s, 'mugen')
+    be.remove_rom(s, 'mugen', 'stages/kfm.def')
+    be.remove_from_card(s, 'mugen', 'stages/kfm.def', lines.append)
+    open(os.path.join(tmp, 'fake.nro'), 'wb').write(b'\0' * 16 + b'NRO0' + b'\0' * 64)
+    be.install_app_file(s, 'mgba', os.path.join(tmp, 'fake.nro'), lines.append)
+    be.card_console = cc0
+    check(n == (2, 1, 1) and items == ['chars/Guile', 'chars/Ken', 'chars/Ryu', 'stages/kfm.def'] and sent
+          and seen == {f: 'ok' for f in items} and not os.path.exists(os.path.join(mug, 'stages', 'kfm.sff'))
+          and [r['file'] for r in be.roms(s, 'mugen')] == items[:3]
+          and os.path.isfile(os.path.join(s['m_dest'], 'switch', 'mgba', 'mgba.nro')),
+          f"M.U.G.E.N's packs into the library, sent, one stage taken off; an emulator's own .nro put on the card ({n}, {items}, {seen})")
     s['a_library'] = lib0
     # a Switch 1 save onto the Switch 2: into a free BreRun slot (the one used left alone), or beside JKSV-NS2's backups
     import saves

@@ -46,7 +46,8 @@ def main():
         with open(os.path.join(snes, 'info', 'F-Zero (USA).txt'), 'w', encoding='utf-8') as f:
             f.write('name=F-Zero\nyear=1990\ngenre=Course\nplayers=1\ndesc\nCourse futuriste.\n')
         os.makedirs(os.path.join(snes, 'notices', 'F-Zero (USA)'))
-        open(os.path.join(snes, 'notices', 'F-Zero (USA)', 'done'), 'w').write('1797964110 2')
+        for k in (1, 2):  # (no « done »: an older app's sending, its pages counted)
+            open(os.path.join(snes, 'notices', 'F-Zero (USA)', f'{k:03d}.jpg'), 'w').write('x')
     games = sorted(n for n in os.listdir(snes) if n.endswith('.sfc'))
     fz = games.index('F-Zero (USA).sfc')
     fails = 0

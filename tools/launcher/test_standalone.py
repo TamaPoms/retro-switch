@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""The emulators of their own on the PC build: melonDS NX2 chosen for the DS in « Réglages » (Émulateur), then the game started in it
+(its path after the .nro's); SW2SNES opened alone (it can't be given a game); the Wii U's games started in Cemu NX2; M.U.G.E.N's entry
+(its characters and stages counted) opening Mugen-NX2.
+
+    python tools/launcher/test_standalone.py"""
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build_launcher  # noqa: E402
+
+EXE = os.path.join(build_launcher.ROOT, 'build_launcher_host', 'retro-switch')
+
+
+def run(card, console, press, frames=80):
+    launcher = os.path.join(card, 'retro-switch', 'launcher')
+    for n in os.listdir(launcher):
+        if n.startswith('last_'):
+            os.remove(os.path.join(launcher, n))
+    open(os.path.join(launcher, 'console.txt'), 'w').write(console + '\n')
+    env = dict(os.environ, RECOMP_FRAMES=str(frames), RECOMP_SHOT_EVERY='100000', RECOMP_PRESS=','.join(press))
+    r = subprocess.run([EXE, card], env=env, cwd=card, capture_output=True, text=True, timeout=120)
+    return [line for line in r.stdout.splitlines() if line.startswith('[next load]')]
+
+
+def main():
+    build_launcher.build(host=True)
+    card = tempfile.mkdtemp()
+    for d in ('retroarch/cores', 'retro-switch/roms/nds', 'retro-switch/roms/snes', 'retro-switch/launcher', 'switch/melonDS-NX2',
+              'switch/sw2snes', 'switch/cemu/games', 'switch/Mugen-NX2/chars/Ryu', 'switch/Mugen-NX2/chars/Ken', 'switch/Mugen-NX2/stages'):
+        os.makedirs(os.path.join(card, d))
+    for c in ('melonds', 'snes9x'):
+        open(os.path.join(card, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'), 'w').close()
+    for p in ('switch/melonDS-NX2/melonDS-NX2.nro', 'switch/sw2snes/sw2snes.nro', 'switch/cemu/cemu.nro', 'switch/Mugen-NX2/Mugen-NX2.nro',
+              'switch/Mugen-NX2/stages/kfm.def', 'retro-switch/roms/nds/Mario Kart DS.nds', 'retro-switch/roms/snes/Zelda.sfc',
+              'switch/cemu/games/Zelda BotW.wua'):
+        open(os.path.join(card, p), 'w').write('x')
+    fails = 0
+
+    def check(ok, what):
+        nonlocal fails
+        print(('ok   ' if ok else 'FAIL ') + what)
+        fails += not ok
+
+    got = run(card, 'nds', ['20:a'])
+    check(got and 'melonds_libretro_libnx.nro' in got[0], f'the DS by RetroArch first ({got})')
+    # − (the DS's page), right twice on « Émulateur »: melonds → desmume (absent: not listed) → melonDS NX2, B, then A
+    run(card, 'nds', ['20:minus', '30:right', '34:right', '44:b'])
+    cores = open(os.path.join(card, 'retro-switch', 'cores.txt')).read()
+    got = run(card, 'nds', ['20:a'])
+    check('melonDS-NX2.nro' in cores and got and '/switch/melonDS-NX2/melonDS-NX2.nro"' in got[0] and 'Mario Kart DS.nds"' in got[0],
+          f'melonDS NX2 chosen in « Réglages », the game started in it ({cores.strip()!r}, {got})')
+    run(card, 'snes', ['20:minus', '30:right', '34:right', '44:b'])
+    got = run(card, 'snes', ['20:a'])
+    settings = open(os.path.join(card, 'switch', 'sw2snes', 'settings.json')).read()
+    open(os.path.join(card, 'switch', 'sw2snes', 'settings.json'), 'w').write('{"volume": 80, "romDir": "sdmc:/roms/snes", "x": 1}')
+    run(card, 'snes', ['20:a'])
+    settings2 = open(os.path.join(card, 'switch', 'sw2snes', 'settings.json')).read()
+    check(got and got[0].endswith('("' + card + '/switch/sw2snes/sw2snes.nro")') and
+          settings == '{"romDir":"' + card + '/retro-switch/roms/snes"}\n' and settings2 == '{"volume": 80, "romDir": "' + card +
+          '/retro-switch/roms/snes", "x": 1}', f'SW2SNES opened alone, on the SNES folder ({got}, {settings!r}, {settings2!r})')
+    got = run(card, 'wiiu', ['20:a'])
+    check(got and '/switch/cemu/cemu.nro" "' in got[0] and 'Zelda BotW.wua"' in got[0], f"a Wii U game started in Cemu NX2 ({got})")
+    got = run(card, 'mugen', ['20:a'])
+    check(got and got[0].endswith('/switch/Mugen-NX2/Mugen-NX2.nro")'), f"M.U.G.E.N's entry: Mugen-NX2 opened ({got})")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()

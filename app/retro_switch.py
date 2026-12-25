@@ -128,6 +128,7 @@ class Bridge(QObject):
         return [{'id': s['id'], 'name': s['name'], 'color': s['color'], 'exts': ' '.join(e for e in s['exts'] + s.get('parts', [])),
                  'core': s['cores'][0], 'bios': ' '.join(s.get('bios', [])), 'heavy': bool(s.get('heavy')), 'app': s.get('app', ''),
                  'appName': be.APPS[s['app']]['name'] if s.get('app') else '', 'firmware': bool(s.get('firmware')),
+                 'alts': [{'id': a, 'name': be.APPS[a]['name']} for a in be.ALT_APPS.get(s['id'], [])], 'packs': bool(s.get('packs')),
                  'card': be.card_rom_dir(s['id']) + '/'} for s in be.SYSTEMS]
 
     @Slot(str, result='QVariantList')
@@ -612,6 +613,28 @@ class Bridge(QObject):
     @Slot(str)
     def installCore(self, sid):
         self._bg(f'Émulateur {be.SYSTEM[sid]["name"]}', lambda log: be.install_core(self.s, sid, log) or 'Émulateur installé sur la console')
+
+    @Slot(str)
+    def installApp(self, appid):
+        """an emulator of its own (melonDS NX2, mGBA NX2, SW2SNES…) onto the card, its latest release"""
+        self._bg(be.APPS[appid]['name'], lambda log: be.install_app(self.s, appid, log) or f"{be.APPS[appid]['name']} installé sur la console")
+
+    @Slot(str, 'QVariant')
+    def installAppFile(self, appid, url):
+        """an emulator's .nro the player has, onto the card where the menu looks for it"""
+        path = path_of(url)
+        self._bg(be.APPS[appid]['name'], lambda log: be.install_app_file(self.s, appid, path, log) and f"{be.APPS[appid]['name']} sur la console")
+
+    @Slot('QVariant')
+    def addMugenPack(self, url):
+        """a M.U.G.E.N pack (folder or .zip) into the library"""
+        path = path_of(url)
+
+        def go(log):
+            n = be.add_mugen_pack(self.s, path, log)
+            self._refresh.emit()
+            return f'{n} ajouté(s) à M.U.G.E.N'
+        self._bg('Pack M.U.G.E.N', go)
 
     @Slot(str, 'QVariantList')
     def installBios(self, sid, urls):

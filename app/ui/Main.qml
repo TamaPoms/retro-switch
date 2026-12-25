@@ -213,6 +213,28 @@ ApplicationWindow {
         nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
         onAccepted: app.setConsolePicture(retroSys, selectedFile)
     }
+    FolderDialog { id: mugenDirDlg; title: "Un pack M.U.G.E.N (son dossier : chars/, stages/…, ou un personnage)"; onAccepted: app.addMugenPack(selectedFolder) }
+    FileDialog {
+        id: mugenZipDlg
+        title: "Un pack M.U.G.E.N en .zip"
+        nameFilters: ["Pack (*.zip)"]
+        onAccepted: app.addMugenPack(selectedFile)
+    }
+    FileDialog {
+        id: nroDlg
+        title: "Le .nro de l'émulateur"
+        nameFilters: ["Programme Switch (*.nro)"]
+        // (which one: the console's own program, else its first emulator of its own)
+        onAccepted: {
+            var sys = null
+            for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) sys = app.systems[i]
+            if (!sys) return
+            var name = String(selectedFile).toLowerCase()
+            var id = sys.app
+            for (var k = 0; k < sys.alts.length; k++) if (name.indexOf(sys.alts[k].id.slice(0, 4)) >= 0 || !id) id = sys.alts[k].id
+            app.installAppFile(id, selectedFile); logOpen = true
+        }
+    }
     FileDialog {
         id: gametdbDlg
         title: "La base de GameTDB (switchtdb.zip, téléchargé sur www.gametdb.com)"
@@ -1084,7 +1106,9 @@ ApplicationWindow {
                         Layout.leftMargin: 36
                         Layout.rightMargin: 36
                         spacing: 10
-                        Btn { text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
+                        Btn { visible: retroSys !== "mugen"; text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
+                        Btn { visible: retroSys === "mugen"; text: "Ajouter un pack (dossier)…"; primary: true; onClicked: mugenDirDlg.open() }
+                        Btn { visible: retroSys === "mugen"; text: "Pack en .zip…"; onClicked: mugenZipDlg.open() }
                         Btn {
                             text: "Jaquettes"; onClicked: app.fetchCovers(retroSys)
                             ToolTip.text: "Celles de Skraper d'abord (s'il est passé sur ce dossier), puis celles de libretro pour les jeux sans jaquette"
@@ -1105,6 +1129,22 @@ ApplicationWindow {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                             text: sys && sys.appName ? "Installer " + sys.appName : "Installer l'émulateur"; onClicked: app.installCore(retroSys)
                         }
+                        Repeater {  // (the emulators of their own that can take this console's games: chosen in the menu's Réglages)
+                            model: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i].alts; return [] }
+                            delegate: Btn {
+                                required property var modelData
+                                text: "Installer " + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
+                                ToolTip.text: modelData.name + " (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                        }
+                        Btn {
+                            property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                            visible: sys !== null && (sys.alts.length > 0 || sys.app !== "")
+                            text: "Installer depuis un .nro…"; onClicked: nroDlg.open()
+                            ToolTip.text: "Le .nro d'un émulateur que tu as déjà (mGBA NX2 n'en publie pas sur GitHub) : mis là où le menu le cherche"
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                        }
                         Btn {
                             visible: retroSys === "vita"
                             text: "Firmware Vita"; onClicked: { app.vitaFirmware([]); logOpen = true }
@@ -1120,7 +1160,7 @@ ApplicationWindow {
                         Btn {
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                             visible: sys !== null && sys.bios !== ""
-                            text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
+                            text: retroSys === "ps2" ? "BIOS PS2…" : retroSys === "wiiu" ? "Clés Wii U (keys.txt)…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
                         }
                         Btn { visible: retroSys === "switch"; text: "Sauvegarde Switch 1…"; onClicked: savePop.openIt() }
                         Btn {

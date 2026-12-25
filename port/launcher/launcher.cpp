@@ -146,6 +146,12 @@ std::vector<System> systems() {
         // PS Vita: Vita3K (NaGaa95's Vita3K-nx), its games as it installed them (ux0/app/<title id>/, their name and icon in sce_sys),
         // started with -g <title id>; the packages still to install (in its install/ folder) as one more entry that opens it
         {"vita", "PS Vita", "VITA", ui::rgb(0, 112, 204), ".vpk .pkg .zip .7z .vci", {}},
+        // Wii U: Cemu NX2 (TheAJLive's, a Switch 2 under kaiHEN), its games in its own folder (/switch/cemu/games), given the game's
+        // path after its own (it starts it at once)
+        {"wiiu", "Wii U", "WIIU", ui::rgb(0, 170, 210), ".wua .wud .wux .wuhb .rpx", {}},
+        // M.U.G.E.N: Mugen-NX2 (MEGASLAVMAN's), a fighting game's engine: one entry, which opens it (its characters and stages in its
+        // folder, /switch/Mugen-NX2/chars and stages)
+        {"mugen", "M.U.G.E.N", "MUGEN", ui::rgb(200, 40, 40), "", {}},
     };
 }
 
@@ -158,6 +164,30 @@ struct App {
     std::vector<const char *> paths;
     Give give;
 };
+// the programs of their own that can take a console's games in place of RetroArch (Réglages → Émulateur: cores.txt names their .nro):
+// melonDS NX2, mGBA NX2 (both started on the game, its path after theirs), SW2SNES (opened alone: the game chosen in it)
+struct Alt {
+    const char *id, *name;
+    std::vector<const char *> paths;
+    bool takes_game;
+    const char *consoles;  // (" nds ", " gba gb gbc "...)
+};
+const std::vector<Alt> &alts() {
+    static const std::vector<Alt> a = {
+        {"melonds-nx2", "melonDS NX2", {"/switch/melonDS-NX2/melonDS-NX2.nro", "/switch/melonDS-NX2.nro"}, true, " nds "},
+        {"mgba-nx2", "mGBA NX2", {"/switch/mgba/mgba.nro", "/switch/mgba.nro"}, true, " gba gb gbc "},
+        {"sw2snes", "SW2SNES", {"/switch/sw2snes/sw2snes.nro"}, false, " snes "},
+    };
+    return a;
+}
+// the program a core's path is (cores.txt's line), or none
+const Alt *alt_of(const std::string &nro) {
+    for (const Alt &a : alts())
+        for (const char *p : a.paths)
+            if (nro.size() >= strlen(p) && nro.compare(nro.size() - strlen(p), std::string::npos, p) == 0) return &a;
+    return nullptr;
+}
+
 const App *app_of(const char *id) {
     // (SW1: the release, put by the PC app in a folder of its own; on a card without it, a BreRun in its usual place)
     static const App brerun1{"NX2 BreRun SW1", "NX2 BreRun SW1", {"/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro", "/switch/nx2-brerun/nx2-brerun.nro"},
@@ -165,6 +195,8 @@ const App *app_of(const char *id) {
     static const App brerun2{"NX2 BreRun SW2", "NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}, Give::none};
     static const App dolphin{"Dolphin", "Dolphin", {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}, Give::game_flag};
     static const App sw2ps2{"SW2PS2", "SW2PS2", {"/switch/sw2ps2/sw2ps2.nro"}, Give::launch_json};
+    static const App cemu{"Cemu NX2", "Cemu NX2", {"/switch/cemu/cemu.nro", "/switch/cemu.nro", "/switch/cemu-switch2.nro"}, Give::path};
+    static const App mugen{"Mugen-NX2", "Mugen-NX2", {"/switch/Mugen-NX2/Mugen-NX2.nro", "/switch/Mugen-NX2.nro"}, Give::none};
 #ifdef __SWITCH2__
     static const App ppsspp{"PPSSPP", "PPSSPP", {"/switch/ppsspp-nx/PPSSPP-NX2.nro"}, Give::path};
     static const App vita3k{"Vita3K", "Vita3K", {"/switch/vita3k/Vita3K-NX2.nro"}, Give::vita_id};
@@ -178,6 +210,8 @@ const App *app_of(const char *id) {
     if (!strcmp(id, "switch2")) return &brerun2;
     if (!strcmp(id, "gc") || !strcmp(id, "wii")) return &dolphin;
     if (!strcmp(id, "ps2")) return &sw2ps2;
+    if (!strcmp(id, "wiiu")) return &cemu;
+    if (!strcmp(id, "mugen")) return &mugen;
     return nullptr;
 }
 
@@ -190,13 +224,45 @@ std::string json_text(const std::string &s) {
     return o + "\"";
 }
 
+// a JSON file's string value set (made with it alone if there's none): « "key": "value" », the rest as it was
+void json_set(const std::string &path, const std::string &key, const std::string &value) {
+    std::string t;
+    if (FILE *f = fopen(path.c_str(), "rb")) {
+        char buf[4096];
+        size_t n;
+        while ((n = fread(buf, 1, sizeof buf, f)) > 0) t.append(buf, n);
+        fclose(f);
+    }
+    const std::string k = "\"" + key + "\"";
+    const size_t at = t.find(k);
+    if (at != std::string::npos) {
+        const size_t q1 = t.find('"', t.find(':', at + k.size()) + 1);
+        size_t q2 = q1 == std::string::npos ? q1 : q1 + 1;
+        while (q2 != std::string::npos && q2 < t.size() && t[q2] != '"') q2 += t[q2] == '\\' ? 2 : 1;
+        if (q1 == std::string::npos || q2 >= t.size()) return;
+        t = t.substr(0, q1) + json_text(value) + t.substr(q2 + 1);
+    } else {
+        const size_t brace = t.find('{');
+        if (brace == std::string::npos) t = "{" + k + ":" + json_text(value) + "}\n";
+        else {
+            const bool empty = t.find_first_not_of(" \t\r\n", brace + 1) == t.find('}', brace);
+            t.insert(brace + 1, k + ":" + json_text(value) + (empty ? "" : ","));
+        }
+    }
+    if (FILE *f = fopen(path.c_str(), "wb")) {
+        fwrite(t.data(), 1, t.size(), f);
+        fclose(f);
+    }
+}
+
 bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch") || !strcmp(s.id, "switch2"); }
 
 
 // where a console's ROMs are on the card
 std::string rom_dir(const std::string &root, const System &s) {
     return is_switch_dumps(s) ? root + "/Games" : !strcmp(s.id, "ps2") ? root + "/roms/ps2" : !strcmp(s.id, "psp") ? root + "/switch/ppsspp-nx/games"
-           : !strcmp(s.id, "vita") ? root + "/switch/vita3k/install" : root + "/retro-switch/roms/" + s.id;
+           : !strcmp(s.id, "vita") ? root + "/switch/vita3k/install" : !strcmp(s.id, "wiiu") ? root + "/switch/cemu/games"
+           : !strcmp(s.id, "mugen") ? root + "/switch/Mugen-NX2" : root + "/retro-switch/roms/" + s.id;
 }
 
 bool is_file(const std::string &p) {
@@ -403,7 +469,44 @@ void find_roms(const std::string &root, System &s) {
     }
     if (s.core.empty() && s.core_note.empty())
         s.core_note = std::string("Émulateur absent (") + s.cores[0] + ") : dans l'app PC, « Vérifier les émulateurs » le met sur la carte, sans Internet ici.";
-    for (Item &g : s.items) g.nro = s.core;
+    const Alt *alt = alt_of(s.core);
+    for (Item &g : s.items) {
+        g.nro = s.core;
+        if (alt && !alt->takes_game) g.detail = std::string("s'ouvre dans ") + alt->name + ", où tu choisis le jeu";
+    }
+}
+
+// M.U.G.E.N: one entry, Mugen-NX2 opened (how many characters and stages its folder has, said)
+void find_mugen(const std::string &root, System &s) {
+    const App *app = app_of(s.id);
+    std::string nro;
+    for (const char *p : app->paths)
+        if (nro.empty() && is_file(root + p)) nro = root + p;
+    if (nro.empty()) return;  // (not on the card: no tab)
+    auto count = [&](const std::string &dir, bool dirs, const char *ext) {
+        int n = 0;
+        if (DIR *d = opendir(dir.c_str())) {
+            while (dirent *e = readdir(d)) {
+                const std::string f = e->d_name;
+                if (f.empty() || f[0] == '.') continue;
+                if (dirs ? e->d_type == DT_DIR : lower(f).size() > 4 && lower(f).compare(f.size() - 4, 4, ext) == 0) n++;
+            }
+            closedir(d);
+        }
+        return n;
+    };
+    const std::string dir = root + "/switch/Mugen-NX2";
+    const int chars = count(dir + "/chars", true, ""), stages = count(dir + "/stages", false, ".def");
+    Item g;
+    g.key = "mugen";
+    g.title = "M.U.G.E.N";
+    g.detail = chars || stages ? std::to_string(chars) + " personnage(s), " + std::to_string(stages) + " décor(s)"
+                               : "pas encore de personnages : l'app PC met tes packs (chars/, stages/…)";
+    g.nro = nro;
+    for (const char *c : {"/icon.jpg", "/icon.png", "/cover.jpg", "/cover.png"})
+        if (g.art.empty() && is_file(dir + c)) g.art = dir + c;
+    s.core = nro;
+    s.items.push_back(std::move(g));
 }
 
 // A PS Vita game's name, from its param.sfo (a PSF: keys and values; TITLE)
@@ -583,6 +686,7 @@ void find_consoles(const std::string &root, std::vector<System> &all, const std:
         s.core_note.clear();
         if (!s.exts) find_3ds(root, s);
         else if (!strcmp(s.id, "vita")) find_vita(root, s);
+        else if (!strcmp(s.id, "mugen")) find_mugen(root, s);
         else find_roms(root, s);
         const std::string last = read_line(state + "/last_" + s.id + ".txt");
         std::sort(s.items.begin(), s.items.end(), [&](const Item &a, const Item &b) {
@@ -943,9 +1047,18 @@ void load_extras(Item &g) {
 // the manual's pages on the card (notices/<ROM>/done: "<the PDF's date> <pages>"), 0 none
 int manual_pages(const Item &g) {
     if (g.dir.empty()) return 0;
-    const std::string done = read_line(g.dir + "/notices/" + g.base + "/done");
+    const std::string dir = g.dir + "/notices/" + g.base;
+    const std::string done = read_line(dir + "/done");
     const size_t sp = done.find(' ');
-    return sp == std::string::npos ? 0 : std::max(0, atoi(done.c_str() + sp + 1));
+    if (sp != std::string::npos && atoi(done.c_str() + sp + 1) > 0) return atoi(done.c_str() + sp + 1);
+    // (no « done », an older app's sending: its pages counted, 001.jpg, 002.jpg… while they're there)
+    int n = 0;
+    char name[16];
+    for (;; n++) {
+        snprintf(name, sizeof name, "/%03d.jpg", n + 1);
+        if (!is_file(dir + name)) break;
+    }
+    return n;
 }
 
 // ---------------------------------------------------------------- drawing
@@ -1481,8 +1594,11 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         return rows;
     }
     // the emulator: automatic (the first of the list on the card), or one of those on the card
-    Row emu{"Émulateur", "Le core de RetroArch qui lance les jeux " + std::string(s.name) + ". Automatique : le premier présent sur la carte.",
-            root + "/retro-switch/cores.txt", s.id, "", ra::core_of(core_override(root, s.id)), {}};
+    const std::string chosen = core_override(root, s.id);
+    const Alt *chosen_alt = alt_of(chosen);
+    Row emu{"Émulateur", "Le core de RetroArch qui lance les jeux " + std::string(s.name) + ", ou un émulateur à part (melonDS NX2, mGBA NX2, "
+            "SW2SNES : l'app PC les installe). Automatique : le premier core présent sur la carte.",
+            root + "/retro-switch/cores.txt", s.id, "", chosen_alt ? std::string("app:") + chosen_alt->id : ra::core_of(chosen), {}};
     emu.emulator = true;
     std::string first;
     for (const char *c : s.cores)
@@ -1490,13 +1606,22 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
             if (first.empty()) first = c;
             emu.choices.emplace_back(c, core_name(c));
         }
+    for (const Alt &a : alts())  // (the programs of their own on the card that take this console's games)
+        if (strstr(a.consoles, (" " + std::string(s.id) + " ").c_str()))
+            for (const char *p : a.paths)
+                if (is_file(root + p)) {
+                    emu.choices.emplace_back(std::string("app:") + a.id, std::string(a.name) + (a.takes_game ? "" : " (le jeu se choisit dedans)"));
+                    break;
+                }
     emu.choices.insert(emu.choices.begin(), {"", first.empty() ? "Automatique" : "Automatique (" + core_name(first) + ")"});
     if (!emu.value.empty() && std::none_of(emu.choices.begin(), emu.choices.end(), [&](auto &c) { return c.first == emu.value; }))
-        emu.choices.emplace_back(emu.value, core_name(emu.value) + " (absent)");
+        emu.choices.emplace_back(emu.value, (chosen_alt ? std::string(chosen_alt->name) : core_name(emu.value)) + " (absent)");
     rows.push_back(std::move(emu));
     const std::string core = ra::core_of(s.core);
     const ra::CoreSpec *spec = ra::core_spec(core);
-    if (core.empty()) {
+    if (const Alt *a = alt_of(s.core)) {
+        intro = std::string(a->name) + " n'est pas RetroArch : ses réglages sont dans son propre menu.";
+    } else if (core.empty()) {
         intro = "Aucun émulateur de cette console sur la carte : l'app PC l'installe (« Vérifier les émulateurs »).";
     } else if (!spec) {
         intro = core_name(core) + " : pas de réglages préparés ici, ils sont dans le menu RetroArch en jeu.";
@@ -1533,7 +1658,16 @@ void row_step(const std::string &root, const System &s, Row &r, int step) {
         theme_dir = r.value.empty() ? "" : root + "/retro-switch/themes/" + r.value;
         theme_changed = true;
     } else if (r.emulator) {
-        set_core_override(root, s.id, r.value.empty() ? "" : root + "/retroarch/cores/" + r.value + "_libretro_libnx.nro");
+        std::string nro = r.value.empty() ? "" : root + "/retroarch/cores/" + r.value + "_libretro_libnx.nro";
+        if (r.value.rfind("app:", 0) == 0)  // (a program of its own: its .nro where it is on the card)
+            for (const Alt &a : alts())
+                if (r.value == std::string("app:") + a.id)
+                    for (const char *p : a.paths)
+                        if (is_file(root + p)) {
+                            nro = root + p;
+                            break;
+                        }
+        set_core_override(root, s.id, nro);
     } else {
         ra::cfg_set(r.file, r.key, r.value);
     }
@@ -2737,6 +2871,10 @@ int main(int argc, char **argv) {
                     // (a game of a collection: as its own console starts it)
                     const App *app = app_of(g.sys_id ? g.sys_id : s.id);
                     std::string line = g.rom.empty() ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" \"" + g.rom + "\"";
+                    if (const Alt *alt = alt_of(g.nro); alt && !alt->takes_game) {  // (SW2SNES: opened alone, on the console's folder)
+                        line = "\"" + g.nro + "\"";
+                        if (!strcmp(alt->id, "sw2snes")) json_set(root + "/switch/sw2snes/settings.json", "romDir", root + "/retro-switch/roms/snes");
+                    }
                     if (app && app->give == Give::game_flag) line = "\"" + g.nro + "\" --game \"" + g.rom + "\"";  // (Dolphin, as its forwarders)
                     if (app && app->give == Give::vita_id)  // (Vita3K's launcher: -g <title id> starts the game; the install entry, it alone)
                         line = g.key == "~install" ? "\"" + g.nro + "\"" : "\"" + g.nro + "\" -g " + g.rom;

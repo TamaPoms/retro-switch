@@ -137,7 +137,19 @@ SYSTEMS = [
     # title id. It needs the Vita's firmware, Sony's three files, which the PC fetches (vita_firmware: the console stays offline)
     {'id': 'vita', 'name': 'PS Vita', 'exts': ['.vpk', '.pkg'], 'cores': ['vita3k'], 'thumbs': {}, 'color': '#0070CC', 'app': 'vita3k',
      'card': '/switch/vita3k/install', 'heavy': True, 'big': True, 'firmware': True},
+    # Wii U: Cemu NX2 (github.com/TheAJLive/Cemu-NX2), a Switch 2 under kaiHEN; its games in its own folder (/switch/cemu/games); a
+    # disc image's keys in its keys.txt (a .wua needs none)
+    {'id': 'wiiu', 'name': 'Wii U', 'exts': ['.wua', '.wud', '.wux', '.wuhb', '.rpx'], 'cores': ['cemu'], 'thumbs': {'': 'Nintendo_-_Wii_U'},
+     'color': '#00AAD2', 'app': 'cemu', 'card': '/switch/cemu/games', 'only': 'switch2', 'heavy': True, 'big': True,
+     'bios': ['keys.txt'], 'bios_dir': '/switch/cemu'},
+    # M.U.G.E.N: Mugen-NX2 (github.com/MEGASLAVMAN/Mugen-NX2); its « games » are the player's packs: characters (chars/<name>/) and
+    # stages (stages/<name>.def…), with the sound/, data/ and font/ they come with, all beside it (/switch/Mugen-NX2/)
+    {'id': 'mugen', 'name': 'M.U.G.E.N', 'exts': [], 'cores': ['mugen'], 'thumbs': {}, 'color': '#C82828', 'app': 'mugen',
+     'card': '/switch/Mugen-NX2', 'only': 'switch2', 'packs': True},
 ]
+# the emulators of their own that can take a console's games in place of RetroArch's core (the menu's « Réglages » → Émulateur)
+ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes']}
+MUGEN_DIRS = ('chars', 'stages', 'sound', 'data', 'font')
 SYSTEM = {s['id']: s for s in SYSTEMS}
 CORES_URL = 'https://buildbot.libretro.com/nightly/nintendo/switch/libnx/latest/{core}_libretro_libnx.nro.zip'
 THUMBS_URL = 'https://raw.githubusercontent.com/libretro-thumbnails/{repo}/master/Named_Boxarts/{name}.png'
@@ -167,12 +179,88 @@ def thumb_name(title):
     return re.sub(r'[&*/:`<>?\\|"]', '_', title)
 
 
+def _tree_size(p):
+    if os.path.isfile(p):
+        return os.path.getsize(p)
+    return sum(os.path.getsize(os.path.join(b, f)) for b, _d, fs in os.walk(p) for f in fs)
+
+
+def pack_items(d):
+    """M.U.G.E.N's library: its characters (chars/<name>/) and stages (stages/<name>.def), each an entry"""
+    out = []
+    chars = os.path.join(d, 'chars')
+    for n in sorted(os.listdir(chars) if os.path.isdir(chars) else [], key=str.lower):
+        if os.path.isdir(os.path.join(chars, n)):
+            out.append({'file': f'chars/{n}', 'title': f'{n} (personnage)', 'size': _tree_size(os.path.join(chars, n)), 'cover': ''})
+    stages = os.path.join(d, 'stages')
+    for n in sorted(os.listdir(stages) if os.path.isdir(stages) else [], key=str.lower):
+        if n.lower().endswith('.def'):
+            base = os.path.splitext(n)[0].lower()
+            size = sum(os.path.getsize(os.path.join(stages, x)) for x in os.listdir(stages) if os.path.splitext(x)[0].lower() == base)
+            out.append({'file': f'stages/{n}', 'title': f'{os.path.splitext(n)[0]} (décor)', 'size': size, 'cover': ''})
+    return out
+
+
+def pack_files(d, file):
+    """an entry of M.U.G.E.N's library: its paths, relative to the library's folder (a stage: its .def and the files of its name)"""
+    if file.startswith('stages/'):
+        base = os.path.splitext(os.path.basename(file))[0].lower()
+        st = os.path.join(d, 'stages')
+        return [f'stages/{x}' for x in (os.listdir(st) if os.path.isdir(st) else []) if os.path.splitext(x)[0].lower() == base]
+    return [file]
+
+
+def add_mugen_pack(s, src, log=print):
+    """a M.U.G.E.N pack (a folder or a .zip) into the library: its chars/, stages/, sound/, data/ and font/ merged with those there; a
+    lone character (a folder with its .def) into chars/. Returns how many characters and stages it brought"""
+    import tempfile
+    import zipfile
+    d = system_dir(s, 'mugen')
+    os.makedirs(d, exist_ok=True)
+    tmp = None
+    if os.path.isfile(src) and zipfile.is_zipfile(src):
+        tmp = tempfile.mkdtemp(prefix='retro-switch-mugen-')
+        with zipfile.ZipFile(src) as z:
+            for m in z.infolist():
+                out = os.path.realpath(os.path.join(tmp, m.filename))
+                if not out.startswith(os.path.realpath(tmp) + os.sep):
+                    raise RuntimeError(f'chemin refusé dans le .zip ({m.filename})')
+            z.extractall(tmp)
+        src = tmp
+    try:
+        before = {x['file'] for x in pack_items(d)}
+        # (the folder that holds chars/, stages/...: the pack's top, wherever it is in it)
+        top = None
+        for base, dirs, _files in os.walk(src):
+            if any(x.lower() in ('chars', 'stages') for x in dirs):
+                top = base
+                break
+        if top:
+            for x in os.listdir(top):
+                if x.lower() in MUGEN_DIRS and os.path.isdir(os.path.join(top, x)):
+                    shutil.copytree(os.path.join(top, x), os.path.join(d, x.lower()), dirs_exist_ok=True)
+        else:
+            defs = [f for f in os.listdir(src) if f.lower().endswith('.def')]
+            if not defs:
+                raise RuntimeError("ce n'est pas un pack M.U.G.E.N : ni dossiers chars/ et stages/, ni personnage (.def)")
+            shutil.copytree(src, os.path.join(d, 'chars', os.path.basename(src.rstrip('/\\')) or 'perso'), dirs_exist_ok=True)
+        new = [x for x in pack_items(d) if x['file'] not in before]
+        chars = sum(1 for x in new if x['file'].startswith('chars/'))
+        log(f"Pack M.U.G.E.N : {chars} personnage(s), {len(new) - chars} décor(s) ajouté(s)\n")
+        return len(new)
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 def roms(s, sid):
     """[{file, title, size, cover}] in the library for a console, cover: the picture's path or ''"""
     d = system_dir(s, sid)
     out = []
     if not os.path.isdir(d):
         return out
+    if SYSTEM[sid].get('packs'):
+        return pack_items(d)
     exts = SYSTEM[sid]['exts']
     discs = {f.lower() for m in os.listdir(d) if m.lower().endswith('.m3u') for f in playlist(os.path.join(d, m))}
     for n in sorted(os.listdir(d), key=str.lower):
@@ -718,6 +806,14 @@ def add_from_zip(s, sid, path, log=None):
 
 def remove_rom(s, sid, file):
     d = system_dir(s, sid)
+    if SYSTEM[sid].get('packs'):  # (M.U.G.E.N: a character's folder, a stage's files)
+        for rel in pack_files(d, file):
+            p = os.path.join(d, rel)
+            if os.path.isdir(p):
+                shutil.rmtree(p)
+            elif os.path.isfile(p):
+                os.remove(p)
+        return
     base = os.path.splitext(file)[0]
     for p in ([os.path.join(d, file)] + [os.path.join(d, f) for f in game_parts(d, file)] +
               [os.path.join(d, 'covers', base + e) for e in ('.png', '.jpg')]):
@@ -1222,7 +1318,8 @@ def send_manuals(s, sid, job):
         job.on_line(f"{SYSTEM[sid]['name']} : pas de manuel de Skraper (media/manual/) pour ces jeux\n")
         return 0, 0
     job.on_line(f"{SYSTEM[sid]['name']} : {n} manuel(s), {pages} pages\n")
-    skip = lambda rel: not rel.startswith(extras.NOTICES + '/') or not rel.lower().endswith('.jpg')  # noqa: E731
+    # (its pages, and « done », which says how many: the menu reads it)
+    skip = lambda rel: not rel.startswith(extras.NOTICES + '/') or not (rel.lower().endswith('.jpg') or rel.endswith('/done'))  # noqa: E731
     files, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]}, manuels : ', skip=skip)
     return files, total
 
@@ -1466,10 +1563,18 @@ def card_games(s, sid, link=None):
         if not hasattr(link, 'listdir'):
             raise RuntimeError(f"cette connexion ({link.name}) ne sait pas lister la carte : USB, FTP ou carte dans le PC")
         have = link.listdir(card_rom_dir(sid))
+        if SYSTEM[sid].get('packs'):  # (M.U.G.E.N: its characters' and stages' folders there)
+            have = {sub: link.listdir(f'{card_rom_dir(sid)}/{sub}') for sub in ('chars', 'stages')}
     finally:
         if own:
             link.close()
     out = {}
+    if SYSTEM[sid].get('packs'):  # (a character or a stage there, or not)
+        for r in roms(s, sid):
+            sub, name = r['file'].split('/', 1)
+            if name in have.get(sub, {}):
+                out[r['file']] = 'ok'
+        return out
     for r in roms(s, sid):
         files = [r['file']] + game_parts(d, r['file'])
         there = [f for f in files if have.get(f) is not None]
@@ -1484,6 +1589,8 @@ def card_only(s, sid, have):
     """the games the card has (have: its console's folder, listdir's) that the library hasn't: [{file, size}] (a split dump by its first
     part, its parts' sizes counted)"""
     exts = SYSTEM[sid]['exts']
+    if not exts:  # (M.U.G.E.N's packs: not looked for)
+        return []
     mine = {r['file'].lower() for r in roms(s, sid)}
     gone = {f.lower() for f in (s.get('a_card_removals') or {}).get(sid, [])}
     out = []
@@ -1544,7 +1651,14 @@ def remove_from_card(s, sid, file, log=print, link=None):
         have = link.listdir(card_rom_dir(sid)) if hasattr(link, 'listdir') else {}
         local = system_dir(s, sid)
         parts = [p for p in game_parts(local, file)] if os.path.isfile(os.path.join(local, file)) else []
-        for p in card_game_paths(sid, file, have) + [f'{card_rom_dir(sid)}/{x}' for x in parts]:
+        paths = card_game_paths(sid, file, have) + [f'{card_rom_dir(sid)}/{x}' for x in parts]
+        if SYSTEM[sid].get('packs'):  # (M.U.G.E.N: a character's folder; a stage's files, those of its name)
+            paths = [f'{card_rom_dir(sid)}/{file}']
+            if file.startswith('stages/') and hasattr(link, 'listdir'):
+                base = os.path.splitext(os.path.basename(file))[0].lower()
+                paths = [f'{card_rom_dir(sid)}/stages/{x}' for x in link.listdir(f'{card_rom_dir(sid)}/stages')
+                         if os.path.splitext(x)[0].lower() == base]
+        for p in paths:
             link.rmtree(p)
         done = (s.get('a_card_removals') or {}).get(sid, [])
         if file in done:
@@ -1623,6 +1737,13 @@ def game_files(s, sid, files):
     """the paths, relative to the console's folder, of what these games need on the card: their files, parts and covers"""
     d = system_dir(s, sid)
     out = set()
+    if SYSTEM[sid].get('packs'):  # (M.U.G.E.N: a character's every file, a stage's files)
+        for f in files:
+            for rel in pack_files(d, f):
+                p = os.path.join(d, rel)
+                out.update(os.path.relpath(os.path.join(b, x), d).replace(os.sep, '/') for b, _d, fs in os.walk(p) for x in fs) \
+                    if os.path.isdir(p) else out.add(rel)
+        return out
     for f in files:
         out.add(f)
         out.update(game_parts(d, f))
@@ -1641,8 +1762,8 @@ def send_roms(s, sid, job, only=None):
     if not os.path.isdir(d):
         return 0, 0
     if SYSTEM[sid].get('only') and card_console(s) != SYSTEM[sid]['only']:
-        raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec NX2 BreRun, sur une Switch 2 (kaiHEN) ; cette carte est "
-                           f"celle d'une {console_name(card_console(s))}")
+        raise RuntimeError(f"{SYSTEM[sid]['name']} : ces jeux se lancent avec {APPS[SYSTEM[sid]['app']]['name']}, sur une Switch 2 (kaiHEN) ; "
+                           f"cette carte est celle d'une {console_name(card_console(s))}")
     if (s.get('a_card_removals') or {}).get(sid):  # (the games taken off in the app while the card was out of reach)
         try:
             link = open_link(s)
@@ -1884,6 +2005,18 @@ APPS = {
     'vita3k': {'name': 'Vita3K', 'repos': {'switch2': 'NaGaa95/Vita3K-nx', 'switch': 'NaGaa95/Vita3K-nx'},
                'asset': {'switch2': r'Vita3K-NX2\.nro', 'switch': r'Vita3K\.nro'},
                'card': {'switch2': '/switch/vita3k/Vita3K-NX2.nro', 'switch': '/switch/vita3k/Vita3K.nro'}},
+    # Switch 2 (kaiHEN) builds of their own, chosen in the menu's « Réglages » → Émulateur in place of RetroArch's core: melonDS NX2
+    # (the DS) and mGBA NX2 (the Game Boys) started on the game; SW2SNES opened on the SNES's folder (it can't be given a game)
+    'melonds': {'name': 'melonDS NX2', 'repos': {'switch2': 'Clutch0011/melonDS-NX2'}, 'asset': r'melonDS-NX2\.nro',
+                'card': '/switch/melonDS-NX2/melonDS-NX2.nro'},
+    # (no release on GitHub for now: its .nro given from the PC, « Installer depuis un .nro… »)
+    'mgba': {'name': 'mGBA NX2', 'repos': {'switch2': 'wowilookgood/mgba'}, 'asset': r'mgba[\w.-]*\.nro', 'card': '/switch/mgba/mgba.nro'},
+    'sw2snes': {'name': 'SW2SNES', 'repos': {'switch2': 'Rodpad/SW2SNES'}, 'asset': r'sw2snes\.nro', 'card': '/switch/sw2snes/sw2snes.nro'},
+    # the Wii U: Cemu NX2, its games in its own folder (/switch/cemu/games), started on the one chosen
+    'cemu': {'name': 'Cemu NX2', 'repos': {'switch2': 'TheAJLive/Cemu-NX2'}, 'asset': r'cemu[\w.-]*\.nro', 'card': '/switch/cemu/cemu.nro'},
+    # M.U.G.E.N: Mugen-NX2, its characters and stages beside it (the player's packs, « Ajouter un pack… »)
+    'mugen': {'name': 'Mugen-NX2', 'repos': {'switch2': 'MEGASLAVMAN/Mugen-NX2'}, 'asset': r'Mugen-NX2\.nro',
+              'card': '/switch/Mugen-NX2/Mugen-NX2.nro'},
 }
 
 
@@ -1952,9 +2085,23 @@ def release_nro(app, target, log=print):
     if not repo:
         raise RuntimeError(f"{a['name']} n'existe que pour la {console_name(next(iter(a['repos'])))} ; cette carte est celle d'une {console_name(target)}")
     url = BRERUN if app == 'brerun' else f'https://api.github.com/repos/{repo}/releases/latest'
-    req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        rel = json.load(r)
+    head = {'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=30) as r:
+            rel = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        # (no « latest »: only test versions, or none) the newest that has the .nro
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=30) as r:
+                rels = json.load(r)
+        except urllib.error.HTTPError:
+            rels = []
+        rel = next((x for x in rels if not x.get('draft') and any(re.fullmatch(app_asset(app, target), y.get('name', ''), re.I)
+                                                                   for y in x.get('assets', []))), None)
+        if not rel:
+            raise RuntimeError(f"{a['name']} ({repo}) n'a pas de version publiée sur GitHub : si tu as son .nro, « Installer depuis un .nro… »")
     tag = rel.get('tag_name', 'latest')
     card = app_card(app, target)
     nros = [x for x in rel.get('assets', []) if re.fullmatch(app_asset(app, target), x.get('name', ''), re.I)]
@@ -1991,6 +2138,25 @@ def install_core(s, sid, log=print):
     return _install_retroarch_core(s, sid, log)
 
 
+def install_app_file(s, app, path, log=print):
+    """an emulator's .nro the player has (one whose author publishes none: mGBA NX2), onto the card where the menu looks for it"""
+    if not path.lower().endswith('.nro') or not os.path.isfile(path):
+        raise RuntimeError(f"{os.path.basename(path)} n'est pas un .nro")
+    with open(path, 'rb') as f:
+        head = f.read(0x20)
+    if head[0x10:0x14] != b'NRO0':
+        raise RuntimeError(f"{os.path.basename(path)} n'est pas un programme Switch (.nro)")
+    target = card_console(s)
+    card = app_card(app, target)
+    link = open_link(s)
+    try:
+        link.put(path, card)
+    finally:
+        link.close()
+    log(f"{APPS[app]['name']} ({os.path.basename(path)}) mis sur la console : {card}\n")
+    return card
+
+
 def install_app(s, app, log=print):
     """a program of its own (APPS) onto the card, its latest release for the card's console"""
     target = card_console(s)
@@ -2011,6 +2177,12 @@ def install_app(s, app, log=print):
            "dans /switch/nx2-brerun/nx2-brerun.nro, ta version Switch 2 (SW2) : elle n'est pas touchée\n" if app == 'brerun' else
            "Il s'ouvre depuis le menu homebrew (R sur un jeu) ; ses sauvegardes sont dans /JKSV/\n" if app == 'jksv' else
            "Le menu Retro Switch a un onglet PS Vita : les jeux installés dans Vita3K, lancés directement\n" if app == 'vita3k' else
+           "Pour t'en servir à la place de RetroArch : dans le menu, l'onglet de la console, − (Réglages) → Émulateur → " + APPS[app]['name']
+           + (" (il s'ouvre sur le dossier des jeux SNES, tu choisis le jeu dedans)" if app == 'sw2snes' else " (il démarre sur le jeu choisi)")
+           + "\n" if app in ('melonds', 'mgba', 'sw2snes') else
+           "Le menu a un onglet M.U.G.E.N qui l'ouvre ; tes personnages et décors : « Ajouter un pack… », puis « Envoyer »\n" if app == 'mugen' else
+           "Le menu a un onglet Wii U (ses jeux dans /switch/cemu/games) ; un .wud ou .wux a besoin de keys.txt (« BIOS… »), pas un .wua\n"
+           if app == 'cemu' else
            "Le menu Retro Switch lui donne le jeu choisi\n")
         + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else '')
         + ("Il lui faut le firmware de la Vita : bouton « Firmware Vita » (le PC le télécharge chez Sony et le met sur la carte)\n"
