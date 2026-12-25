@@ -1,0 +1,362 @@
+"""GameTDB (www.gametdb.com) for the Switch and Switch 2 dumps: their boxes' scans (the front, and the whole wrap: back, spine and
+front, which the menu's shelf and its game page use), and what its database says of each game (its title in French, summary, year,
+genre, players, developer, publisher), as the menu's info files.
+
+GameTDB files a game under a code of its own, five letters and digits (its case's: LA-H-AAAAA), not under the title id a dump has, and
+it publishes no table between the two; so a dump is looked up by its name in GameTDB's database (its title, and titledb's name for its
+title id, both compared as plain words; of a game's regions, the French or European first), or by the code the player gives it.
+Its database comes as a .zip (switchtdb.zip, an XML file), kept a month on the PC; if GameTDB refuses the app's download, the player
+downloads it with a browser and gives it to the app. Its art: art.gametdb.com/switch/<kind>/<region>/<code>.jpg (cover, coverHQ,
+coverfull, coverfullHQ). Switch 2 games are looked for in a Switch 2 database too (switch2tdb.zip) once GameTDB has one."""
+import io
+import json
+import os
+import re
+import time
+import urllib.error
+import zipfile
+import xml.etree.ElementTree as ET
+
+import backend as be
+
+core = be.core
+SITES = {'switch': 'https://www.gametdb.com/switchtdb.zip?LANG=FR', 'switch2': 'https://www.gametdb.com/switch2tdb.zip?LANG=FR'}
+ART = 'https://art.gametdb.com/{site}/{kind}/{region}/{code}.jpg'
+REGIONS = ('FR', 'EN', 'US', 'AU', 'JA', 'DE', 'ES', 'IT', 'NL', 'PT', 'KO', 'ZH', 'RU')
+REGION_FIRST = {'E': ('US', 'EN', 'FR'), 'J': ('JA',), 'K': ('KO',), 'C': ('ZH',), 'D': ('DE', 'EN'), 'F': ('FR', 'EN'),
+                'P': ('FR', 'EN', 'DE'), 'B': ('FR', 'EN', 'DE'), 'A': ('FR', 'EN', 'US')}
+CODE_RANK = 'FPBADEJKC'  # (of a game's codes, its regions in this order: France, Europe, everywhere, the USA, Japan...)
+CODE = re.compile(r'^[A-Z0-9]{4,6}$')
+KEEP = 30 * 86400
+GENRES = {'action': 'Action', 'adventure': 'Aventure', 'arcade': 'Arcade', 'platformer': 'Plates-formes', 'platform': 'Plates-formes',
+          'puzzle': 'Réflexion', 'racing': 'Course', 'rhythm': 'Rythme', 'music': 'Musique', 'role-playing': 'RPG', 'rpg': 'RPG',
+          'shooter': 'Tir', 'simulation': 'Simulation', 'sports': 'Sport', 'sport': 'Sport', 'strategy': 'Stratégie',
+          'fighting': 'Combat', 'party': 'Party game', 'board game': 'Jeu de plateau', 'educational': 'Éducatif',
+          'fitness': 'Fitness', 'horror': 'Horreur', 'survival horror': 'Survival horror', 'visual novel': 'Visual novel',
+          'sandbox': 'Bac à sable', 'open world': 'Monde ouvert', 'stealth': 'Infiltration', 'metroidvania': 'Metroidvania',
+          'roguelike': 'Roguelike', 'beat \'em up': "Beat'em all", 'shoot \'em up': "Shoot'em up", 'card game': 'Jeu de cartes',
+          'golf': 'Golf', 'soccer': 'Football', 'football': 'Football', 'tennis': 'Tennis', 'pinball': 'Flipper', 'life simulation': 'Simulation de vie',
+          'compilation': 'Compilation', 'trivia': 'Quiz', 'tactical': 'Tactique', 'turn-based': 'Tour par tour', 'real-time': 'Temps réel'}
+
+
+class GameTDBError(Exception):
+    pass
+
+
+def folder():
+    return os.path.join(be.covers_dir(), 'gametdb')
+
+
+def _xml_of(data):
+    """the XML in GameTDB's .zip (or the XML itself)"""
+    if data[:2] == b'PK':
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            names = [n for n in z.namelist() if n.lower().endswith('.xml')]
+            if not names:
+                raise GameTDBError("ce .zip n'a pas la base de GameTDB (pas de .xml dedans)")
+            return z.read(names[0])
+    if data.lstrip()[:1] != b'<':
+        raise GameTDBError("ce n'est pas la base de GameTDB (ni .zip ni .xml)")
+    return data
+
+
+def parse(xml_bytes, site):
+    """GameTDB's XML as {'games': {code: {...}}, 'names': {plain title: [codes]}}"""
+    games, names = {}, {}
+    for _ev, g in ET.iterparse(io.BytesIO(xml_bytes)):
+        if g.tag != 'game':
+            continue
+        code = (g.findtext('id') or '').strip().upper()
+        if not CODE.match(code):
+            g.clear()
+            continue
+        titles, synopsis = {}, {}
+        for loc in g.findall('locale'):
+            lang = (loc.get('lang') or '').upper()
+            t = (loc.findtext('title') or '').strip()
+            if t:
+                titles[lang] = t
+            d = (loc.findtext('synopsis') or '').strip()
+            if d:
+                synopsis[lang] = d
+        if not titles and g.get('name'):
+            titles['EN'] = g.get('name').strip()
+        date = g.find('date')
+        year = (date.get('year') or '').strip() if date is not None else ''
+        inp = g.find('input')
+        rec = {'code': code, 'site': site, 'titles': titles, 'synopsis': synopsis, 'year': year if re.fullmatch(r'\d{4}', year) else '',
+               'developer': (g.findtext('developer') or '').strip(), 'publisher': (g.findtext('publisher') or '').strip(),
+               'genre': (g.findtext('genre') or '').strip(), 'players': (inp.get('players') or '').strip() if inp is not None else ''}
+        games[code] = rec
+        for t in set(titles.values()):
+            names.setdefault(be.plain_title(t), []).append(code)
+        g.clear()
+    return {'games': games, 'names': names}
+
+
+def index(log=print, site='switch'):
+    """GameTDB's database for a site, read (kept a month: downloaded, or given by the player); None if there's none yet"""
+    os.makedirs(folder(), exist_ok=True)
+    cache = os.path.join(folder(), f'{site}.json')
+    given = os.path.join(folder(), f'{site}tdb.xml')
+    if os.path.isfile(cache) and time.time() - os.path.getmtime(cache) < KEEP and \
+            not (os.path.isfile(given) and os.path.getmtime(given) > os.path.getmtime(cache)):
+        with open(cache, encoding='utf-8') as f:
+            return json.load(f)
+    data = None
+    none = os.path.join(folder(), f'{site}.none')  # (a database GameTDB hasn't, the Switch 2's for now: asked again a day later)
+    if site != 'switch' and not os.path.isfile(given) and os.path.isfile(none) and time.time() - os.path.getmtime(none) < 86400:
+        return None
+    if os.path.isfile(given) and time.time() - os.path.getmtime(given) < KEEP:
+        with open(given, 'rb') as f:
+            data = f.read()
+    else:
+        log(f"Base de GameTDB ({'Switch 2' if site == 'switch2' else 'Switch'}, une fois par mois)…\n")
+        try:
+            tmp = os.path.join(folder(), f'{site}tdb.download')
+            be.fetch(SITES[site], tmp, timeout=300)
+            with open(tmp, 'rb') as f:
+                data = _xml_of(f.read())
+            os.remove(tmp)
+            with open(given, 'wb') as f:
+                f.write(data)
+        except urllib.error.HTTPError as e:
+            if site != 'switch' and e.code == 404:  # (no Switch 2 database yet)
+                open(none, 'w').close()
+                return None
+            if os.path.isfile(given):
+                with open(given, 'rb') as f:
+                    data = f.read()  # (an older one: better than none)
+            elif site == 'switch':
+                raise GameTDBError(f"GameTDB a refusé le téléchargement de sa base (HTTP {e.code}) : télécharge switchtdb.zip avec ton "
+                                   "navigateur (www.gametdb.com → Switch → Downloads) et donne-le à l'app (« Base GameTDB… »)")
+            else:
+                open(none, 'w').close()
+                return None
+        except (OSError, zipfile.BadZipFile, GameTDBError) as e:
+            if site != 'switch':
+                open(none, 'w').close()
+                return None
+            if not os.path.isfile(given):
+                raise GameTDBError(f"base de GameTDB pas téléchargée ({e}) : télécharge switchtdb.zip avec ton navigateur "
+                                   "(www.gametdb.com → Switch → Downloads) et donne-le à l'app (« Base GameTDB… »)")
+            with open(given, 'rb') as f:
+                data = f.read()
+    idx = parse(_xml_of(data), site)
+    with open(cache, 'w', encoding='utf-8') as f:
+        json.dump(idx, f, ensure_ascii=False)
+    return idx
+
+
+def import_db(path, log=print):
+    """the database the player downloaded (switchtdb.zip, or its .xml): kept as if the app had downloaded it. Returns its games' count"""
+    with open(path, 'rb') as f:
+        data = _xml_of(f.read())
+    root = data[:4096].decode('utf-8', 'replace')
+    site = 'switch2' if 'switch2' in os.path.basename(path).lower() or 'Switch 2' in root[:2000] else 'switch'
+    idx = parse(data, site)
+    if not idx['games']:
+        raise GameTDBError("cette base de GameTDB n'a aucun jeu")
+    os.makedirs(folder(), exist_ok=True)
+    with open(os.path.join(folder(), f'{site}tdb.xml'), 'wb') as f:
+        f.write(data)
+    with open(os.path.join(folder(), f'{site}.json'), 'w', encoding='utf-8') as f:
+        json.dump(idx, f, ensure_ascii=False)
+    log(f"Base de GameTDB ({site}) : {len(idx['games'])} jeux\n")
+    return len(idx['games'])
+
+
+def _rank(code):
+    k = CODE_RANK.find(code[-1])
+    return k if k >= 0 else len(CODE_RANK)
+
+
+def pick(indexes, names, chosen=None):
+    """the game's code: the one chosen, else the one whose title is one of these names (plain words), else the nearest one (a name in
+    the other, most of its words). Returns (code, its site's index) or (None, None)"""
+    if chosen:
+        for idx in indexes:
+            if chosen in idx['games']:
+                return chosen, idx
+        return None, None
+    plains = [p for p in dict.fromkeys(be.plain_title(n) for n in names if n) if p]
+    for idx in indexes:
+        for p in plains:
+            codes = idx['names'].get(p)
+            if codes:
+                return min(codes, key=_rank), idx
+    best = None
+    for idx in indexes:
+        for p in plains:
+            if len(p) < 6:
+                continue
+            for title, codes in idx['names'].items():
+                if (title.startswith(p) or p.startswith(title)) and min(len(p), len(title)) / max(len(p), len(title)) >= 0.75:
+                    score = (min(len(p), len(title)) / max(len(p), len(title)), -_rank(min(codes, key=_rank)))
+                    if best is None or score > best[0]:
+                        best = (score, min(codes, key=_rank), idx)
+    return (best[1], best[2]) if best else (None, None)
+
+
+def _misses():
+    p = os.path.join(folder(), 'misses.json')
+    try:
+        with open(p, encoding='utf-8') as f:
+            return p, {k: v for k, v in json.load(f).items() if time.time() - v < KEEP}
+    except (OSError, ValueError):
+        return p, {}
+
+
+def art(site, code, kinds, dest, regions=None):
+    """the first of these kinds of picture GameTDB has for the code, in the regions' order, into dest. Returns its region or None (a
+    picture GameTDB hasn't: not asked for again for a month)"""
+    path, misses = _misses()
+    key = f'{site}/{code}/{kinds[-1]}'
+    if key in misses:
+        return None
+    region = _art(site, code, kinds, dest, regions)
+    if not region:
+        misses[key] = time.time()
+        os.makedirs(folder(), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(misses, f)
+    return region
+
+
+def _art(site, code, kinds, dest, regions=None):
+    order = list(dict.fromkeys(list(regions or ()) + list(REGION_FIRST.get(code[-1], ())) + list(REGIONS)))
+    for region in order:
+        for kind in kinds:
+            try:
+                be.fetch(ART.format(site=site, kind=kind, region=region, code=code), dest, timeout=30)
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 404):
+                    continue
+                raise
+            if be.is_picture(dest):
+                return region
+            os.remove(dest)
+    return None
+
+
+def split_full(src, back, spine):
+    """a whole case's wrap (back, spine, front side by side: a Switch case is 105 x 170 mm, its spine 11) cut into its back and its
+    spine, as the menu reads them (a JPEG each)"""
+    from PIL import Image
+    with Image.open(src) as im:
+        im = im.convert('RGB')
+        w, h = im.size
+        front = round(h * 105 / 170)
+        sp = w - 2 * front
+        if not (0.025 * w <= sp <= 0.09 * w):  # (a wrap of other proportions: its spine by the case's)
+            sp = round(w * 11 / 221)
+            front = (w - sp) // 2
+        b = im.crop((0, 0, w - front - sp, h))
+        s = im.crop((w - front - sp, 0, w - front, h))
+        b.thumbnail((600, 600), Image.LANCZOS)
+        s.thumbnail((160, 640), Image.LANCZOS)
+        for part, dest in ((b, back), (s, spine)):
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            part.save(dest + '.part', 'JPEG', quality=86)
+            os.replace(dest + '.part', dest)
+
+
+def info_text(rec):
+    """a game's info as the menu reads it (as app/extras.py writes Skraper's)"""
+    t = rec['titles']
+    lines = [f"name={t.get('FR') or t.get('EN') or next(iter(t.values()), '')}"]
+    if rec.get('year'):
+        lines.append(f"year={rec['year']}")
+    genres = []
+    for g in re.split(r'[,/;]', rec.get('genre') or ''):
+        g = GENRES.get(g.strip().lower(), g.strip().capitalize())
+        if g and g not in genres:
+            genres.append(g)
+    if genres:
+        lines.append('genre=' + ' / '.join(genres[:3]))
+    for k in ('players', 'developer', 'publisher'):
+        if rec.get(k):
+            lines.append(f'{k}={" ".join(rec[k].split())}')
+    desc = rec['synopsis'].get('FR') or rec['synopsis'].get('EN') or ''
+    if desc:
+        lines += ['desc', re.sub(r'\n{3,}', '\n\n', desc.replace('\r\n', '\n').strip())]
+    return '\n'.join(lines) + '\n'
+
+
+def fetch_all(s, sid, log=print, stop=lambda: False):
+    """for each Switch dump: GameTDB's box (a cover chosen by hand, or Skraper's, kept; titledb's eShop picture replaced), its back and
+    spine (from its whole wrap) and its info. Returns (covers got, games not found)"""
+    import switch_mods
+    try:
+        indexes = [i for i in (index(log, 'switch'), index(log, 'switch2')) if i]
+    except Exception as e:  # (no database: the eShop's pictures, titledb's, are still there)
+        log(f'⚠ {e}\n')
+        return 0, 0
+    d = be.system_dir(s, sid)
+    path, sources = be._sources(sid, s)
+    os.makedirs(os.path.join(d, 'covers'), exist_ok=True)
+    try:
+        tdb = be.titledb_index(lambda m: None, 0)['ids']
+    except Exception:
+        tdb = {}
+    chosen = s.get('a_gametdb_codes') or {}
+    got = missing = 0
+    for r in be.roms(s, sid):
+        if stop():
+            break
+        base = os.path.splitext(r['file'])[0]
+        tid = switch_mods.game_tid(s, r['file'])
+        names = [r['title'], (tdb.get(tid) or [''])[0] if tid else '']
+        code, idx = pick(indexes, names, chosen.get(r['file']))
+        if not code:
+            missing += 1
+            log(f"{r['title']} : pas trouvé dans GameTDB (donne-lui son code GameTDB : clic sur sa jaquette)\n")
+            continue
+        rec, site = idx['games'][code], idx['games'][code]['site']
+        was = str(sources.get(base, 'manual' if r['cover'] else ''))
+        region = None
+        if not r['cover'] or was.startswith(('titledb', 'gametdb')) and was != f'gametdb:{code}':
+            tmp = os.path.join(d, 'covers', base + '.gametdb.jpg')
+            region = art(site, code, ('coverHQ', 'cover'), tmp)
+            if region:
+                for e in ('.png', '.jpg'):
+                    if os.path.isfile(os.path.join(d, 'covers', base + e)):
+                        os.remove(os.path.join(d, 'covers', base + e))
+                be.small_cover(tmp, os.path.join(d, 'covers', base + '.jpg'))
+                os.remove(tmp)
+                sources[base] = f'gametdb:{code}'
+                got += 1
+        back, spine = os.path.join(d, 'backs', base + '.jpg'), os.path.join(d, 'spines', base + '.jpg')
+        if not (os.path.isfile(back) and os.path.isfile(spine)) or was != f'gametdb:{code}' and region:
+            tmp = os.path.join(d, 'backs', base + '.full.jpg')
+            os.makedirs(os.path.dirname(tmp), exist_ok=True)
+            try:
+                if art(site, code, ('coverfullHQ', 'coverfull'), tmp, [region] if region else None):
+                    split_full(tmp, back, spine)
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+        text = info_text(rec)
+        dest = os.path.join(d, 'info', base + '.txt')
+        if not os.path.isfile(dest) or open(dest, encoding='utf-8').read() != text:
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(text)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(sources, f, indent=1, ensure_ascii=False)
+    log(f'GameTDB : {got} jaquette(s)' + (f', {missing} jeu(x) pas trouvé(s)' if missing else '') + '\n')
+    return got, missing
+
+
+def set_code(s, file, code):
+    code = (code or '').strip().upper()
+    if code and not CODE.match(code):
+        raise GameTDBError(f"« {code} » n'est pas un code GameTDB : cinq lettres et chiffres, comme AAACA (sur www.gametdb.com, "
+                           "dans l'adresse de la page du jeu)")
+    d = dict(s.get('a_gametdb_codes') or {})
+    if code:
+        d[file] = code
+    else:
+        d.pop(file, None)
+    s['a_gametdb_codes'] = d
+    be.save(s)

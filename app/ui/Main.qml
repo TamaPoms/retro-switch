@@ -214,6 +214,12 @@ ApplicationWindow {
         onAccepted: app.setConsolePicture(retroSys, selectedFile)
     }
     FileDialog {
+        id: gametdbDlg
+        title: "La base de GameTDB (switchtdb.zip, téléchargé sur www.gametdb.com)"
+        nameFilters: ["Base GameTDB (*.zip *.xml)", "Tous les fichiers (*)"]
+        onAccepted: app.importGameTdb(selectedFile)
+    }
+    FileDialog {
         id: coverFileDlg
         title: "Une image pour la jaquette"
         nameFilters: ["Images (*.png *.jpg *.jpeg)"]
@@ -455,7 +461,7 @@ ApplicationWindow {
         id: coverPop
         property var rom: ({})
         property var found: []
-        function openFor(r) { rom = r; query.text = r.title.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ""); found = []; open(); search() }
+        function openFor(r) { rom = r; query.text = r.title.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ""); found = []; if (retroSys === "switch") { tdbCode.text = app.gameTdbCode(r.file); tdbErr.text = "" } open(); search() }
         function search() { found = app.coverSearch(retroSys, query.text) }
         anchors.centerIn: Overlay.overlay
         width: 640; height: 560
@@ -494,6 +500,24 @@ ApplicationWindow {
                                 onClicked: { app.pickCover(retroSys, coverPop.rom.file, modelData.repo, modelData.name); coverPop.close() } }
                 }
                 Dim { anchors.centerIn: parent; visible: coverPop.found.length === 0; text: "Aucune jaquette trouvée : essaie un autre nom, ou une image à toi." }
+            }
+            RowLayout {  // (a Switch game: its code on GameTDB, when its name isn't enough to find it there)
+                visible: retroSys === "switch"
+                Layout.fillWidth: true
+                spacing: 8
+                Dim { text: "Code GameTDB :"; font.pixelSize: 13 }
+                TextField {
+                    id: tdbCode
+                    Layout.preferredWidth: 120
+                    color: c.text; font.pixelSize: 14; font.family: "monospace"
+                    placeholderText: "AAACA"
+                    background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
+                }
+                Btn { text: "Garder"; onClicked: { var e = app.setGameTdbCode(coverPop.rom.file, tdbCode.text); tdbErr.text = e; if (!e) coverPop.close() } }
+                Dim { id: tdbErr; color: c.warn; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.NoWrap
+                      text: ""; visible: text !== "" }
+                Dim { visible: tdbErr.text === ""; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.NoWrap
+                      text: "celui de l'adresse de sa page (gametdb.com/Switch/AAACA)" }
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -1066,6 +1090,11 @@ ApplicationWindow {
                             text: retroSys === "ps2" ? "BIOS PS2…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
                         }
                         Btn { visible: retroSys === "switch"; text: "Sauvegarde Switch 1…"; onClicked: savePop.openIt() }
+                        Btn {
+                            visible: retroSys === "switch"; text: "Base GameTDB…"; onClicked: gametdbDlg.open()
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                            ToolTip.text: "Si GameTDB refuse le téléchargement de l'app : télécharge switchtdb.zip avec ton navigateur (www.gametdb.com → Switch → Downloads) et choisis-le ici"
+                        }
                         Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                         Item { Layout.fillWidth: true }
@@ -1093,7 +1122,7 @@ ApplicationWindow {
                         font.pixelSize: 12
                         property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
                         text: sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
-                                     " · « Jaquettes » : les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                                     " · « Jaquettes » : les boîtes de GameTDB (devant, dos, tranche, et ses infos), sinon les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
                             : sys && sys.app === "sw2ps2" ? ("Fichiers " + sys.exts + " (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · " +
                                      "ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : " + sys.card + " · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
                             : sys && sys.app === "ppsspp" ? ("Fichiers " + sys.exts + " · émulateur : PPSSPP, programme à part (ppsspp-nx : " +

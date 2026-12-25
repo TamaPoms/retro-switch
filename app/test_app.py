@@ -6,6 +6,7 @@ import json
 import os
 import time
 import urllib.parse
+import re
 import shutil
 import subprocess
 import sys
@@ -988,6 +989,76 @@ def main():
           and 'Cappy Skin' not in open(os.path.join(on_card, swm.MARK)).read(),
           f"sent to BreRun SW1's folder for the game, on in its selection after the player's own (its slot kept), taken off ({sel1!r}, {sel2!r})")
     swm.home = swm_home0
+    s['a_library'] = lib0
+    # GameTDB (gametdb.py) for the Switch dumps: its database read (downloaded, or given), a dump found by its name (its French or
+    # European code first), or by the code given; its box (a chosen cover kept, titledb's replaced), its wrap cut into back and spine,
+    # its info in French
+    import gametdb as gt
+    import urllib.error as ue
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-swmods'), s['a_library']
+    gt_folder0, fetch0, tdb0 = gt.folder, be.fetch, be.titledb_index
+    gt.folder = lambda: os.path.join(tmp, 'gametdb')
+    be.titledb_index = lambda log, which=0: {'ids': {'0100ABCD12340000': ['Zelda Breath of the Wild', '']}, 'names': {}}
+    xml = ('<?xml version="1.0" encoding="utf-8"?>\n<datafile><SwitchTDB version="1" games="3"/>'
+           '<game name="Super Mario Odyssey"><id>AAACE</id><region>NTSC-U</region><locale lang="EN"><title>Super Mario Odyssey</title>'
+           '<synopsis>Mario travels.</synopsis></locale><developer>Nintendo EPD</developer><publisher>Nintendo</publisher>'
+           '<date year="2017" month="10" day="27"/><genre>action,platformer</genre><input players="2"/></game>'
+           '<game name="Super Mario Odyssey"><id>AAACP</id><region>PAL</region><locale lang="EN"><title>Super Mario Odyssey</title></locale>'
+           '<locale lang="FR"><title>Super Mario Odyssey</title><synopsis>Mario voyage.</synopsis></locale><developer>Nintendo EPD</developer>'
+           '<publisher>Nintendo</publisher><date year="2017"/><genre>action,platformer</genre><input players="2"/></game>'
+           '<game name="The Legend of Zelda: Breath of the Wild"><id>AAAAP</id><locale lang="EN"><title>Zelda: Breath of the Wild</title>'
+           '</locale><date year="2017"/><genre>adventure,open world</genre><input players="1"/></game></datafile>\n')
+    art_dir = os.path.join(tmp, 'gametdb-art')
+    os.makedirs(art_dir)
+    PILImage.new('RGB', (520, 840), (200, 0, 0)).save(os.path.join(art_dir, 'coverHQ-EN-AAACP.jpg'))
+    PILImage.new('RGB', (1100, 840), (0, 0, 200)).save(os.path.join(art_dir, 'coverfull-EN-AAACP.jpg'))  # (2 x 519 + 62)
+    PILImage.new('RGB', (520, 840), (0, 200, 0)).save(os.path.join(art_dir, 'cover-FR-AAAAP.jpg'))
+    asked = []
+
+    def fake_fetch(url, dest, timeout=30):
+        asked.append(url)
+        if 'switchtdb.zip' in url:
+            raise ue.HTTPError(url, 403, 'Forbidden', {}, None)
+        if 'switch2tdb.zip' in url:
+            raise ue.HTTPError(url, 404, 'Not Found', {}, None)
+        m = re.match(r'https://art\.gametdb\.com/switch/(\w+)/(\w+)/(\w+)\.jpg', url)
+        here = os.path.join(art_dir, f'{m.group(1)}-{m.group(2)}-{m.group(3)}.jpg') if m else ''
+        if not os.path.isfile(here):
+            raise ue.HTTPError(url, 404, 'Not Found', {}, None)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copy(here, dest)
+        return dest
+    be.fetch = fake_fetch
+    refused = []
+    first = gt.fetch_all(s, 'switch', refused.append)
+    zpath = os.path.join(tmp, 'switchtdb.zip')
+    with zipfile.ZipFile(zpath, 'w') as z:
+        z.writestr('switchtdb.xml', xml)
+    n_games = gt.import_db(zpath, lines.append)
+    gt.set_code(s, 'Untitled.xci', 'aaaap')
+    os.makedirs(os.path.join(swd, 'covers'), exist_ok=True)
+    with open(os.path.join(swd, 'covers', 'sources.json'), 'w') as f:
+        json.dump({'Mystery': 'manual'}, f)
+    PILImage.new('RGB', (300, 300), (9, 9, 9)).save(os.path.join(swd, 'covers', 'Mystery.png'))
+    got = gt.fetch_all(s, 'switch', lines.append)
+    again = len(asked), gt.fetch_all(s, 'switch', lines.append), len(asked)
+    covers = {r['file']: r['cover'] for r in be.roms(s, 'switch')}
+    with PILImage.open(os.path.join(swd, 'backs', smo[:-4] + '.jpg')) as im:
+        back = (im.size, im.getpixel((5, 5))[2] > 150)
+    with PILImage.open(os.path.join(swd, 'spines', smo[:-4] + '.jpg')) as im:
+        spine = im.size
+    info = open(os.path.join(swd, 'info', smo[:-4] + '.txt'), encoding='utf-8').read()
+    info2 = open(os.path.join(swd, 'info', 'Untitled.txt'), encoding='utf-8').read()
+    srcs = json.load(open(os.path.join(swd, 'covers', 'sources.json')))
+    check(first == (0, 0) and any('navigateur' in x for x in refused) and n_games == 3 and got == (2, 2)
+          and srcs.get(smo[:-4]) == 'gametdb:AAACP' and srcs.get('Untitled') == 'gametdb:AAAAP' and srcs.get('Mystery') == 'manual'
+          and covers['Mystery.nsp'].endswith('Mystery.png') and back == ((371, 600), True) and spine[0] < 60
+          and info == 'name=Super Mario Odyssey\nyear=2017\ngenre=Action / Plates-formes\nplayers=2\ndeveloper=Nintendo EPD\n'
+                      'publisher=Nintendo\ndesc\nMario voyage.\n'
+          and 'genre=Aventure / Monde ouvert' in info2 and again[1] == (0, 2) and again[0] == again[2],
+          f"GameTDB: its base given when refused, a dump by its name (the European code) or its code, its wrap cut, its info, a chosen cover "
+          f"kept, nothing asked again ({first}, {n_games}, {got}, {srcs}, {back}, {spine}, {info!r}, {again})")
+    gt.folder, be.fetch, be.titledb_index = gt_folder0, fetch0, tdb0
     s['a_library'] = lib0
     # what the card holds of a console's games, and only some games sent (with their covers), the scraper's files never
     s['a_library'], lib0 = os.path.join(tmp, 'lib-pick'), s['a_library']

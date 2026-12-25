@@ -764,8 +764,10 @@ def fetch_covers(s, sid, log=print, stop=lambda: False):
     folder = os.path.join(system_dir(s, sid), 'covers')
     taken = scraper_covers(s, sid, log, stop)  # (a scraper's first: Skraper's boxes are ScreenScraper's, French ones included)
     if SYSTEM[sid].get('covers') == 'titledb':
+        import gametdb  # (GameTDB's box scans and info first, the eShop's pictures for the games it hasn't)
+        got_tdb, _missing = gametdb.fetch_all(s, sid, log, stop)
         got, missing = fetch_titledb_covers(s, sid, log, stop)
-        return got + taken, missing
+        return got + got_tdb + taken, missing
     if not SYSTEM[sid]['thumbs']:
         log(f"Jaquettes : libretro n'en a pas pour {SYSTEM[sid]['name']}. NX2 BreRun montre celles des dumps ; "
             "pour le menu Retro Switch, choisis-en une à la main (clic sur un jeu)\n")
@@ -1341,7 +1343,7 @@ def fetch_titledb_covers(s, sid, log=print, stop=lambda: False):
         if stop():
             break
         base = os.path.splitext(r['file'])[0]
-        if r['cover'] and str(sources.get(base, 'manual')).startswith(('manual', 'titledb', 'skraper')):
+        if r['cover'] and str(sources.get(base, 'manual')).startswith(('manual', 'titledb', 'skraper', 'gametdb')):
             kept += 1
             continue
         try:

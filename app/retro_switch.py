@@ -25,6 +25,7 @@ import backend as be  # noqa: E402
 import randomizer as rando  # noqa: E402
 import saves  # noqa: E402
 import switch_mods  # noqa: E402
+import gametdb  # noqa: E402
 core = be.core
 
 
@@ -639,6 +640,33 @@ class Bridge(QObject):
         d = be.system_dir(self.s, sid)
         os.makedirs(d, exist_ok=True)
         core.open_folder(d)
+
+    # ---------------------------------------------------------------- GameTDB for the Switch dumps (gametdb.py)
+    @Slot('QVariant')
+    def importGameTdb(self, url):
+        src = path_of(url)
+        self._bg('Base de GameTDB', lambda log: f"Base de GameTDB : {gametdb.import_db(src, log)} jeux" )
+
+    @Slot(str, result=str)
+    def gameTdbCode(self, file):
+        return (self.s.get('a_gametdb_codes') or {}).get(file, '')
+
+    @Slot(str, str, result=str)
+    def setGameTdbCode(self, file, code):
+        """the game's GameTDB code (its page's address: www.gametdb.com/Switch/<code>), then its box and info fetched again"""
+        try:
+            gametdb.set_code(self.s, file, code)
+        except Exception as e:
+            return str(e)
+        path, sources = be._sources('switch', self.s)
+        base = os.path.splitext(file)[0]
+        if str(sources.get(base, '')).startswith('gametdb'):
+            sources[base] = 'titledb'  # (fetched again under its new code)
+            import json as _json
+            with open(path, 'w', encoding='utf-8') as f:
+                _json.dump(sources, f, indent=1, ensure_ascii=False)
+        self._bg('Jaquette GameTDB', lambda log: gametdb.fetch_all(self.s, 'switch', log) and 'GameTDB : fait')
+        return ''
 
     # ---------------------------------------------------------------- a Switch game's mods (switch_mods.py), for NX2 BreRun
     @Slot(str, result='QVariantMap')

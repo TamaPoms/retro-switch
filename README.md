@@ -148,6 +148,27 @@ sans toucher aux autres : il suffit de choisir cet emplacement dans BreRun (Y �
 à côté des sauvegardes de [JKSV-NS2](https://github.com/Aster145/JKSV-NS2) (« Installer JKSV-NS2 ») dans `/JKSV/<jeu>/`, où on la
 restaure ; JKSV-NS2 doit avoir déjà fait une sauvegarde du jeu, pour que son dossier existe.
 
+**Mods des jeux Switch** (« Mods… » sur un jeu de la console Switch, `app/switch_mods.py`) : un mod tel qu'on le télécharge
+(GameBanana…), en .zip, .7z, .rar, en dossier, ou un patch .ips / .pchtxt. L'app trouve son `romfs/` (dans `romfs/`,
+`<title id>/romfs/`, `atmosphere/contents/<title id>/romfs/`…), refuse un mod fait pour un autre jeu, fait un pack de chaque variante
+(« Rouge », « Bleu »… : allume celle que tu veux), et le range comme NX2 BreRun le veut, dans le dossier du jeu du bon BreRun
+(`/switch/nx2-brerun-sw1/contents/<title id>/` pour un jeu Switch 1, `/switch/nx2-brerun/…` pour un Switch 2) : `mods/<pack>/romfs/`,
+allumé dans `profiles/selection.txt` (tes autres packs et ton emplacement de sauvegarde lié gardés ; le dernier de la liste gagne quand
+deux changent le même fichier, ↑ ↓ pour l'ordre). Les patchs de code vont dans `exefs_patches/` (le mode LayeredFS les prend) et
+`downloads/ips/` (pour le mode Direct, à importer une fois dans BreRun : Y → IPS patches → Import from SD card). Les codes de triche et
+les exécutables remplacés ne sont pas repris. Le title id vient du nom du dump (`[0100…]`), sinon du ticket de l'NSP, sinon tu le
+tapes. Chaque changement part tout de suite sur la console ; les mods restent aussi sur le PC (`~/.retro-switch/switch-mods/`).
+
+**GameTDB** (Switch et Switch 2, `app/gametdb.py`) : « Jaquettes » prend d'abord sur [GameTDB](https://www.gametdb.com) le scan de la
+boîte de chaque dump (une jaquette choisie à la main ou de Skraper est gardée ; l'image de l'eShop de titledb est remplacée), sa
+boîte entière coupée en dos et tranche (la fiche du jeu et l'étagère du menu), et ses infos (titre français, résumé, année, genre,
+joueurs, studio, éditeur). GameTDB range les jeux sous un code à lui (cinq lettres et chiffres, celui de la boîte) et non sous le
+title id : l'app cherche le jeu par son nom (celui du dump, et celui que titledb donne à son title id), la version française ou
+européenne d'abord ; sinon donne-lui son code (clic sur la jaquette → « Code GameTDB », celui de l'adresse de sa page). Sa base
+(switchtdb.zip) est téléchargée une fois par mois ; si GameTDB refuse l'app, télécharge-la avec ton navigateur (www.gametdb.com →
+Switch → Downloads) et donne-la à l'app (« Base GameTDB… »). Les jeux Switch 2 y sont cherchés aussi, et dans sa base Switch 2 quand
+elle existera.
+
 **Ce qui est déjà sur la console** : « Voir ce qui est sur la console » lit la carte (USB, FTP ou carte dans le PC) et marque chaque
 jeu (« ✓ sur la console », ou « à renvoyer » s'il manque un morceau). On coche des jeux (un par un, tous, aucun, ou ceux absents) et
 « Envoyer la sélection » n'envoie qu'eux, avec leurs jaquettes ; « Envoyer tout » envoie toute la console comme avant.
