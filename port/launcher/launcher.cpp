@@ -160,14 +160,14 @@ std::vector<System> systems() {
 
 // the ports the « Portages » tab knows: the game, its program, where it is, the copy of the game it's started on (beside it: the PC app
 // puts it there), given as a path after its own. Zelda: Twilight Princess: Dusklight (Tenno6's Dusklight Ounce on a Switch 2,
-// Pyro1992's Dusklight NX2 or Alexgg1014's on a Switch: the same place), from the GameCube disc
+// Pyro1992's Dusklight NX2 or Alexgg1014's on a Switch: the same place), from the GameCube or Wii disc
 struct Port {
     const char *id, *title, *program, *nro, *dir, *exts, *needs;
 };
 const std::vector<Port> &ports() {
     static const std::vector<Port> v{
         {"tp", "Zelda : Twilight Princess", "Dusklight", "/switch/dusklight/dusklight.nro", "/switch/dusklight", ".iso .gcm .rvz .wia .gcz",
-         "le disque GameCube USA (GZ2E01)"},
+         "ton disque de Twilight Princess (GameCube ou Wii)"},
     };
     return v;
 }

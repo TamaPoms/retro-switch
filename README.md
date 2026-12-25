@@ -74,8 +74,10 @@ bibliothèque et coupe sa recherche de mises à jour (la console reste hors lign
 **Portages** : des jeux refaits pour tourner sur la console comme un programme à eux, depuis ta propre copie du jeu. L'app les montre
 dans « Consoles rétro » → **Portages**, le menu dans un onglet **Portages**. Pour l'instant : **Zelda : Twilight Princess** avec
 [Dusklight Ounce](https://github.com/Tenno6/dusklight-ounce) (Switch 2, kaiHEN) : « Installer Dusklight », puis « Ajouter ton
-disque… » avec ton image du disque GameCube **USA (GZ2E01)** en .iso, .gcm, .rvz, .wia ou .gcz (l'app lit le disque : un autre jeu
-GameCube va dans GameCube, un autre Twilight Princess est refusé), « Envoyer » le met à côté, dans `/switch/dusklight/`. Le menu
+disque… » avec ton image du disque de Twilight Princess, **GameCube ou Wii, européen, américain ou japonais** (ceux que Dusklight
+accepte), en .iso, .gcm, .rvz, .wia ou .gcz (l'app lit le disque : un autre jeu va dans sa console), « Envoyer » le met à côté, dans
+`/switch/dusklight/`. L'autre portage Switch 2, [Dusklight NX2](https://github.com/Pyro1992/Dusklight-NX2) (mods, 120 Hz), se met à
+la même place : « Installer Dusklight NX2 » (il remplace l'autre ; les sauvegardes restent). Le menu
 lance Dusklight sur ce disque. Son premier démarrage prépare ses shaders (environ 18 minutes, une seule fois). Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.

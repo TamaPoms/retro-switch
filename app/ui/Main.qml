@@ -1181,7 +1181,8 @@ ApplicationWindow {
                                 delegate: Btn {
                                     required property var modelData
                                     text: "Installer " + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
-                                    ToolTip.text: modelData.id === "n-launcher" ? "N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur"
+                                    ToolTip.text: modelData.id === "dusklight-nx2" ? "L'autre portage Switch 2 de Twilight Princess (Pyro1992) : mods, 120 Hz. Même place que Dusklight : il le remplace"
+                                              : modelData.id === "n-launcher" ? "N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur"
                                                   : modelData.name + " (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur"
                                     ToolTip.visible: hovered; ToolTip.delay: 400
                                 }
@@ -1240,8 +1241,8 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             font.pixelSize: 12
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                            text: sys && sys.port ? ("Ton disque : " + sys.discName + ", en " + sys.exts + " (un autre jeu GameCube va dans GameCube, lu dedans) · le portage : " + sys.appName +
-                                         ", sur Switch 2 avec kaiHEN : « Installer " + sys.appName + " » le met sur la carte · sur la console : " + sys.card +
+                            text: sys && sys.port ? ("Ton disque : " + sys.discName + ", en " + sys.exts + " (un autre jeu va dans sa console, lu dedans) · le portage : " + sys.appName +
+                                         ", sur Switch 2 avec kaiHEN : « Installer " + sys.appName + " » le met sur la carte (ou l'autre version, Dusklight NX2, à sa place) · sur la console : " + sys.card +
                                          " (à côté du portage) · le menu Retro Switch, onglet Portages, le lance sur ton disque · son premier démarrage prépare ses shaders (environ 18 minutes, une fois)")
                                 : sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
                                          " · « Jaquettes » : les boîtes de GameTDB (devant, dos, tranche, et ses infos), sinon les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")

@@ -1142,14 +1142,17 @@ def main():
     s['a_library'] = lib0
     # a port's disc (Twilight Princess: GZ2E01) read in it: the right one kept (a plain image, an RVZ's copy of its header), another
     # GameCube game sent to the GameCube, a disc it can't read refused
-    def gc_disc(path, gid, rvz=False):
+    def gc_disc(path, gid, rvz=False, wii=False):
         head = bytearray(0x60 if rvz else 0x20)
         at = 0x58 if rvz else 0
         if rvz:
             head[:4] = b'RVZ\x01'
             head += bytes(0x40)
         head[at:at + 6] = gid
-        head[at + 0x1C:at + 0x20] = be.GC_MAGIC
+        if wii:
+            head[at + 0x18:at + 0x1C] = be.WII_MAGIC
+        else:
+            head[at + 0x1C:at + 0x20] = be.GC_MAGIC
         open(path, 'wb').write(bytes(head) + bytes(64))
     tsrc = os.path.join(tmp, 'tp-src')
     os.makedirs(tsrc)
@@ -1157,10 +1160,12 @@ def main():
     gc_disc(os.path.join(tsrc, 'TP.rvz'), b'GZ2E01', rvz=True)
     gc_disc(os.path.join(tsrc, 'Wind Waker.iso'), b'GZLE01')
     gc_disc(os.path.join(tsrc, 'TP PAL.rvz'), b'GZ2P01', rvz=True)
-    got = be.add_roms(s, 'tp', [os.path.join(tsrc, n) for n in ('Twilight Princess.iso', 'TP.rvz', 'Wind Waker.iso', 'TP PAL.rvz')], lines.append)
+    gc_disc(os.path.join(tsrc, 'Mario Galaxy.gcm'), b'RMGP01', wii=True)
+    got = be.add_roms(s, 'tp', [os.path.join(tsrc, n) for n in ('Twilight Princess.iso', 'TP.rvz', 'Wind Waker.iso', 'TP PAL.rvz', 'Mario Galaxy.gcm')],
+                      lines.append)
     tp_files = sorted(os.listdir(be.system_dir(s, 'tp')))
-    check(tp_files == ['TP.rvz', 'Twilight Princess.iso'] and os.path.isfile(os.path.join(be.system_dir(s, 'gc'), 'Wind Waker.iso'))
-          and got[0] == 3 and len(got[1]) == 1 and 'GZ2P01' in got[1][0] and be.menu_ids('tp') == ['ports']
+    check(tp_files == ['TP PAL.rvz', 'TP.rvz', 'Twilight Princess.iso'] and os.path.isfile(os.path.join(be.system_dir(s, 'gc'), 'Wind Waker.iso'))
+          and got[0] == 4 and len(got[1]) == 1 and 'RMGP01' in got[1][0] and be.menu_ids('tp') == ['ports']
           and be.card_rom_dir('tp') == '/switch/dusklight',
           f"a port's disc read in it: the right one kept, another game to its console, the wrong one refused ({got}, {tp_files})")
     # the menu's music: tracks for every console or one (the Switch's to both its tabs), those the menu can't read refused, sent to the

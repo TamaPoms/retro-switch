@@ -148,14 +148,17 @@ SYSTEMS = [
      'card': '/switch/Mugen-NX2', 'only': 'switch2', 'packs': True},
     # the ports (« Portages »): games remade to run on the console as programs of their own, from the player's own copy of the game.
     # The menu has one tab for them all (« Portages »). Zelda: Twilight Princess: Dusklight Ounce (github.com/Tenno6/dusklight-ounce,
-    # Twilit Realm's Dusklight for the Switch 2 under kaiHEN), from the GameCube disc (USA: GZ2E01), beside it in /switch/dusklight/;
-    # started on it (its path after its own)
+    # Twilit Realm's Dusklight for the Switch 2 under kaiHEN; or Pyro1992's Dusklight NX2, in the same place), from the game's disc:
+    # GameCube or Wii, Europe, USA or Japan (the ones Dusklight takes: its iso_validate.cpp), beside it in /switch/dusklight/; started on
+    # it (its path after its own)
     {'id': 'tp', 'name': 'Zelda : Twilight Princess', 'exts': ['.iso', '.gcm', '.rvz', '.wia', '.gcz'], 'cores': ['dusklight'],
      'thumbs': {'': 'Nintendo_-_GameCube'}, 'color': '#C9A227', 'app': 'dusklight', 'card': '/switch/dusklight', 'only': 'switch2',
-     'heavy': True, 'big': True, 'port': True, 'discs': ['GZ2E01'], 'disc_name': 'Twilight Princess GameCube USA (GZ2E01)'},
+     'heavy': True, 'big': True, 'port': True, 'discs': ['GZ2P01', 'GZ2E01', 'GZ2J01', 'RZDP01', 'RZDE01', 'RZDJ01'],
+     'disc_name': 'Twilight Princess, GameCube ou Wii, européen, américain ou japonais'},
 ]
 # the emulators of their own that can take a console's games in place of RetroArch's core (the menu's « Réglages » → Émulateur)
-ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes'], 'switch': ['n-launcher']}
+ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes'], 'switch': ['n-launcher'],
+            'tp': ['dusklight-nx2']}
 MUGEN_DIRS = ('chars', 'stages', 'sound', 'data', 'font')
 SYSTEM = {s['id']: s for s in SYSTEMS}
 CORES_URL = 'https://buildbot.libretro.com/nightly/nintendo/switch/libnx/latest/{core}_libretro_libnx.nro.zip'
@@ -2052,6 +2055,9 @@ APPS = {
     # the ports' programs (« Portages »)
     'dusklight': {'name': 'Dusklight', 'repos': {'switch2': 'Tenno6/dusklight-ounce'}, 'asset': r'dusklight\.nro',
                   'card': '/switch/dusklight/dusklight.nro'},
+    # (the other Switch 2 port of it: Alek's deko3d renderer, code mods, 120 Hz; in the same place: one or the other)
+    'dusklight-nx2': {'name': 'Dusklight NX2', 'repos': {'switch2': 'Pyro1992/Dusklight-NX2'}, 'asset': r'dusklight[\w.-]*\.nro',
+                      'card': '/switch/dusklight/dusklight.nro'},
     'n-launcher': {'name': 'N Launcher', 'repos': {'switch2': 'davidkalil10/n-launcher'}, 'asset': r'n-launcher\.nro',
                    'card': '/switch/n-launcher/n-launcher.nro'},
     # the Wii U: Cemu NX2, its games in its own folder (/switch/cemu/games), started on the one chosen
@@ -2228,9 +2234,10 @@ def install_app(s, app, log=print):
            "Pour ouvrir tes dumps Switch et Switch 2 avec lui à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 (ou Switch) → "
            "Lanceur → N Launcher. Le menu met sa bibliothèque sur SD:/Games et coupe sa recherche de mises à jour (la console reste hors ligne) ; "
            "le jeu se choisit dedans (Y sur un jeu : mémoire, mods)\n" if app == 'n-launcher' else
-           "Le menu a un onglet Portages : Zelda : Twilight Princess s'y lance sur ton disque (GameCube USA, GZ2E01 : « Ajouter ton disque… », "
-           "puis « Envoyer »). Son premier démarrage prépare ses shaders, environ 18 minutes, une seule fois : n'éteins pas la console pendant\n"
-           if app == 'dusklight' else
+           "Le menu a un onglet Portages : Zelda : Twilight Princess s'y lance sur ton disque (GameCube ou Wii, européen, américain ou "
+           "japonais : « Ajouter ton disque… », puis « Envoyer »). " + ("Il remplace Dusklight s'il était là (même place). " if app == 'dusklight-nx2'
+           else "Son premier démarrage prépare ses shaders, environ 18 minutes, une seule fois : n'éteins pas la console pendant. ")
+           + "Ses sauvegardes restent dans /switch/dusklight/, quelle que soit la version\n" if app in ('dusklight', 'dusklight-nx2') else
            "Le menu Retro Switch lui donne le jeu choisi\n")
         + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else '')
         + ("Il lui faut le firmware de la Vita : bouton « Firmware Vita » (le PC le télécharge chez Sony et le met sur la carte)\n"
