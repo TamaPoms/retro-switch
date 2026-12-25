@@ -963,6 +963,29 @@ int hint(const ui::Canvas &cv, ui::Font &f, int x, int y, const char *button, co
     return f.draw(cv, what, x + d + 10, y + 4, 22, kText) + 30;
 }
 
+// the buttons' hints, right-aligned against `right`, all of them between `left` and it: when they don't fit, closer together, then in
+// smaller letters
+void draw_hints(const ui::Canvas &cv, ui::Font &f, const std::vector<std::pair<const char *, std::string>> &hints, int y, int left,
+                int right) {
+    int px = 22, gap = 30, total = 0;
+    for (const int try_px : {22, 20, 18, 16})
+        for (const int try_gap : {30, 22, 16, 12}) {
+            total = 0;
+            for (const auto &h : hints) total += hint_badge(f, h.first) + 8 + f.width(h.second, try_px) + try_gap;
+            total -= try_gap;
+            px = try_px, gap = try_gap;
+            if (total <= right - left) goto fits;
+        }
+fits:
+    int x = std::max(left, right - total);
+    for (const auto &h : hints) {
+        const int d = hint_badge(f, h.first);
+        ui::round_rect(cv, x, y, d, 32, 16, kBadge);
+        f.draw_centred(cv, h.first, x + d / 2, y + 5, 19, kGround);
+        x = f.draw(cv, h.second, x + d + 8, y + 4 + (22 - px) / 2, px, kText) + gap;
+    }
+}
+
 // a game's name under its cover: its logo (Skraper's) if it has one, else its title; its detail below
 void draw_name(const ui::Canvas &cv, ui::Font &f, Item &g, int y, int px, int detail_px) {
     load_extras(g);
@@ -2045,9 +2068,7 @@ void draw_game(const ui::Canvas &cv, ui::Font &f, const System &s, Item &g, Game
     if (gv.back.w) hints.push_back({"Y", gv.turned ? "Devant" : "Retourner"});
     if (gv.pages) hints.push_back({"X", "Manuel"});
     hints.push_back({"B", "Retour"});
-    int hx = cv.w - 40 + 30;
-    for (const auto &h : hints) hx -= hint_badge(f, h.first) + 10 + f.width(h.second, 22) + 30;
-    for (const auto &h : hints) hx = hint(cv, f, hx, cv.h - 52, h.first, h.second.c_str());
+    draw_hints(cv, f, hints, cv.h - 52, 40 + f.width("gauche, droite : un autre jeu", 19) + 30, cv.w - 40);
 }
 
 // the manual: its pages (notices/<ROM>/001.jpg…), a whole page on the screen or (Y) at its own size, up and down moving it
@@ -2099,11 +2120,9 @@ void draw_manual(const ui::Canvas &cv, ui::Font &f, ManualView &mv) {
     snprintf(pg, sizeof pg, "page %d / %d", mv.page + 1, mv.pages);
     f.draw(cv, mv.title, 28, kManualH + 14, 20, kText, 300);
     f.draw(cv, pg, 344, kManualH + 14, 20, kDim);
-    int hx = cv.w - 40 + 30;
     f.draw(cv, mv.zoom ? "haut, bas : descendre la page" : "gauche, droite : page", 474, kManualH + 18, 17, kDim, 280);
-    const std::pair<const char *, std::string> hints[] = {{"L R", "10 pages"}, {"Y", mv.zoom ? "Page entière" : "Zoom"}, {"B", "Retour"}};
-    for (const auto &h : hints) hx -= hint_badge(f, h.first) + 10 + f.width(h.second, 22) + 30;
-    for (const auto &h : hints) hx = hint(cv, f, hx, kManualH + 12, h.first, h.second.c_str());
+    draw_hints(cv, f, {{"L R", "10 pages"}, {"Y", mv.zoom ? "Page entière" : "Zoom"}, {"B", "Retour"}}, kManualH + 12,
+               474 + std::min(280, f.width(mv.zoom ? "haut, bas : descendre la page" : "gauche, droite : page", 17)) + 24, cv.w - 40);
 }
 
 enum Style { kShelf, kCovers, kCarts, kGrid, kIcons, kStyles };
@@ -2311,9 +2330,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     hints.push_back({"RS", v.narrow ? "Noms" : "Réduire"});
     hints.push_back({"−", "Réglages"});
     hints.push_back({"+", "Quitter"});
-    int hx = cv.w - 40 + 30;
-    for (const auto &h : hints) hx -= hint_badge(f, h.first) + 10 + f.width(h.second, 22) + 30;
-    for (const auto &h : hints) hx = hint(cv, f, hx, cv.h - 52, h.first, h.second.c_str());
+    draw_hints(cv, f, hints, cv.h - 52, 24, cv.w - 32);
 }
 }  // namespace
 
