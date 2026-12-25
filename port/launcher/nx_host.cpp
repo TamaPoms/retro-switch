@@ -437,6 +437,20 @@ static bool audio_init() {
     return true;
 }
 
+std::string system_language() {
+    static std::string got;
+    if (!got.empty()) return got;
+    got = "en";
+    u64 code = 0;
+    SetLanguage l;
+    if (R_SUCCEEDED(setInitialize())) {
+        if (R_SUCCEEDED(setGetSystemLanguage(&code)) && R_SUCCEEDED(setMakeLanguage(code, &l)) && (l == SetLanguage_FR || l == SetLanguage_FRCA))
+            got = "fr";
+        setExit();
+    }
+    return got;
+}
+
 bool audio_start() {
     static bool tried;  // (once: an output that won't start isn't asked again)
     if (audio_ok || tried) return audio_ok;

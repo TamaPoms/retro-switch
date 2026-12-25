@@ -45,6 +45,7 @@
 #include "layout.h"
 #include "mtp_server.h"
 #include "nx_host.h"
+#include "lang.h"
 #include "music.h"
 #include "ra_settings.h"
 #include "smdh.h"
@@ -107,38 +108,38 @@ struct System {
 
 std::vector<System> systems() {
     return {
-        {"3ds", "Nintendo 3DS", "3DS", ui::rgb(206, 32, 41), nullptr, {}},
-        {"gb", "Game Boy", "GB", ui::rgb(120, 160, 20), ".gb .sgb .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
-        {"gbc", "Game Boy Color", "GBC", ui::rgb(200, 60, 140), ".gbc .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
-        {"gba", "Game Boy Advance", "GBA", ui::rgb(90, 70, 170), ".gba .zip", {"mgba", "gpsp", "vba_next"}},
+        {"3ds", L("Nintendo 3DS"), "3DS", ui::rgb(206, 32, 41), nullptr, {}},
+        {"gb", L("Game Boy"), "GB", ui::rgb(120, 160, 20), ".gb .sgb .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
+        {"gbc", L("Game Boy Color"), "GBC", ui::rgb(200, 60, 140), ".gbc .zip", {"gambatte", "sameboy", "gearboy", "mgba"}},
+        {"gba", L("Game Boy Advance"), "GBA", ui::rgb(90, 70, 170), ".gba .zip", {"mgba", "gpsp", "vba_next"}},
         {"nes", "NES", "NES", ui::rgb(230, 120, 30), ".nes .fds .unf .zip", {"mesen", "nestopia", "fceumm", "quicknes"}},
-        {"snes", "Super Nintendo", "SNES", ui::rgb(124, 77, 255), ".sfc .smc .fig .swc .zip", {"snes9x", "snes9x2010", "bsnes"}},
-        {"sms", "Master System", "SMS", ui::rgb(0, 137, 204), ".sms .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
-        {"gg", "Game Gear", "GG", ui::rgb(0, 160, 130), ".gg .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
-        {"md", "Mega Drive", "MD", ui::rgb(40, 90, 220), ".md .gen .smd .bin .zip", {"genesis_plus_gx", "picodrive"}},
-        {"nds", "Nintendo DS", "DS", ui::rgb(150, 152, 165), ".nds .zip", {"melonds", "desmume"}},
+        {"snes", L("Super Nintendo"), "SNES", ui::rgb(124, 77, 255), ".sfc .smc .fig .swc .zip", {"snes9x", "snes9x2010", "bsnes"}},
+        {"sms", L("Master System"), "SMS", ui::rgb(0, 137, 204), ".sms .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
+        {"gg", L("Game Gear"), "GG", ui::rgb(0, 160, 130), ".gg .zip", {"genesis_plus_gx", "picodrive", "gearsystem"}},
+        {"md", L("Mega Drive"), "MD", ui::rgb(40, 90, 220), ".md .gen .smd .bin .zip", {"genesis_plus_gx", "picodrive"}},
+        {"nds", L("Nintendo DS"), "DS", ui::rgb(150, 152, 165), ".nds .zip", {"melonds", "desmume"}},
         // (a game on several discs: the .m3u the PC app writes for them, its discs then not listed apart; a .cue's tracks aren't)
         {"psx", "PlayStation", "PS1", ui::rgb(70, 90, 160), ".m3u .cue .chd .pbp .iso", {"pcsx_rearmed"}},
         // (the consoles below are the heavier ones: at their best on a Switch 2, with RetroArch's port for it, retroarch-s2, whose
         // cores have the same names and place)
-        {"n64", "Nintendo 64", "N64", ui::rgb(0, 150, 70), ".n64 .z64 .v64 .zip", {"mupen64plus_next", "parallel_n64"}},
-        {"dc", "Dreamcast", "DC", ui::rgb(240, 120, 20), ".chd .cdi .gdi .m3u", {"flycast"}},
-        {"32x", "Mega Drive 32X", "32X", ui::rgb(190, 40, 40), ".32x .zip", {"picodrive"}},
-        {"pce", "PC Engine", "PCE", ui::rgb(220, 90, 40), ".pce .sgx .cue .chd .zip", {"mednafen_pce_fast", "mednafen_supergrafx"}},
-        {"arcade", "Arcade", "ARC", ui::rgb(200, 170, 20), ".zip .7z", {"fbneo"}},
-        {"a2600", "Atari 2600", "2600", ui::rgb(160, 90, 50), ".a26 .bin .zip", {"stella", "stella2014"}},
-        {"a7800", "Atari 7800", "7800", ui::rgb(120, 70, 50), ".a78 .zip", {"prosystem"}},
-        {"lynx", "Atari Lynx", "LYNX", ui::rgb(240, 150, 30), ".lnx .zip", {"handy"}},
+        {"n64", L("Nintendo 64"), "N64", ui::rgb(0, 150, 70), ".n64 .z64 .v64 .zip", {"mupen64plus_next", "parallel_n64"}},
+        {"dc", L("Dreamcast"), "DC", ui::rgb(240, 120, 20), ".chd .cdi .gdi .m3u", {"flycast"}},
+        {"32x", L("Mega Drive 32X"), "32X", ui::rgb(190, 40, 40), ".32x .zip", {"picodrive"}},
+        {"pce", L("PC Engine"), "PCE", ui::rgb(220, 90, 40), ".pce .sgx .cue .chd .zip", {"mednafen_pce_fast", "mednafen_supergrafx"}},
+        {"arcade", L("Arcade"), "ARC", ui::rgb(200, 170, 20), ".zip .7z", {"fbneo"}},
+        {"a2600", L("Atari 2600"), "2600", ui::rgb(160, 90, 50), ".a26 .bin .zip", {"stella", "stella2014"}},
+        {"a7800", L("Atari 7800"), "7800", ui::rgb(120, 70, 50), ".a78 .zip", {"prosystem"}},
+        {"lynx", L("Atari Lynx"), "LYNX", ui::rgb(240, 150, 30), ".lnx .zip", {"handy"}},
         // the player's Switch and Switch 2 dumps, in NX2 BreRun's library folder (SD:/Games/): BreRun starts them, on a Switch 2 under
         // kaiHEN. Its only way to be told a game from outside is IZ2S's, so A opens BreRun and the game is chosen there. Two BreRuns:
         // SW1 (the release, with the Switch 1 part, in /switch/nx2-brerun-sw1/) for the Switch 1 dumps, SW2 (the lighter Switch 2
         // build, in /switch/nx2-brerun/, where its mods, settings and saves are) for the Switch 2 ones: a .nup, or a [04…] title id
-        {"switch", "Switch", "NSW", ui::rgb(230, 0, 18), ".nsp .xci .nsz .xcz", {}},
-        {"switch2", "Switch 2", "NS2", ui::rgb(0, 156, 222), ".nup .nsp .xci .nsz .xcz", {}},
+        {"switch", L("Switch"), "NSW", ui::rgb(230, 0, 18), ".nsp .xci .nsz .xcz", {}},
+        {"switch2", L("Switch 2"), "NS2", ui::rgb(0, 156, 222), ".nup .nsp .xci .nsz .xcz", {}},
         // GameCube and Wii: Dolphin, a program of its own (dolphin-nx2 on a Switch 2, dolphin-nx on a Switch), given the game as RetroArch's
         // cores are (a path after its own: it takes it as --game does)
         {"gc", "GameCube", "GC", ui::rgb(106, 90, 205), ".iso .gcm .rvz .gcz .ciso .tgc .nfs", {}},
-        {"wii", "Wii", "WII", ui::rgb(63, 169, 224), ".wbfs .rvz .wia .iso .gcz .wad", {}},
+        {"wii", L("Wii"), "WII", ui::rgb(63, 169, 224), ".wbfs .rvz .wia .iso .gcz .wad", {}},
         // PlayStation 2: SW2PS2, a program of its own, on a Switch 2 (its games in /roms/ps2, where it looks itself)
         {"ps2", "PlayStation 2", "PS2", ui::rgb(46, 58, 140), ".iso .chd .cso .zso .ciso .gz .cue", {}},
         // PSP: PPSSPP (NaGaa95's ppsspp-nx: PPSSPP-NX2.nro on a Switch 2, PPSSPP.nro on a Switch), given the game's path; its games in
@@ -146,15 +147,15 @@ std::vector<System> systems() {
         {"psp", "PSP", "PSP", ui::rgb(30, 30, 36), ".iso .cso .chd .pbp .zso", {}},
         // PS Vita: Vita3K (NaGaa95's Vita3K-nx), its games as it installed them (ux0/app/<title id>/, their name and icon in sce_sys),
         // started with -g <title id>; the packages still to install (in its install/ folder) as one more entry that opens it
-        {"vita", "PS Vita", "VITA", ui::rgb(0, 112, 204), ".vpk .pkg .zip .7z .vci", {}},
+        {"vita", L("PS Vita"), "VITA", ui::rgb(0, 112, 204), ".vpk .pkg .zip .7z .vci", {}},
         // Wii U: Cemu NX2 (TheAJLive's, a Switch 2 under kaiHEN), its games in its own folder (/switch/cemu/games), given the game's
         // path after its own (it starts it at once)
-        {"wiiu", "Wii U", "WIIU", ui::rgb(0, 170, 210), ".wua .wud .wux .wuhb .rpx", {}},
+        {"wiiu", L("Wii U"), "WIIU", ui::rgb(0, 170, 210), ".wua .wud .wux .wuhb .rpx", {}},
         // M.U.G.E.N: Mugen-NX2 (MEGASLAVMAN's), a fighting game's engine: one entry, which opens it (its characters and stages in its
         // folder, /switch/Mugen-NX2/chars and stages)
         {"mugen", "M.U.G.E.N", "MUGEN", ui::rgb(200, 40, 40), "", {}},
         // the ports: games remade to run as programs of their own, from the player's own copy (ports() below), all in one tab
-        {"ports", "Portages", "PORT", ui::rgb(245, 165, 36), "", {}},
+        {"ports", L("Portages"), "PORT", ui::rgb(245, 165, 36), "", {}},
     };
 }
 
@@ -166,8 +167,8 @@ struct Port {
 };
 const std::vector<Port> &ports() {
     static const std::vector<Port> v{
-        {"tp", "Zelda : Twilight Princess", "Dusklight", "/switch/dusklight/dusklight.nro", "/switch/dusklight", ".iso .gcm .rvz .wia .gcz",
-         "ton disque de Twilight Princess (GameCube ou Wii)"},
+        {"tp", L("Zelda : Twilight Princess"), L("Dusklight"), "/switch/dusklight/dusklight.nro", "/switch/dusklight", ".iso .gcm .rvz .wia .gcz",
+         L("ton disque de Twilight Princess (GameCube ou Wii)")},
     };
     return v;
 }
@@ -192,10 +193,10 @@ struct Alt {
 };
 const std::vector<Alt> &alts() {
     static const std::vector<Alt> a = {
-        {"melonds-nx2", "melonDS NX2", {"/switch/melonDS-NX2/melonDS-NX2.nro", "/switch/melonDS-NX2.nro"}, true, " nds "},
-        {"mgba-nx2", "mGBA NX2", {"/switch/mgba/mgba.nro", "/switch/mgba.nro"}, true, " gba gb gbc "},
+        {"melonds-nx2", L("melonDS NX2"), {"/switch/melonDS-NX2/melonDS-NX2.nro", "/switch/melonDS-NX2.nro"}, true, " nds "},
+        {"mgba-nx2", L("mGBA NX2"), {"/switch/mgba/mgba.nro", "/switch/mgba.nro"}, true, " gba gb gbc "},
         {"sw2snes", "SW2SNES", {"/switch/sw2snes/sw2snes.nro"}, false, " snes "},
-        {"n-launcher", "N Launcher", {"/switch/n-launcher/n-launcher.nro"}, false, " switch switch2 "},
+        {"n-launcher", L("N Launcher"), {"/switch/n-launcher/n-launcher.nro"}, false, " switch switch2 "},
     };
     return a;
 }
@@ -209,14 +210,14 @@ const Alt *alt_of(const std::string &nro) {
 
 const App *app_of(const char *id) {
     // (SW1: the release, put by the PC app in a folder of its own; on a card without it, a BreRun in its usual place)
-    static const App brerun1{"NX2 BreRun SW1", "NX2 BreRun SW1", {"/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro", "/switch/nx2-brerun/nx2-brerun.nro"},
+    static const App brerun1{L("NX2 BreRun SW1"), L("NX2 BreRun SW1"), {"/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro", "/switch/nx2-brerun/nx2-brerun.nro"},
                              Give::none};
-    static const App brerun2{"NX2 BreRun SW2", "NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}, Give::none};
-    static const App dolphin{"Dolphin", "Dolphin", {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}, Give::game_flag};
+    static const App brerun2{L("NX2 BreRun SW2"), "NX2 BreRun", {"/switch/nx2-brerun/nx2-brerun.nro"}, Give::none};
+    static const App dolphin{L("Dolphin"), L("Dolphin"), {"/switch/dolphin/dolphin.nro", "/switch/dolphin.nro"}, Give::game_flag};
     static const App sw2ps2{"SW2PS2", "SW2PS2", {"/switch/sw2ps2/sw2ps2.nro"}, Give::launch_json};
-    static const App cemu{"Cemu NX2", "Cemu NX2", {"/switch/cemu/cemu.nro", "/switch/cemu.nro", "/switch/cemu-switch2.nro"}, Give::path};
+    static const App cemu{L("Cemu NX2"), L("Cemu NX2"), {"/switch/cemu/cemu.nro", "/switch/cemu.nro", "/switch/cemu-switch2.nro"}, Give::path};
     static const App mugen{"Mugen-NX2", "Mugen-NX2", {"/switch/Mugen-NX2/Mugen-NX2.nro", "/switch/Mugen-NX2.nro"}, Give::none};
-    static const App port{"Un portage", "le portage", {}, Give::path};  // (each its own program: ports())
+    static const App port{L("Un portage"), L("le portage"), {}, Give::path};  // (each its own program: ports())
 #ifdef __SWITCH2__
     static const App ppsspp{"PPSSPP", "PPSSPP", {"/switch/ppsspp-nx/PPSSPP-NX2.nro"}, Give::path};
     static const App vita3k{"Vita3K", "Vita3K", {"/switch/vita3k/Vita3K-NX2.nro"}, Give::vita_id};
@@ -498,7 +499,7 @@ void find_roms(const std::string &root, System &s) {
         const std::string chosen = core_override(root, s.id);
         if (const Alt *alt = alt_of(chosen); alt && is_file(chosen)) {
             s.core = chosen;
-            for (Item &g : s.items) g.nro = s.core, g.detail = std::string("s'ouvre dans ") + alt->name + ", où tu choisis le jeu";
+            for (Item &g : s.items) g.nro = s.core, g.detail = std::string(L("s'ouvre dans ")) + alt->name + L(", où tu choisis le jeu");
             return;
         }
     }
@@ -507,14 +508,14 @@ void find_roms(const std::string &root, System &s) {
         for (const char *p : app->paths)
             if (s.core.empty() && is_file(root + p)) s.core = root + p;
         if (s.core.empty())
-            s.core_note = std::string(app->name) + " n'est pas sur la carte : l'app PC l'installe (Consoles rétro → " + s.name + " → Installer " +
+            s.core_note = std::string(app->name) + L(" n'est pas sur la carte : l'app PC l'installe (Consoles rétro → ") + s.name + L(" → Installer ") +
                           app->install + ").";
         for (Item &g : s.items) {
             g.nro = s.core;
             if (dumps && !s.core.empty())
-                g.detail = std::string("s'ouvre dans ") +
-                           (s.core.find("nx2-brerun-sw1") != std::string::npos ? "NX2 BreRun SW1" : !strcmp(s.id, "switch2") ? "NX2 BreRun SW2" : "NX2 BreRun") +
-                           ", où tu choisis le jeu";
+                g.detail = std::string(L("s'ouvre dans ")) +
+                           (s.core.find("nx2-brerun-sw1") != std::string::npos ? L("NX2 BreRun SW1") : !strcmp(s.id, "switch2") ? L("NX2 BreRun SW2") : "NX2 BreRun") +
+                           L(", où tu choisis le jeu");
         }
         return;
     }
@@ -523,7 +524,7 @@ void find_roms(const std::string &root, System &s) {
     const std::string chosen = core_override(root, s.id);
     if (!chosen.empty()) {
         if (is_file(chosen)) s.core = chosen;
-        else s.core_note = "cores.txt nomme " + chosen + ", absent de la carte.";
+        else s.core_note = L("cores.txt nomme ") + chosen + L(", absent de la carte.");
     }
     for (const char *c : s.cores) {
         if (!s.core.empty()) break;
@@ -531,11 +532,11 @@ void find_roms(const std::string &root, System &s) {
         if (is_file(p)) s.core = p;
     }
     if (s.core.empty() && s.core_note.empty())
-        s.core_note = std::string("Émulateur absent (") + s.cores[0] + ") : dans l'app PC, « Vérifier les émulateurs » le met sur la carte, sans Internet ici.";
+        s.core_note = std::string(L("Émulateur absent (")) + s.cores[0] + L(") : dans l'app PC, « Vérifier les émulateurs » le met sur la carte, sans Internet ici.");
     const Alt *alt = alt_of(s.core);
     for (Item &g : s.items) {
         g.nro = s.core;
-        if (alt && !alt->takes_game) g.detail = std::string("s'ouvre dans ") + alt->name + ", où tu choisis le jeu";
+        if (alt && !alt->takes_game) g.detail = std::string(L("s'ouvre dans ")) + alt->name + L(", où tu choisis le jeu");
     }
 }
 
@@ -563,8 +564,8 @@ void find_mugen(const std::string &root, System &s) {
     Item g;
     g.key = "mugen";
     g.title = "M.U.G.E.N";
-    g.detail = chars || stages ? std::to_string(chars) + " personnage(s), " + std::to_string(stages) + " décor(s)"
-                               : "pas encore de personnages : l'app PC met tes packs (chars/, stages/…)";
+    g.detail = chars || stages ? std::to_string(chars) + L(" personnage(s), ") + std::to_string(stages) + L(" décor(s)")
+                               : L("pas encore de personnages : l'app PC met tes packs (chars/, stages/…)");
     g.nro = nro;
     for (const char *c : {"/icon.jpg", "/icon.png", "/cover.jpg", "/cover.png"})
         if (g.art.empty() && is_file(dir + c)) g.art = dir + c;
@@ -639,8 +640,8 @@ void find_vita(const std::string &root, System &s) {
     if (waiting) {
         Item g;
         g.key = "~install";
-        g.title = "Installer " + std::to_string(waiting) + (waiting > 1 ? " jeux" : " jeu");
-        g.detail = "Vita3K s'ouvre : Fichiers → switch/vita3k/install → le jeu → Installer";
+        g.title = L("Installer ") + std::to_string(waiting) + (waiting > 1 ? L(" jeux") : L(" jeu"));
+        g.detail = L("Vita3K s'ouvre : Fichiers → switch/vita3k/install → le jeu → Installer");
         s.items.push_back(std::move(g));
     }
     const App *app = app_of(s.id);
@@ -648,7 +649,7 @@ void find_vita(const std::string &root, System &s) {
     for (const char *p : app->paths)
         if (s.core.empty() && is_file(root + p)) s.core = root + p;
     if (s.core.empty())
-        s.core_note = std::string(app->name) + " n'est pas sur la carte : l'app PC l'installe (Consoles rétro → " + s.name + " → Installer " +
+        s.core_note = std::string(app->name) + L(" n'est pas sur la carte : l'app PC l'installe (Consoles rétro → ") + s.name + L(" → Installer ") +
                       app->install + ").";
     for (Item &g : s.items) g.nro = s.core;
 }
@@ -753,7 +754,7 @@ void find_ports(const std::string &root, System &s) {
             Item g;
             g.key = p.id;
             g.title = p.title;
-            g.detail = std::string(p.program) + " : pas encore ton disque, il faut " + p.needs + " (l'app PC le met à côté)";
+            g.detail = std::string(p.program) + L(" : pas encore ton disque, il faut ") + p.needs + L(" (l'app PC le met à côté)");
             g.nro = nro;
             t.items.push_back(std::move(g));
         }
@@ -1643,60 +1644,65 @@ void set_core_override(const std::string &root, const char *id, const std::strin
 std::vector<Row> settings_rows(const std::string &root, const System &s, int page, std::string &intro) {
     std::vector<Row> rows;
     auto add = [&](const ra::Setting &st, const std::string &file) {
-        Row r{st.label, st.help, file, st.key, st.def, ra::cfg_get(file, st.key), {}};
-        for (const ra::Choice &c : st.choices) r.choices.emplace_back(c.value, c.label);
+        Row r{L(st.label), L(st.help), file, st.key, st.def, ra::cfg_get(file, st.key), {}};  // (in the menu's language)
+        for (const ra::Choice &c : st.choices) r.choices.emplace_back(c.value, L(c.label));
         rows.push_back(std::move(r));
     };
     if (page == 0) {
-        Row th{"Thème du menu", "Le look de ce menu : Retro Switch (le sien), ou un thème de Recalbox que l'app PC a traduit (« Thèmes du menu ») : "
-               "les images et les logos des consoles, un fond derrière leurs jeux.",
+        Row th{L("Thème du menu"), L("Le look de ce menu : Retro Switch (le sien), ou un thème de Recalbox que l'app PC a traduit (« Thèmes du menu ») : "
+               "les images et les logos des consoles, un fond derrière leurs jeux."),
                root + "/retro-switch/launcher/theme.txt", "", "", read_line(root + "/retro-switch/launcher/theme.txt"), {}};
         th.menu_theme = true;
-        th.choices.emplace_back("", "Retro Switch (de base)");
+        th.choices.emplace_back("", L("Retro Switch (de base)"));
         for (const ThemeInfo &t : theme_list(root)) th.choices.emplace_back(t.id, t.name);
         if (!th.value.empty() && std::none_of(th.choices.begin(), th.choices.end(), [&](auto &c) { return c.first == th.value; }))
-            th.choices.emplace_back(th.value, th.value + " (plus sur la carte)");
+            th.choices.emplace_back(th.value, th.value + L(" (plus sur la carte)"));
         rows.push_back(std::move(th));
         const std::string launcher = root + "/retro-switch/launcher/";
-        Row so{"Ordre des jeux", "Par nom, ou par année de sortie : l'année vient des fiches de Skraper (l'app PC, « Images de Skraper ») ; "
-               "les jeux sans fiche viennent après, par nom.", launcher + "sort.txt", "", "name", read_line(launcher + "sort.txt"), {}};
+        Row so{L("Ordre des jeux"), L("Par nom, ou par année de sortie : l'année vient des fiches de Skraper (l'app PC, « Images de Skraper ») ; "
+               "les jeux sans fiche viennent après, par nom."), launcher + "sort.txt", "", "name", read_line(launcher + "sort.txt"), {}};
         so.menu_key = "sort";
-        so.choices = {{"name", "Par nom"}, {"year", "Par année"}};
+        so.choices = {{"name", L("Par nom")}, {"year", L("Par année")}};
         rows.push_back(std::move(so));
-        Row fp{"FTP (Wi-Fi)", "Le serveur FTP de la console, par où l'app PC envoie les jeux en Wi-Fi quand l'USB n'est pas branché. "
-               "Coupé, il ne garde pas le Wi-Fi occupé.", launcher + "ftp.txt", "", "on", read_line(launcher + "ftp.txt"), {}};
+        Row fp{"FTP (Wi-Fi)", L("Le serveur FTP de la console, par où l'app PC envoie les jeux en Wi-Fi quand l'USB n'est pas branché. "
+               "Coupé, il ne garde pas le Wi-Fi occupé."), launcher + "ftp.txt", "", "on", read_line(launcher + "ftp.txt"), {}};
         fp.menu_key = "ftp";
-        fp.choices = {{"on", "Allumé"}, {"off", "Coupé"}};
+        fp.choices = {{"on", L("Allumé")}, {"off", L("Coupé")}};
         rows.push_back(std::move(fp));
-        Row mu{"Musique du menu", "Les musiques que l'app PC a mises (« Musique du menu ») : celles de la console de l'onglet, sinon celles "
-               "pour toutes. Coupée, le menu est silencieux.", launcher + "music.txt", "", "on", read_line(launcher + "music.txt"), {}};
+        Row mu{L("Musique du menu"), L("Les musiques que l'app PC a mises (« Musique du menu ») : celles de la console de l'onglet, sinon celles "
+               "pour toutes. Coupée, le menu est silencieux."), launcher + "music.txt", "", "on", read_line(launcher + "music.txt"), {}};
         mu.menu_key = "music";
-        mu.choices = {{"on", "Allumée"}, {"off", "Coupée"}};
+        mu.choices = {{"on", L("Allumée")}, {"off", L("Coupée")}};
         rows.push_back(std::move(mu));
-        Row mv{"Volume de la musique", "Le volume de la musique du menu.", launcher + "music_volume.txt", "", "50",
+        Row mv{L("Volume de la musique"), L("Le volume de la musique du menu."), launcher + "music_volume.txt", "", "50",
                read_line(launcher + "music_volume.txt"), {}};
         mv.menu_key = "music_volume";
         mv.choices = {{"25", "25 %"}, {"50", "50 %"}, {"75", "75 %"}, {"100", "100 %"}};
         rows.push_back(std::move(mv));
-        intro = "Le menu (thème, ordre des jeux, FTP, musique), puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).";
+        Row lg{"Langue / Language", L("La langue du menu (au départ, celle de la console). Le menu redémarre pour la prendre."),
+               launcher + "lang.txt", "", nxhost::system_language(), read_line(launcher + "lang.txt"), {}};
+        lg.menu_key = "lang";
+        lg.choices = {{"fr", "Français"}, {"en", "English"}};
+        rows.push_back(std::move(lg));
+        intro = L("Le menu (thème, ordre des jeux, FTP, musique), puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).");
         for (const ra::Setting &st : ra::global()) add(st, root + "/retroarch/retroarch.cfg");
         return rows;
     }
     if (s.collection) {
-        intro = "Une collection n'a pas de réglages à elle : ceux de chaque console sont sur l'onglet de la console.";
+        intro = L("Une collection n'a pas de réglages à elle : ceux de chaque console sont sur l'onglet de la console.");
         return rows;
     }
     if (!s.exts) {
-        intro = "Les jeux 3DS ont leurs réglages dans leur propre menu, en jeu.";
+        intro = L("Les jeux 3DS ont leurs réglages dans leur propre menu, en jeu.");
         return rows;
     }
     if (const App *app = app_of(s.id)) {
-        intro = std::string(app->name) + " n'est pas RetroArch : ses réglages sont dans son propre menu.";
+        intro = std::string(app->name) + L(" n'est pas RetroArch : ses réglages sont dans son propre menu.");
         if (is_switch_dumps(s)) {  // (what opens the dumps: NX2 BreRun, or N Launcher when it's on the card)
             const std::string chosen = core_override(root, s.id);
             const Alt *chosen_alt = alt_of(chosen);
-            Row emu{"Lanceur", "Le programme qui ouvre les jeux " + std::string(s.name) + " : " + app->name + ", ou N Launcher (l'app PC l'installe ; "
-                    "Super Mario Bros. Wonder et Mario Tennis Fever y marchent). Le jeu se choisit dedans.",
+            Row emu{L("Lanceur"), L("Le programme qui ouvre les jeux ") + std::string(s.name) + " : " + app->name + L(", ou N Launcher (l'app PC l'installe ; "
+                    "Super Mario Bros. Wonder et Mario Tennis Fever y marchent). Le jeu se choisit dedans."),
                     root + "/retro-switch/cores.txt", s.id, "", chosen_alt ? std::string("app:") + chosen_alt->id : "", {}};
             emu.emulator = true;
             emu.choices.emplace_back("", app->name);
@@ -1708,17 +1714,17 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
                             break;
                         }
             if (!emu.value.empty() && std::none_of(emu.choices.begin(), emu.choices.end(), [&](auto &c) { return c.first == emu.value; }))
-                emu.choices.emplace_back(emu.value, std::string(chosen_alt->name) + " (absent)");
+                emu.choices.emplace_back(emu.value, std::string(chosen_alt->name) + L(" (absent)"));
             if (emu.choices.size() > 1 || !emu.value.empty()) rows.push_back(std::move(emu));
-            if (const Alt *a = alt_of(s.core)) intro = std::string(a->name) + " ouvre ces jeux : ses réglages sont dans son propre menu (Y sur un jeu).";
+            if (const Alt *a = alt_of(s.core)) intro = std::string(a->name) + L(" ouvre ces jeux : ses réglages sont dans son propre menu (Y sur un jeu).");
         }
         return rows;
     }
     // the emulator: automatic (the first of the list on the card), or one of those on the card
     const std::string chosen = core_override(root, s.id);
     const Alt *chosen_alt = alt_of(chosen);
-    Row emu{"Émulateur", "Le core de RetroArch qui lance les jeux " + std::string(s.name) + ", ou un émulateur à part (melonDS NX2, mGBA NX2, "
-            "SW2SNES : l'app PC les installe). Automatique : le premier core présent sur la carte.",
+    Row emu{L("Émulateur"), L("Le core de RetroArch qui lance les jeux ") + std::string(s.name) + L(", ou un émulateur à part (melonDS NX2, mGBA NX2, "
+            "SW2SNES : l'app PC les installe). Automatique : le premier core présent sur la carte."),
             root + "/retro-switch/cores.txt", s.id, "", chosen_alt ? std::string("app:") + chosen_alt->id : ra::core_of(chosen), {}};
     emu.emulator = true;
     std::string first;
@@ -1731,23 +1737,23 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         if (strstr(a.consoles, (" " + std::string(s.id) + " ").c_str()))
             for (const char *p : a.paths)
                 if (is_file(root + p)) {
-                    emu.choices.emplace_back(std::string("app:") + a.id, std::string(a.name) + (a.takes_game ? "" : " (le jeu se choisit dedans)"));
+                    emu.choices.emplace_back(std::string("app:") + a.id, std::string(a.name) + (a.takes_game ? "" : L(" (le jeu se choisit dedans)")));
                     break;
                 }
-    emu.choices.insert(emu.choices.begin(), {"", first.empty() ? "Automatique" : "Automatique (" + core_name(first) + ")"});
+    emu.choices.insert(emu.choices.begin(), {"", first.empty() ? L("Automatique") : L("Automatique (") + core_name(first) + ")"});
     if (!emu.value.empty() && std::none_of(emu.choices.begin(), emu.choices.end(), [&](auto &c) { return c.first == emu.value; }))
-        emu.choices.emplace_back(emu.value, (chosen_alt ? std::string(chosen_alt->name) : core_name(emu.value)) + " (absent)");
+        emu.choices.emplace_back(emu.value, (chosen_alt ? std::string(chosen_alt->name) : core_name(emu.value)) + L(" (absent)"));
     rows.push_back(std::move(emu));
     const std::string core = ra::core_of(s.core);
     const ra::CoreSpec *spec = ra::core_spec(core);
     if (const Alt *a = alt_of(s.core)) {
-        intro = std::string(a->name) + " n'est pas RetroArch : ses réglages sont dans son propre menu.";
+        intro = std::string(a->name) + L(" n'est pas RetroArch : ses réglages sont dans son propre menu.");
     } else if (core.empty()) {
-        intro = "Aucun émulateur de cette console sur la carte : l'app PC l'installe (« Vérifier les émulateurs »).";
+        intro = L("Aucun émulateur de cette console sur la carte : l'app PC l'installe (« Vérifier les émulateurs »).");
     } else if (!spec) {
-        intro = core_name(core) + " : pas de réglages préparés ici, ils sont dans le menu RetroArch en jeu.";
+        intro = core_name(core) + L(" : pas de réglages préparés ici, ils sont dans le menu RetroArch en jeu.");
     } else {
-        intro = std::string(spec->name) + ". Compte au prochain lancement d'un jeu.";
+        intro = std::string(spec->name) + L(". Compte au prochain lancement d'un jeu.");
         const std::string file = root + "/retroarch/config/" + spec->library + "/" + spec->library + ".opt";
         for (const ra::Setting &st : spec->settings) add(st, file);
     }
@@ -1760,7 +1766,7 @@ std::string row_text(const Row &r, bool &is_default) {
     is_default = r.value.empty() || r.value == r.def;
     for (const auto &c : r.choices)
         if (c.first == v) return c.second;
-    return v.empty() ? "Automatique" : v;
+    return v.empty() ? L("Automatique") : v;
 }
 
 // a row's value moved by step (+1, -1), written at once
@@ -1820,9 +1826,9 @@ int settings_bottom(const ui::Canvas &cv) { return cv.h - 72 - 130; }
 
 void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsView &sv) {
     ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
-    f.draw(cv, "Réglages", 64, 34, 34, kText);
+    f.draw(cv, L("Réglages"), 64, 34, 34, kText);
     // the two pages
-    const std::string names[2] = {"Toutes les consoles", s.name};
+    const std::string names[2] = {L("Toutes les consoles"), s.name};
     int x = 64;
     for (int p = 0; p < 2; p++) {
         const int w = f.width(names[p], 22) + 48;
@@ -1832,7 +1838,7 @@ void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsV
         f.draw_centred(cv, names[p], x + w / 2, kTabsY + 10, 22, on ? kText : kDim);
         x += w + 16;
     }
-    f.draw(cv, "L / R : changer de page", x + 12, kTabsY + 12, 19, kDim);
+    f.draw(cv, L("L / R : changer de page"), x + 12, kTabsY + 12, 19, kDim);
     f.draw(cv, sv.intro, 64, kTabsY + kTabH + 16, 20, kDim, cv.w - 128);
     // the rows
     const int top = kSetTop, bottom = settings_bottom(cv);
@@ -1852,7 +1858,7 @@ void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsV
         const int vw = f.width(shown, 23);
         f.draw(cv, shown, cv.w - 76 - std::min(vw, cv.w / 2 - 40), y + 15, 23, def ? kDim : kText, cv.w / 2 - 40);
     }
-    if (sv.rows.empty() && !sv.intro.empty()) f.draw_centred(cv, "Rien à régler ici.", cv.w / 2, 320, 28, kDim);
+    if (sv.rows.empty() && !sv.intro.empty()) f.draw_centred(cv, L("Rien à régler ici."), cv.w / 2, 320, 28, kDim);
     // what the chosen setting does
     if (sv.row < (int)sv.rows.size()) {
         const Row &r = sv.rows[sv.row];
@@ -1866,10 +1872,10 @@ void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsV
     }
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
     int hx = 64;
-    hx = hint(cv, f, hx, cv.h - 52, "A", "Changer");
-    hx = hint(cv, f, hx, cv.h - 52, "Y", "Par défaut");
-    hint(cv, f, hx, cv.h - 52, "B", "Retour aux jeux");
-    f.draw(cv, "Les valeurs en gris sont celles par défaut.", cv.w - 64 - f.width("Les valeurs en gris sont celles par défaut.", 19), cv.h - 46, 19, kDim);
+    hx = hint(cv, f, hx, cv.h - 52, "A", L("Changer"));
+    hx = hint(cv, f, hx, cv.h - 52, "Y", L("Par défaut"));
+    hint(cv, f, hx, cv.h - 52, "B", L("Retour aux jeux"));
+    f.draw(cv, L("Les valeurs en gris sont celles par défaut."), cv.w - 64 - f.width(L("Les valeurs en gris sont celles par défaut."), 19), cv.h - 46, 19, kDim);
 }
 
 
@@ -1910,7 +1916,7 @@ const Item *find_ref(const std::vector<System> &all, const std::string &ref, con
 std::string ref_title(const std::vector<System> &all, const std::string &ref) {
     const System *s = nullptr;
     if (const Item *g = find_ref(all, ref, &s)) return g->title + " (" + s->name + ")";
-    return ref + " (plus sur la carte)";
+    return ref + L(" (plus sur la carte)");
 }
 
 const System *collection_tab(const std::vector<System> &all, const std::string &name) {
@@ -1919,7 +1925,7 @@ const System *collection_tab(const std::vector<System> &all, const std::string &
     return nullptr;
 }
 
-std::string games_text(size_t n) { return n == 0 ? "aucun jeu" : n == 1 ? "1 jeu" : std::to_string(n) + " jeux"; }
+std::string games_text(size_t n) { return n == 0 ? L("aucun jeu") : n == 1 ? L("1 jeu") : std::to_string(n) + L(" jeux"); }
 
 std::vector<ColRow> collection_rows(const std::vector<System> &all, const ColView &cv) {
     std::vector<ColRow> rows;
@@ -1927,54 +1933,54 @@ std::vector<ColRow> collection_rows(const std::vector<System> &all, const ColVie
         for (int i = 0; i < (int)cv.cols.size(); i++) {
             const System *tab = collection_tab(all, cv.cols[i].name);
             rows.push_back({CK::col, i, cv.cols[i].name, games_text(tab ? tab->items.size() : 0),
-                            "A : la modifier (ses recherches, ses jeux) · Y : la renommer · X : la supprimer."});
+                            L("A : la modifier (ses recherches, ses jeux) · Y : la renommer · X : la supprimer.")});
         }
         if (!cv.search.empty())
-            rows.push_back({CK::keep_search, -1, "Garder la recherche comme collection", "« " + cv.search + " »",
-                            "Une collection de ce nom, avec cette recherche : son onglet reste, avec les jeux qu'elle trouve."});
-        rows.push_back({CK::add_col, -1, "Nouvelle collection…", "",
-                        "Un nom, puis une recherche (« mario », « zelda »…) : tous les jeux de toutes les consoles dont le nom a ce mot. "
-                        "D'autres recherches et des jeux un par un peuvent s'y ajouter ensuite."});
+            rows.push_back({CK::keep_search, -1, L("Garder la recherche comme collection"), "« " + cv.search + " »",
+                            L("Une collection de ce nom, avec cette recherche : son onglet reste, avec les jeux qu'elle trouve.")});
+        rows.push_back({CK::add_col, -1, L("Nouvelle collection…"), "",
+                        L("Un nom, puis une recherche (« mario », « zelda »…) : tous les jeux de toutes les consoles dont le nom a ce mot. "
+                        "D'autres recherches et des jeux un par un peuvent s'y ajouter ensuite.")});
         return rows;
     }
     const Collection &c = cv.cols[cv.col];
-    rows.push_back({CK::name, -1, "Nom", c.name, "A : renommer la collection (le nom de son onglet)."});
+    rows.push_back({CK::name, -1, L("Nom"), c.name, L("A : renommer la collection (le nom de son onglet).")});
     for (int i = 0; i < (int)c.searches.size(); i++) {
         size_t n = 0;
         for (const System &s : all)
             if (!s.collection)
                 for (const Item &g : s.items) n += g.key != "~install" && found_by(c.searches[i], g);
-        rows.push_back({CK::search, i, "Recherche", "« " + c.searches[i] + " »  ·  " + games_text(n),
-                        "Tous les jeux dont le nom a ce mot, sur toutes les consoles, accents et majuscules à part. A : la changer · X : la retirer."});
+        rows.push_back({CK::search, i, L("Recherche"), "« " + c.searches[i] + " »  ·  " + games_text(n),
+                        L("Tous les jeux dont le nom a ce mot, sur toutes les consoles, accents et majuscules à part. A : la changer · X : la retirer.")});
     }
-    rows.push_back({CK::add_search, -1, "Ajouter une recherche…", "",
-                    "Un mot de plus : ses jeux s'ajoutent à ceux de la collection. Plusieurs mots ensemble (« mario kart ») cherchent l'expression."});
+    rows.push_back({CK::add_search, -1, L("Ajouter une recherche…"), "",
+                    L("Un mot de plus : ses jeux s'ajoutent à ceux de la collection. Plusieurs mots ensemble (« mario kart ») cherchent l'expression.")});
     for (int i = 0; i < (int)c.genres.size(); i++) {
         size_t n = 0;
         for (const System &s : all)
             if (!s.collection)
                 for (const Item &g : s.items) n += g.key != "~install" && of_genre(c.genres[i], g);
-        rows.push_back({CK::genre, i, "Genre", "« " + c.genres[i] + " »  ·  " + games_text(n),
-                        "Les jeux de ce genre d'après leur fiche (Skraper, gamelist.xml), sur toutes les consoles. A : le changer · X : le retirer."});
+        rows.push_back({CK::genre, i, L("Genre"), "« " + c.genres[i] + " »  ·  " + games_text(n),
+                        L("Les jeux de ce genre d'après leur fiche (Skraper, gamelist.xml), sur toutes les consoles. A : le changer · X : le retirer.")});
     }
-    rows.push_back({CK::add_genre, -1, "Ajouter un genre…", "",
-                    "Les jeux d'un genre (« Plates-formes », « Course », « RPG »…), d'après les fiches que Skraper a faites : il faut que "
-                    "l'app PC les ait envoyées (« Images de Skraper »)."});
+    rows.push_back({CK::add_genre, -1, L("Ajouter un genre…"), "",
+                    L("Les jeux d'un genre (« Plates-formes », « Course », « RPG »…), d'après les fiches que Skraper a faites : il faut que "
+                    "l'app PC les ait envoyées (« Images de Skraper »).")});
     const System *tab = collection_tab(all, c.name);
     const bool has_pick = !cv.pick.empty() && tab &&
                           std::any_of(tab->items.begin(), tab->items.end(), [&](const Item &g) { return g.key == cv.pick; });
     if (!cv.pick.empty() && !has_pick)
-        rows.push_back({CK::add_pick, -1, "Ajouter le jeu choisi", cv.pick_title + " (" + cv.pick_console + ")",
-                        "Le jeu qui était choisi quand tu as ouvert les collections. A : l'ajouter à celle-ci."});
+        rows.push_back({CK::add_pick, -1, L("Ajouter le jeu choisi"), cv.pick_title + " (" + cv.pick_console + ")",
+                        L("Le jeu qui était choisi quand tu as ouvert les collections. A : l'ajouter à celle-ci.")});
     if (has_pick && std::find(c.games.begin(), c.games.end(), cv.pick) == c.games.end())
-        rows.push_back({CK::take_pick, -1, "Retirer le jeu choisi", cv.pick_title + " (" + cv.pick_console + ")",
-                        "Il ne sera plus dans la collection, même si une recherche le trouve. A : le retirer."});
+        rows.push_back({CK::take_pick, -1, L("Retirer le jeu choisi"), cv.pick_title + " (" + cv.pick_console + ")",
+                        L("Il ne sera plus dans la collection, même si une recherche le trouve. A : le retirer.")});
     for (int i = 0; i < (int)c.games.size(); i++)
-        rows.push_back({CK::game, i, "Jeu ajouté", ref_title(all, c.games[i]), "Ajouté à la main. X : le retirer de la collection."});
+        rows.push_back({CK::game, i, L("Jeu ajouté"), ref_title(all, c.games[i]), L("Ajouté à la main. X : le retirer de la collection.")});
     for (int i = 0; i < (int)c.without.size(); i++)
-        rows.push_back({CK::without, i, "Jeu retiré", ref_title(all, c.without[i]), "Retiré de ce que les recherches trouvent. X : le remettre."});
-    rows.push_back({CK::remove_col, -1, "Supprimer la collection", "",
-                    "Les jeux restent sur la carte : seule la collection s'en va. A deux fois pour confirmer."});
+        rows.push_back({CK::without, i, L("Jeu retiré"), ref_title(all, c.without[i]), L("Retiré de ce que les recherches trouvent. X : le remettre.")});
+    rows.push_back({CK::remove_col, -1, L("Supprimer la collection"), "",
+                    L("Les jeux restent sur la carte : seule la collection s'en va. A deux fois pour confirmer.")});
     return rows;
 }
 
@@ -1982,14 +1988,14 @@ void draw_collections(const ui::Canvas &cv, ui::Font &f, const std::vector<Syste
     constexpr uint32_t kGold = ui::rgb(232, 170, 20);
     ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
     if (v.col < 0) {
-        f.draw(cv, "Collections", 64, 34, 34, kText);
-        f.draw(cv, v.cols.empty() ? "Aucune collection pour l'instant : crée la première." :
-                   "Chaque collection a son onglet, après les consoles. Ses jeux viennent de toutes les consoles.",
+        f.draw(cv, L("Collections"), 64, 34, 34, kText);
+        f.draw(cv, v.cols.empty() ? L("Aucune collection pour l'instant : crée la première.") :
+                   L("Chaque collection a son onglet, après les consoles. Ses jeux viennent de toutes les consoles."),
                64, kTabsY + 12, 21, kDim, cv.w - 128);
     } else {
         const System *tab = collection_tab(all, v.cols[v.col].name);
-        f.draw(cv, "Collection « " + v.cols[v.col].name + " »", 64, 34, 34, kText, cv.w - 128);
-        f.draw(cv, games_text(tab ? tab->items.size() : 0) + " · son onglet est après les consoles", 64, kTabsY + 12, 21, kDim, cv.w - 128);
+        f.draw(cv, L("Collection « ") + v.cols[v.col].name + " »", 64, 34, 34, kText, cv.w - 128);
+        f.draw(cv, games_text(tab ? tab->items.size() : 0) + L(" · son onglet est après les consoles"), 64, kTabsY + 12, 21, kDim, cv.w - 128);
     }
     if (!v.note.empty()) f.draw(cv, v.note, 64, kTabsY + 50, 21, kWarn, cv.w - 128);
     const int top = kSetTop, bottom = settings_bottom(cv);
@@ -2019,14 +2025,14 @@ void draw_collections(const ui::Canvas &cv, ui::Font &f, const std::vector<Syste
     }
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
     int hx = 64;
-    hx = hint(cv, f, hx, cv.h - 52, "A", "Choisir");
+    hx = hint(cv, f, hx, cv.h - 52, "A", L("Choisir"));
     if (v.row < (int)rows.size()) {
         const CK k = rows[v.row].kind;
-        if (k == CK::col) hx = hint(cv, f, hx, cv.h - 52, "Y", "Renommer"), hx = hint(cv, f, hx, cv.h - 52, "X", "Supprimer");
-        if (k == CK::search || k == CK::genre || k == CK::game) hx = hint(cv, f, hx, cv.h - 52, "X", "Retirer");
-        if (k == CK::without) hx = hint(cv, f, hx, cv.h - 52, "X", "Remettre");
+        if (k == CK::col) hx = hint(cv, f, hx, cv.h - 52, "Y", L("Renommer")), hx = hint(cv, f, hx, cv.h - 52, "X", L("Supprimer"));
+        if (k == CK::search || k == CK::genre || k == CK::game) hx = hint(cv, f, hx, cv.h - 52, "X", L("Retirer"));
+        if (k == CK::without) hx = hint(cv, f, hx, cv.h - 52, "X", L("Remettre"));
     }
-    hint(cv, f, hx, cv.h - 52, "B", v.col < 0 ? "Retour aux jeux" : "Toutes les collections");
+    hint(cv, f, hx, cv.h - 52, "B", v.col < 0 ? L("Retour aux jeux") : L("Toutes les collections"));
 }
 
 // a name or a search typed on the console's keyboard: trimmed, without what collections.txt reads apart ([ ] and line ends)
@@ -2060,23 +2066,23 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
     std::string t;
     if (v.col < 0) {
         if (r.kind == CK::add_col && a) {
-            if (!ask("Le nom de la collection (Mario, Zelda, Préférés…)", "", t) || t.empty()) return false;
-            if (name_taken(v, t, -1)) return v.note = "Une collection « " + t + " » existe déjà.", false;
+            if (!ask(L("Le nom de la collection (Mario, Zelda, Préférés…)"), "", t) || t.empty()) return false;
+            if (name_taken(v, t, -1)) return v.note = L("Une collection « ") + t + L(" » existe déjà."), false;
             Collection c{t, {}, {}, {}};
             std::string q;
-            if (ask("Une recherche : mario, zelda… (vide : aucune pour l'instant)", "", q) && !q.empty()) c.searches.push_back(q);
+            if (ask(L("Une recherche : mario, zelda… (vide : aucune pour l'instant)"), "", q) && !q.empty()) c.searches.push_back(q);
             v.cols.push_back(c);
             v.col = (int)v.cols.size() - 1, v.row = 0, v.last = t;
-            v.note = "Collection « " + t + " » créée.";
+            v.note = L("Collection « ") + t + L(" » créée.");
             return true;
         }
         if (r.kind == CK::keep_search && a) {
             std::string name = v.search;
             if (!name.empty() && name[0] >= 'a' && name[0] <= 'z') name[0] = (char)(name[0] - 'a' + 'A');
-            if (name_taken(v, name, -1)) return v.note = "Une collection « " + name + " » existe déjà.", false;
+            if (name_taken(v, name, -1)) return v.note = L("Une collection « ") + name + L(" » existe déjà."), false;
             v.cols.push_back({name, {v.search}, {}, {}});
             v.col = (int)v.cols.size() - 1, v.row = 0, v.last = name;
-            v.note = "Collection « " + name + " » créée.";
+            v.note = L("Collection « ") + name + L(" » créée.");
             return true;
         }
         if (r.kind != CK::col) return false;
@@ -2085,14 +2091,14 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
             v.col = r.index, v.row = 0, v.confirm = -1, v.note.clear();
             return false;
         }
-        if (y && ask("Le nouveau nom de la collection", c.name, t) && !t.empty() && t != c.name) {
-            if (name_taken(v, t, r.index)) return v.note = "Une collection « " + t + " » existe déjà.", false;
+        if (y && ask(L("Le nouveau nom de la collection"), c.name, t) && !t.empty() && t != c.name) {
+            if (name_taken(v, t, r.index)) return v.note = L("Une collection « ") + t + L(" » existe déjà."), false;
             c.name = v.last = t;
             return true;
         }
         if (x) {
-            if (v.confirm != v.row) return v.confirm = v.row, v.note = "X encore pour supprimer « " + c.name + " » (les jeux restent sur la carte).", false;
-            v.note = "Collection « " + c.name + " » supprimée.";
+            if (v.confirm != v.row) return v.confirm = v.row, v.note = L("X encore pour supprimer « ") + c.name + L(" » (les jeux restent sur la carte)."), false;
+            v.note = L("Collection « ") + c.name + L(" » supprimée.");
             v.cols.erase(v.cols.begin() + r.index);
             v.confirm = -1, v.last.clear();
             v.row = std::min(v.row, (int)v.cols.size());
@@ -2104,30 +2110,30 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
     v.last = c.name;
     switch (r.kind) {
     case CK::name:
-        if (a && ask("Le nouveau nom de la collection", c.name, t) && !t.empty() && t != c.name) {
-            if (name_taken(v, t, v.col)) return v.note = "Une collection « " + t + " » existe déjà.", false;
+        if (a && ask(L("Le nouveau nom de la collection"), c.name, t) && !t.empty() && t != c.name) {
+            if (name_taken(v, t, v.col)) return v.note = L("Une collection « ") + t + L(" » existe déjà."), false;
             c.name = v.last = t;
             return true;
         }
         return false;
     case CK::search:
         if (x) return c.searches.erase(c.searches.begin() + r.index), v.note.clear(), true;
-        if (a && ask("La recherche (vide : la retirer)", c.searches[r.index], t)) {
+        if (a && ask(L("La recherche (vide : la retirer)"), c.searches[r.index], t)) {
             if (t.empty()) c.searches.erase(c.searches.begin() + r.index);
             else c.searches[r.index] = t;
             return true;
         }
         return false;
     case CK::add_search:
-        if (a && ask("Un mot à chercher dans le nom des jeux : mario, zelda, sonic…", "", t) && !t.empty()) {
+        if (a && ask(L("Un mot à chercher dans le nom des jeux : mario, zelda, sonic…"), "", t) && !t.empty()) {
             if (std::find(c.searches.begin(), c.searches.end(), t) == c.searches.end()) c.searches.push_back(t);
-            v.note = "Recherche « " + t + " » ajoutée.";
+            v.note = L("Recherche « ") + t + L(" » ajoutée.");
             return true;
         }
         return false;
     case CK::genre:
         if (x) return c.genres.erase(c.genres.begin() + r.index), v.note.clear(), true;
-        if (a && ask("Le genre (vide : le retirer)", c.genres[r.index], t)) {
+        if (a && ask(L("Le genre (vide : le retirer)"), c.genres[r.index], t)) {
             if (t.empty()) c.genres.erase(c.genres.begin() + r.index);
             else c.genres[r.index] = t;
             return true;
@@ -2148,12 +2154,12 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
                         else it->second++;
                     }
         std::stable_sort(seen.begin(), seen.end(), [](auto &x1, auto &x2) { return x1.second > x2.second; });
-        std::string prompt = seen.empty() ? "Un genre (aucune fiche de Skraper sur la carte pour l'instant)" : "Un genre :";
+        std::string prompt = seen.empty() ? L("Un genre (aucune fiche de Skraper sur la carte pour l'instant)") : L("Un genre :");
         for (size_t k = 0; k < seen.size() && k < 5; k++) prompt += (k ? ", " : " ") + seen[k].first;
         if (!seen.empty()) prompt += "…";
         if (ask(prompt.c_str(), "", t) && !t.empty()) {
             if (std::find(c.genres.begin(), c.genres.end(), t) == c.genres.end()) c.genres.push_back(t);
-            v.note = "Genre « " + t + " » ajouté.";
+            v.note = L("Genre « ") + t + L(" » ajouté.");
             return true;
         }
         return false;
@@ -2162,13 +2168,13 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
         if (!a) return false;
         c.without.erase(std::remove(c.without.begin(), c.without.end(), v.pick), c.without.end());
         if (std::find(c.games.begin(), c.games.end(), v.pick) == c.games.end()) c.games.push_back(v.pick);
-        v.note = "« " + v.pick_title + " » ajouté.";
+        v.note = "« " + v.pick_title + L(" » ajouté.");
         return true;
     case CK::take_pick:
         if (!a) return false;
         c.games.erase(std::remove(c.games.begin(), c.games.end(), v.pick), c.games.end());
         if (std::find(c.without.begin(), c.without.end(), v.pick) == c.without.end()) c.without.push_back(v.pick);
-        v.note = "« " + v.pick_title + " » retiré de la collection.";
+        v.note = "« " + v.pick_title + L(" » retiré de la collection.");
         return true;
     case CK::game:
         if (!x) return false;
@@ -2180,8 +2186,8 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
         return true;
     case CK::remove_col:
         if (!a) return false;
-        if (v.confirm != v.row) return v.confirm = v.row, v.note = "A encore pour supprimer « " + c.name + " » (les jeux restent sur la carte).", false;
-        v.note = "Collection « " + c.name + " » supprimée.";
+        if (v.confirm != v.row) return v.confirm = v.row, v.note = L("A encore pour supprimer « ") + c.name + L(" » (les jeux restent sur la carte)."), false;
+        v.note = L("Collection « ") + c.name + L(" » supprimée.");
         v.cols.erase(v.cols.begin() + v.col);
         v.col = -1, v.row = 0, v.confirm = -1, v.last.clear();
         return true;
@@ -2288,26 +2294,26 @@ void draw_game(const ui::Canvas &cv, ui::Font &f, const System &s, Item &g, Game
     if (g.logo.w) f.draw(cv, name, px, y, 26, kText, pw), y += 40;
     std::string line1;
     for (const std::string &t : {gv.info.year, gv.info.genre,
-                                 gv.info.players.empty() ? std::string() : gv.info.players + (gv.info.players == "1" ? " joueur" : " joueurs")})
+                                 gv.info.players.empty() ? std::string() : gv.info.players + (gv.info.players == "1" ? L(" joueur") : L(" joueurs"))})
         if (!t.empty()) line1 += (line1.empty() ? "" : "  ·  ") + t;
     if (!line1.empty()) f.draw(cv, line1, px, y, 22, kText, pw), y += 34;
     std::string line2 = gv.info.developer;
     if (!gv.info.publisher.empty() && gv.info.publisher != gv.info.developer) line2 += (line2.empty() ? "" : " / ") + gv.info.publisher;
-    if (gv.info.rating >= 0) line2 += (line2.empty() ? "" : "  ·  ") + std::string("note ") + std::to_string((gv.info.rating + 5) / 10) + "/10";
+    if (gv.info.rating >= 0) line2 += (line2.empty() ? "" : "  ·  ") + std::string(L("note ")) + std::to_string((gv.info.rating + 5) / 10) + "/10";
     if (!line2.empty()) f.draw(cv, line2, px, y, 20, kDim, pw), y += 32;
     const int top = std::max(y + 10, kDescTop);
     const int rows = gv.rows = std::max(2, (kShotY - 30 - top) / kDescLine);
     if (!gv.info.any && gv.shots.empty()) {
         int yy = top;
-        for (const std::string &l : wrap(f, "Pas de fiche pour ce jeu. Passe Skraper sur la bibliothèque (jaquettes, dos, tranches, captures, "
+        for (const std::string &l : wrap(f, L("Pas de fiche pour ce jeu. Passe Skraper sur la bibliothèque (jaquettes, dos, tranches, captures, "
                                             "et gamelist.xml pour les infos), puis, dans l'app PC, « Images de Skraper » et « Envoyer les "
-                                            "jaquettes ».", 21, pw))
+                                            "jaquettes »."), 21, pw))
             f.draw(cv, l, px, yy, 21, kDim), yy += 30;
     }
     for (int k = 0; k < rows && gv.first + k < (int)gv.lines.size(); k++) f.draw(cv, gv.lines[gv.first + k], px, top + k * kDescLine, 20, kText);
     if (gv.first + rows < (int)gv.lines.size() || gv.first > 0) {
         char more[48];
-        snprintf(more, sizeof more, "haut / bas : la suite (%d / %d)", std::min(gv.first + rows, (int)gv.lines.size()), (int)gv.lines.size());
+        snprintf(more, sizeof more, L("haut / bas : la suite (%d / %d)"), std::min(gv.first + rows, (int)gv.lines.size()), (int)gv.lines.size());
         f.draw(cv, more, px, top + rows * kDescLine + 2, 17, kDim);
     }
     int sx = px;  // the screenshots
@@ -2318,12 +2324,12 @@ void draw_game(const ui::Canvas &cv, ui::Font &f, const System &s, Item &g, Game
         sx += p.w + 22;
     }
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
-    f.draw(cv, "gauche, droite : un autre jeu", 40, cv.h - 48, 19, kDim);
-    std::vector<std::pair<const char *, std::string>> hints = {{"A", "Lancer"}};
-    if (gv.back.w) hints.push_back({"Y", gv.turned ? "Devant" : "Retourner"});
-    if (gv.pages) hints.push_back({"X", "Manuel"});
-    hints.push_back({"B", "Retour"});
-    draw_hints(cv, f, hints, cv.h - 52, 40 + f.width("gauche, droite : un autre jeu", 19) + 30, cv.w - 40);
+    f.draw(cv, L("gauche, droite : un autre jeu"), 40, cv.h - 48, 19, kDim);
+    std::vector<std::pair<const char *, std::string>> hints = {{"A", L("Lancer")}};
+    if (gv.back.w) hints.push_back({"Y", gv.turned ? L("Devant") : L("Retourner")});
+    if (gv.pages) hints.push_back({"X", L("Manuel")});
+    hints.push_back({"B", L("Retour")});
+    draw_hints(cv, f, hints, cv.h - 52, 40 + f.width(L("gauche, droite : un autre jeu"), 19) + 30, cv.w - 40);
 }
 
 // the manual: its pages (notices/<ROM>/001.jpg…), a whole page on the screen or (Y) at its own size, up and down moving it
@@ -2368,16 +2374,16 @@ void draw_manual(const ui::Canvas &cv, ui::Font &f, ManualView &mv) {
         for (int yy = std::max(0, top); yy < std::min(kManualH, top + p.h); yy++)
             memcpy(cv.row(yy) + x, &p.px[(size_t)(yy - top) * p.w], (size_t)p.w * 4);
     } else {
-        f.draw_centred(cv, "Page illisible", cv.w / 2, kManualH / 2 - 16, 26, kDim);
+        f.draw_centred(cv, L("Page illisible"), cv.w / 2, kManualH / 2 - 16, 26, kDim);
     }
     ui::fill(cv, 0, kManualH, cv.w, cv.h - kManualH, kBar);
     char pg[48];
     snprintf(pg, sizeof pg, "page %d / %d", mv.page + 1, mv.pages);
     f.draw(cv, mv.title, 28, kManualH + 14, 20, kText, 300);
     f.draw(cv, pg, 344, kManualH + 14, 20, kDim);
-    f.draw(cv, mv.zoom ? "haut, bas : descendre la page" : "gauche, droite : page", 474, kManualH + 18, 17, kDim, 280);
-    draw_hints(cv, f, {{"L R", "10 pages"}, {"Y", mv.zoom ? "Page entière" : "Zoom"}, {"B", "Retour"}}, kManualH + 12,
-               474 + std::min(280, f.width(mv.zoom ? "haut, bas : descendre la page" : "gauche, droite : page", 17)) + 24, cv.w - 40);
+    f.draw(cv, mv.zoom ? L("haut, bas : descendre la page") : L("gauche, droite : page"), 474, kManualH + 18, 17, kDim, 280);
+    draw_hints(cv, f, {{"L R", L("10 pages")}, {"Y", mv.zoom ? L("Page entière") : L("Zoom")}, {"B", L("Retour")}}, kManualH + 12,
+               474 + std::min(280, f.width(mv.zoom ? L("haut, bas : descendre la page") : L("gauche, droite : page"), 17)) + 24, cv.w - 40);
 }
 
 enum Style { kShelf, kCovers, kCarts, kGrid, kIcons, kStyles };
@@ -2448,7 +2454,7 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
         }
         else f.draw(cv, s.name, tx, y + 12, 22, kText, tw);
         char count[32];
-        snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
+        snprintf(count, sizeof count, s.items.size() == 1 ? L("%zu jeu") : L("%zu jeux"), s.items.size());
         f.draw(cv, count, tx, y + (s.logo_wide.px.empty() ? 40 : 43), 16, on ? kText : kDim, tw);
     }
     // over the rows that slid out: the logo above, ZL and ZR
@@ -2456,7 +2462,7 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
     ui::fill(cv, 0, kListBottom, side_w, cv.h - 72 - kListBottom, ground);
     const Pic &lg = logo(v.narrow);
     if (!lg.px.empty()) draw_pic(cv, lg, (side_w - lg.w) / 2, v.narrow ? 30 : 22);
-    else f.draw(cv, "Retro Switch", 26, 40, 34, kText);
+    else f.draw(cv, L("Retro Switch"), 26, 40, 34, kText);
     auto badge = [&](const char *b, const char *what, int y) {
         if (v.narrow) what = "";
         const int w = f.width(b, 17) + 18, tw = *what ? f.width(what, 17) + 8 : 0, x = (side_w - w - tw) / 2;
@@ -2464,8 +2470,8 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
         f.draw_centred(cv, b, x + w / 2, y + 3, 17, kGround);
         if (*what) f.draw(cv, what, x + w + 8, y + 3, 17, kDim);
     };
-    if (all.size() > 1) badge("ZL", "console précédente", kListTop - 36);
-    if (all.size() > 1) badge("ZR", "console suivante", kListBottom + 8);
+    if (all.size() > 1) badge("ZL", L("console précédente"), kListTop - 36);
+    if (all.size() > 1) badge("ZR", L("console suivante"), kListBottom + 8);
     ui::fill(cv, side_w - 1, 0, 1, cv.h - 72, ui::rgb(56, 58, 66));
 }
 
@@ -2504,8 +2510,8 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     {
         const std::string usb = !us.available ? us.why
                                 : !us.activity.empty() ? "USB  " + us.activity
-                                : us.connected ? "USB connecté au PC" : "USB : câble à brancher au PC";
-        const std::string ftp = !ftp_on ? "FTP coupé (Réglages)"
+                                : us.connected ? L("USB connecté au PC") : L("USB : câble à brancher au PC");
+        const std::string ftp = !ftp_on ? L("FTP coupé (Réglages)")
                                 : !fs.activity.empty() ? "FTP  " + fs.activity
                                 : !fs.client.empty() ? "FTP " + fs.address + " · " + fs.client
                                 : "FTP " + fs.address;
@@ -2517,26 +2523,26 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     // the console shown: its name, how many games, how to move among them
     const int head_x = side_w + 40;
     ui::round_rect(cv, head_x, 34, 8, 64, 4, s.accent);
-    f.draw(cv, s.search ? "Recherche " + std::string(s.name) : std::string(s.name), head_x + 22, 30, 34, kText, head_end - head_x - 22);
+    f.draw(cv, s.search ? L("Recherche ") + std::string(s.name) : std::string(s.name), head_x + 22, 30, 34, kText, head_end - head_x - 22);
     char count[96];
-    snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
+    snprintf(count, sizeof count, s.items.size() == 1 ? L("%zu jeu") : L("%zu jeux"), s.items.size());
     std::string sub = count;
-    if (s.items.size() > 10) sub += "  ·  L R : 10 jeux plus loin";
+    if (s.items.size() > 10) sub += L("  ·  L R : 10 jeux plus loin");
     f.draw(cv, sub, head_x + 22, 76, 19, kDim, 360);
 
     if (s.items.empty() && s.search) {
-        f.draw_centred(cv, "Aucun jeu ne s'appelle " + std::string(s.name), main_cx, 300, 34, kText, main_w - 80);
-        f.draw_centred(cv, "Clic du stick gauche : une autre recherche.", main_cx, 360, 22, kDim, main_w - 80);
+        f.draw_centred(cv, L("Aucun jeu ne s'appelle ") + std::string(s.name), main_cx, 300, 34, kText, main_w - 80);
+        f.draw_centred(cv, L("Clic du stick gauche : une autre recherche."), main_cx, 360, 22, kDim, main_w - 80);
     } else if (s.items.empty() && s.collection) {
-        f.draw_centred(cv, "Aucun jeu dans « " + std::string(s.name) + " »", main_cx, 300, 34, kText, main_w - 80);
-        f.draw_centred(cv, "B : Collections, pour y ajouter une recherche (« mario »…) ou un jeu.", main_cx, 360, 22, kDim, main_w - 80);
+        f.draw_centred(cv, L("Aucun jeu dans « ") + std::string(s.name) + " »", main_cx, 300, 34, kText, main_w - 80);
+        f.draw_centred(cv, L("B : Collections, pour y ajouter une recherche (« mario »…) ou un jeu."), main_cx, 360, 22, kDim, main_w - 80);
     } else if (s.items.empty()) {
-        f.draw_centred(cv, "Aucun jeu " + std::string(s.name), main_cx, 300, 34, kText, main_w - 80);
+        f.draw_centred(cv, L("Aucun jeu ") + std::string(s.name), main_cx, 300, 34, kText, main_w - 80);
         if (!s.exts) {
-            f.draw_centred(cv, "Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi.", main_cx, 360, 22, kDim, main_w - 60);
-            f.draw_centred(cv, "/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/", main_cx, 394, 22, kDim, main_w - 60);
+            f.draw_centred(cv, L("Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi."), main_cx, 360, 22, kDim, main_w - 60);
+            f.draw_centred(cv, L("/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/"), main_cx, 394, 22, kDim, main_w - 60);
         } else {
-            f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", main_cx, 360, 22, kDim, main_w - 60);
+            f.draw_centred(cv, L("Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :"), main_cx, 360, 22, kDim, main_w - 60);
             f.draw_centred(cv, rom_dir("", s) + "/", main_cx, 394, 22, kDim, main_w - 60);
         }
     } else if (v.style == kShelf) {
@@ -2568,7 +2574,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     }
     int warn_y = cv.h - 72 - 44;
     if (s.exts && !s.core_note.empty() && !s.items.empty()) f.draw_centred(cv, s.core_note, main_cx, warn_y, 20, kWarn, main_w - 60), warn_y -= 28;
-    if (!app_mode && !s.exts) f.draw_centred(cv, "Lancé depuis l'album : un jeu 3DS a besoin du mode application (R en lançant un jeu).", main_cx, warn_y, 20, kWarn, main_w - 60), warn_y -= 28;
+    if (!app_mode && !s.exts) f.draw_centred(cv, L("Lancé depuis l'album : un jeu 3DS a besoin du mode application (R en lançant un jeu)."), main_cx, warn_y, 20, kWarn, main_w - 60), warn_y -= 28;
     if (!note.empty()) f.draw_centred(cv, note, main_cx, warn_y, 20, kWarn, main_w - 60);
     draw_side(cv, f, all, v);  // (over the covers that slid out to the left)
 
@@ -2576,17 +2582,17 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
     // the buttons' hints, right-aligned: their width measured
     std::vector<std::pair<const char *, std::string>> hints;
     if (!s.items.empty()) {
-        hints.push_back({"X", "Fiche"});
-        hints.push_back({"Y", style_name[(v.style + 1) % kStyles]});
+        hints.push_back({"X", L("Fiche")});
+        hints.push_back({"Y", L(style_name[(v.style + 1) % kStyles])});
         const Item &shown = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
         const bool dump = shown.sys_id ? !strcmp(shown.sys_id, "switch") || !strcmp(shown.sys_id, "switch2") : is_switch_dumps(s);
-        hints.push_back({"A", dump ? "BreRun" : "Lancer"});
+        hints.push_back({"A", dump ? "BreRun" : L("Lancer")});
     }
-    hints.push_back({"B", "Collections"});
-    hints.push_back({"LS", "Chercher"});
-    hints.push_back({"RS", v.narrow ? "Noms" : "Réduire"});
-    hints.push_back({"−", "Réglages"});
-    hints.push_back({"+", "Quitter"});
+    hints.push_back({"B", L("Collections")});
+    hints.push_back({"LS", L("Chercher")});
+    hints.push_back({"RS", v.narrow ? L("Noms") : L("Réduire")});
+    hints.push_back({"−", L("Réglages")});
+    hints.push_back({"+", L("Quitter")});
     draw_hints(cv, f, hints, cv.h - 52, 24, cv.w - 32);
 }
 }  // namespace
@@ -2594,7 +2600,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
 int main(int argc, char **argv) {
     std::set_terminate([] {
         nxhost::shutdown();
-        nxhost::error_dialog("Retro Switch s'est arrêté sur une erreur interne.", "");
+        nxhost::error_dialog(L("Retro Switch s'est arrêté sur une erreur interne."), "");
         nxhost::exit_process();
     });
     const std::string self = argc > 0 && argv[0] ? argv[0] : "sdmc:/switch/retro-switch.nro";
@@ -2605,6 +2611,10 @@ int main(int argc, char **argv) {
     mkdir(state.c_str(), 0777);
     pictures_dir = state + "/consoles";
     backgrounds_dir = state + "/backgrounds";
+    {  // the menu's language (« Réglages »), else the console's own (French, or English)
+        const std::string l = read_line(state + "/lang.txt");
+        lang::set(l.empty() ? nxhost::system_language() : l);
+    }
     {  // the menu's theme (« Réglages »), if it's still on the card
         const std::string t = read_line(state + "/theme.txt");
         if (!t.empty() && is_file(root + "/retro-switch/themes/" + t + "/theme.txt")) theme_dir = root + "/retro-switch/themes/" + t;
@@ -2612,7 +2622,7 @@ int main(int argc, char **argv) {
 
     const char *why = nullptr;
     if (!nxhost::init(&why, false)) {
-        nxhost::error_dialog("La Switch n'a pas pu préparer l'affichage.", why ? why : "");
+        nxhost::error_dialog(L("La Switch n'a pas pu préparer l'affichage."), why ? why : "");
         return 0;
     }
     ui::Font font;
@@ -2799,6 +2809,14 @@ int main(int argc, char **argv) {
                         sort_by_year = cur.value == "year";
                         sv.cores_changed = true;
                     }
+                    if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "lang") {  // (another language: the menu starts again in it)
+                        const std::string want = cur.value.empty() ? nxhost::system_language() : cur.value;
+                        if (want != lang::code()) {
+                            lang::set(want);
+                            music::stop();
+                            if (nxhost::set_next_load(self.c_str(), ("\"" + self + "\"").c_str())) break;
+                        }
+                    }
                     if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "music") music::set_on(cur.value != "off");
                     if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "music_volume")
                         music::set_volume(cur.value.empty() ? 50 : atoi(cur.value.c_str()));
@@ -2813,7 +2831,7 @@ int main(int argc, char **argv) {
                     if ((in.down & ui::BTN_Y) && cur.emulator) set_core_override(root, all[v.sys].id, ""), cur.value.clear(), sv.cores_changed = true;
                 }
                 if (in.screen_touch && !touching && in.sy >= kTabsY && in.sy < kTabsY + kTabH && in.sx < 700) {
-                    const int p = in.sx < 64 + font.width("Toutes les consoles", 22) + 48 ? 0 : 1;
+                    const int p = in.sx < 64 + font.width(L("Toutes les consoles"), 22) + 48 ? 0 : 1;
                     if (p != sv.page) sv.page = p, sv.row = 0, sv.scroll = 0, settings_load();
                 }
             }
@@ -2908,7 +2926,7 @@ int main(int argc, char **argv) {
         if (in.down & ui::BTN_ZR) switch_to(v.sys + 1);
         if (in.down & ui::BTN_LS) {  // a search: every console's games whose name has the word, in a tab of their own
             std::string t;
-            if (ask("Chercher un jeu sur toutes les consoles : mario, zelda, sonic…", search_q, t)) {
+            if (ask(L("Chercher un jeu sur toutes les consoles : mario, zelda, sonic…"), search_q, t)) {
                 const bool was = all[v.sys].search;
                 search_q = t;
                 add_search(all, search_q);
@@ -3028,7 +3046,7 @@ int main(int argc, char **argv) {
                     }
                     music::stop();  // (silence before the game: its own sound comes)
                     if (nxhost::set_next_load(g.nro.c_str(), line.c_str())) break;
-                    note = "Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.";
+                    note = L("Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.");
                 }
             }
         }

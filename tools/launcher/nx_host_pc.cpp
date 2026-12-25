@@ -202,6 +202,10 @@ void audio_push(const int16_t *, size_t frames) { pushed += (long)frames; }
 int audio_queued() { return (int)std::max(0L, pushed - taken); }
 void audio_rate(int) {}
 bool audio_start() { return true; }
+std::string system_language() {  // (the PC test build: RECOMP_LANG, else French)
+    const char *l = getenv("RECOMP_LANG");
+    return l && !strcmp(l, "en") ? "en" : "fr";
+}
 void audio_volume(float) {}
 void audio_mute(bool) {}
 
