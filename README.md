@@ -47,7 +47,7 @@ Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console pa
 consoles, chacune avec son image et son nombre de jeux : **ZL** et **ZR** (ou un appui sur une console) passent de l'une à l'autre. À
 droite, les jeux de la console : **gauche** et **droite** d'un jeu, **L**, **R**, **haut** et **bas** de 10 jeux ; **A** lance, **Y**
 change la présentation, **X** coupe ou rallume le FTP. Quatre présentations, gardées d'une fois sur l'autre : l'**Étagère** (celle de base,
-façon WiiFlow : les jeux dans leur boîtier, la bande et le nom de la console en haut, la jaquette dedans, la tranche des boîtiers voisins
+façon WiiFlow : les jeux dans leur boîtier, la bande et le nom de la console en haut, la jaquette entière dedans, le boîtier prenant sa forme — haut pour une jaquette européenne, large pour une américaine —, la tranche des boîtiers voisins
 et leur reflet au sol), les **Jaquettes** en carrousel, la **Grille** (dix boîtiers par page, 5 × 2 ; L/R ou haut/bas tournent la page)
 et les **Icônes**. Un appui sur un boîtier le choisit, un second le lance. Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme

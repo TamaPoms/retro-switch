@@ -933,42 +933,67 @@ void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel)
 }
 
 // ---------------------------------------------------------------- the shelf and the grid: the games in their cases
-// A case: a plastic box, a band of its console's colour along its top with the console's tag, the cover in it (cropped to fill), made
-// once a game; the shelf turns them as the covers' flow does, their spine on the side seen, the grid shows them flat, ten a page.
-constexpr int kCaseW = 210, kCaseH = 300, kCaseBand = 30;
+// A case: a plastic box, a band of its console's colour along its top with the console's tag, the whole cover in it, made once a game.
+// The case takes the cover's shape (a tall European box, a wide American one: nothing cut); the shelf turns them as the covers' flow
+// does, their spine on the side seen, the grid shows them flat, ten a page.
+constexpr int kCaseW = 210, kCaseH = 300, kCaseBand = 30;  // (kCaseW: a case with no cover)
+constexpr int kCaseIn = kCaseH - kCaseBand - 4 - 7, kCaseMinW = 120, kCaseMaxW = 460;  // the cover's height in it; its width's bounds
 constexpr uint32_t kCasePlastic = ui::rgb(30, 31, 36), kCaseEdge = ui::rgb(78, 80, 90);
 
-// src (sw x sh) into the canvas's rectangle, cropped to fill it, its centre kept
-void fill_crop(const ui::Canvas &c, const uint32_t *src, int sw, int sh, int x, int y, int w, int h) {
-    const double k = std::max((double)w / sw, (double)h / sh);
-    const double ox = (sw - w / k) / 2, oy = (sh - h / k) / 2;
-    for (int yy = 0; yy < h; yy++) {
-        const int sy = std::clamp((int)(oy + (yy + 0.5) / k), 0, sh - 1);
+// src (sw x sh) into the canvas's rectangle, all of it, its shape kept (centred: the plastic around it if the shapes differ)
+void fit_whole(const ui::Canvas &c, const uint32_t *src, int sw, int sh, int x, int y, int w, int h) {
+    const double k = std::min((double)w / sw, (double)h / sh);
+    const int dw = std::max(1, (int)std::lround(sw * k)), dh = std::max(1, (int)std::lround(sh * k));
+    x += (w - dw) / 2, y += (h - dh) / 2;
+    for (int yy = 0; yy < dh; yy++) {
+        // (each pixel the mean of the source's under it: the covers come larger than the case, a plain pick would shimmer)
+        const double y0 = yy / k, y1 = (yy + 1) / k;
         uint32_t *row = c.row(y + yy) + x;
-        for (int xx = 0; xx < w; xx++) row[xx] = src[(size_t)sy * sw + std::clamp((int)(ox + (xx + 0.5) / k), 0, sw - 1)] | 0xFF000000u;
+        for (int xx = 0; xx < dw; xx++) {
+            const double x0 = xx / k, x1 = (xx + 1) / k;
+            const int a0 = std::min(sw - 1, (int)x0), a1 = std::clamp((int)std::ceil(x1), a0 + 1, sw);
+            const int b0 = std::min(sh - 1, (int)y0), b1 = std::clamp((int)std::ceil(y1), b0 + 1, sh);
+            uint32_t r = 0, gr = 0, b = 0, n = 0;
+            for (int sy = b0; sy < b1; sy++)
+                for (int sx = a0; sx < a1; sx++) {
+                    const uint32_t p = src[(size_t)sy * sw + sx];
+                    r += p >> 16 & 255, gr += p >> 8 & 255, b += p & 255, n++;
+                }
+            row[xx] = 0xFF000000u | (r / n) << 16 | (gr / n) << 8 | (b / n);
+        }
     }
 }
 
-const uint32_t *case_pic(Item &g, const System &s, ui::Font &f) {
-    for (auto &[k, v] : cases)
-        if (k == &g) return v.data();
-    if (cases.size() > 48) cases.clear();
-    std::vector<uint32_t> px((size_t)kCaseW * kCaseH, kCasePlastic | 0xFF000000u);
-    const ui::Canvas c{px.data(), kCaseW, kCaseH, kCaseW};
-    const uint32_t accent = g.sys_tag ? g.sys_accent : s.accent;
-    ui::fill(c, 0, 0, kCaseW, 3, kCaseEdge), ui::fill(c, 0, kCaseH - 3, kCaseW, 3, kCaseEdge);
-    ui::fill(c, 0, 0, 3, kCaseH, kCaseEdge), ui::fill(c, kCaseW - 3, 0, 3, kCaseH, kCaseEdge);
-    ui::fill(c, 7, 7, kCaseW - 14, kCaseBand - 6, accent);
-    f.draw(c, g.sys_tag ? g.sys_tag : s.tag, 14, 9, 19, kText, kCaseW - 28);
-    const int cx = 7, cy = kCaseBand + 4, cw = kCaseW - 14, ch = kCaseH - cy - 7;
+// a case's width: the cover's shape at the case's height (kCaseW with no cover)
+int case_width(Item &g) {
     load_art(g);
+    if (g.cover.empty()) return kCaseW;
+    return std::clamp((int)std::lround((double)kCaseIn * g.cw / g.ch), kCaseMinW, kCaseMaxW) + 14;
+}
+
+const uint32_t *case_pic(Item &g, const System &s, ui::Font &f, int &w) {
+    for (auto &[k, v] : cases)
+        if (k == &g) {
+            w = (int)(v.size() / kCaseH);
+            return v.data();
+        }
+    if (cases.size() > 48) cases.clear();
+    const int cw_all = w = case_width(g);  // (this case's width)
+    std::vector<uint32_t> px((size_t)cw_all * kCaseH, kCasePlastic | 0xFF000000u);
+    const ui::Canvas c{px.data(), cw_all, kCaseH, cw_all};
+    const uint32_t accent = g.sys_tag ? g.sys_accent : s.accent;
+    ui::fill(c, 0, 0, cw_all, 3, kCaseEdge), ui::fill(c, 0, kCaseH - 3, cw_all, 3, kCaseEdge);
+    ui::fill(c, 0, 0, 3, kCaseH, kCaseEdge), ui::fill(c, cw_all - 3, 0, 3, kCaseH, kCaseEdge);
+    ui::fill(c, 7, 7, cw_all - 14, kCaseBand - 6, accent);
+    f.draw(c, g.sys_tag ? g.sys_tag : s.tag, 14, 9, 19, kText, cw_all - 28);
+    const int cx = 7, cy = kCaseBand + 4, cw = cw_all - 14, ch = kCaseH - cy - 7;
     if (!g.cover.empty()) {
-        fill_crop(c, g.cover.data(), g.cw, g.ch, cx, cy, cw, ch);
+        fit_whole(c, g.cover.data(), g.cw, g.ch, cx, cy, cw, ch);
     } else {
         ui::fill(c, cx, cy, cw, ch, kTile);
         if (!g.icon.empty()) ui::image(c, g.icon.data(), 48, 48, {cx + (cw - 144) / 2, cy + 30, 144, 144}, false);
-        else f.draw_centred(c, g.sys_tag ? g.sys_tag : s.tag, kCaseW / 2, cy + 60, 52, kDim, cw - 10);
-        f.draw_centred(c, g.title, kCaseW / 2, cy + ch - 60, 20, kText, cw - 16);
+        else f.draw_centred(c, g.sys_tag ? g.sys_tag : s.tag, cw_all / 2, cy + 60, 52, kDim, cw - 10);
+        f.draw_centred(c, g.title, cw_all / 2, cy + ch - 60, 20, kText, cw - 16);
     }
     for (int y = 0; y < kCaseH; y++)  // (the plastic's sheen: a light line down the left of the cover)
         for (int x = 0; x < 3; x++) ui::blend(c.row(y)[cx + 6 + x], ui::rgb(255, 255, 255, 40));
@@ -986,11 +1011,13 @@ void draw_shelf(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel
     for (int i : order) {
         const float d = i - pos;
         if (std::fabs(d) > 6) continue;
-        const Placed p = place(d, (float)kCaseW / kCaseH);
+        int w;
+        const uint32_t *pic = case_pic(s.items[i], s, f, w);
+        const Placed p = place(d, (float)w / kCaseH);
         const float depth = 22 * std::min(std::fabs(d), 1.0f);  // (the spine seen: on the outer side, as the case turns)
         if (d < -0.02f) draw_turned(cv, spine, 2, kCaseH, p.x0 - depth, p.x0, p.h0 * 0.97f, p.h0, p.shade * 3 / 4);
         if (d > 0.02f) draw_turned(cv, spine, 2, kCaseH, p.x1, p.x1 + depth, p.h1, p.h1 * 0.97f, p.shade * 3 / 4);
-        draw_turned(cv, case_pic(s.items[i], s, f), kCaseW, kCaseH, p.x0, p.x1, p.h0, p.h1, p.shade);
+        draw_turned(cv, pic, w, kCaseH, p.x0, p.x1, p.h0, p.h1, p.shade);
     }
     const Item &g = s.items[sel];
     f.draw_centred(cv, g.title, main_cx, kFlowY + kFlowH / 2 + 46, 30, kText, main_w - 80);
@@ -1004,14 +1031,14 @@ int shelf_hit(System &s, float pos, int x, int y) {
     for (int i = 0; i < (int)s.items.size(); i++) {
         const float d = i - pos;
         if (std::fabs(d) > 6) continue;
-        const Placed p = place(d, (float)kCaseW / kCaseH);
+        const Placed p = place(d, (float)case_width(s.items[i]) / kCaseH);
         if (x >= std::min(p.x0, p.x1) && x < std::max(p.x0, p.x1) && std::fabs(d) < best_d) best = i, best_d = std::fabs(d);
     }
     return best;
 }
 
 // the grid: 5 cases by 2, a page of ten (L R up down: the next page)
-constexpr int kGridCols = 5, kGridRows = 2, kGridW = 136, kGridH = 194, kGridGap = 20, kGridTop = 126;
+constexpr int kGridCols = 5, kGridRows = 2, kGridW = 168, kGridH = 194, kGridGap = 16, kGridTop = 126;  // (a cell: a tall case or a wide one)
 layout::Rect grid_cell(int k) {  // k: 0..9 on the page
     const int total = kGridCols * kGridW + (kGridCols - 1) * kGridGap, x0 = main_cx - total / 2;
     return {x0 + (k % kGridCols) * (kGridW + kGridGap), kGridTop + (k / kGridCols) * (kGridH + kGridGap), kGridW, kGridH};
@@ -1022,9 +1049,15 @@ void draw_grid(const ui::Canvas &cv, ui::Font &f, System &s, int sel) {
     for (int k = 0; k < per; k++) {
         const int i = page * per + k;
         if (i >= (int)s.items.size()) break;
-        const layout::Rect r = grid_cell(k);
+        const layout::Rect cell = grid_cell(k);
+        int w;
+        const uint32_t *pic = case_pic(s.items[i], s, f, w);
+        // (the case in its cell, its shape kept: a wide one lower, all standing on the same line)
+        const double z = std::min((double)cell.w / w, (double)cell.h / kCaseH);
+        const int rw = (int)std::lround(w * z), rh = (int)std::lround(kCaseH * z);
+        const layout::Rect r{cell.x + (cell.w - rw) / 2, cell.y + cell.h - rh, rw, rh};
         if (i == sel) ui::round_rect(cv, r.x - 8, r.y - 8, r.w + 16, r.h + 16, 12, s.items[i].sys_tag ? s.items[i].sys_accent : s.accent);
-        ui::image(cv, case_pic(s.items[i], s, f), kCaseW, kCaseH, r, true);
+        ui::image(cv, pic, w, kCaseH, r, true);
         if (i != sel)  // (the others a little darker)
             for (int y = r.y; y < r.y + r.h; y++)
                 for (int x = r.x; x < r.x + r.w; x++) ui::blend(cv.row(y)[x], ui::rgb(0, 0, 0, 70));

@@ -61,7 +61,7 @@ def main():
     got = run(card, ['8:right', '12:r', '30:a'], shots=[28])
     check(got == names[11] + '.sfc', f'the grid: one right, ten further: the second page ({got})')
     # a tap on the third case of the second row (page 1): chosen; a second tap: started
-    # (cell 7: x from 420 + 2 x 156, y from 126 + 214: its middle 800, 437)
+    # (cell 7: x from 348 + 2 x 184, y from 126 + 210: its middle 800, 437)
     got = run(card, [], touch='10:800:437,20:800:437')
     check(got == names[7] + '.sfc', f'a tap on a case of the grid, then again: started ({got})')
     run(card, ['8:y'])
