@@ -45,6 +45,7 @@ class Bridge(QObject):
     jksvChanged = Signal()      # the games' folders JKSV-NS2 has on the card
     switchModsChanged = Signal()  # a Switch game's mods (switch_mods.py)
     musicChanged = Signal()       # the menu's music (music.py)
+    collectionsChanged = Signal()  # the menu's collections, read from the card
     _line = Signal(str)
     _prog = Signal('QVariantMap')
     _done = Signal(bool, str)
@@ -757,6 +758,36 @@ class Bridge(QObject):
     def removeMusic(self, target, name):
         music.remove(target, name)
         self.musicChanged.emit()
+
+    # ---------------------------------------------------------------- the menu's collections (made on the console): a picture each
+    @Property('QVariantList', notify=collectionsChanged)
+    def collections(self):
+        return [dict(c, picture=QUrl.fromLocalFile(p).toString() if (p := be.console_picture(c['id'], fetch=False)) else '')
+                for c in be.known_collections()]
+
+    @Slot()
+    def readCollections(self):
+        def go(log):
+            cols = be.read_collections(self.s, log)
+            self.collectionsChanged.emit()
+            return f'{len(cols)} collection(s) lue(s) sur la console'
+        self._bg('Collections du menu', go)
+
+    @Slot(str, str)
+    def setCollectionPicture(self, cid, url):
+        try:
+            be.set_console_picture(cid, path_of(url) if url else None)
+            self.collectionsChanged.emit()
+            self.toast.emit("Image de la collection : « Envoyer les images » la met sur la console" if url else "Image de la collection retirée")
+        except (OSError, ValueError) as e:
+            self.toast.emit(f'Image de la collection : {e}')
+
+    @Slot()
+    def sendCollectionPictures(self):
+        def go(log):
+            n = be.send_collection_pictures(self.s, log)
+            return f'{n} image(s) de collection envoyée(s)'
+        self._bg('Images des collections vers la console', go)
 
     @Slot()
     def sendMusic(self):

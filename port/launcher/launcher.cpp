@@ -2416,6 +2416,8 @@ void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, cons
                 }
                 if (s.pic.px.empty()) s.pic = load_pic(pictures_dir + "/" + s.id + ".png", kPicW, kPicH);
                 if (s.pic.px.empty()) s.pic = load_pic(pictures_dir + "/" + s.id + ".jpg", kPicW, kPicH);
+            } else if (!s.search) {  // (a collection: the picture the PC app gave it, launcher/consoles/collection_<name>.png)
+                s.pic = load_pic(pictures_dir + "/" + s.id + ".png", kPicW, kPicH);
             }
         }
         const int px = v.narrow ? (side_w - kPicW) / 2 : 26, py = y + (kSideRowH - kPicH) / 2;

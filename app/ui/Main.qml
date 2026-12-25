@@ -228,9 +228,17 @@ ApplicationWindow {
     }
     FileDialog {
         id: consolePicDlg
+        property string target: retroSys  // (the Switch's dumps: the Switch's tab or the Switch 2's)
         title: "Une image pour la console (dans le menu de la Switch)"
         nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
-        onAccepted: app.setConsolePicture(retroSys, selectedFile)
+        onAccepted: app.setConsolePicture(target, selectedFile)
+    }
+    FileDialog {
+        id: colPicDlg
+        property string target
+        title: "Une image pour la collection (dans le menu de la Switch)"
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
+        onAccepted: app.setCollectionPicture(target, selectedFile)
     }
     FileDialog {
         id: musicDlg
@@ -1220,21 +1228,32 @@ ApplicationWindow {
                             Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
                             Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                             Item { Layout.fillWidth: true }
-                            // the console's picture in the menu's column: RetroArch's icon, or one of the player's
-                            Image {
-                                source: { app.games; return app.consolePicture(retroSys) }
-                                visible: source != ""
-                                cache: false
-                                height: 40
-                                width: 52
-                                fillMode: Image.PreserveAspectFit
-                                smooth: true; mipmap: true
-                            }
-                            Btn {
-                                text: "Image de la console…"; onClicked: consolePicDlg.open()
-                                ToolTip.text: "Son image dans la colonne du menu de la Switch (une icône de RetroArch au départ). Clic droit : remettre celle de RetroArch"
-                                ToolTip.visible: hovered; ToolTip.delay: 400
-                                MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setConsolePicture(retroSys, "") }
+                            // the console's picture in the menu's column: RetroArch's icon, or one of the player's (the Switch's dumps:
+                            // two tabs in the menu, Switch and Switch 2, each its own)
+                            Repeater {
+                                model: retroSys === "switch" ? [{id: "switch", name: "de la Switch"}, {id: "switch2", name: "de la Switch 2"}]
+                                       : curSys && curSys.port ? [{id: retroSys, name: "de l'onglet Portages"}]
+                                                             : [{id: retroSys, name: "de la console"}]
+                                delegate: RowLayout {
+                                    required property var modelData
+                                    spacing: 8
+                                    Image {
+                                        source: { app.games; return app.consolePicture(modelData.id) }
+                                        visible: source != ""
+                                        cache: false
+                                        Layout.preferredHeight: 40
+                                        Layout.preferredWidth: 52
+                                        fillMode: Image.PreserveAspectFit
+                                        smooth: true; mipmap: true
+                                    }
+                                    Btn {
+                                        text: "Image " + modelData.name + "…"
+                                        onClicked: { consolePicDlg.target = modelData.id; consolePicDlg.open() }
+                                        ToolTip.text: "Son image dans la colonne du menu de la Switch (une icône de RetroArch au départ). Clic droit : remettre celle de RetroArch"
+                                        ToolTip.visible: hovered; ToolTip.delay: 400
+                                        MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setConsolePicture(modelData.id, "") }
+                                    }
+                                }
                             }
                         }
                         Dim {
@@ -1959,6 +1978,49 @@ ApplicationWindow {
                                     Btn { text: "Importer un thème (dossier)…"; onClicked: themeDirDlg.open() }
                                     Btn { text: "Importer un thème (.zip)…"; onClicked: themeZipDlg.open() }
                                     Btn { text: "Envoyer les thèmes"; enabled: app.menuThemes.length > 0; onClicked: { app.sendThemes(); logOpen = true } }
+                                }
+                            }
+                        }
+                        // the menu's collections (made on the console, B → Collections): read from its card, a picture for each, shown
+                        // in the menu's column
+                        Card {
+                            Layout.fillWidth: true
+                            implicitHeight: colsCol.implicitHeight + 40
+                            ColumnLayout {
+                                id: colsCol
+                                x: 20; y: 20; width: parent.width - 40
+                                spacing: 10
+                                Text { text: "Collections du menu"; color: c.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                Dim {
+                                    Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap
+                                    text: "Les collections se font sur la Switch (B → Collections). « Lire les collections » les prend sur la console ; une image pour chacune s'affiche dans la colonne du menu, à côté de son nom. Clic droit sur « Image… » : la retirer."
+                                }
+                                Repeater {
+                                    model: app.collections
+                                    delegate: RowLayout {
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        spacing: 12
+                                        Rectangle {
+                                            Layout.preferredWidth: 60; Layout.preferredHeight: 44; radius: 8
+                                            color: Qt.rgba(232 / 255, 170 / 255, 20 / 255, 0.15)
+                                            Image { anchors.fill: parent; anchors.margins: 4; source: modelData.picture; cache: false; fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true }
+                                        }
+                                        Text { text: modelData.name; color: c.text; font.pixelSize: 14; elide: Text.ElideRight; Layout.fillWidth: true }
+                                        Dim { text: modelData.rules + " règle(s)"; font.pixelSize: 12 }
+                                        Btn {
+                                            text: "Image…"; implicitHeight: 30
+                                            onClicked: { colPicDlg.target = modelData.id; colPicDlg.open() }
+                                            MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setCollectionPicture(modelData.id, "") }
+                                        }
+                                    }
+                                }
+                                Dim { visible: app.collections.length === 0; text: "Pas encore lues (ou aucune sur la console)."; font.pixelSize: 13 }
+                                Flow {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Btn { text: "Lire les collections"; primary: true; onClicked: { app.readCollections(); logOpen = true } }
+                                    Btn { text: "Envoyer les images"; enabled: app.collections.length > 0; onClicked: { app.sendCollectionPictures(); logOpen = true } }
                                 }
                             }
                         }

@@ -113,6 +113,28 @@ def main():
     be.set_console_picture('snes', None)
     check(be.console_picture('snes', fetch=False).endswith(os.path.join('retroarch', 'snes.png')), "RetroArch's again")
     be.remove_rom(s, 'snes', 'Super Mario World (USA).sfc')
+    # the Switch's two tabs in the menu: a picture for each
+    _Im.new('RGB', (200, 100), (0, 0, 255)).save(os.path.join(src, 'sw2.png'))
+    be.set_console_picture('switch2', os.path.join(src, 'sw2.png'))
+    _mine = lambda mid: os.path.isfile(os.path.join(be.console_pictures_dir(), mid + '.png'))
+    check(_mine('switch2') and not _mine('switch'), "the Switch 2's tab its own picture, the Switch's not touched")
+    be.set_console_picture('switch2', None)
+    # the menu's collections: read from the card (their ids as the menu makes them), a picture for one sent, taken off when taken away
+    os.makedirs(os.path.join(card, 'retro-switch', 'launcher'), exist_ok=True)
+    open(os.path.join(card, 'retro-switch', 'launcher', 'collections.txt'), 'w', encoding='utf-8').write(
+        '\ufeff[Pokémon]\ncherche = pokemon\n\n[Mario Kart !]\njeu = snes/Super Mario Kart.sfc\ngenre = Course\n[Œuvres]\n')
+    _cols = be.read_collections(s, lambda l: None)
+    check([(c['name'], c['id'], c['rules']) for c in _cols] == [('Pokémon', 'collection_pokemon', 1), ('Mario Kart !', 'collection_mario_kart', 2),
+                                                               ('Œuvres', 'collection_oeuvres', 0)] and be.known_collections() == _cols,
+          f"the menu's collections read from the card, their ids as the menu's ({_cols})")
+    be.set_console_picture('collection_pokemon', os.path.join(src, 'sw2.png'))
+    _pics = os.path.join(card, 'retro-switch', 'launcher', 'consoles')
+    _n = be.send_collection_pictures(s, lambda l: None)
+    _there = os.path.isfile(os.path.join(_pics, 'collection_pokemon.png'))
+    be.set_console_picture('collection_pokemon', None)
+    be.send_collection_pictures(s, lambda l: None)
+    check(_n == 1 and _there and not os.path.exists(os.path.join(_pics, 'collection_pokemon.png')),
+          "a collection's picture sent, and taken off the card when taken away")
     # a Recalbox theme translated for the menu: its consoles' folders (megadrive the Mega Drive's), an include and $system, an SVG logo,
     # a console picture, a background; the clear edges of the logo taken off; a folder or a .zip of it; sent; taken away
     import themes as _th

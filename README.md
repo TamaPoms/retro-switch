@@ -57,6 +57,10 @@ résumé (haut et bas le font défiler) et deux captures ; gauche et droite pass
 la fiche ouvre son **manuel** : gauche et droite tournent les pages, L et R de 10, **Y** zoome (haut et bas descendent la page).
 Le FTP s'allume ou se coupe dans **−** (Réglages) → Toutes les consoles → **FTP (Wi-Fi)** ; **Ordre des jeux** y range les jeux par nom
 ou par année (celle des fiches).
+**Images des onglets** : sur la page d'une console, « Image de la console… » (Switch / Switch 2 : une pour chacun de ses deux
+onglets ; Portages : celle de l'onglet Portages). **Collections** : elles se font sur la Switch (B → Collections) ; dans l'app,
+« Collections du menu » → « Lire les collections » les prend sur la console, « Image… » en donne une à chacune (clic droit : la
+retirer), « Envoyer les images » les met dans la colonne du menu.
 **Musique du menu** : des MP3, OGG ou WAV choisis dans l'app PC (Le menu → « Musique du menu »), pour toutes les consoles ou pour une ;
 l'onglet d'une console joue les siennes, sinon celles pour toutes, l'une après l'autre (`/retro-switch/music/<console>/` et `all/`). Dans
 **−** → Toutes les consoles : **Musique du menu** (allumée ou coupée) et son **volume**. Elle se tait quand un jeu se lance.

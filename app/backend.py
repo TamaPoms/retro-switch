@@ -1278,8 +1278,9 @@ def console_picture(mid, fetch=True, log=print):
 
 
 def set_console_picture(sid, src):
-    """the player's own picture for a console of the app (both the Switch's for its dumps); src None: RetroArch's again"""
-    for mid in menu_ids(sid):
+    """the player's own picture for a console of the app, or of the menu (the Switch's two tabs each their own: 'switch', 'switch2');
+    src None: RetroArch's again"""
+    for mid in [sid] if sid in ('switch', 'switch2') else menu_ids(sid):
         mine = os.path.join(console_pictures_dir(), mid + '.png')
         if src is None:
             if os.path.isfile(mine):
@@ -1293,7 +1294,7 @@ def send_console_pictures(s, link, ids=None, log=print):
     (default every one). Returns how many went"""
     there = link.listdir(CARD_CONSOLE_PICTURES) or {}
     sent = 0
-    for mid in ids or list(CONSOLE_PICTURE):
+    for mid in ids or list(CONSOLE_PICTURE) + [m for m in own_console_pictures() if m not in CONSOLE_PICTURE]:
         try:
             pic = console_picture(mid, log=log)
         except Exception as e:
@@ -1306,6 +1307,95 @@ def send_console_pictures(s, link, ids=None, log=print):
     if sent:
         log(f'{sent} image(s) de console envoyée(s) pour le menu\n')
     return sent
+
+
+def own_console_pictures():
+    """the menu's tabs the player gave a picture of their own (a console's, the Portages', a collection's: collection_<name>)"""
+    d = console_pictures_dir()
+    return sorted(f[:-4] for f in os.listdir(d) if f.endswith('.png')) if os.path.isdir(d) else []
+
+
+# ---------------------------------------------------------------- the menu's collections (made on the console: B → Collections)
+CARD_COLLECTIONS = '/retro-switch/launcher/collections.txt'
+_PLAIN = {'àáâãäå': 'a', 'ç': 'c', 'èéêë': 'e', 'ìíîï': 'i', 'ñ': 'n', 'òóôõöø': 'o', 'ùúûü': 'u', 'ýÿ': 'y', 'æ': 'ae', 'œ': 'oe'}
+
+
+def collection_id(name):
+    """a collection's tab's id, as the menu makes it (launcher.cpp's collection_id and plain): « Pokémon » collection_pokemon"""
+    o = ''
+    for ch in name:
+        if ord(ch) < 0x80:
+            o += ch.lower() if ch.isalnum() else ' '
+            continue
+        low = ch.lower() if 0xC0 <= ord(ch) <= 0xDE and ord(ch) != 0xD7 or ch == 'Œ' else ch
+        o += next((to for fr, to in _PLAIN.items() if low in fr), low)
+    words = ' '.join(o.split())
+    return ('collection_' + words.replace(' ', '_')).rstrip('_')
+
+
+def collections_cache():
+    return os.path.join(core.HOME, 'collections.txt')
+
+
+def parse_collections(text):
+    """collections.txt's collections: [{name, id, rules}] (rules: how many searches, games and genres it has)"""
+    out = []
+    for line in text.lstrip('\ufeff').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('[') and line.endswith(']'):
+            name = line[1:-1].strip()
+            if name:
+                out.append({'name': name, 'id': collection_id(name), 'rules': 0})
+        elif '=' in line and out and line.split('=', 1)[1].strip():
+            out[-1]['rules'] += 1
+    return out
+
+
+def read_collections(s, log=print):
+    """the console's collections, read from its card (and kept here, to be shown without it); [] when it has none"""
+    link = open_link(s)
+    try:
+        if not (link.listdir('/retro-switch/launcher') or {}).get('collections.txt'):
+            text = ''
+        else:
+            tmp = collections_cache() + '.part'
+            os.makedirs(core.HOME, exist_ok=True)
+            link.get(CARD_COLLECTIONS, tmp)
+            with open(tmp, encoding='utf-8', errors='replace') as f:
+                text = f.read()
+            os.remove(tmp)
+    finally:
+        link.close()
+    with open(collections_cache(), 'w', encoding='utf-8') as f:
+        f.write(text)
+    cols = parse_collections(text)
+    log(f"{len(cols)} collection(s) sur la console\n" if cols else "Pas encore de collection sur la console (B → Collections, dans le menu)\n")
+    return cols
+
+
+def send_collection_pictures(s, log=print):
+    """the collections' pictures onto the card, and those the player took away taken off it. Returns how many went"""
+    mine = [m for m in own_console_pictures() if m.startswith('collection_')]
+    link = open_link(s)
+    try:
+        for f in (link.listdir(CARD_CONSOLE_PICTURES) or {}):
+            if f.startswith('collection_') and f.endswith('.png') and f[:-4] not in mine:
+                link.rmtree(f'{CARD_CONSOLE_PICTURES}/{f}')
+                log(f"Image de la collection {f[11:-4]} retirée de la console\n")
+        return send_console_pictures(s, link, mine, log) if mine else 0
+    finally:
+        link.close()
+
+
+def known_collections():
+    """the collections last read from the card"""
+    try:
+        with open(collections_cache(), encoding='utf-8') as f:
+            return parse_collections(f.read())
+    except OSError:
+        return []
 
 
 def send_console_pictures_now(s, ids, log=print):
