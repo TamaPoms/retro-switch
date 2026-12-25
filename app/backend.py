@@ -2499,7 +2499,9 @@ def install_launcher(s, log=print):
         log(r.stdout)
         p = launcher_build_path(target)
         if r.returncode != 0 or not os.path.isfile(p):
-            raise RuntimeError("le menu n'a pas pu être compilé (devkitPro installé ?" + (" et ounce-devkit pour la Switch 2 ?)" if target == 'switch2' else ")"))
+            first = next((ln.strip() for ln in r.stdout.splitlines() if 'error' in ln.lower()), '')  # (the compiler's first error, said)
+            raise RuntimeError("le menu n'a pas pu être compilé" + (f" : {first[-300:]}" if first else
+                               " (devkitPro installé ?" + (" et ounce-devkit pour la Switch 2 ?)" if target == 'switch2' else ")")))
         with open(p + '.sources', 'w', encoding='ascii') as f:
             f.write(digest)
         nro = p
