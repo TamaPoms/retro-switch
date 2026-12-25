@@ -82,6 +82,24 @@ ApplicationWindow {
         border.color: c.line
     }
 
+    // a part of a page, set apart: its own tint, a stripe of its colour on the left, its title above
+    component Section: Rectangle {
+        id: sec
+        property string title
+        property color tone: c.accent
+        default property alias content: secInner.data
+        Layout.fillWidth: true
+        Layout.leftMargin: 36
+        Layout.rightMargin: 36
+        implicitHeight: secInner.y + secInner.implicitHeight + 16
+        radius: 14
+        color: Qt.rgba(tone.r, tone.g, tone.b, 0.07)
+        border.color: Qt.rgba(tone.r, tone.g, tone.b, 0.32)
+        Rectangle { x: 10; y: 12; width: 4; height: parent.height - 24; radius: 2; color: sec.tone }
+        Text { id: secTitle; x: 28; y: 12; text: sec.title; color: sec.tone; font.pixelSize: 12; font.weight: Font.DemiBold; font.letterSpacing: 1.2 }
+        ColumnLayout { id: secInner; x: 28; y: secTitle.y + secTitle.height + 10; width: parent.width - 28 - 16; spacing: 10 }
+    }
+
     component Heading: Text {
         color: c.text
         font.pixelSize: 26
@@ -1098,172 +1116,178 @@ ApplicationWindow {
                     Layout.margins: 0
                     Item { height: 12 }
                     Heading { text: "Consoles rétro"; Layout.leftMargin: 36 }
-                    Flow {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: 36
-                        Layout.rightMargin: 36
-                        spacing: 10
-                        Repeater {
-                            model: app.systems
-                            delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
-                        }
-                    }
-                    Flow {  // (to the next line when the window is too narrow for them all)
-                        Layout.fillWidth: true
-                        Layout.leftMargin: 36
-                        Layout.rightMargin: 36
-                        spacing: 10
-                        Btn { visible: retroSys !== "mugen"; text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
-                        Btn { visible: retroSys === "mugen"; text: "Ajouter un pack (dossier)…"; primary: true; onClicked: mugenDirDlg.open() }
-                        Btn { visible: retroSys === "mugen"; text: "Pack en .zip…"; onClicked: mugenZipDlg.open() }
-                        Btn {
-                            text: "Jaquettes"; onClicked: app.fetchCovers(retroSys)
-                            ToolTip.text: "Celles de Skraper d'abord (s'il est passé sur ce dossier), puis celles de libretro pour les jeux sans jaquette"
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                        }
-                        Btn {
-                            primary: true
-                            text: "Tout envoyer (images et manuels)"; onClicked: { app.sendAllPictures(); logOpen = true }
-                            ToolTip.text: "Pour toutes les consoles qui ont des jeux : reprend ce que Skraper a fait (jaquettes, dos, tranches, supports, logos, captures, infos, et GameTDB pour la Switch), l'envoie à la console, puis les manuels. Les ROM ne sont pas renvoyées."
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                        }
-                        Btn {
-                            text: "Images de Skraper"; onClicked: app.scraperCovers()
-                            ToolTip.text: "Reprend pour toutes les consoles ce que Skraper a mis dans la bibliothèque : boîtes (devant, dos, tranche), supports, logos, captures, et les infos de gamelist.xml"
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                        }
-                        Btn {
-                            property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                            text: sys && sys.appName ? "Installer " + sys.appName : "Installer l'émulateur"; onClicked: app.installCore(retroSys)
-                        }
-                        Repeater {  // (the emulators of their own that can take this console's games: chosen in the menu's Réglages)
-                            model: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i].alts; return [] }
-                            delegate: Btn {
-                                required property var modelData
-                                text: "Installer " + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
-                                ToolTip.text: modelData.id === "n-launcher" ? "N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur"
-                                              : modelData.name + " (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur"
-                                ToolTip.visible: hovered; ToolTip.delay: 400
+                    Item { height: 4 }
+                    Section {
+                        title: "CONSOLE"
+                        tone: "#00C3E3"
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            Repeater {
+                                model: app.systems
+                                delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
                             }
                         }
-                        Btn {
-                            property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                            visible: sys !== null && (sys.alts.length > 0 || sys.app !== "")
-                            text: "Installer depuis un .nro…"; onClicked: nroDlg.open()
-                            ToolTip.text: "Le .nro d'un émulateur que tu as déjà (mGBA NX2 n'en publie pas sur GitHub) : mis là où le menu le cherche"
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                        }
-                        Btn {
-                            visible: retroSys === "vita"
-                            text: "Firmware Vita"; onClicked: { app.vitaFirmware([]); logOpen = true }
-                            ToolTip.text: "Télécharge sur le PC les trois fichiers du firmware chez Sony (≈ 320 Mo, une fois) et les met dans /switch/vita3k/install/ : la console reste hors ligne"
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                        }
-                        Btn {
-                            visible: retroSys === "vita"
-                            text: "Mes .PUP…"; onClicked: firmDlg.open()
-                            ToolTip.text: "Les fichiers .PUP du firmware que tu as déjà (reconnus à leur taille et leur SHA-256)"
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                        }
-                        Btn {
-                            property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                            visible: sys !== null && sys.bios !== ""
-                            text: retroSys === "ps2" ? "BIOS PS2…" : retroSys === "wiiu" ? "Clés Wii U (keys.txt)…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
-                        }
-                        Btn { visible: retroSys === "switch"; text: "Sauvegarde Switch 1…"; onClicked: savePop.openIt() }
-                        Btn {
-                            visible: retroSys === "switch"; text: "Base GameTDB…"; onClicked: gametdbDlg.open()
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                            ToolTip.text: "Si GameTDB refuse le téléchargement de l'app : télécharge switchtdb.zip avec ton navigateur (www.gametdb.com → Switch → Downloads) et choisis-le ici"
-                        }
-                        Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
-                        Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
-                        Item { Layout.fillWidth: true }
-                        // the console's picture in the menu's column: RetroArch's icon, or one of the player's
-                        Image {
-                            source: { app.games; return app.consolePicture(retroSys) }
-                            visible: source != ""
-                            cache: false
-                            height: 40
-                            width: 52
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true; mipmap: true
-                        }
-                        Btn {
-                            text: "Image de la console…"; onClicked: consolePicDlg.open()
-                            ToolTip.text: "Son image dans la colonne du menu de la Switch (une icône de RetroArch au départ). Clic droit : remettre celle de RetroArch"
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                            MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setConsolePicture(retroSys, "") }
-                        }
                     }
-                    Dim {
-                        Layout.leftMargin: 36
-                        Layout.rightMargin: 36
-                        Layout.fillWidth: true
-                        font.pixelSize: 12
-                        property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                        text: sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
-                                     " · « Jaquettes » : les boîtes de GameTDB (devant, dos, tranche, et ses infos), sinon les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
-                            : sys && sys.app === "sw2ps2" ? ("Fichiers " + sys.exts + " (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · " +
-                                     "ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : " + sys.card + " · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
-                            : sys && sys.app === "ppsspp" ? ("Fichiers " + sys.exts + " · émulateur : PPSSPP, programme à part (ppsspp-nx : " +
-                                     (app.settings.a_target === "switch2" ? "PPSSPP-NX2 pour Switch 2" : "PPSSPP pour Switch") +
-                                     ") : « Installer PPSSPP » le met dans /switch/ppsspp-nx/ · sur la console : " + sys.card +
-                                     " (sa propre bibliothèque) · aucun BIOS à fournir · le menu Retro Switch lance le jeu choisi directement · un .iso de PS2 donné ici va dans PlayStation 2 (lu dedans)")
-                            : sys && sys.app === "vita3k" ? ("Paquets " + sys.exts + " · émulateur : Vita3K, programme à part (Vita3K-nx) : « Installer Vita3K » le met dans /switch/vita3k/ · " +
-                                     "« Firmware Vita » met le firmware de Sony sur la carte (à installer une fois dans Vita3K : Firmware → fichiers locaux) · " +
-                                     "les paquets vont dans " + sys.card + " : dans Vita3K, Fichiers → ce dossier → le jeu → Installer · " +
-                                     "ensuite le menu Retro Switch montre les jeux installés et les lance directement · un .pkg demande aussi sa licence (zRIF), un .vpk non")
-                            : sys && sys.app === "dolphin" ? ("Fichiers " + sys.exts + " · émulateur : Dolphin, programme à part (" +
-                                     (app.settings.a_target === "switch2" ? "dolphin-nx2 pour Switch 2, avec kaiHEN" : "dolphin-nx pour Switch, ou dolphin-nx2 pour une carte de Switch 2") +
-                                     ") : « Installer Dolphin » le met dans /switch/dolphin/ · sur la console : " + sys.card +
-                                     " · le menu Retro Switch lance le jeu choisi directement · bien plus fluide sur Switch 2 · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
-                            : sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core +
-                                     (app.settings.a_target === "switch2" ? " (RetroArch pour Switch 2, retroarch-s2)" : " (RetroArch, téléchargé chez libretro)") +
-                                     (sys.heavy && app.settings.a_target !== "switch2" ? " · console exigeante : bien plus fluide sur Switch 2" : "") +
-                                     " · sur la console : " + sys.card +
-                                     (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
-                    }
-                    // the card: what it holds of these games, and what to send (all, or the games ticked)
-                    Flow {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: 36
-                        Layout.rightMargin: 36
-                        spacing: 10
-                        property var info: { app.games; romGrid.stamp; return app.cardInfo(retroSys) }
-                        Btn {
-                            text: "Voir ce qui est sur la console"
-                            onClicked: app.checkCard(retroSys)
-                            ToolTip.text: "Lit la carte par la connexion choisie (USB avec Retro Switch ou NS2xUSBDirect, FTP, ou la carte dans le PC) et marque les jeux déjà dessus"
-                            ToolTip.visible: hovered; ToolTip.delay: 400
+                    Section {
+                        title: "SUR LE PC : TA BIBLIOTHÈQUE"
+                        tone: "#A78BFA"
+                        Flow {  // (to the next line when the window is too narrow for them all)
+                            Layout.fillWidth: true
+                            spacing: 10
+                            Btn { visible: retroSys !== "mugen"; text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
+                            Btn { visible: retroSys === "mugen"; text: "Ajouter un pack (dossier)…"; primary: true; onClicked: mugenDirDlg.open() }
+                            Btn { visible: retroSys === "mugen"; text: "Pack en .zip…"; onClicked: mugenZipDlg.open() }
+                            Btn {
+                                text: "Jaquettes"; onClicked: app.fetchCovers(retroSys)
+                                ToolTip.text: "Celles de Skraper d'abord (s'il est passé sur ce dossier), puis celles de libretro pour les jeux sans jaquette"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                primary: true
+                                text: "Tout envoyer (images et manuels)"; onClicked: { app.sendAllPictures(); logOpen = true }
+                                ToolTip.text: "Pour toutes les consoles qui ont des jeux : reprend ce que Skraper a fait (jaquettes, dos, tranches, supports, logos, captures, infos, et GameTDB pour la Switch), l'envoie à la console, puis les manuels. Les ROM ne sont pas renvoyées."
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                text: "Images de Skraper"; onClicked: app.scraperCovers()
+                                ToolTip.text: "Reprend pour toutes les consoles ce que Skraper a mis dans la bibliothèque : boîtes (devant, dos, tranche), supports, logos, captures, et les infos de gamelist.xml"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                                text: sys && sys.appName ? "Installer " + sys.appName : "Installer l'émulateur"; onClicked: app.installCore(retroSys)
+                            }
+                            Repeater {  // (the emulators of their own that can take this console's games: chosen in the menu's Réglages)
+                                model: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i].alts; return [] }
+                                delegate: Btn {
+                                    required property var modelData
+                                    text: "Installer " + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
+                                    ToolTip.text: modelData.id === "n-launcher" ? "N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur"
+                                                  : modelData.name + " (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur"
+                                    ToolTip.visible: hovered; ToolTip.delay: 400
+                                }
+                            }
+                            Btn {
+                                property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                                visible: sys !== null && (sys.alts.length > 0 || sys.app !== "")
+                                text: "Installer depuis un .nro…"; onClicked: nroDlg.open()
+                                ToolTip.text: "Le .nro d'un émulateur que tu as déjà (mGBA NX2 n'en publie pas sur GitHub) : mis là où le menu le cherche"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                visible: retroSys === "vita"
+                                text: "Firmware Vita"; onClicked: { app.vitaFirmware([]); logOpen = true }
+                                ToolTip.text: "Télécharge sur le PC les trois fichiers du firmware chez Sony (≈ 320 Mo, une fois) et les met dans /switch/vita3k/install/ : la console reste hors ligne"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                visible: retroSys === "vita"
+                                text: "Mes .PUP…"; onClicked: firmDlg.open()
+                                ToolTip.text: "Les fichiers .PUP du firmware que tu as déjà (reconnus à leur taille et leur SHA-256)"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                                visible: sys !== null && sys.bios !== ""
+                                text: retroSys === "ps2" ? "BIOS PS2…" : retroSys === "wiiu" ? "Clés Wii U (keys.txt)…" : "BIOS (facultatif)…"; onClicked: biosDlg.open()
+                            }
+                            Btn { visible: retroSys === "switch"; text: "Sauvegarde Switch 1…"; onClicked: savePop.openIt() }
+                            Btn {
+                                visible: retroSys === "switch"; text: "Base GameTDB…"; onClicked: gametdbDlg.open()
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                                ToolTip.text: "Si GameTDB refuse le téléchargement de l'app : télécharge switchtdb.zip avec ton navigateur (www.gametdb.com → Switch → Downloads) et choisis-le ici"
+                            }
+                            Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
+                            Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
+                            Item { Layout.fillWidth: true }
+                            // the console's picture in the menu's column: RetroArch's icon, or one of the player's
+                            Image {
+                                source: { app.games; return app.consolePicture(retroSys) }
+                                visible: source != ""
+                                cache: false
+                                height: 40
+                                width: 52
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true; mipmap: true
+                            }
+                            Btn {
+                                text: "Image de la console…"; onClicked: consolePicDlg.open()
+                                ToolTip.text: "Son image dans la colonne du menu de la Switch (une icône de RetroArch au départ). Clic droit : remettre celle de RetroArch"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                                MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setConsolePicture(retroSys, "") }
+                            }
                         }
                         Dim {
-                            height: 36; verticalAlignment: Text.AlignVCenter
+                            Layout.fillWidth: true
                             font.pixelSize: 12
-                            color: parent.info.error ? c.warn : c.dim
-                            text: parent.info.error ? ("Carte illisible : " + parent.info.error)
-                                : parent.info.checked ? ("✓ " + parent.info.ok + " sur " + (romGrid.count - (parent.info.only || 0)) + " déjà sur la console" + (parent.info.other ? " · " + parent.info.other + " à renvoyer (incomplet ou différent)" : "") + (parent.info.only ? " · " + parent.info.only + " sur la console seulement" : "") + " · vu à " + parent.info.when)
-                                : "Pas encore regardé"
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text { text: "Cocher :"; color: c.dim; font.pixelSize: 12; height: 34; verticalAlignment: Text.AlignVCenter }
-                        Btn { text: "Absents"; implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" && r.onCard !== "only" }) }
-                        Btn { text: "Tous"; implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "only" }) }
-                        Btn { text: "Aucun"; implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }
-                        Btn {
-                            primary: pickedCount > 0
-                            enabled: pickedCount > 0
-                            text: "Envoyer la sélection (" + pickedCount + ")"
-                            onClicked: { app.sendSomeRoms(retroSys, Object.keys(picked)); pickWhere([], function (r) { return false }) }
-                        }
-                        Btn { text: "Envoyer tout"; onClicked: app.sendRoms(retroSys) }
-                        Btn { text: "Envoyer les jaquettes"; onClicked: app.sendCovers(retroSys) }
-                        Btn {
-                            text: "Envoyer les manuels"; onClicked: app.sendManuals(retroSys)
-                            ToolTip.visible: hovered; ToolTip.delay: 400
-                            ToolTip.text: "Les manuels que Skraper a mis dans la bibliothèque (media/manual/, PDF) : l'app en fait des pages, lisibles sur la console (X sur un jeu, puis Manuel)"
+                            property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+                            text: sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
+                                         " · « Jaquettes » : les boîtes de GameTDB (devant, dos, tranche, et ses infos), sinon les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                                : sys && sys.app === "sw2ps2" ? ("Fichiers " + sys.exts + " (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · " +
+                                         "ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : " + sys.card + " · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                                : sys && sys.app === "ppsspp" ? ("Fichiers " + sys.exts + " · émulateur : PPSSPP, programme à part (ppsspp-nx : " +
+                                         (app.settings.a_target === "switch2" ? "PPSSPP-NX2 pour Switch 2" : "PPSSPP pour Switch") +
+                                         ") : « Installer PPSSPP » le met dans /switch/ppsspp-nx/ · sur la console : " + sys.card +
+                                         " (sa propre bibliothèque) · aucun BIOS à fournir · le menu Retro Switch lance le jeu choisi directement · un .iso de PS2 donné ici va dans PlayStation 2 (lu dedans)")
+                                : sys && sys.app === "vita3k" ? ("Paquets " + sys.exts + " · émulateur : Vita3K, programme à part (Vita3K-nx) : « Installer Vita3K » le met dans /switch/vita3k/ · " +
+                                         "« Firmware Vita » met le firmware de Sony sur la carte (à installer une fois dans Vita3K : Firmware → fichiers locaux) · " +
+                                         "les paquets vont dans " + sys.card + " : dans Vita3K, Fichiers → ce dossier → le jeu → Installer · " +
+                                         "ensuite le menu Retro Switch montre les jeux installés et les lance directement · un .pkg demande aussi sa licence (zRIF), un .vpk non")
+                                : sys && sys.app === "dolphin" ? ("Fichiers " + sys.exts + " · émulateur : Dolphin, programme à part (" +
+                                         (app.settings.a_target === "switch2" ? "dolphin-nx2 pour Switch 2, avec kaiHEN" : "dolphin-nx pour Switch, ou dolphin-nx2 pour une carte de Switch 2") +
+                                         ") : « Installer Dolphin » le met dans /switch/dolphin/ · sur la console : " + sys.card +
+                                         " · le menu Retro Switch lance le jeu choisi directement · bien plus fluide sur Switch 2 · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
+                                : sys ? ("Fichiers " + sys.exts + " · émulateur : " + sys.core +
+                                         (app.settings.a_target === "switch2" ? " (RetroArch pour Switch 2, retroarch-s2)" : " (RetroArch, téléchargé chez libretro)") +
+                                         (sys.heavy && app.settings.a_target !== "switch2" ? " · console exigeante : bien plus fluide sur Switch 2" : "") +
+                                         " · sur la console : " + sys.card +
+                                         (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
                         }
                     }
+                    Section {
+                        title: "SUR LA CONSOLE"
+                        tone: "#3DDC84"
+                        // the card: what it holds of these games, and what to send (all, or the games ticked)
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            property var info: { app.games; romGrid.stamp; return app.cardInfo(retroSys) }
+                            Btn {
+                                text: "Voir ce qui est sur la console"
+                                onClicked: app.checkCard(retroSys)
+                                ToolTip.text: "Lit la carte par la connexion choisie (USB avec Retro Switch ou NS2xUSBDirect, FTP, ou la carte dans le PC) et marque les jeux déjà dessus"
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Dim {
+                                height: 36; verticalAlignment: Text.AlignVCenter
+                                font.pixelSize: 12
+                                color: parent.info.error ? c.warn : c.dim
+                                text: parent.info.error ? ("Carte illisible : " + parent.info.error)
+                                    : parent.info.checked ? ("✓ " + parent.info.ok + " sur " + (romGrid.count - (parent.info.only || 0)) + " déjà sur la console" + (parent.info.other ? " · " + parent.info.other + " à renvoyer (incomplet ou différent)" : "") + (parent.info.only ? " · " + parent.info.only + " sur la console seulement" : "") + " · vu à " + parent.info.when)
+                                    : "Pas encore regardé"
+                            }
+                            Item { Layout.fillWidth: true }
+                            Text { text: "Cocher :"; color: c.dim; font.pixelSize: 12; height: 34; verticalAlignment: Text.AlignVCenter }
+                            Btn { text: "Absents"; implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" && r.onCard !== "only" }) }
+                            Btn { text: "Tous"; implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "only" }) }
+                            Btn { text: "Aucun"; implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }
+                            Btn {
+                                primary: pickedCount > 0
+                                enabled: pickedCount > 0
+                                text: "Envoyer la sélection (" + pickedCount + ")"
+                                onClicked: { app.sendSomeRoms(retroSys, Object.keys(picked)); pickWhere([], function (r) { return false }) }
+                            }
+                            Btn { text: "Envoyer tout"; onClicked: app.sendRoms(retroSys) }
+                            Btn { text: "Envoyer les jaquettes"; onClicked: app.sendCovers(retroSys) }
+                            Btn {
+                                text: "Envoyer les manuels"; onClicked: app.sendManuals(retroSys)
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                                ToolTip.text: "Les manuels que Skraper a mis dans la bibliothèque (media/manual/, PDF) : l'app en fait des pages, lisibles sur la console (X sur un jeu, puis Manuel)"
+                            }
+                        }
+                    }
+                    Item { height: 2 }
                     GridView {
                         id: romGrid
                         Layout.fillWidth: true
