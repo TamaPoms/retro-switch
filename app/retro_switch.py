@@ -636,6 +636,37 @@ class Bridge(QObject):
         """only the console's covers, the ROMs left as they are on the card"""
         self._steps(f'Envoi des jaquettes {be.SYSTEM[sid]["name"]}', [lambda job: be.send_covers(self.s, sid, job)])
 
+    @Slot()
+    def sendAllPictures(self):
+        """for every console with games: what Skraper left (covers, backs, spines, cartridges, logos, screenshots, info; GameTDB's for
+        the Switch), sent to the console, then the manuals; a console that fails told, the others go on"""
+        import extras
+
+        def one(sysd):
+            def step(job):
+                sid = sysd['id']
+                try:
+                    if sysd.get('covers') == 'titledb':
+                        import gametdb
+                        gametdb.fetch_all(self.s, sid, job.on_line, lambda: job.stopped)
+                    n, _total = be.send_covers(self.s, sid, job)
+                    d = be.system_dir(self.s, sid)
+                    if extras.found(d)['manuals']:
+                        be.send_manuals(self.s, sid, job)
+                    job.on_line(f"{sysd['name']} : fait\n")
+                except be.core.Cancelled:
+                    raise
+                except Exception as e:
+                    job.on_line(f"⚠ {sysd['name']} : {e}\n")
+                finally:
+                    self._refresh.emit()
+            return step
+        consoles = [x for x in be.SYSTEMS if be.roms(self.s, x['id'])]
+        if not consoles:
+            self.toast.emit("Pas encore de jeu dans la bibliothèque")
+            return
+        self._steps(f'Images et manuels de {len(consoles)} console(s) vers la console', [one(x) for x in consoles])
+
     @Slot(str)
     def sendManuals(self, sid):
         """the console's manuals (Skraper's PDF, made pages the menu shows) onto the card"""

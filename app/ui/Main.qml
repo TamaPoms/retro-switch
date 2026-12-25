@@ -1091,6 +1091,12 @@ ApplicationWindow {
                             ToolTip.visible: hovered; ToolTip.delay: 400
                         }
                         Btn {
+                            primary: true
+                            text: "Tout envoyer (images et manuels)"; onClicked: { app.sendAllPictures(); logOpen = true }
+                            ToolTip.text: "Pour toutes les consoles qui ont des jeux : reprend ce que Skraper a fait (jaquettes, dos, tranches, supports, logos, captures, infos, et GameTDB pour la Switch), l'envoie à la console, puis les manuels. Les ROM ne sont pas renvoyées."
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                        }
+                        Btn {
                             text: "Images de Skraper"; onClicked: app.scraperCovers()
                             ToolTip.text: "Reprend pour toutes les consoles ce que Skraper a mis dans la bibliothèque : boîtes (devant, dos, tranche), supports, logos, captures, et les infos de gamelist.xml"
                             ToolTip.visible: hovered; ToolTip.delay: 400

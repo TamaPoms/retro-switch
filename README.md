@@ -221,6 +221,10 @@ une teinte au hasard, ou partie par partie) et la ligne « Randomizer » sous le
 que BreRun a noté au lancement du jeu (`contents/0400486024DEC000/log.txt`, plantages, erreurs de lancement). Les trousseaux de clés
 viendront avec la version d'OOTRR qui les a (la 0.9.1 ne les a pas) : l'app prend la nouvelle version toute seule.
 
+**Tout envoyer (images et manuels)** : un seul bouton pour toutes les consoles qui ont des jeux : ce que Skraper a fait (et GameTDB
+pour la Switch) est repris, envoyé à la console, puis les manuels ; une console qui échoue est dite, les autres continuent. Les ROM
+ne sont pas renvoyées.
+
 **Le reste de Skraper** (`app/extras.py`) : si tu lui fais faire aussi le dos de la boîte (*box2dback*), sa tranche (*box2dside*), le
 support (*support*), le logo (*wheel*), une capture (*screenshot*), l'écran titre (*screenshottitle*) et le gamelist.xml (les infos),
 « Images de Skraper » (et chaque envoi) en fait, à côté des ROM, `spines/`, `backs/`, `supports/`, `logos/`, `shots/`, `titles/` et
