@@ -32,6 +32,7 @@ ApplicationWindow {
 
     property string page: startPage
     property string retroSys: startSys || "gb"
+    property var curSys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
     // the games ticked on the console page, to send only them (cleared with another console)
     property var picked: ({})
     property int pickedCount: 0
@@ -1124,7 +1125,24 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             spacing: 10
                             Repeater {
-                                model: app.systems
+                                model: app.systems.filter(x => !x.port)
+                                delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
+                            }
+                        }
+                    }
+                    // the ports: games remade to run as programs of their own (one tab for them all in the menu: « Portages »)
+                    Section {
+                        title: "PORTAGES"
+                        tone: "#F5A524"
+                        Dim {
+                            Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap
+                            text: "Des jeux refaits pour tourner sur la console comme un programme à eux (Switch 2, kaiHEN). Il leur faut ta propre copie du jeu ; le menu les range dans l'onglet « Portages »."
+                        }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            Repeater {
+                                model: app.systems.filter(x => x.port)
                                 delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
                             }
                         }
@@ -1135,7 +1153,7 @@ ApplicationWindow {
                         Flow {  // (to the next line when the window is too narrow for them all)
                             Layout.fillWidth: true
                             spacing: 10
-                            Btn { visible: retroSys !== "mugen"; text: "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
+                            Btn { visible: retroSys !== "mugen"; text: curSys && curSys.port ? "Ajouter ton disque…" : "Ajouter des ROM…"; primary: true; onClicked: romDlg.open() }
                             Btn { visible: retroSys === "mugen"; text: "Ajouter un pack (dossier)…"; primary: true; onClicked: mugenDirDlg.open() }
                             Btn { visible: retroSys === "mugen"; text: "Pack en .zip…"; onClicked: mugenZipDlg.open() }
                             Btn {
@@ -1222,7 +1240,10 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             font.pixelSize: 12
                             property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                            text: sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
+                            text: sys && sys.port ? ("Ton disque : " + sys.discName + ", en " + sys.exts + " (un autre jeu GameCube va dans GameCube, lu dedans) · le portage : " + sys.appName +
+                                         ", sur Switch 2 avec kaiHEN : « Installer " + sys.appName + " » le met sur la carte · sur la console : " + sys.card +
+                                         " (à côté du portage) · le menu Retro Switch, onglet Portages, le lance sur ton disque · son premier démarrage prépare ses shaders (environ 18 minutes, une fois)")
+                                : sys && sys.app === "brerun" ? ("Tes dumps " + sys.exts + " (et les parties .001, .002… de 7-Zip) · lancés par NX2 BreRun, sur Switch 2 avec kaiHEN : « Installer NX2 BreRun » le met sur la carte · sur la console : " + sys.card +
                                          " · « Jaquettes » : les boîtes de GameTDB (devant, dos, tranche, et ses infos), sinon les images de l'eShop (titledb), trouvées par le nom ou le title id [0100…] du fichier · l'onglet Switch du menu Retro Switch ouvre BreRun, où tu choisis le jeu · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
                                 : sys && sys.app === "sw2ps2" ? ("Fichiers " + sys.exts + " (et les .iso découpés en .001, .002…) · émulateur : SW2PS2, programme à part, sur Switch 2 avec kaiHEN : « Installer SW2PS2 » le met dans /switch/sw2ps2/ · " +
                                          "ton BIOS PS2 (un dump de ta console) : « BIOS… », il va dans /bios/ps2/ · sur la console : " + sys.card + " · le menu Retro Switch lance le jeu choisi directement · gros fichiers : la carte dans le PC (connexion SD) va le plus vite")
@@ -1396,7 +1417,8 @@ ApplicationWindow {
                             anchors.centerIn: parent
                             visible: romGrid.count === 0
                             horizontalAlignment: Text.AlignHCenter
-                            text: "Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer tout » les met sur la carte."
+                            text: curSys && curSys.port ? "Pas encore ton disque : il faut " + curSys.discName + ".\n« Ajouter ton disque… » le copie dans ta bibliothèque ; « Envoyer tout » le met sur la carte, à côté du portage."
+                                  : "Aucune ROM pour cette console.\n« Ajouter des ROM… » les copie dans ta bibliothèque ; « Envoyer tout » les met sur la carte."
                         }
                     }
                 }

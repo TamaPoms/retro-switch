@@ -2,7 +2,8 @@
 """The emulators of their own on the PC build: melonDS NX2 chosen for the DS in « Réglages » (Émulateur), then the game started in it
 (its path after the .nro's); SW2SNES opened alone (it can't be given a game); the Wii U's games started in Cemu NX2; M.U.G.E.N's entry
 (its characters and stages counted) opening Mugen-NX2; the Switch 2 dumps opened by NX2 BreRun, then by N Launcher once chosen (its
-library put on SD:/Games, its update check off, the rest of its menu.cfg kept).
+library put on SD:/Games, its update check off, the rest of its menu.cfg kept); the « Portages » tab: Dusklight started on the disc beside
+it, and with none, opened alone.
 
     python tools/launcher/test_standalone.py"""
 import os
@@ -77,6 +78,14 @@ def main():
     cfg = open(os.path.join(card, 'switch', 'n-launcher', 'menu.cfg')).read()
     check(got and got[0].endswith('("' + card + '/switch/n-launcher/n-launcher.nro")') and
           cfg == 'language=en\ngames=/Games\ncheck_updates=0\n', f'N Launcher chosen: opened alone, on SD:/Games, offline ({got}, {cfg!r})')
+    os.makedirs(os.path.join(card, 'switch', 'dusklight'))
+    open(os.path.join(card, 'switch', 'dusklight', 'dusklight.nro'), 'wb').write(b'NRO')
+    got = run(card, 'ports', ['20:a'])
+    check(got and got[0].endswith('("' + card + '/switch/dusklight/dusklight.nro")'), f'Portages, no disc: Dusklight opened alone ({got})')
+    open(os.path.join(card, 'switch', 'dusklight', 'Zelda TP (USA).rvz'), 'wb').write(b'RVZ')
+    got = run(card, 'ports', ['20:a'])
+    check(got and got[0].endswith('("' + card + '/switch/dusklight/dusklight.nro" "' + card + '/switch/dusklight/Zelda TP (USA).rvz")'),
+          f'Portages: Dusklight started on the disc ({got})')
     sys.exit(1 if fails else 0)
 
 

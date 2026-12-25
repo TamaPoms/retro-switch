@@ -70,7 +70,13 @@ personnage seul). SW2NES n'est pas un programme .nro mais une appli CivHomebrew 
 **N Launcher** (github.com/davidkalil10/n-launcher, son propre chargeur : *Super Mario Bros. Wonder* et *Mario Tennis Fever* y sont
 confirmés) peut ouvrir les dumps Switch et Switch 2 à la place de NX2 BreRun : l'app l'installe (onglet Switch → « Installer N
 Launcher »), puis dans le menu **−** sur l'onglet Switch 2 (ou Switch) → **Lanceur** → N Launcher. Le menu lui donne SD:/Games comme
-bibliothèque et coupe sa recherche de mises à jour (la console reste hors ligne) ; le jeu se choisit dedans. Un **clic sur le stick gauche** cherche un jeu sur toutes
+bibliothèque et coupe sa recherche de mises à jour (la console reste hors ligne) ; le jeu se choisit dedans.
+**Portages** : des jeux refaits pour tourner sur la console comme un programme à eux, depuis ta propre copie du jeu. L'app les montre
+dans « Consoles rétro » → **Portages**, le menu dans un onglet **Portages**. Pour l'instant : **Zelda : Twilight Princess** avec
+[Dusklight Ounce](https://github.com/Tenno6/dusklight-ounce) (Switch 2, kaiHEN) : « Installer Dusklight », puis « Ajouter ton
+disque… » avec ton image du disque GameCube **USA (GZ2E01)** en .iso, .gcm, .rvz, .wia ou .gcz (l'app lit le disque : un autre jeu
+GameCube va dans GameCube, un autre Twilight Princess est refusé), « Envoyer » le met à côté, dans `/switch/dusklight/`. Le menu
+lance Dusklight sur ce disque. Son premier démarrage prépare ses shaders (environ 18 minutes, une seule fois). Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.
 **Thèmes** : le menu garde son look, « Retro Switch », et peut prendre ceux de Recalbox. Dans l'app, page Console → « Thèmes du

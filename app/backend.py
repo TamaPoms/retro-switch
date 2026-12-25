@@ -146,6 +146,13 @@ SYSTEMS = [
     # stages (stages/<name>.def…), with the sound/, data/ and font/ they come with, all beside it (/switch/Mugen-NX2/)
     {'id': 'mugen', 'name': 'M.U.G.E.N', 'exts': [], 'cores': ['mugen'], 'thumbs': {}, 'color': '#C82828', 'app': 'mugen',
      'card': '/switch/Mugen-NX2', 'only': 'switch2', 'packs': True},
+    # the ports (« Portages »): games remade to run on the console as programs of their own, from the player's own copy of the game.
+    # The menu has one tab for them all (« Portages »). Zelda: Twilight Princess: Dusklight Ounce (github.com/Tenno6/dusklight-ounce,
+    # Twilit Realm's Dusklight for the Switch 2 under kaiHEN), from the GameCube disc (USA: GZ2E01), beside it in /switch/dusklight/;
+    # started on it (its path after its own)
+    {'id': 'tp', 'name': 'Zelda : Twilight Princess', 'exts': ['.iso', '.gcm', '.rvz', '.wia', '.gcz'], 'cores': ['dusklight'],
+     'thumbs': {'': 'Nintendo_-_GameCube'}, 'color': '#C9A227', 'app': 'dusklight', 'card': '/switch/dusklight', 'only': 'switch2',
+     'heavy': True, 'big': True, 'port': True, 'discs': ['GZ2E01'], 'disc_name': 'Twilight Princess GameCube USA (GZ2E01)'},
 ]
 # the emulators of their own that can take a console's games in place of RetroArch's core (the menu's « Réglages » → Émulateur)
 ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes'], 'switch': ['n-launcher']}
@@ -473,6 +480,21 @@ def is_picture(path):
 GC_MAGIC, WII_MAGIC = b'\xc2\x33\x9f\x3d', b'\x5d\x1c\x9e\xa3'
 
 
+def disc_game_id(path):
+    """a GameCube or Wii disc's game id (GZ2E01…), read in its header: a plain image's first bytes, a WIA's or RVZ's copy of that header
+    (0x58 in); None when it can't be read (a .gcz: compressed)"""
+    try:
+        with open(path, 'rb') as f:
+            head = f.read(0x100)
+    except OSError:
+        return None
+    at = 0x58 if head[:4] in (b'WIA\x01', b'RVZ\x01') else 0
+    gid = head[at:at + 6]
+    if len(gid) == 6 and (head[at + 0x1C:at + 0x20] == GC_MAGIC or head[at + 0x18:at + 0x1C] == WII_MAGIC):
+        return gid.decode('ascii', 'replace')
+    return None
+
+
 def disc_console(path):
     """the console a disc image is for, read in it (None when it can't tell): a GameCube's or a Wii's by the magic word of their discs'
     header (a .wbfs: the Wii's), a PlayStation's or a PlayStation 2's by the SYSTEM.CNF of their ISO 9660 (BOOT2 = PS2), a PSP's by
@@ -611,8 +633,21 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
             refused.append(f'{name} (introuvable)')
             continue
         track.start(name)
+        # (a port's disc: the one it was made from, read in it; another game of that console goes to the console)
+        if sysd.get('port'):
+            gid = disc_game_id(p)
+            if gid and gid not in sysd['discs']:
+                own = disc_console(p)
+                if own in SYSTEM and ext in SYSTEM[own]['exts']:
+                    say(f"{name} : ce n'est pas {sysd['disc_name']} mais {gid}, un jeu de {SYSTEM[own]['name']} : rangé là\n")
+                    track.n -= 1
+                    n, bad = add_roms(s, own, [p], log, track=track)
+                    added, refused = added + n, refused + bad
+                else:
+                    refused.append(f"{name} (c'est {gid}, il faut {sysd['disc_name']})")
+                continue
         # (a disc image read for its console: a GameCube .iso given to the PlayStation 2 goes to the GameCube)
-        if ext in DISC_EXTS and not (ext == '.bin' and os.path.isfile(os.path.splitext(p)[0] + '.cue')):
+        if ext in DISC_EXTS and not sysd.get('port') and not (ext == '.bin' and os.path.isfile(os.path.splitext(p)[0] + '.cue')):
             own = disc_console(p)
             if own and own != sid and own in SYSTEM and ext in SYSTEM[own]['exts'] + SYSTEM[own].get('parts', []):
                 say(f'{name} : disque de {SYSTEM[own]["name"]} (lu dedans), rangé là\n')
@@ -624,7 +659,7 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
         inner = os.path.splitext(split.group(1))[1].lower() if split else ''
         if split and (inner not in sysd['exts'] or not sysd.get('big')):
             # (another console's split dump: the one whose dumps those are, when only one is: a split .iso is the PlayStation 2's)
-            others = [x['id'] for x in SYSTEMS if inner in x['exts'] and x.get('big') and x['id'] not in ('gc', 'wii', 'psp')]  # (a UMD fits a FAT32 card whole)
+            others = [x['id'] for x in SYSTEMS if inner in x['exts'] and x.get('big') and not x.get('port') and x['id'] not in ('gc', 'wii', 'psp')]  # (a UMD fits a FAT32 card whole)
             if len(others) == 1 and others[0] != sid:
                 track.n -= 1
                 n, bad = add_roms(s, others[0], [p], log, track=track)
@@ -652,7 +687,7 @@ def add_roms(s, sid, paths, log=None, progress=None, track=None):
         if ext not in known:
             # (a ROM of another console, by its own extension: a .gbc in Game Boy's goes to Game Boy Color's)
             # (one console's only: an .iso is the PlayStation's, the GameCube's or the Wii's, so it stays where it was given)
-            others = [x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin')]
+            others = [x['id'] for x in SYSTEMS if ext in x['exts'] + x.get('converts', []) and ext not in ('.zip', '.bin') and not x.get('port')]
             other = others[0] if len(others) == 1 else None
             if other:
                 track.n -= 1
@@ -1156,8 +1191,8 @@ RA_ASSETS_URL = 'https://raw.githubusercontent.com/libretro/retroarch-assets/mas
 
 
 def menu_ids(sid):
-    """the menu's consoles for one of the app's: the Switch's dumps are two there (Switch, Switch 2)"""
-    return ['switch', 'switch2'] if sid == 'switch' else [sid]
+    """the menu's consoles for one of the app's: the Switch's dumps are two there (Switch, Switch 2), the ports one (Portages)"""
+    return ['switch', 'switch2'] if sid == 'switch' else ['ports'] if SYSTEM.get(sid, {}).get('port') else [sid]
 
 
 def console_pictures_dir():
@@ -2014,6 +2049,9 @@ APPS = {
     'sw2snes': {'name': 'SW2SNES', 'repos': {'switch2': 'Rodpad/SW2SNES'}, 'asset': r'sw2snes\.nro', 'card': '/switch/sw2snes/sw2snes.nro'},
     # the Switch and Switch 2 dumps: N Launcher (its own loader; Super Mario Bros. Wonder and Mario Tennis Fever confirmed there) in place of
     # NX2 BreRun when the menu's Réglages say so (« Lanceur »); its library on SD:/Games, its update check off (written by the menu)
+    # the ports' programs (« Portages »)
+    'dusklight': {'name': 'Dusklight', 'repos': {'switch2': 'Tenno6/dusklight-ounce'}, 'asset': r'dusklight\.nro',
+                  'card': '/switch/dusklight/dusklight.nro'},
     'n-launcher': {'name': 'N Launcher', 'repos': {'switch2': 'davidkalil10/n-launcher'}, 'asset': r'n-launcher\.nro',
                    'card': '/switch/n-launcher/n-launcher.nro'},
     # the Wii U: Cemu NX2, its games in its own folder (/switch/cemu/games), started on the one chosen
@@ -2190,6 +2228,9 @@ def install_app(s, app, log=print):
            "Pour ouvrir tes dumps Switch et Switch 2 avec lui à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 (ou Switch) → "
            "Lanceur → N Launcher. Le menu met sa bibliothèque sur SD:/Games et coupe sa recherche de mises à jour (la console reste hors ligne) ; "
            "le jeu se choisit dedans (Y sur un jeu : mémoire, mods)\n" if app == 'n-launcher' else
+           "Le menu a un onglet Portages : Zelda : Twilight Princess s'y lance sur ton disque (GameCube USA, GZ2E01 : « Ajouter ton disque… », "
+           "puis « Envoyer »). Son premier démarrage prépare ses shaders, environ 18 minutes, une seule fois : n'éteins pas la console pendant\n"
+           if app == 'dusklight' else
            "Le menu Retro Switch lui donne le jeu choisi\n")
         + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else '')
         + ("Il lui faut le firmware de la Vita : bouton « Firmware Vita » (le PC le télécharge chez Sony et le met sur la carte)\n"

@@ -131,6 +131,7 @@ class Bridge(QObject):
                  'core': s['cores'][0], 'bios': ' '.join(s.get('bios', [])), 'heavy': bool(s.get('heavy')), 'app': s.get('app', ''),
                  'appName': be.APPS[s['app']]['name'] if s.get('app') else '', 'firmware': bool(s.get('firmware')),
                  'alts': [{'id': a, 'name': be.APPS[a]['name']} for a in be.ALT_APPS.get(s['id'], [])], 'packs': bool(s.get('packs')),
+                 'port': bool(s.get('port')), 'discName': s.get('disc_name', ''),
                  'card': be.card_rom_dir(s['id']) + '/'} for s in be.SYSTEMS]
 
     @Slot(str, result='QVariantList')
@@ -734,7 +735,9 @@ class Bridge(QObject):
     # ---------------------------------------------------------------- the menu's background music (music.py)
     @Property('QVariantList', constant=True)
     def musicTargets(self):
-        return [{'id': music.ALL, 'name': 'Toutes les consoles'}] + [{'id': x['id'], 'name': x['name']} for x in be.SYSTEMS]
+        ports = [x['id'] for x in be.SYSTEMS if x.get('port')]  # (the ports: one tab in the menu, so one choice here)
+        return ([{'id': music.ALL, 'name': 'Toutes les consoles'}] + [{'id': x['id'], 'name': x['name']} for x in be.SYSTEMS if not x.get('port')]
+                + ([{'id': ports[0], 'name': 'Portages'}] if ports else []))
 
     @Slot(str, result='QVariantList')
     def musicTracks(self, target):

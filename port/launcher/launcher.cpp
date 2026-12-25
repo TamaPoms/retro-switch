@@ -153,7 +153,23 @@ std::vector<System> systems() {
         // M.U.G.E.N: Mugen-NX2 (MEGASLAVMAN's), a fighting game's engine: one entry, which opens it (its characters and stages in its
         // folder, /switch/Mugen-NX2/chars and stages)
         {"mugen", "M.U.G.E.N", "MUGEN", ui::rgb(200, 40, 40), "", {}},
+        // the ports: games remade to run as programs of their own, from the player's own copy (ports() below), all in one tab
+        {"ports", "Portages", "PORT", ui::rgb(245, 165, 36), "", {}},
     };
+}
+
+// the ports the « Portages » tab knows: the game, its program, where it is, the copy of the game it's started on (beside it: the PC app
+// puts it there), given as a path after its own. Zelda: Twilight Princess: Dusklight (Tenno6's Dusklight Ounce on a Switch 2,
+// Pyro1992's Dusklight NX2 or Alexgg1014's on a Switch: the same place), from the GameCube disc
+struct Port {
+    const char *id, *title, *program, *nro, *dir, *exts, *needs;
+};
+const std::vector<Port> &ports() {
+    static const std::vector<Port> v{
+        {"tp", "Zelda : Twilight Princess", "Dusklight", "/switch/dusklight/dusklight.nro", "/switch/dusklight", ".iso .gcm .rvz .wia .gcz",
+         "le disque GameCube USA (GZ2E01)"},
+    };
+    return v;
 }
 
 // a console whose emulator is a program of its own: its name, where it is on the card (the PC app puts it there), how it's given the
@@ -200,6 +216,7 @@ const App *app_of(const char *id) {
     static const App sw2ps2{"SW2PS2", "SW2PS2", {"/switch/sw2ps2/sw2ps2.nro"}, Give::launch_json};
     static const App cemu{"Cemu NX2", "Cemu NX2", {"/switch/cemu/cemu.nro", "/switch/cemu.nro", "/switch/cemu-switch2.nro"}, Give::path};
     static const App mugen{"Mugen-NX2", "Mugen-NX2", {"/switch/Mugen-NX2/Mugen-NX2.nro", "/switch/Mugen-NX2.nro"}, Give::none};
+    static const App port{"Un portage", "le portage", {}, Give::path};  // (each its own program: ports())
 #ifdef __SWITCH2__
     static const App ppsspp{"PPSSPP", "PPSSPP", {"/switch/ppsspp-nx/PPSSPP-NX2.nro"}, Give::path};
     static const App vita3k{"Vita3K", "Vita3K", {"/switch/vita3k/Vita3K-NX2.nro"}, Give::vita_id};
@@ -215,6 +232,9 @@ const App *app_of(const char *id) {
     if (!strcmp(id, "ps2")) return &sw2ps2;
     if (!strcmp(id, "wiiu")) return &cemu;
     if (!strcmp(id, "mugen")) return &mugen;
+    if (!strcmp(id, "ports")) return &port;
+    for (const Port &p : ports())
+        if (!strcmp(id, p.id)) return &port;
     return nullptr;
 }
 
@@ -287,11 +307,17 @@ void kv_set(const std::string &path, const std::string &key, const std::string &
 bool is_switch_dumps(const System &s) { return !strcmp(s.id, "switch") || !strcmp(s.id, "switch2"); }
 
 
+std::string port_dir(const std::string &root, const char *id) {
+    for (const Port &p : ports())
+        if (!strcmp(id, p.id)) return root + p.dir;
+    return root + "/retro-switch/roms/" + id;
+}
+
 // where a console's ROMs are on the card
 std::string rom_dir(const std::string &root, const System &s) {
     return is_switch_dumps(s) ? root + "/Games" : !strcmp(s.id, "ps2") ? root + "/roms/ps2" : !strcmp(s.id, "psp") ? root + "/switch/ppsspp-nx/games"
            : !strcmp(s.id, "vita") ? root + "/switch/vita3k/install" : !strcmp(s.id, "wiiu") ? root + "/switch/cemu/games"
-           : !strcmp(s.id, "mugen") ? root + "/switch/Mugen-NX2" : root + "/retro-switch/roms/" + s.id;
+           : !strcmp(s.id, "mugen") ? root + "/switch/Mugen-NX2" : port_dir(root, s.id);
 }
 
 bool is_file(const std::string &p) {
@@ -713,7 +739,29 @@ bool game_order(const Item &a, const Item &b) {
     return lower(a.title) < lower(b.title);
 }
 
-// The consoles with games on the card (the 3DS always), their games found
+// The consoles with games on the card (the 3DS always), their games found// The ports on the card: each its copies of the game beside it (one entry each, the program started on it), or, with none yet, one
+// entry that opens it alone (it says what it wants)
+void find_ports(const std::string &root, System &s) {
+    for (const Port &p : ports()) {
+        const std::string nro = root + p.nro;
+        if (!is_file(nro)) continue;
+        System t = s;
+        t.id = p.id, t.exts = p.exts, t.items.clear();
+        find_roms(root, t);
+        for (Item &g : t.items) g.nro = nro, g.detail = std::string(p.title) + " · " + p.program;
+        if (t.items.empty()) {
+            Item g;
+            g.key = p.id;
+            g.title = p.title;
+            g.detail = std::string(p.program) + " : pas encore ton disque, il faut " + p.needs + " (l'app PC le met à côté)";
+            g.nro = nro;
+            t.items.push_back(std::move(g));
+        }
+        for (Item &g : t.items) s.items.push_back(std::move(g));
+        if (s.core.empty()) s.core = nro;
+    }
+}
+
 void find_consoles(const std::string &root, std::vector<System> &all, const std::string &state) {
     boxes.clear();
     clear_cases();
@@ -724,6 +772,7 @@ void find_consoles(const std::string &root, std::vector<System> &all, const std:
         if (!s.exts) find_3ds(root, s);
         else if (!strcmp(s.id, "vita")) find_vita(root, s);
         else if (!strcmp(s.id, "mugen")) find_mugen(root, s);
+        else if (!strcmp(s.id, "ports")) find_ports(root, s);
         else find_roms(root, s);
         const std::string last = read_line(state + "/last_" + s.id + ".txt");
         std::sort(s.items.begin(), s.items.end(), [&](const Item &a, const Item &b) {
