@@ -471,8 +471,10 @@ class Bridge(QObject):
             total = 0
             for sysd in be.SYSTEMS:
                 if os.path.isdir(be.system_dir(self.s, sysd['id'])):
+                    say = lambda m, name=sysd['name']: log(f'{name} : {m}')  # noqa: E731
                     if be.scraped_pictures(be.system_dir(self.s, sysd['id'])):
-                        total += be.scraper_covers(self.s, sysd['id'], lambda m, name=sysd['name']: log(f'{name} : {m}'))
+                        total += be.scraper_covers(self.s, sysd['id'], say)
+                    be.scraper_extras(self.s, sysd['id'], say)  # (spines, backs, cartridges, logos, screenshots, info)
             self._refresh.emit()
             return f'Jaquettes de Skraper : {total} nouvelles' if total else "Pas de nouvelle jaquette de Skraper depuis la dernière fois"
         self._bg('Jaquettes de Skraper', go)
@@ -597,6 +599,11 @@ class Bridge(QObject):
     def sendCovers(self, sid):
         """only the console's covers, the ROMs left as they are on the card"""
         self._steps(f'Envoi des jaquettes {be.SYSTEM[sid]["name"]}', [lambda job: be.send_covers(self.s, sid, job)])
+
+    @Slot(str)
+    def sendManuals(self, sid):
+        """the console's manuals (Skraper's PDF, made pages the menu shows) onto the card"""
+        self._steps(f'Envoi des manuels {be.SYSTEM[sid]["name"]}', [lambda job: be.send_manuals(self.s, sid, job)])
 
     @Slot(str, 'QVariantList')
     def sendSomeRoms(self, sid, files):

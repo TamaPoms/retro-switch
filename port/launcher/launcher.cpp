@@ -80,6 +80,13 @@ struct Item {
     const char *sys_id = nullptr, *sys_tag = nullptr;
     uint32_t sys_accent = 0;
     std::string sys_note;
+    // what Skraper gave the PC app (app/extras.py), beside the ROM: its folder and the ROM's name without extension ("": none looked for)
+    std::string dir, base;
+    bool ex_tried = false, support_tried = false;  // (the cartridge's looked for only by « Cartouches »)
+    Pic spine, support, logo;  // the box's side (the shelf), the cartridge or disc (« Cartouches »), the game's logo (in place of its name)
+    // gamelist.xml's year and genre (info/<ROM>.txt), read when a sort or a collection needs them
+    mutable std::string year, genre;
+    mutable bool meta_tried = false;
 };
 
 struct System {
@@ -355,6 +362,7 @@ void find_roms(const std::string &root, System &s) {
                     g.title.erase(o > 0 && g.title[o - 1] == ' ' ? o - 1 : o, c + 1 - (o > 0 && g.title[o - 1] == ' ' ? o - 1 : o));
                 }
             const std::string base = file.substr(0, file.rfind('.'));
+            g.dir = dir, g.base = base;
             for (const std::string &c : {dir + "/covers/" + base + ".png", dir + "/covers/" + base + ".jpg", dir + "/" + file + ".png",
                                          dir + "/" + file + ".jpg"})  // (the app's covers, or BreRun's own beside the dump: game.nsp.jpg)
                 if (is_file(c)) {
@@ -482,7 +490,88 @@ void find_vita(const std::string &root, System &s) {
 // the plain boxes made so far, by their game's address (find_all drops them: a new list may put another game there)
 std::vector<std::pair<const Item *, std::vector<uint32_t>>> boxes;
 std::vector<std::pair<const Item *, std::vector<uint32_t>>> cases;  // (the shelf's and the grid's cases, made once a game)
-void clear_cases() { cases.clear(); }
+std::vector<std::pair<const Item *, std::vector<uint32_t>>> carts;  // (« Cartouches »: those made for games Skraper gave none)
+// the games whose pictures are loaded, the oldest first: past kLoadedMax, the oldest's are let go (made again if it's shown again), so
+// going through a big library doesn't fill the memory (each a few hundred kilobytes). Their addresses: forgotten when the lists are
+// made again (find_consoles: the games are new ones there)
+std::deque<Item *> loaded;
+constexpr size_t kLoadedMax = 48;
+void clear_cases() { cases.clear(), carts.clear(), loaded.clear(); }
+void note_loaded(Item &g) {
+    if (std::find(loaded.begin(), loaded.end(), &g) != loaded.end()) return;
+    loaded.push_back(&g);
+    while (loaded.size() > kLoadedMax) {
+        Item *old = loaded.front();
+        loaded.pop_front();
+        old->cover = {}, old->cw = old->ch = 0, old->art_tried = false;
+        old->spine = {}, old->support = {}, old->logo = {}, old->ex_tried = old->support_tried = false;
+        // (its case and cartridge, made from its cover: made again too)
+        cases.erase(std::remove_if(cases.begin(), cases.end(), [&](auto &c) { return c.first == old; }), cases.end());
+        carts.erase(std::remove_if(carts.begin(), carts.end(), [&](auto &c) { return c.first == old; }), carts.end());
+    }
+}
+
+// a game's file of what Skraper gave (« Images de Skraper », below)
+std::string media(const Item &g, const char *kind, const char *ext) { return g.dir.empty() ? "" : g.dir + "/" + kind + "/" + g.base + ext; }
+
+struct Info {
+    std::string name, year, genre, players, developer, publisher, desc;
+    int rating = -1;  // (0..100)
+    bool any = false;
+};
+
+Info read_info(const Item &g, bool with_desc) {
+    Info i;
+    FILE *f = g.dir.empty() ? nullptr : fopen(media(g, "info", ".txt").c_str(), "rb");
+    if (!f) return i;
+    char buf[1024];
+    bool in_desc = false;
+    while (fgets(buf, sizeof buf, f)) {
+        std::string l = buf;
+        if (in_desc) {
+            i.desc += l;
+            continue;
+        }
+        while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) l.pop_back();
+        if (l == "desc") {
+            if (!with_desc) break;
+            in_desc = true;
+            continue;
+        }
+        const size_t eq = l.find('=');
+        if (eq == std::string::npos) continue;
+        const std::string k = l.substr(0, eq), v = l.substr(eq + 1);
+        if (k == "name") i.name = v;
+        else if (k == "year") i.year = v;
+        else if (k == "genre") i.genre = v;
+        else if (k == "players") i.players = v;
+        else if (k == "developer") i.developer = v;
+        else if (k == "publisher") i.publisher = v;
+        else if (k == "rating") i.rating = atoi(v.c_str());
+    }
+    fclose(f);
+    while (!i.desc.empty() && (i.desc.back() == '\n' || i.desc.back() == '\r' || i.desc.back() == ' ')) i.desc.pop_back();
+    i.any = true;
+    return i;
+}
+
+void read_meta(const Item &g) {
+    if (g.meta_tried) return;
+    g.meta_tried = true;
+    const Info i = read_info(g, false);
+    g.year = i.year, g.genre = i.genre;
+}
+
+// the games' order: by name, or (« Réglages ») by year, Skraper's (those without a year last, by name)
+bool sort_by_year = false;
+bool game_order(const Item &a, const Item &b) {
+    if (sort_by_year) {
+        read_meta(a), read_meta(b);
+        if (a.year.empty() != b.year.empty()) return b.year.empty();
+        if (a.year != b.year) return a.year < b.year;
+    }
+    return lower(a.title) < lower(b.title);
+}
 
 // The consoles with games on the card (the 3DS always), their games found
 void find_consoles(const std::string &root, std::vector<System> &all, const std::string &state) {
@@ -499,7 +588,7 @@ void find_consoles(const std::string &root, std::vector<System> &all, const std:
         std::sort(s.items.begin(), s.items.end(), [&](const Item &a, const Item &b) {
             if ((a.key == "~install") != (b.key == "~install")) return b.key == "~install";  // (the Vita's packages to install: last)
             if ((a.key == last) != (b.key == last)) return a.key == last;
-            return lower(a.title) < lower(b.title);
+            return game_order(a, b);
         });
     }
     all.erase(std::remove_if(all.begin() + 1, all.end(), [](const System &s) { return s.items.empty(); }), all.end());
@@ -513,6 +602,7 @@ void find_consoles(const std::string &root, std::vector<System> &all, const std:
 struct Collection {
     std::string name;
     std::vector<std::string> searches, games, without;
+    std::vector<std::string> genres;  // (« genre = Plates-formes »: the games whose info, Skraper's, says it)
 };
 
 std::vector<Collection> load_collections(const std::string &path) {
@@ -542,6 +632,7 @@ std::vector<Collection> load_collections(const std::string &path) {
         if (k == "cherche" || k == "search") out.back().searches.push_back(val);
         else if (k == "jeu" || k == "game") out.back().games.push_back(val);
         else if (k == "sans" || k == "without") out.back().without.push_back(val);
+        else if (k == "genre") out.back().genres.push_back(val);
     }
     fclose(f);
     return out;
@@ -552,10 +643,12 @@ void save_collections(const std::string &path, const std::vector<Collection> &co
     FILE *f = fopen(tmp.c_str(), "wb");
     if (!f) return;
     fprintf(f, "# Retro Switch : les collections du menu. [nom], puis « cherche = mot » (tous les jeux dont le nom l'a),\n"
-               "# « jeu = <console>/<fichier> » (un jeu ajouté), « sans = <console>/<fichier> » (un jeu retiré de ce que la recherche trouve).\n");
+               "# « jeu = <console>/<fichier> » (un jeu ajouté), « sans = <console>/<fichier> » (un jeu retiré de ce que la recherche trouve),\n"
+               "# « genre = Plates-formes » (les jeux de ce genre, d'après les fiches de Skraper).\n");
     for (const Collection &c : cols) {
         fprintf(f, "\n[%s]\n", c.name.c_str());
         for (const std::string &x : c.searches) fprintf(f, "cherche = %s\n", x.c_str());
+        for (const std::string &x : c.genres) fprintf(f, "genre = %s\n", x.c_str());
         for (const std::string &x : c.games) fprintf(f, "jeu = %s\n", x.c_str());
         for (const std::string &x : c.without) fprintf(f, "sans = %s\n", x.c_str());
     }
@@ -616,6 +709,14 @@ bool found_by(const std::string &search, const Item &g) {
     return plain(g.title).find(q) != std::string::npos;
 }
 
+// a genre's games: those whose info (Skraper's gamelist.xml) has the word in its genre (« plates » finds « Plates-formes »)
+bool of_genre(const std::string &genre, const Item &g) {
+    std::string q = plain(genre);
+    if (q.size() <= 2) return false;
+    read_meta(g);
+    return !g.genre.empty() && plain(g.genre).find(q.substr(1, q.size() - 2)) != std::string::npos;
+}
+
 std::string game_ref(const System &s, const Item &g) { return std::string(s.id) + "/" + g.key; }
 
 bool in_collection(const Collection &c, const System &s, const Item &g) {
@@ -625,6 +726,8 @@ bool in_collection(const Collection &c, const System &s, const Item &g) {
     if (std::find(c.without.begin(), c.without.end(), ref) != c.without.end()) return false;
     for (const std::string &q : c.searches)
         if (found_by(q, g)) return true;
+    for (const std::string &q : c.genres)
+        if (of_genre(q, g)) return true;
     return false;
 }
 
@@ -672,7 +775,7 @@ void add_collections(std::vector<System> &all, const std::vector<Collection> &co
         const std::string last = read_line(state + "/last_" + id + ".txt");
         std::stable_sort(col.items.begin(), col.items.end(), [&](const Item &a, const Item &b) {
             if ((a.key == last) != (b.key == last)) return a.key == last;
-            return lower(a.title) < lower(b.title);
+            return game_order(a, b);
         });
         all.push_back(std::move(col));
     }
@@ -701,7 +804,7 @@ void add_search(std::vector<System> &all, const std::string &q) {
             found.items.push_back(std::move(copy));
         }
     }
-    std::stable_sort(found.items.begin(), found.items.end(), [](const Item &a, const Item &b) { return lower(a.title) < lower(b.title); });
+    std::stable_sort(found.items.begin(), found.items.end(), game_order);
     all.push_back(std::move(found));
 }
 
@@ -784,6 +887,7 @@ void load_art(Item &g) {
     if (g.art_tried) return;
     g.art_tried = true;
     if (g.art.empty()) return;
+    note_loaded(g);
     int w = 0, h = 0;
     std::vector<uint32_t> px;
     if (g.art.size() > 5 && !g.art.compare(g.art.size() - 5, 5, ".rgba")) {
@@ -823,6 +927,27 @@ void load_art(Item &g) {
     g.cw = tw, g.ch = th;
 }
 
+// ---------------------------------------------------------------- what Skraper gave (the PC app's app/extras.py, « Images de Skraper »)
+// Beside the ROMs, named after each: spines/ backs/ shots/ titles/ (.jpg), supports/ logos/ (.png, their transparency), info/<ROM>.txt
+// (gamelist.xml's: key=value lines, then « desc » and the summary), notices/<ROM>/001.jpg… (the manual's pages, « done »: how many).
+
+void load_extras(Item &g) {
+    if (g.ex_tried) return;
+    g.ex_tried = true;
+    if (g.dir.empty()) return;
+    note_loaded(g);
+    g.spine = load_pic(media(g, "spines", ".jpg"), 120, kFlowH);
+    g.logo = load_pic(media(g, "logos", ".png"), 380, 64);
+}
+
+// the manual's pages on the card (notices/<ROM>/done: "<the PDF's date> <pages>"), 0 none
+int manual_pages(const Item &g) {
+    if (g.dir.empty()) return 0;
+    const std::string done = read_line(g.dir + "/notices/" + g.base + "/done");
+    const size_t sp = done.find(' ');
+    return sp == std::string::npos ? 0 : std::max(0, atoi(done.c_str() + sp + 1));
+}
+
 // ---------------------------------------------------------------- drawing
 constexpr uint32_t kGround = ui::rgb(40, 42, 48), kGroundLow = ui::rgb(24, 25, 29), kAccent = ui::rgb(0, 195, 227), kText = ui::rgb(255, 255, 255),
                    kDim = ui::rgb(170, 170, 180), kTile = ui::rgb(66, 68, 76), kBar = ui::rgb(32, 33, 38), kBadge = ui::rgb(235, 235, 240),
@@ -838,6 +963,19 @@ int hint(const ui::Canvas &cv, ui::Font &f, int x, int y, const char *button, co
     return f.draw(cv, what, x + d + 10, y + 4, 22, kText) + 30;
 }
 
+// a game's name under its cover: its logo (Skraper's) if it has one, else its title; its detail below
+void draw_name(const ui::Canvas &cv, ui::Font &f, Item &g, int y, int px, int detail_px) {
+    load_extras(g);
+    int dy = y + px + 10;
+    if (g.logo.w) {
+        draw_pic(cv, g.logo, main_cx - g.logo.w / 2, y - 12 + (64 - g.logo.h) / 2);
+        dy = y + 56;
+    } else {
+        f.draw_centred(cv, g.title, main_cx, y, px, kText, main_w - 80);
+    }
+    if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, dy, detail_px, kDim, main_w - 80);
+}
+
 // a box for a game without a cover: its icon (3DS) or the console's tag on a card of the console's colour, its name below
 std::vector<uint32_t> plain_box(const Item &g, const System &s, ui::Font &f, int &w, int &h) {
     w = 300, h = 330;
@@ -851,8 +989,10 @@ std::vector<uint32_t> plain_box(const Item &g, const System &s, ui::Font &f, int
 }
 
 // A cover turned about its upright axis: column x of [x0, x1) shows the picture's column t of the way across, between heights h0 at x0 and
-// h1 at x1, centred on kFlowY; below it the same upside down, fading out. shade: 256 as it is, less darker.
-void draw_turned(const ui::Canvas &cv, const uint32_t *src, int sw, int sh, float x0, float x1, float h0, float h1, int shade) {
+// h1 at x1, centred on kFlowY; below it the same upside down, fading out. shade: 256 as it is, less darker. alpha: the picture's
+// transparency kept (a cartridge's outline), else drawn whole.
+void draw_turned(const ui::Canvas &cv, const uint32_t *src, int sw, int sh, float x0, float x1, float h0, float h1, int shade,
+                 bool alpha = false) {
     const int a = std::max(0, (int)std::floor(std::min(x0, x1))), b = std::min(cv.w, (int)std::ceil(std::max(x0, x1)));
     for (int x = a; x < b; x++) {
         const float t = (x + 0.5f - x0) / (x1 - x0);
@@ -863,18 +1003,20 @@ void draw_turned(const ui::Canvas &cv, const uint32_t *src, int sw, int sh, floa
         const int top = (int)std::lround(kFlowY - h / 2), bottom = (int)std::lround(kFlowY + h / 2), ih = std::max(1, bottom - top);
         for (int y = std::max(0, top); y < std::min(cv.h, bottom); y++) {
             uint32_t c = src[(size_t)((y - top) * sh / ih) * sw + sx];
+            const uint32_t a = c >> 24;
             if (shade < 256) {
                 const uint32_t rb = ((c & 0x00FF00FFu) * shade >> 8) & 0x00FF00FFu, g = ((c & 0x0000FF00u) * shade >> 8) & 0x0000FF00u;
                 c = rb | g;
             }
-            cv.row(y)[x] = c | 0xFF000000u;
+            if (!alpha) cv.row(y)[x] = c | 0xFF000000u;
+            else if (a) ui::blend(cv.row(y)[x], (c & 0xFFFFFFu) | 0xFF000000u, (int)a);
         }
         const int rh = ih / 4;  // the reflection: a quarter of the height, from a third of the brightness to nothing
         for (int k = 0; k < rh; k++) {
             const int y = bottom + k;
             if (y < 0 || y >= cv.h) continue;
             const uint32_t c = src[(size_t)((ih - 1 - k) * sh / ih) * sw + sx];
-            ui::blend(cv.row(y)[x], c | 0xFF000000u, 80 * (rh - k) / rh * shade / 256);
+            ui::blend(cv.row(y)[x], c | 0xFF000000u, 80 * (rh - k) / rh * shade / 256 * (alpha ? (int)(c >> 24) : 255) / 255);
         }
     }
 }
@@ -927,9 +1069,7 @@ void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel)
         const Placed p = place(d, (float)sw / sh);
         draw_turned(cv, src, sw, sh, p.x0, p.x1, p.h0, p.h1, p.shade);
     }
-    const Item &g = s.items[sel];
-    f.draw_centred(cv, g.title, main_cx, kFlowY + kFlowH / 2 + 46, 30, kText, main_w - 80);
-    if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, kFlowY + kFlowH / 2 + 86, 22, kDim, main_w - 80);
+    draw_name(cv, f, s.items[sel], kFlowY + kFlowH / 2 + 46, 30, 22);
 }
 
 // ---------------------------------------------------------------- the shelf and the grid: the games in their cases
@@ -1014,14 +1154,19 @@ void draw_shelf(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel
         int w;
         const uint32_t *pic = case_pic(s.items[i], s, f, w);
         const Placed p = place(d, (float)w / kCaseH);
-        const float depth = 22 * std::min(std::fabs(d), 1.0f);  // (the spine seen: on the outer side, as the case turns)
-        if (d < -0.02f) draw_turned(cv, spine, 2, kCaseH, p.x0 - depth, p.x0, p.h0 * 0.97f, p.h0, p.shade * 3 / 4);
-        if (d > 0.02f) draw_turned(cv, spine, 2, kCaseH, p.x1, p.x1 + depth, p.h1, p.h1 * 0.97f, p.shade * 3 / 4);
+        // the spine seen: on the outer side, as the case turns; Skraper's picture of it if it gave one (its real width), else plastic
+        Item &g = s.items[i];
+        load_extras(g);
+        const Pic &real = g.spine;
+        const float thick = real.w ? std::clamp((float)real.w * kCaseH / real.h, 10.0f, 46.0f) : 22.0f;
+        const float depth = thick * std::min(std::fabs(d), 1.0f);
+        const uint32_t *sp = real.w ? real.px.data() : spine;
+        const int spw = real.w ? real.w : 2, sph = real.w ? real.h : kCaseH;
+        if (d < -0.02f) draw_turned(cv, sp, spw, sph, p.x0 - depth, p.x0, p.h0 * 0.97f, p.h0, p.shade * 3 / 4);
+        if (d > 0.02f) draw_turned(cv, sp, spw, sph, p.x1, p.x1 + depth, p.h1, p.h1 * 0.97f, p.shade * 3 / 4);
         draw_turned(cv, pic, w, kCaseH, p.x0, p.x1, p.h0, p.h1, p.shade);
     }
-    const Item &g = s.items[sel];
-    f.draw_centred(cv, g.title, main_cx, kFlowY + kFlowH / 2 + 46, 30, kText, main_w - 80);
-    if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, kFlowY + kFlowH / 2 + 86, 22, kDim, main_w - 80);
+    draw_name(cv, f, s.items[sel], kFlowY + kFlowH / 2 + 46, 30, 22);
 }
 
 int shelf_hit(System &s, float pos, int x, int y) {
@@ -1067,10 +1212,7 @@ void draw_grid(const ui::Canvas &cv, ui::Font &f, System &s, int sel) {
         snprintf(pg, sizeof pg, "page %d / %d", page + 1, pages);
         f.draw_centred(cv, pg, main_cx, kGridTop + kGridRows * (kGridH + kGridGap) - 8, 17, kDim);
     }
-    const Item &g = s.items[sel];
-    const int ty = kGridTop + kGridRows * (kGridH + kGridGap) + 16;
-    f.draw_centred(cv, g.title, main_cx, ty, 28, kText, main_w - 80);
-    if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, ty + 38, 20, kDim, main_w - 80);
+    draw_name(cv, f, s.items[sel], kGridTop + kGridRows * (kGridH + kGridGap) + 16, 28, 20);
 }
 
 int grid_hit(System &s, int sel, int x, int y) {
@@ -1078,6 +1220,68 @@ int grid_hit(System &s, int sel, int x, int y) {
     for (int k = 0; k < per && page * per + k < (int)s.items.size(); k++)
         if (grid_cell(k).contains(x, y)) return page * per + k;
     return -1;
+}
+
+// ---------------------------------------------------------------- « Cartouches »: each game's cartridge or disc (Skraper's picture of
+// it, its outline kept), else one made: a grey cartridge, the cover on its label; turned as the covers' flow turns them
+constexpr int kCartW = 250, kCartH = 300;
+
+const uint32_t *cart_pic(Item &g, const System &s, ui::Font &f, int &w, int &h) {
+    load_extras(g);
+    if (!g.support_tried) g.support_tried = true, g.support = load_pic(media(g, "supports", ".png"), 420, kFlowH);
+    if (g.support.w) {
+        w = g.support.w, h = g.support.h;
+        return g.support.px.data();
+    }
+    w = kCartW, h = kCartH;
+    for (auto &[k, v] : carts)
+        if (k == &g) return v.data();
+    if (carts.size() > 48) carts.clear();
+    std::vector<uint32_t> px((size_t)kCartW * kCartH, 0);
+    const ui::Canvas c{px.data(), kCartW, kCartH, kCartW};
+    const uint32_t body = ui::rgb(176, 178, 184), shade = ui::rgb(138, 140, 148), accent = g.sys_tag ? g.sys_accent : s.accent;
+    ui::round_rect(c, 0, 0, kCartW, kCartH, 18, body);
+    ui::fill(c, 0, 0, kCartW, 22, shade);  // (its top, with its grip)
+    for (int k = 0; k < 7; k++) ui::fill(c, 22, 30 + k * 7, kCartW - 44, 3, shade);
+    const int lx = 22, ly = 84, lw = kCartW - 44, lh = 168;
+    ui::fill(c, lx - 3, ly - 3, lw + 6, lh + 6, accent);
+    ui::fill(c, lx, ly, lw, lh, ui::rgb(16, 16, 20));
+    load_art(g);
+    if (!g.cover.empty()) fit_whole(c, g.cover.data(), g.cw, g.ch, lx, ly, lw, lh);
+    else f.draw_centred(c, g.title, kCartW / 2, ly + lh / 2 - 12, 20, kText, lw - 12);
+    f.draw_centred(c, g.sys_tag ? g.sys_tag : s.tag, kCartW / 2, ly + lh + 12, 18, ui::rgb(90, 92, 100), lw);
+    carts.emplace_back(&g, std::move(px));
+    return carts.back().second.data();
+}
+
+void draw_carts(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel) {
+    std::vector<int> order(s.items.size());
+    for (size_t i = 0; i < order.size(); i++) order[i] = (int)i;
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return std::fabs(a - pos) > std::fabs(b - pos); });
+    for (int i : order) {
+        const float d = i - pos;
+        if (std::fabs(d) > 6) continue;
+        int w, h;
+        const uint32_t *pic = cart_pic(s.items[i], s, f, w, h);
+        const Placed p = place(d, (float)w / h);
+        draw_turned(cv, pic, w, h, p.x0, p.x1, p.h0, p.h1, p.shade, true);
+    }
+    draw_name(cv, f, s.items[sel], kFlowY + kFlowH / 2 + 46, 30, 22);
+}
+
+int carts_hit(System &s, ui::Font &f, float pos, int x, int y) {
+    if (y < kFlowY - kFlowH / 2 || y > kFlowY + kFlowH / 2) return -1;
+    int best = -1;
+    float best_d = 1e9f;
+    for (int i = 0; i < (int)s.items.size(); i++) {
+        const float d = i - pos;
+        if (std::fabs(d) > 6) continue;
+        int w, h;
+        cart_pic(s.items[i], s, f, w, h);
+        const Placed p = place(d, (float)w / h);
+        if (x >= std::min(p.x0, p.x1) && x < std::max(p.x0, p.x1) && std::fabs(d) < best_d) best = i, best_d = std::fabs(d);
+    }
+    return best;
 }
 
 int flow_hit(System &s, float pos, int x, int y) {
@@ -1166,6 +1370,7 @@ struct Row {
     std::vector<std::pair<std::string, std::string>> choices;  // (value, what it reads as)
     bool emulator = false;                                       // the console's core: cores.txt
     bool menu_theme = false;                                     // the menu's theme: launcher/theme.txt
+    std::string menu_key;  // a choice of the menu's own, written in launcher/<it>.txt: "sort" (the games' order), "ftp" (on or off)
 };
 
 struct SettingsView {
@@ -1225,7 +1430,18 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         if (!th.value.empty() && std::none_of(th.choices.begin(), th.choices.end(), [&](auto &c) { return c.first == th.value; }))
             th.choices.emplace_back(th.value, th.value + " (plus sur la carte)");
         rows.push_back(std::move(th));
-        intro = "Le thème du menu, puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).";
+        const std::string launcher = root + "/retro-switch/launcher/";
+        Row so{"Ordre des jeux", "Par nom, ou par année de sortie : l'année vient des fiches de Skraper (l'app PC, « Images de Skraper ») ; "
+               "les jeux sans fiche viennent après, par nom.", launcher + "sort.txt", "", "name", read_line(launcher + "sort.txt"), {}};
+        so.menu_key = "sort";
+        so.choices = {{"name", "Par nom"}, {"year", "Par année"}};
+        rows.push_back(std::move(so));
+        Row fp{"FTP (Wi-Fi)", "Le serveur FTP de la console, par où l'app PC envoie les jeux en Wi-Fi quand l'USB n'est pas branché. "
+               "Coupé, il ne garde pas le Wi-Fi occupé.", launcher + "ftp.txt", "", "on", read_line(launcher + "ftp.txt"), {}};
+        fp.menu_key = "ftp";
+        fp.choices = {{"on", "Allumé"}, {"off", "Coupé"}};
+        rows.push_back(std::move(fp));
+        intro = "Le menu (thème, ordre des jeux, FTP), puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).";
         for (const ra::Setting &st : ra::global()) add(st, root + "/retroarch/retroarch.cfg");
         return rows;
     }
@@ -1287,7 +1503,9 @@ void row_step(const std::string &root, const System &s, Row &r, int step) {
         if (r.choices[k].first == v) i = (int)k;
     i = ((i + step) % (int)r.choices.size() + (int)r.choices.size()) % (int)r.choices.size();
     r.value = r.choices[i].first;
-    if (r.menu_theme) {
+    if (!r.menu_key.empty()) {
+        write_line(r.file, r.value);
+    } else if (r.menu_theme) {
         write_line(r.file, r.value);
         theme_dir = r.value.empty() ? "" : root + "/retro-switch/themes/" + r.value;
         theme_changed = true;
@@ -1378,7 +1596,7 @@ void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsV
 
 
 // ---------------------------------------------------------------- « Collections » (B): make, change and delete the collections
-enum class CK { col, add_col, keep_search, name, search, add_search, add_pick, take_pick, game, without, remove_col };
+enum class CK { col, add_col, keep_search, name, search, add_search, genre, add_genre, add_pick, take_pick, game, without, remove_col };
 struct ColRow {
     CK kind;
     int index;
@@ -1396,6 +1614,7 @@ struct ColView {
     std::string pick, pick_title, pick_console, from_col;
     std::string last;  // the collection last made or changed: its tab is shown when the page closes
     std::string search;  // the search shown in its tab (the left stick's): it can be kept as a collection
+    const std::vector<System> *all = nullptr;  // (the consoles' games: the genres their info has, for « Ajouter un genre »)
 };
 
 const Item *find_ref(const std::vector<System> &all, const std::string &ref, const System **in = nullptr) {
@@ -1452,6 +1671,17 @@ std::vector<ColRow> collection_rows(const std::vector<System> &all, const ColVie
     }
     rows.push_back({CK::add_search, -1, "Ajouter une recherche…", "",
                     "Un mot de plus : ses jeux s'ajoutent à ceux de la collection. Plusieurs mots ensemble (« mario kart ») cherchent l'expression."});
+    for (int i = 0; i < (int)c.genres.size(); i++) {
+        size_t n = 0;
+        for (const System &s : all)
+            if (!s.collection)
+                for (const Item &g : s.items) n += g.key != "~install" && of_genre(c.genres[i], g);
+        rows.push_back({CK::genre, i, "Genre", "« " + c.genres[i] + " »  ·  " + games_text(n),
+                        "Les jeux de ce genre d'après leur fiche (Skraper, gamelist.xml), sur toutes les consoles. A : le changer · X : le retirer."});
+    }
+    rows.push_back({CK::add_genre, -1, "Ajouter un genre…", "",
+                    "Les jeux d'un genre (« Plates-formes », « Course », « RPG »…), d'après les fiches que Skraper a faites : il faut que "
+                    "l'app PC les ait envoyées (« Images de Skraper »)."});
     const System *tab = collection_tab(all, c.name);
     const bool has_pick = !cv.pick.empty() && tab &&
                           std::any_of(tab->items.begin(), tab->items.end(), [&](const Item &g) { return g.key == cv.pick; });
@@ -1494,8 +1724,8 @@ void draw_collections(const ui::Canvas &cv, ui::Font &f, const std::vector<Syste
             ui::round_rect(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, ui::rgb(58, 61, 70));
             ui::round_frame(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, 2, kGold);
         }
-        const bool action = r.kind == CK::add_col || r.kind == CK::keep_search || r.kind == CK::add_search || r.kind == CK::add_pick ||
-                            r.kind == CK::take_pick;
+        const bool action = r.kind == CK::add_col || r.kind == CK::keep_search || r.kind == CK::add_search || r.kind == CK::add_genre ||
+                            r.kind == CK::add_pick || r.kind == CK::take_pick;
         f.draw(cv, r.label, 76, y + 14, 24, r.kind == CK::remove_col ? ui::rgb(255, 120, 110) : action ? kGold : kText, cv.w / 2 - 90);
         const int vw = f.width(r.value, 23);
         f.draw(cv, r.value, cv.w - 76 - std::min(vw, cv.w / 2 - 40), y + 15, 23, kText, cv.w / 2 - 40);
@@ -1515,7 +1745,7 @@ void draw_collections(const ui::Canvas &cv, ui::Font &f, const std::vector<Syste
     if (v.row < (int)rows.size()) {
         const CK k = rows[v.row].kind;
         if (k == CK::col) hx = hint(cv, f, hx, cv.h - 52, "Y", "Renommer"), hx = hint(cv, f, hx, cv.h - 52, "X", "Supprimer");
-        if (k == CK::search || k == CK::game) hx = hint(cv, f, hx, cv.h - 52, "X", "Retirer");
+        if (k == CK::search || k == CK::genre || k == CK::game) hx = hint(cv, f, hx, cv.h - 52, "X", "Retirer");
         if (k == CK::without) hx = hint(cv, f, hx, cv.h - 52, "X", "Remettre");
     }
     hint(cv, f, hx, cv.h - 52, "B", v.col < 0 ? "Retour aux jeux" : "Toutes les collections");
@@ -1617,6 +1847,39 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
             return true;
         }
         return false;
+    case CK::genre:
+        if (x) return c.genres.erase(c.genres.begin() + r.index), v.note.clear(), true;
+        if (a && ask("Le genre (vide : le retirer)", c.genres[r.index], t)) {
+            if (t.empty()) c.genres.erase(c.genres.begin() + r.index);
+            else c.genres[r.index] = t;
+            return true;
+        }
+        return false;
+    case CK::add_genre: {
+        if (!a) return false;
+        // (the genres the fiches have, the most common first, as examples)
+        std::vector<std::pair<std::string, int>> seen;
+        if (v.all)
+            for (const System &s : *v.all)
+                if (!s.collection)
+                    for (const Item &g : s.items) {
+                        read_meta(g);
+                        if (g.genre.empty()) continue;
+                        auto it = std::find_if(seen.begin(), seen.end(), [&](auto &p) { return p.first == g.genre; });
+                        if (it == seen.end()) seen.push_back({g.genre, 1});
+                        else it->second++;
+                    }
+        std::stable_sort(seen.begin(), seen.end(), [](auto &x1, auto &x2) { return x1.second > x2.second; });
+        std::string prompt = seen.empty() ? "Un genre (aucune fiche de Skraper sur la carte pour l'instant)" : "Un genre :";
+        for (size_t k = 0; k < seen.size() && k < 5; k++) prompt += (k ? ", " : " ") + seen[k].first;
+        if (!seen.empty()) prompt += "…";
+        if (ask(prompt.c_str(), "", t) && !t.empty()) {
+            if (std::find(c.genres.begin(), c.genres.end(), t) == c.genres.end()) c.genres.push_back(t);
+            v.note = "Genre « " + t + " » ajouté.";
+            return true;
+        }
+        return false;
+    }
     case CK::add_pick:
         if (!a) return false;
         c.without.erase(std::remove(c.without.begin(), c.without.end(), v.pick), c.without.end());
@@ -1649,9 +1912,203 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
     }
 }
 
-enum Style { kShelf, kCovers, kGrid, kIcons, kStyles };
-const char *style_id[kStyles] = {"shelf", "covers", "grid", "icons"};
-const char *style_name[kStyles] = {"Étagère", "Jaquettes", "Grille", "Icônes"};
+// ---------------------------------------------------------------- the game's page (X): its box (Y turns it over: its back, Skraper's),
+// what its info says (year, genre, players, who made it, its summary), two screenshots; X there: its manual, if the PC app sent it
+struct GameView {
+    bool open = false;
+    int sys = -1, index = -1;  // the game shown (made again when it changes)
+    Info info;
+    Pic front, back, spine;
+    std::vector<Pic> shots;
+    std::vector<std::string> lines;  // the summary, cut to the panel's width
+    int pages = 0;                   // its manual's
+    bool turned = false;             // its back shown
+    float turn = 0;                  // 0 its front .. 1 its back, as it turns
+    int first = 0;                   // the summary's first line shown (up, down)
+    int rows = 8;                    // (how many lines of it show: set as it's drawn)
+};
+constexpr int kGameBox = 440, kPanelX = 590, kDescTop = 214, kDescLine = 29, kShotY = 462, kShotH = 170;
+
+void game_load(GameView &gv, Item &g, const System &s, ui::Font &f) {
+    gv.info = read_info(g, true);
+    gv.front = {}, gv.back = {}, gv.shots.clear(), gv.lines.clear();
+    gv.turned = false, gv.turn = 0, gv.first = 0;
+    if (!g.art.empty() && g.art.size() > 5 && g.art.compare(g.art.size() - 5, 5, ".rgba")) gv.front = load_pic(g.art, kGameBox, kGameBox);
+    if (!gv.front.w) {
+        load_art(g);
+        if (!g.cover.empty()) gv.front = fit_pic(g.cover.data(), g.cw, g.ch, kGameBox, kGameBox);
+        else {
+            int w, h;
+            const std::vector<uint32_t> px = plain_box(g, s, f, w, h);
+            gv.front = fit_pic(px.data(), w, h, kGameBox, kGameBox);
+        }
+    }
+    gv.back = load_pic(media(g, "backs", ".jpg"), kGameBox, kGameBox);
+    load_extras(g);
+    gv.spine = g.spine;
+    for (const char *k : {"shots", "titles"}) {
+        Pic p = load_pic(media(g, k, ".jpg"), 300, kShotH);
+        if (p.w) gv.shots.push_back(std::move(p));
+    }
+    for (std::string para : [&] {
+             std::vector<std::string> out;
+             size_t a = 0;
+             const std::string &d = gv.info.desc;
+             while (a <= d.size()) {
+                 const size_t b = d.find('\n', a);
+                 out.push_back(d.substr(a, b == std::string::npos ? std::string::npos : b - a));
+                 if (b == std::string::npos) break;
+                 a = b + 1;
+             }
+             return out;
+         }()) {
+        while (!para.empty() && (para.back() == '\r' || para.back() == ' ')) para.pop_back();
+        if (para.empty()) {
+            if (!gv.lines.empty() && !gv.lines.back().empty()) gv.lines.push_back("");
+            continue;
+        }
+        for (const std::string &l : wrap(f, para, 20, layout::OUT_W - kPanelX - 56)) gv.lines.push_back(l);
+    }
+    while (!gv.lines.empty() && gv.lines.back().empty()) gv.lines.pop_back();
+    gv.pages = manual_pages(g);
+}
+
+// the box at its turn: its front narrowing, its spine passing, its back widening (Skraper's spine, else the case's plastic)
+void draw_box_turning(const ui::Canvas &cv, const GameView &gv, int cx) {
+    const float a = gv.turn * 3.14159265f, c = std::cos(a), sn = std::sin(a);
+    const Pic &face = c >= 0 || !gv.back.w ? gv.front : gv.back;
+    if (!face.w) return;
+    const float hw = face.w / 2.0f * std::fabs(c);
+    const float thick = gv.spine.w ? std::clamp((float)gv.spine.w * face.h / gv.spine.h, 12.0f, 60.0f) : 26.0f, sw = thick * sn;
+    static const uint32_t plastic[2] = {ui::rgb(22, 23, 27), ui::rgb(58, 60, 68)};
+    const uint32_t *sp = gv.spine.w ? gv.spine.px.data() : plastic;
+    const int spw = gv.spine.w ? gv.spine.w : 2, sph = gv.spine.w ? gv.spine.h : 1;
+    const float h = (float)face.h;
+    if (c >= 0) {
+        if (hw >= 1) draw_turned(cv, face.px.data(), face.w, face.h, cx - hw - sw / 2, cx + hw - sw / 2, h, h * (1 - 0.06f * sn), 256);
+        if (sw >= 1) draw_turned(cv, sp, spw, sph, cx + hw - sw / 2, cx + hw + sw / 2, h * (1 - 0.06f * sn), h * (1 - 0.1f * sn), 200);
+    } else {
+        if (sw >= 1) draw_turned(cv, sp, spw, sph, cx - hw - sw / 2, cx - hw + sw / 2, h * (1 - 0.1f * sn), h * (1 - 0.06f * sn), 200);
+        if (hw >= 1) draw_turned(cv, face.px.data(), face.w, face.h, cx - hw + sw / 2, cx + hw + sw / 2, h * (1 - 0.06f * sn), h, 256);
+    }
+}
+
+void draw_game(const ui::Canvas &cv, ui::Font &f, const System &s, Item &g, GameView &gv) {
+    ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
+    const uint32_t accent = g.sys_tag ? g.sys_accent : s.accent;
+    ui::round_rect(cv, 48, 30, 8, 72, 4, accent);
+    const std::string console = g.sys_tag ? g.detail.substr(0, g.detail.find(" · ")) : std::string(s.name);
+    f.draw(cv, console, 72, 26, 20, kDim, 600);
+    load_extras(g);
+    const std::string &name = gv.info.name.empty() ? g.title : gv.info.name;
+    if (g.logo.w) draw_pic(cv, g.logo, 72, 52 + (56 - std::min(56, g.logo.h)) / 2);
+    else f.draw(cv, name, 72, 52, 34, kText, cv.w - 140);
+    draw_box_turning(cv, gv, 300);
+    // the panel: what its info says
+    const int px = kPanelX, pw = cv.w - kPanelX - 48;
+    int y = 124;
+    if (g.logo.w) f.draw(cv, name, px, y, 26, kText, pw), y += 40;
+    std::string line1;
+    for (const std::string &t : {gv.info.year, gv.info.genre,
+                                 gv.info.players.empty() ? std::string() : gv.info.players + (gv.info.players == "1" ? " joueur" : " joueurs")})
+        if (!t.empty()) line1 += (line1.empty() ? "" : "  ·  ") + t;
+    if (!line1.empty()) f.draw(cv, line1, px, y, 22, kText, pw), y += 34;
+    std::string line2 = gv.info.developer;
+    if (!gv.info.publisher.empty() && gv.info.publisher != gv.info.developer) line2 += (line2.empty() ? "" : " / ") + gv.info.publisher;
+    if (gv.info.rating >= 0) line2 += (line2.empty() ? "" : "  ·  ") + std::string("note ") + std::to_string((gv.info.rating + 5) / 10) + "/10";
+    if (!line2.empty()) f.draw(cv, line2, px, y, 20, kDim, pw), y += 32;
+    const int top = std::max(y + 10, kDescTop);
+    const int rows = gv.rows = std::max(2, (kShotY - 30 - top) / kDescLine);
+    if (!gv.info.any && gv.shots.empty()) {
+        int yy = top;
+        for (const std::string &l : wrap(f, "Pas de fiche pour ce jeu. Passe Skraper sur la bibliothèque (jaquettes, dos, tranches, captures, "
+                                            "et gamelist.xml pour les infos), puis, dans l'app PC, « Images de Skraper » et « Envoyer les "
+                                            "jaquettes ».", 21, pw))
+            f.draw(cv, l, px, yy, 21, kDim), yy += 30;
+    }
+    for (int k = 0; k < rows && gv.first + k < (int)gv.lines.size(); k++) f.draw(cv, gv.lines[gv.first + k], px, top + k * kDescLine, 20, kText);
+    if (gv.first + rows < (int)gv.lines.size() || gv.first > 0) {
+        char more[48];
+        snprintf(more, sizeof more, "haut / bas : la suite (%d / %d)", std::min(gv.first + rows, (int)gv.lines.size()), (int)gv.lines.size());
+        f.draw(cv, more, px, top + rows * kDescLine + 2, 17, kDim);
+    }
+    int sx = px;  // the screenshots
+    for (const Pic &p : gv.shots) {
+        if (sx + p.w > cv.w - 40) break;
+        ui::fill(cv, sx - 3, kShotY - 3 + (kShotH - p.h) / 2, p.w + 6, p.h + 6, ui::rgb(12, 12, 15));
+        draw_pic(cv, p, sx, kShotY + (kShotH - p.h) / 2);
+        sx += p.w + 22;
+    }
+    ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
+    f.draw(cv, "gauche, droite : un autre jeu", 40, cv.h - 48, 19, kDim);
+    std::vector<std::pair<const char *, std::string>> hints = {{"A", "Lancer"}};
+    if (gv.back.w) hints.push_back({"Y", gv.turned ? "Devant" : "Retourner"});
+    if (gv.pages) hints.push_back({"X", "Manuel"});
+    hints.push_back({"B", "Retour"});
+    int hx = cv.w - 40 + 30;
+    for (const auto &h : hints) hx -= hint_badge(f, h.first) + 10 + f.width(h.second, 22) + 30;
+    for (const auto &h : hints) hx = hint(cv, f, hx, cv.h - 52, h.first, h.second.c_str());
+}
+
+// the manual: its pages (notices/<ROM>/001.jpg…), a whole page on the screen or (Y) at its own size, up and down moving it
+struct ManualView {
+    bool open = false;
+    std::string dir, title;
+    int pages = 0, page = 0;
+    bool zoom = false;
+    float y = 0;                  // (zoomed: how far down the page)
+    int shown = -1, shown_zoom = -1;
+    Pic img;
+};
+constexpr int kManualH = 720 - 56;
+
+void manual_load(ManualView &mv) {
+    if (mv.shown == mv.page && mv.shown_zoom == (int)mv.zoom) return;
+    char name[16];
+    snprintf(name, sizeof name, "/%03d.jpg", mv.page + 1);
+    int w = 0, h = 0, n = 0;
+    mv.img = {};
+    if (unsigned char *d = stbi_load((mv.dir + name).c_str(), &w, &h, &n, 4)) {
+        if (mv.zoom) {
+            mv.img.w = std::min(w, layout::OUT_W), mv.img.h = h;
+            mv.img.px.resize((size_t)mv.img.w * h);
+            const int ox = (w - mv.img.w) / 2;
+            for (int y = 0; y < h; y++) memcpy(&mv.img.px[(size_t)y * mv.img.w], (const uint32_t *)d + (size_t)y * w + ox, (size_t)mv.img.w * 4);
+        } else {
+            mv.img = fit_pic((const uint32_t *)d, w, h, layout::OUT_W, kManualH);
+        }
+        stbi_image_free(d);
+    }
+    if (mv.shown != mv.page) mv.y = 0;
+    mv.shown = mv.page, mv.shown_zoom = mv.zoom;
+}
+
+void draw_manual(const ui::Canvas &cv, ui::Font &f, ManualView &mv) {
+    manual_load(mv);
+    ui::fill(cv, 0, 0, cv.w, cv.h, ui::rgb(10, 10, 12));
+    const Pic &p = mv.img;
+    if (p.w) {
+        const int x = (cv.w - p.w) / 2, top = mv.zoom ? -(int)mv.y : (kManualH - p.h) / 2;
+        for (int yy = std::max(0, top); yy < std::min(kManualH, top + p.h); yy++)
+            memcpy(cv.row(yy) + x, &p.px[(size_t)(yy - top) * p.w], (size_t)p.w * 4);
+    } else {
+        f.draw_centred(cv, "Page illisible", cv.w / 2, kManualH / 2 - 16, 26, kDim);
+    }
+    ui::fill(cv, 0, kManualH, cv.w, cv.h - kManualH, kBar);
+    char pg[48];
+    snprintf(pg, sizeof pg, "page %d / %d", mv.page + 1, mv.pages);
+    f.draw(cv, mv.title, 28, kManualH + 14, 20, kText, 300);
+    f.draw(cv, pg, 344, kManualH + 14, 20, kDim);
+    int hx = cv.w - 40 + 30;
+    f.draw(cv, mv.zoom ? "haut, bas : descendre la page" : "gauche, droite : page", 474, kManualH + 18, 17, kDim, 280);
+    const std::pair<const char *, std::string> hints[] = {{"L R", "10 pages"}, {"Y", mv.zoom ? "Page entière" : "Zoom"}, {"B", "Retour"}};
+    for (const auto &h : hints) hx -= hint_badge(f, h.first) + 10 + f.width(h.second, 22) + 30;
+    for (const auto &h : hints) hx = hint(cv, f, hx, kManualH + 12, h.first, h.second.c_str());
+}
+
+enum Style { kShelf, kCovers, kCarts, kGrid, kIcons, kStyles };
+const char *style_id[kStyles] = {"shelf", "covers", "carts", "grid", "icons"};
+const char *style_name[kStyles] = {"Étagère", "Jaquettes", "Cartouches", "Grille", "Icônes"};
 
 struct View {
     int sys = 0;
@@ -1772,7 +2229,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
         const std::string usb = !us.available ? us.why
                                 : !us.activity.empty() ? "USB  " + us.activity
                                 : us.connected ? "USB connecté au PC" : "USB : câble à brancher au PC";
-        const std::string ftp = !ftp_on ? "FTP coupé (X)"
+        const std::string ftp = !ftp_on ? "FTP coupé (Réglages)"
                                 : !fs.activity.empty() ? "FTP  " + fs.activity
                                 : !fs.client.empty() ? "FTP " + fs.address + " · " + fs.client
                                 : "FTP " + fs.address;
@@ -1810,6 +2267,8 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
         draw_shelf(cv, f, s, v.pos, v.sel[v.sys]);
     } else if (v.style == kCovers) {
         draw_flow(cv, f, s, v.pos, v.sel[v.sys]);
+    } else if (v.style == kCarts) {
+        draw_carts(cv, f, s, v.pos, v.sel[v.sys]);
     } else if (v.style == kGrid) {
         draw_grid(cv, f, s, v.sel[v.sys]);
     } else {
@@ -1829,9 +2288,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
                 ui::image(cv, p, w, h, {x + (kTileSize - dw) / 2, kRowY + (kTileSize - dh) / 2, dw, dh}, true);
             }
         }
-        const Item &g = s.items[sel];
-        f.draw_centred(cv, g.title, main_cx, kRowY + kTileSize + 44, 30, kText, main_w - 80);
-        if (!g.detail.empty()) f.draw_centred(cv, g.detail, main_cx, kRowY + kTileSize + 88, 22, kDim, main_w - 80);
+        draw_name(cv, f, s.items[sel], kRowY + kTileSize + 44, 30, 22);
     }
     int warn_y = cv.h - 72 - 44;
     if (s.exts && !s.core_note.empty() && !s.items.empty()) f.draw_centred(cv, s.core_note, main_cx, warn_y, 20, kWarn, main_w - 60), warn_y -= 28;
@@ -1841,8 +2298,9 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
 
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
     // the buttons' hints, right-aligned: their width measured
-    std::vector<std::pair<const char *, std::string>> hints = {{"X", "FTP"}};  // (on or off: shown at the top right)
+    std::vector<std::pair<const char *, std::string>> hints;
     if (!s.items.empty()) {
+        hints.push_back({"X", "Fiche"});
         hints.push_back({"Y", style_name[(v.style + 1) % kStyles]});
         const Item &shown = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
         const bool dump = shown.sys_id ? !strcmp(shown.sys_id, "switch") || !strcmp(shown.sys_id, "switch2") : is_switch_dumps(s);
@@ -1887,6 +2345,7 @@ int main(int argc, char **argv) {
     size_t ttf_size;
     if (nxhost::system_font(&ttf, &ttf_size)) font.load(ttf, ttf_size);
 
+    sort_by_year = read_line(state + "/sort.txt") == "year";
     std::vector<System> all = systems();
     find_all(root, all, state);
     View v;
@@ -1937,6 +2396,8 @@ int main(int argc, char **argv) {
         v.pos = (float)v.sel[v.sys], v.scroll = 0;
     };
 
+    GameView gv;
+    ManualView mv;
     SettingsView sv;
     auto settings_load = [&] {
         sv.rows = settings_rows(root, all[v.sys], sv.page, sv.intro);
@@ -1946,7 +2407,76 @@ int main(int argc, char **argv) {
     while (nxhost::main_loop()) {
         nxhost::Input in{};
         nxhost::read_input(in);
-        const uint32_t press = repeat.step(in.held, in.down);
+        uint32_t press = repeat.step(in.held, in.down);
+        if (mv.open) {  // the manual: left and right the page, L and R ten, Y zoom, up and down move a zoomed page, B back to the game
+            if (in.down & (ui::BTN_B | ui::BTN_PLUS)) {
+                mv.open = false;
+            } else {
+                int page = mv.page;
+                if (press & ui::BTN_RIGHT) page++;
+                if (press & ui::BTN_LEFT) page--;
+                if (in.down & ui::BTN_R) page += 10;
+                if (in.down & ui::BTN_L) page -= 10;
+                if (in.screen_touch && !touching) page += in.sx < layout::OUT_W / 3 ? -1 : in.sx > layout::OUT_W * 2 / 3 ? 1 : 0;
+                mv.page = std::clamp(page, 0, std::max(0, mv.pages - 1));
+                if (in.down & ui::BTN_Y) mv.zoom = !mv.zoom;
+                manual_load(mv);
+                if (mv.zoom) {
+                    if (in.held & ui::BTN_DOWN) mv.y += 22;
+                    if (in.held & ui::BTN_UP) mv.y -= 22;
+                    mv.y = std::clamp(mv.y, 0.0f, std::max(0.0f, (float)(mv.img.h - kManualH)));
+                }
+            }
+            touching = in.screen_touch;
+            if (mv.open) {
+                int stride = 0;
+                uint32_t *px = nxhost::frame_begin(stride);
+                if (!px) break;
+                draw_manual({px, layout::OUT_W, layout::OUT_H, stride}, font, mv);
+                nxhost::frame_end();
+                continue;
+            }
+            in.down = 0, press = 0;
+        }
+        if (gv.open) {  // the game's page: left and right another game, up and down its summary, Y turns its box, X its manual, A starts it
+            System &s = all[v.sys];
+            int &sel = v.sel[v.sys];
+            const int n = (int)s.items.size();
+            if (!n || (in.down & (ui::BTN_B | ui::BTN_PLUS))) {
+                gv.open = false;
+                in.down = 0, press = 0;
+            } else {
+                sel = std::min(sel, n - 1);
+                if (press & ui::BTN_RIGHT) sel = std::min(sel + 1, n - 1);
+                if (press & ui::BTN_LEFT) sel = std::max(sel - 1, 0);
+                if (gv.sys != v.sys || gv.index != sel) game_load(gv, s.items[sel], s, font), gv.sys = v.sys, gv.index = sel;
+                v.pos = (float)sel;
+                if (press & ui::BTN_DOWN) gv.first = std::min(gv.first + 1, std::max(0, (int)gv.lines.size() - gv.rows));
+                if (press & ui::BTN_UP) gv.first = std::max(gv.first - 1, 0);
+                const bool tap_box = in.screen_touch && !touching && in.sx < kPanelX - 20 && in.sy > 110 && in.sy < 600;
+                if (((in.down & ui::BTN_Y) || tap_box) && gv.back.w) gv.turned = !gv.turned;
+                if ((in.down & ui::BTN_X) && gv.pages) {
+                    const Item &g = s.items[sel];
+                    mv = ManualView{};
+                    mv.open = true, mv.dir = g.dir + "/notices/" + g.base, mv.pages = gv.pages, mv.title = g.title;
+                }
+                if (in.down & ui::BTN_A) {
+                    gv.open = false;  // (started below, as from the list)
+                    in.down = ui::BTN_A, press = 0;
+                } else {
+                    touching = in.screen_touch;
+                    gv.turn += ((gv.turned ? 1.0f : 0.0f) - gv.turn) * 0.18f;
+                    if (std::fabs(gv.turn - (gv.turned ? 1.0f : 0.0f)) < 0.003f) gv.turn = gv.turned ? 1.0f : 0.0f;
+                    int stride = 0;
+                    uint32_t *px = nxhost::frame_begin(stride);
+                    if (!px) break;
+                    if (mv.open) draw_manual({px, layout::OUT_W, layout::OUT_H, stride}, font, mv);
+                    else draw_game({px, layout::OUT_W, layout::OUT_H, stride}, font, s, s.items[sel], gv);
+                    nxhost::frame_end();
+                    continue;
+                }
+            }
+        }
         if (sv.open) {  // « Réglages »: up and down choose, left, right and A change, Y back to the default, L and R the page, B out
             if (in.down & (ui::BTN_B | ui::BTN_MINUS | ui::BTN_PLUS)) {
                 sv.open = false;
@@ -1974,12 +2504,23 @@ int main(int argc, char **argv) {
                         if (i >= 0 && i < n) step = i == sv.row ? 1 : 0, sv.row = i;
                     }
                     Row &cur = sv.rows[sv.row];
+                    if ((in.down & ui::BTN_Y) && !cur.menu_key.empty()) cur.value = cur.def, write_line(cur.file, cur.value), step = 0;
                     if (step) {
                         row_step(root, all[v.sys], cur, step);
                         if (cur.emulator) sv.cores_changed = true, find_all(root, all, state), settings_load();
                     }
+                    if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "sort") {  // (the lists in the new order, once the page closes)
+                        sort_by_year = cur.value == "year";
+                        sv.cores_changed = true;
+                    }
+                    if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "ftp" && ftp_on != (cur.value != "off")) {
+                        ftp_on = cur.value != "off";
+                        if (ftp_on) ftp::start(root);
+                        else ftp::stop();
+                    }
                     if ((in.down & ui::BTN_Y) && cur.menu_theme) cur.value = "", row_step(root, all[v.sys], cur, 0);
-                    if ((in.down & ui::BTN_Y) && !cur.emulator && !cur.menu_theme) cur.value.clear(), ra::cfg_set(cur.file, cur.key, "");
+                    if ((in.down & ui::BTN_Y) && !cur.emulator && !cur.menu_theme && cur.menu_key.empty())
+                        cur.value.clear(), ra::cfg_set(cur.file, cur.key, "");
                     if ((in.down & ui::BTN_Y) && cur.emulator) set_core_override(root, all[v.sys].id, ""), cur.value.clear(), sv.cores_changed = true;
                 }
                 if (in.screen_touch && !touching && in.sy >= kTabsY && in.sy < kTabsY + kTabH && in.sx < 700) {
@@ -2050,6 +2591,7 @@ int main(int argc, char **argv) {
             cv.open = true;
             cv.cols = load_collections(state + "/collections.txt");
             cv.search = search_q;
+            cv.all = &all;
             if (!s.items.empty()) {
                 const Item &g = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
                 if (g.key != "~install") {
@@ -2092,11 +2634,9 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        if (in.down & ui::BTN_X) {
-            ftp_on = !ftp_on;
-            if (ftp_on) ftp::start(root);
-            else ftp::stop();
-            write_line(ftp_file, ftp_on ? "on" : "off");
+        if ((in.down & ui::BTN_X) && !all[v.sys].items.empty()) {  // the game's page
+            const System &s = all[v.sys];
+            if (s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)].key != "~install") gv = GameView{}, gv.open = true;
         }
         if (in.down & ui::BTN_RS) {  // the column narrow (its pictures, the square logo) or whole again
             v.narrow = !v.narrow;
@@ -2151,9 +2691,11 @@ int main(int argc, char **argv) {
             if ((press & ui::BTN_UP) || (in.down & ui::BTN_L)) sel = std::max(sel - 10, 0);
             bool launch = in.down & ui::BTN_A;
             if (in.screen_touch && !touching) {
-                if (v.style == kShelf || v.style == kCovers || v.style == kGrid) {
-                    const int i = v.style == kShelf ? shelf_hit(s, v.pos, in.sx, in.sy)
-                                  : v.style == kCovers ? flow_hit(s, v.pos, in.sx, in.sy) : grid_hit(s, sel, in.sx, in.sy);
+                if (v.style != kIcons) {
+                    const int i = v.style == kShelf    ? shelf_hit(s, v.pos, in.sx, in.sy)
+                                  : v.style == kCovers ? flow_hit(s, v.pos, in.sx, in.sy)
+                                  : v.style == kCarts  ? carts_hit(s, font, v.pos, in.sx, in.sy)
+                                                       : grid_hit(s, sel, in.sx, in.sy);
                     if (i >= 0) launch |= i == sel, sel = i;
                 } else if (in.sy >= kRowY && in.sy < kRowY + kTileSize) {
                     for (int i = 0; i < n; i++) {

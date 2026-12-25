@@ -46,10 +46,17 @@ n'ont besoin de rien de tout ça.
 Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console par console. À gauche, sous le logo, la colonne des
 consoles, chacune avec son image et son nombre de jeux : **ZL** et **ZR** (ou un appui sur une console) passent de l'une à l'autre. À
 droite, les jeux de la console : **gauche** et **droite** d'un jeu, **L**, **R**, **haut** et **bas** de 10 jeux ; **A** lance, **Y**
-change la présentation, **X** coupe ou rallume le FTP. Quatre présentations, gardées d'une fois sur l'autre : l'**Étagère** (celle de base,
-façon WiiFlow : les jeux dans leur boîtier, la bande et le nom de la console en haut, la jaquette entière dedans, le boîtier prenant sa forme — haut pour une jaquette européenne, large pour une américaine —, la tranche des boîtiers voisins
-et leur reflet au sol), les **Jaquettes** en carrousel, la **Grille** (dix boîtiers par page, 5 × 2 ; L/R ou haut/bas tournent la page)
-et les **Icônes**. Un appui sur un boîtier le choisit, un second le lance. Un **clic sur le stick gauche** cherche un jeu sur toutes
+change la présentation, **X** ouvre la fiche du jeu. Cinq présentations, gardées d'une fois sur l'autre : l'**Étagère** (celle de base,
+façon WiiFlow : les jeux dans leur boîtier, la bande et le nom de la console en haut, la jaquette entière dedans, le boîtier prenant sa
+forme — haut pour une jaquette européenne, large pour une américaine —, la tranche des boîtiers voisins, la vraie si Skraper l'a, et leur
+reflet au sol), les **Jaquettes** en carrousel, les **Cartouches** (la cartouche ou le disque de chaque jeu, celui de Skraper, sinon une
+cartouche grise avec la jaquette pour étiquette), la **Grille** (dix boîtiers par page, 5 × 2 ; L/R ou haut/bas tournent la page) et les
+**Icônes**. Un appui sur un boîtier le choisit, un second le lance. Quand Skraper a fait le logo d'un jeu, il remplace son nom.
+**Fiche du jeu** (**X**) : sa boîte en grand (**Y** la retourne : son dos), son année, son genre, ses joueurs, qui l'a fait, sa note, son
+résumé (haut et bas le font défiler) et deux captures ; gauche et droite passent au jeu d'à côté, **A** le lance, **B** revient. **X** sur
+la fiche ouvre son **manuel** : gauche et droite tournent les pages, L et R de 10, **Y** zoome (haut et bas descendent la page).
+Le FTP s'allume ou se coupe dans **−** (Réglages) → Toutes les consoles → **FTP (Wi-Fi)** ; **Ordre des jeux** y range les jeux par nom
+ou par année (celle des fiches). Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.
 **Thèmes** : le menu garde son look, « Retro Switch », et peut prendre ceux de Recalbox. Dans l'app, page Console → « Thèmes du
@@ -189,6 +196,14 @@ une teinte au hasard, ou partie par partie) et la ligne « Randomizer » sous le
 « Couleurs » sur une seed refait son mod avec l'apparence choisie, sans changer la seed. « Journaux de NX2 BreRun » copie sur le PC ce
 que BreRun a noté au lancement du jeu (`contents/0400486024DEC000/log.txt`, plantages, erreurs de lancement). Les trousseaux de clés
 viendront avec la version d'OOTRR qui les a (la 0.9.1 ne les a pas) : l'app prend la nouvelle version toute seule.
+
+**Le reste de Skraper** (`app/extras.py`) : si tu lui fais faire aussi le dos de la boîte (*box2dback*), sa tranche (*box2dside*), le
+support (*support*), le logo (*wheel*), une capture (*screenshot*), l'écran titre (*screenshottitle*) et le gamelist.xml (les infos),
+« Images de Skraper » (et chaque envoi) en fait, à côté des ROM, `spines/`, `backs/`, `supports/`, `logos/`, `shots/`, `titles/` et
+`info/<jeu>.txt`, envoyés avec les jaquettes : la vraie tranche sur l'étagère, les cartouches, les logos, la fiche du jeu, et les
+collections par **genre** (« genre = Plates-formes » dans `collections.txt`, ou « Ajouter un genre… » sur la console). Les **manuels**
+(*manual*, en PDF) deviennent des pages JPEG (`notices/<jeu>/001.jpg`…, 1440 pixels de haut, lues par Qt) avec « Envoyer les manuels »,
+à part : quelques mégaoctets chacun, ils ne partent pas avec les ROM.
 
 **Jaquettes de Skraper** : si tu passes [Skraper](https://www.skraper.net) (compte ScreenScraper) sur les dossiers de la
 bibliothèque, l'app reprend ses boîtes : `media/box2dfront/` (ou la boîte 3D, l'image composée, à défaut une capture) et les images de

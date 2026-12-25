@@ -865,6 +865,54 @@ def main():
           and any(r.startswith('covers/') for r in sent),
           f"Skraper's boxes as small covers (the box before the screenshot, gamelist.xml's too), a chosen cover kept, its files not sent ({got}, {again}, {mana}, {covers}, {sent})")
     s['a_library'] = lib0
+    # the rest of what Skraper gives (app/extras.py): spines, backs, cartridges, logos, screenshots and gamelist.xml's info made the
+    # menu's files beside the ROMs, sent with the covers; the manual's PDF made pages (notices/<ROM>/), sent by « Envoyer les manuels »
+    # alone, not with the ROMs
+    s['a_library'], lib0 = os.path.join(tmp, 'lib-extras'), s['a_library']
+    ex = be.system_dir(s, 'snes')
+    for d in ('box2dside', 'box2dback', 'support', 'wheel', 'screenshot', 'screenshottitle', 'manual'):
+        os.makedirs(os.path.join(ex, 'media', d))
+    for n in ('F-Zero (USA).sfc', 'Pilotwings.sfc'):
+        open(os.path.join(ex, n), 'wb').write(b'x' * 1024)
+    md5 = ' 0123456789ABCDEF0123456789ABCDEF'
+    PILImage.new('RGB', (60, 900), (240, 240, 240)).save(os.path.join(ex, 'media', 'box2dside', f'F-Zero (USA){md5}.png'))
+    PILImage.new('RGB', (900, 660), (30, 30, 200)).save(os.path.join(ex, 'media', 'box2dback', 'F-Zero (USA).png'))
+    PILImage.new('RGBA', (800, 600), (0, 0, 0, 0)).save(os.path.join(ex, 'media', 'support', 'F-Zero (USA).png'))
+    PILImage.new('RGBA', (1200, 300), (255, 200, 0, 128)).save(os.path.join(ex, 'media', 'wheel', 'F-Zero (USA).png'))
+    PILImage.new('RGB', (512, 448), (10, 120, 10)).save(os.path.join(ex, 'media', 'screenshot', 'Pilotwings.png'))
+    PILImage.new('RGB', (600, 800), (255, 255, 255)).save(os.path.join(ex, 'media', 'manual', 'F-Zero (USA).pdf'), save_all=True,
+                                                           append_images=[PILImage.new('RGB', (600, 800), (250, 250, 250))])
+    open(os.path.join(ex, 'gamelist.xml'), 'w', encoding='utf-8').write(
+        '<?xml version="1.0"?>\n<gameList><game><path>./F-Zero (USA).sfc</path><name>F-Zero</name><desc>Course futuriste.\n\nQuatre '
+        'ligues.</desc><rating>0.8</rating><releasedate>19901121T000000</releasedate><developer>Nintendo EAD</developer>'
+        '<publisher>Nintendo</publisher><genre>Course</genre><players>1</players></game></gameList>\n')
+    have = be.scraper_extras(s, 'snes', lines.append)
+    again = be.scraper_extras(s, 'snes', lines.append)
+    info = open(os.path.join(ex, 'info', 'F-Zero (USA).txt'), encoding='utf-8').read()
+    with PILImage.open(os.path.join(ex, 'logos', 'F-Zero (USA).png')) as im:
+        logo = (im.format, im.mode, im.size)
+    with PILImage.open(os.path.join(ex, 'spines', 'F-Zero (USA).jpg')) as im:
+        spine = im.size
+    check(have == {'spines': 1, 'backs': 1, 'supports': 1, 'logos': 1, 'shots': 1, 'info': 1, 'manuals': 1} and again == have
+          and logo == ('PNG', 'RGBA', (400, 100)) and spine[1] == 640
+          and info == 'name=F-Zero\nyear=1990\ngenre=Course\nplayers=1\ndeveloper=Nintendo EAD\npublisher=Nintendo\nrating=80\n'
+                      'desc\nCourse futuriste.\n\nQuatre ligues.\n'
+          and os.path.isfile(os.path.join(ex, 'shots', 'Pilotwings.jpg')),
+          f"Skraper's spines, backs, cartridges, logos, screenshots and info made the menu's files ({have}, {again}, {logo}, {spine}, {info!r})")
+    on = os.path.join(s['m_dest'], 'retro-switch', 'roms', 'snes')
+    be.send_covers(s, 'snes', be.LogJob(lines.append))
+    got_covers = sorted(os.listdir(on))
+    be.send_roms(s, 'snes', be.LogJob(lines.append))
+    no_notices = not os.path.exists(os.path.join(on, 'notices'))
+    files, _total = be.send_manuals(s, 'snes', be.LogJob(lines.append))
+    pages = sorted(os.listdir(os.path.join(on, 'notices', 'F-Zero (USA)')))
+    with PILImage.open(os.path.join(ex, 'notices', 'F-Zero (USA)', '001.jpg')) as im:
+        page = im.size
+    check({'backs', 'info', 'logos', 'shots', 'spines', 'supports'} <= set(got_covers) and 'F-Zero (USA).sfc' not in got_covers
+          and no_notices and pages == ['001.jpg', '002.jpg'] and files == 2 and page == (1080, 1440)
+          and open(os.path.join(ex, 'notices', 'F-Zero (USA)', 'done')).read().endswith(' 2'),
+          f"sent with the covers (not the ROMs), the manual's pages by « Envoyer les manuels » alone ({got_covers}, {no_notices}, {pages}, {page})")
+    s['a_library'] = lib0
     # what the card holds of a console's games, and only some games sent (with their covers), the scraper's files never
     s['a_library'], lib0 = os.path.join(tmp, 'lib-pick'), s['a_library']
     pk = be.system_dir(s, 'snes')

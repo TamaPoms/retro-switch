@@ -72,16 +72,16 @@ def main():
     text = collections(card)
     check('cherche = mario' in text and 'cherche = zelda' in text, f'a second search ({text!r})')
 
-    # from the NES's tab, Duck Tales chosen (first by title): B, the collection, « Ajouter le jeu choisi » (row 4: after Nom, the two
-    # searches and « Ajouter une recherche… »)
-    run(card, 'nes', ['10:b', '16:a', '22:down', '26:down', '30:down', '34:down', '38:a', '44:b', '50:b'])
+    # from the NES's tab, Duck Tales chosen (first by title): B, the collection, « Ajouter le jeu choisi » (row 5: after Nom, the two
+    # searches, « Ajouter une recherche… » and « Ajouter un genre… »)
+    run(card, 'nes', ['10:b', '16:a', '22:down', '26:down', '30:down', '34:down', '36:down', '40:a', '46:b', '52:b'])
     text = collections(card)
     check('jeu = nes/Duck Tales 1.nes' in text, f'a game added by hand ({text!r})')
 
     # a game a search found taken out: on the collection's tab, Link's Awakening chosen, B, « Retirer le jeu choisi » (row 4)
     os.remove(os.path.join(card, 'retro-switch', 'launcher', 'last_collection_mario.txt'))  # (by title: Duck Tales first, Link's Awakening fifth)
-    run(card, 'collection_mario', ['6:right', '9:right', '12:right', '15:right', '20:b', '24:down', '28:down', '32:down', '36:down', '40:a', '46:b', '52:b'],
-        shots=[42])
+    run(card, 'collection_mario', ['6:right', '9:right', '12:right', '15:right', '20:b', '24:down', '28:down', '32:down', '36:down', '38:down',
+                                   '42:a', '48:b', '54:b'], shots=[44])
     text = collections(card)
     check("sans = gb/The Legend of Zelda - Link's Awakening.gb" in text, f'a game taken out of what a search found ({text!r})')
 
@@ -98,6 +98,21 @@ def main():
           f'a collection written on the PC, accents aside ({poke})')
     ete, _ = run(card, 'collection_pokemon', ['10:right', '16:a'])
     check(ete and ete[0].endswith('Un été au soleil.sfc")'), f'an accented capital found by its small letter ({ete})')
+
+    # a genre's collection (« genre = plates »: the games whose info, Skraper's, says Plates-formes), written on the PC; the games by year
+    for console, base, genre, year in (('snes', 'Super Mario World', 'Plates-formes', '1990'), ('nes', 'Duck Tales 1', 'Plates-formes / Action', '1989'),
+                                       ('gb', 'Tetris', 'Réflexion', '1989')):
+        os.makedirs(os.path.join(card, 'retro-switch/roms', console, 'info'), exist_ok=True)
+        with open(os.path.join(card, 'retro-switch/roms', console, 'info', base + '.txt'), 'w', encoding='utf-8') as f:
+            f.write(f'name={base}\nyear={year}\ngenre={genre}\ndesc\nUn jeu.\n')
+    with open(os.path.join(card, 'retro-switch', 'launcher', 'collections.txt'), 'a', encoding='utf-8') as f:
+        f.write('\n[Plates-formes]\ngenre = plates\n')
+    open(os.path.join(card, 'retro-switch', 'launcher', 'sort.txt'), 'w').write('year\n')
+    plat, _ = run(card, 'collection_plates_formes', ['10:a'])
+    plat2, _ = run(card, 'collection_plates_formes', ['10:right', '16:right', '22:a'])
+    os.remove(os.path.join(card, 'retro-switch', 'launcher', 'sort.txt'))
+    check(plat and plat[0].endswith('Duck Tales 1.nes")') and plat2 and plat2[0].endswith('Super Mario World.sfc")'),
+          f'a genre\'s collection, by year: its two games, Tetris left out ({plat}, {plat2})')
 
     # deleted: X twice on its row in the list (Nintendo, the first)
     run(card, 'nes', ['10:b', '16:x', '22:x', '28:b'])

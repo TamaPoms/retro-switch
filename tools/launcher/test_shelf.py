@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The menu's layouts on the PC build: the shelf (the games in their cases, the first and default), the covers' flow, the grid (cases
+"""The menu's layouts on the PC build: the shelf (the games in their cases, the first and default), the covers' flow, the cartridges
+(Skraper's pictures of them, else made), the grid (cases
 five by two, a page of ten) and the icons; Y goes to the next, kept in launcher/view.txt (an old « covers » or « icons » kept). The grid:
 right one game, R or down ten (the next page), a tap on a case chooses it, a second one starts it.
 
@@ -56,6 +57,8 @@ def main():
     check(not os.path.exists(view) and got == names[2] + '.sfc', f'the shelf by default: right twice, the third ({got})')
     run(card, ['8:y'])
     check(open(view).read().strip() == 'covers', 'Y: the covers next')
+    run(card, ['8:y'])
+    check(open(view).read().strip() == 'carts', 'Y: the cartridges next')
     run(card, ['8:y'])
     check(open(view).read().strip() == 'grid', 'Y: the grid next')
     got = run(card, ['8:right', '12:r', '30:a'], shots=[28])

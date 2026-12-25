@@ -939,8 +939,8 @@ ApplicationWindow {
                             ToolTip.visible: hovered; ToolTip.delay: 400
                         }
                         Btn {
-                            text: "Jaquettes de Skraper"; onClicked: app.scraperCovers()
-                            ToolTip.text: "Reprend pour toutes les consoles les boîtes que Skraper a mises dans la bibliothèque (media/box2dfront, gamelist.xml)"
+                            text: "Images de Skraper"; onClicked: app.scraperCovers()
+                            ToolTip.text: "Reprend pour toutes les consoles ce que Skraper a mis dans la bibliothèque : boîtes (devant, dos, tranche), supports, logos, captures, et les infos de gamelist.xml"
                             ToolTip.visible: hovered; ToolTip.delay: 400
                         }
                         Btn {
@@ -1047,6 +1047,11 @@ ApplicationWindow {
                         }
                         Btn { text: "Envoyer tout"; onClicked: app.sendRoms(retroSys) }
                         Btn { text: "Envoyer les jaquettes"; onClicked: app.sendCovers(retroSys) }
+                        Btn {
+                            text: "Envoyer les manuels"; onClicked: app.sendManuals(retroSys)
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                            ToolTip.text: "Les manuels que Skraper a mis dans la bibliothèque (media/manual/, PDF) : l'app en fait des pages, lisibles sur la console (X sur un jeu, puis Manuel)"
+                        }
                     }
                     GridView {
                         id: romGrid

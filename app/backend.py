@@ -1191,6 +1191,40 @@ def send_console_pictures_now(s, ids, log=print):
             pass
 
 
+def game_bases(s, sid):
+    """the console's games as their files are named, without extension (a split dump's first part: game.nsp)"""
+    out = []
+    for r in roms(s, sid):
+        base = os.path.splitext(r['file'])[0]
+        out.append(os.path.splitext(base)[0] if SPLIT.match(r['file']) else base)
+    return out
+
+
+def scraper_extras(s, sid, log=print, stop=lambda: False):
+    """the rest of what Skraper left for the console's games (spines, backs, cartridges, logos, screenshots, gamelist.xml's info: app/
+    extras.py) made what the menu reads, beside the ROMs. Returns {kind: how many}"""
+    import extras
+    folder = system_dir(s, sid)
+    if not os.path.isdir(folder):
+        return {}
+    return extras.make(folder, game_bases(s, sid), log, stop)
+
+
+def send_manuals(s, sid, job):
+    """the console's manuals (Skraper's PDF made pages, notices/<ROM>/) onto the card, those already there and unchanged left.
+    Returns (files, bytes)"""
+    import extras
+    d = system_dir(s, sid)
+    n, pages = extras.make_manuals(d, game_bases(s, sid), job.on_line, lambda: getattr(job, 'stopped', False))
+    if not n:
+        job.on_line(f"{SYSTEM[sid]['name']} : pas de manuel de Skraper (media/manual/) pour ces jeux\n")
+        return 0, 0
+    job.on_line(f"{SYSTEM[sid]['name']} : {n} manuel(s), {pages} pages\n")
+    skip = lambda rel: not rel.startswith(extras.NOTICES + '/') or not rel.lower().endswith('.jpg')  # noqa: E731
+    files, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]}, manuels : ', skip=skip)
+    return files, total
+
+
 def scraper_covers(s, sid, log=print, stop=lambda: False):
     """the covers a scraper left in a console's folder (Skraper's...) taken as its games' covers, a cover chosen by hand kept, one
     taken before made again only when the scraper's picture changed. Returns how many were taken"""
@@ -1453,6 +1487,9 @@ def game_files(s, sid, files):
         out.update(game_parts(d, f))
         base = os.path.splitext(f)[0]
         out.update(f'covers/{base}{e}' for e in ('.png', '.jpg'))
+        out.update(f'{k}/{base}{e}' for k in ('spines', 'backs', 'supports', 'logos', 'shots', 'titles')
+                   for e in ('.png', '.jpg'))
+        out.add(f'info/{base}.txt')
     return out
 
 
@@ -1469,12 +1506,16 @@ def send_roms(s, sid, job, only=None):
         scraper_covers(s, sid, job.on_line)
     except Exception as e:
         job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
+    try:
+        scraper_extras(s, sid, job.on_line)
+    except Exception as e:
+        job.on_line(f"⚠ Images de Skraper : {e}\n")
     drop_stale_covers(s, sid, job.on_line)
     send_console_pictures_now(s, menu_ids(sid), job.on_line)
-    skip = scraper_skip
+    skip = lambda rel: scraper_skip(rel) or rel.startswith('notices/')  # noqa: E731  (the manuals: « Envoyer les manuels »)
     if only is not None:
         wanted = game_files(s, sid, only)
-        skip = lambda rel: rel not in wanted or scraper_skip(rel)  # noqa: E731
+        skip = lambda rel: rel not in wanted or scraper_skip(rel) or rel.startswith('notices/')  # noqa: E731
         job.on_line(f"{SYSTEM[sid]['name']} : {len(only)} jeu(x) choisi(s) à envoyer\n")
     n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]} : ', skip=skip)
     try:  # (their emulator there too, put there if not: the games must start from the menu)
@@ -1537,13 +1578,19 @@ def send_covers(s, sid, job):
         scraper_covers(s, sid, job.on_line)
     except Exception as e:
         job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
+    try:
+        scraper_extras(s, sid, job.on_line)
+    except Exception as e:
+        job.on_line(f"⚠ Images de Skraper : {e}\n")
     if not os.path.isdir(os.path.join(d, 'covers')):
         job.on_line(f"{SYSTEM[sid]['name']} : aucune jaquette dans la bibliothèque\n")
         return 0, 0
     drop_stale_covers(s, sid, job.on_line)
     send_console_pictures_now(s, menu_ids(sid), job.on_line)
-    skip = lambda rel: not rel.startswith('covers/') or rel.count('/') != 1 or \
-        os.path.splitext(rel)[1].lower() not in ('.png', '.jpg', '.jpeg')  # noqa: E731
+    import extras
+    kinds = ('covers',) + extras.SENT_WITH_COVERS  # (the spines, backs, logos… and info files Skraper gave too)
+    skip = lambda rel: rel.split('/')[0] not in kinds or rel.count('/') != 1 or \
+        os.path.splitext(rel)[1].lower() not in ('.png', '.jpg', '.jpeg', '.txt')  # noqa: E731
     n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]}, jaquettes : ', skip=skip)
     return n, total
 

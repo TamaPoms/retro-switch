@@ -26,16 +26,27 @@ def main():
     open(os.path.join(card, 'retroarch', 'retroarch.cfg'), 'w').write('video_driver = "vulkan"\nfps_show = "false"\n')
     open(os.path.join(card, 'retro-switch', 'launcher', 'console.txt'), 'w').write('nds\n')
     # − opens the DS's page: emulator → melonDS, threaded renderer → yes, JIT → no then Y (default); R: every console's page,
-    # its 10th row (FPS, after « Thème du menu ») → yes
+    # its 12th row (FPS, after « Thème du menu », « Ordre des jeux » and « FTP ») → yes
     press = ['30:minus', '40:right', '50:down', '52:right', '60:down', '62:a', '70:y', '80:r']
-    press += [f'{90 + 2 * i}:down' for i in range(9)] + ['112:a', '130:b']
+    press += [f'{90 + 2 * i}:down' for i in range(11)] + ['116:a', '130:b']
     env = dict(os.environ, RECOMP_FRAMES='150', RECOMP_SHOT_EVERY='100000', RECOMP_PRESS=','.join(press))
     subprocess.run([exe, card], env=env, cwd=card, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
     opt = open(os.path.join(card, 'retroarch', 'config', 'melonDS', 'melonDS.opt')).read()
     cfg = open(os.path.join(card, 'retroarch', 'retroarch.cfg')).read()
     cores = open(os.path.join(card, 'retro-switch', 'cores.txt')).read()
+    # the menu's own rows: the games' order by year, the FTP off (launcher/sort.txt, ftp.txt); Y: the order by name again
+    press = ['10:minus', '16:r', '20:down', '24:right', '28:down', '32:right', '40:b']
+    env = dict(os.environ, RECOMP_FRAMES='50', RECOMP_SHOT_EVERY='100000', RECOMP_PRESS=','.join(press))
+    subprocess.run([exe, card], env=env, cwd=card, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    launcher = os.path.join(card, 'retro-switch', 'launcher')
+    sort1, ftp1 = (open(os.path.join(launcher, n)).read().strip() for n in ('sort.txt', 'ftp.txt'))
+    env['RECOMP_PRESS'] = '10:minus,16:r,20:down,24:y,40:b'
+    subprocess.run([exe, card], env=env, cwd=card, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    sort2 = open(os.path.join(launcher, 'sort.txt')).read().strip()
     fails = 0
-    for ok, what in ((opt == 'melonds_threaded_renderer = "enabled"\n', f'a core option written, one put back to its default ({opt!r})'),
+    for ok, what in ((sort1 == 'year' and ftp1 == 'off' and sort2 == 'name',
+                      f"the menu's rows: the order by year, the FTP off, Y: by name again ({sort1}, {ftp1}, {sort2})"),
+                     (opt == 'melonds_threaded_renderer = "enabled"\n', f'a core option written, one put back to its default ({opt!r})'),
                      (cfg == 'video_driver = "vulkan"\nfps_show = "true"\n', f"RetroArch's file: the line changed in place, the others kept ({cfg!r})"),
                      (cores.strip().endswith('nds = ' + card + '/retroarch/cores/melonds_libretro_libnx.nro'), f'the emulator chosen ({cores!r})')):
         print(('ok   ' if ok else 'FAIL ') + what)
