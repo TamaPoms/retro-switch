@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b93a7"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171a22"/>
+      <stop offset="1" stop-color="#0e1016"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="18" fill="url(#bg)"/>
+
+  <!-- the PC -->
+  <text x="40" y="52" fill="#a78bfa" font-size="15" font-weight="700" letter-spacing="1.5">SUR LE PC</text>
+  <rect x="40" y="70" width="330" height="500" rx="14" fill="#a78bfa" fill-opacity="0.08" stroke="#a78bfa" stroke-opacity="0.45"/>
+  <text x="62" y="108" fill="#f2f3f7" font-size="22" font-weight="700">L'app Retro Switch</text>
+  <text x="62" y="134" fill="#9aa1b2" font-size="14">Windows · Python + Qt</text>
+  <g font-size="15" fill="#d7dae3">
+    <text x="62" y="178">• tes jeux 3DS recompilés</text>
+    <text x="80" y="198" fill="#9aa1b2" font-size="13">(ton dump → C → programme Switch)</text>
+    <text x="62" y="232">• ta bibliothèque de ROM</text>
+    <text x="80" y="252" fill="#9aa1b2" font-size="13">jaquettes, fiches, manuels (Skraper,</text>
+    <text x="80" y="270" fill="#9aa1b2" font-size="13">libretro-thumbnails, GameTDB)</text>
+    <text x="62" y="304">• tes dumps Switch et leurs mods</text>
+    <text x="62" y="338">• les émulateurs et portages</text>
+    <text x="80" y="358" fill="#9aa1b2" font-size="13">téléchargés chez leurs auteurs</text>
+    <text x="62" y="392">• images, fonds d'écran, thèmes,</text>
+    <text x="80" y="412">musique du menu, collections</text>
+  </g>
+  <rect x="62" y="456" width="286" height="90" rx="10" fill="#0f1117" stroke="#3a3f4f"/>
+  <text x="80" y="484" fill="#9aa1b2" font-size="13">Tout ce que tu y mets vient de toi :</text>
+  <text x="80" y="504" fill="#9aa1b2" font-size="13">tes dumps, tes ROM, ta copie du jeu.</text>
+  <text x="80" y="528" fill="#9aa1b2" font-size="13">Le dépôt n'en contient aucun.</text>
+
+  <!-- the link -->
+  <text x="458" y="52" fill="#00c3e3" font-size="15" font-weight="700" letter-spacing="1.5">L'ENVOI</text>
+  <g font-size="15" fill="#d7dae3">
+    <rect x="430" y="170" width="190" height="50" rx="25" fill="#00c3e3" fill-opacity="0.12" stroke="#00c3e3" stroke-opacity="0.6"/>
+    <text x="525" y="201" text-anchor="middle">câble USB (MTP)</text>
+    <rect x="430" y="240" width="190" height="50" rx="25" fill="#00c3e3" fill-opacity="0.12" stroke="#00c3e3" stroke-opacity="0.6"/>
+    <text x="525" y="271" text-anchor="middle">Wi-Fi (FTP)</text>
+    <rect x="430" y="310" width="190" height="50" rx="25" fill="#00c3e3" fill-opacity="0.12" stroke="#00c3e3" stroke-opacity="0.6"/>
+    <text x="525" y="341" text-anchor="middle">carte SD dans le PC</text>
+  </g>
+  <text x="525" y="400" text-anchor="middle" fill="#9aa1b2" font-size="13">le menu ouvert sur la console</text>
+  <text x="525" y="418" text-anchor="middle" fill="#9aa1b2" font-size="13">sert l'USB et le FTP lui-même</text>
+  <line x1="372" y1="265" x2="424" y2="265" stroke="#8b93a7" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="622" y1="265" x2="676" y2="265" stroke="#8b93a7" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- the console -->
+  <text x="680" y="52" fill="#3ddc84" font-size="15" font-weight="700" letter-spacing="1.5">SUR LA SWITCH (HOMEBREW)</text>
+  <rect x="680" y="70" width="480" height="500" rx="14" fill="#3ddc84" fill-opacity="0.07" stroke="#3ddc84" stroke-opacity="0.45"/>
+  <text x="702" y="108" fill="#f2f3f7" font-size="22" font-weight="700">Le menu Retro Switch</text>
+  <text x="702" y="134" fill="#9aa1b2" font-size="14">/switch/retro-switch.nro · ouvert depuis le menu homebrew</text>
+  <text x="702" y="164" fill="#d7dae3" font-size="15">Tu choisis un jeu, il lance le bon programme :</text>
+  <g font-size="15">
+    <rect x="702" y="184" width="436" height="56" rx="10" fill="#1d2130" stroke="#ce2029" stroke-opacity="0.8"/>
+    <text x="720" y="208" fill="#f2f3f7" font-weight="700">Jeux 3DS</text>
+    <text x="720" y="228" fill="#9aa1b2" font-size="13">leur propre programme Switch, sans émulateur</text>
+    <rect x="702" y="250" width="436" height="56" rx="10" fill="#1d2130" stroke="#7c4dff" stroke-opacity="0.8"/>
+    <text x="720" y="274" fill="#f2f3f7" font-weight="700">Consoles rétro</text>
+    <text x="720" y="294" fill="#9aa1b2" font-size="13">RetroArch et ses cores, ou un émulateur à part</text>
+    <rect x="702" y="316" width="436" height="56" rx="10" fill="#1d2130" stroke="#009cde" stroke-opacity="0.8"/>
+    <text x="720" y="340" fill="#f2f3f7" font-weight="700">Dumps Switch et Switch 2</text>
+    <text x="720" y="360" fill="#9aa1b2" font-size="13">NX2 BreRun ou N Launcher (Switch 2, kaiHEN)</text>
+    <rect x="702" y="382" width="436" height="56" rx="10" fill="#1d2130" stroke="#f5a524" stroke-opacity="0.8"/>
+    <text x="720" y="406" fill="#f2f3f7" font-weight="700">Portages</text>
+    <text x="720" y="426" fill="#9aa1b2" font-size="13">des jeux refaits en programmes natifs (Dusklight…)</text>
+  </g>
+  <rect x="702" y="456" width="436" height="90" rx="10" fill="#0f1117" stroke="#3a3f4f"/>
+  <text x="720" y="484" fill="#9aa1b2" font-size="13">Jaquettes, fiches, manuels, collections, thèmes,</text>
+  <text x="720" y="504" fill="#9aa1b2" font-size="13">fonds d'écran, musique : tout se lit sur la carte,</text>
+  <text x="720" y="524" fill="#9aa1b2" font-size="13">sans Internet sur la console.</text>
+</svg>

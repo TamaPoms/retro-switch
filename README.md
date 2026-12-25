@@ -1,326 +1,151 @@
 # Retro Switch
 
-Tes jeux sur la Nintendo Switch, dans un seul menu :
+**Tes jeux sur la Nintendo Switch et la Switch 2, dans un seul menu.** Une app sur ton PC prépare tes jeux et les envoie sur la
+console ; un menu homebrew sur la console les range console par console, avec leurs jaquettes, leurs fiches et leurs manuels, et
+lance le bon programme pour chacun.
 
-- **tes jeux 3DS**, recompilés en programmes Switch natifs (et Switch 2) : le code ARM du jeu est traduit en C puis compilé pour la
-  console, et le GPU, le son et les services de la 3DS sont réimplémentés. Ce n'est pas un émulateur : chaque jeu devient un programme ;
-- **tes jeux Game Boy, NES, Super Nintendo, Master System, Game Gear et Mega Drive**, lancés dans les émulateurs libres de RetroArch.
+![Le menu Retro Switch sur la console : l'Étagère, la colonne des consoles à gauche](docs/images/retro-switch/menu-etagere.png)
 
 > [!WARNING]
-> Logiciel non officiel, fourni tel quel, sans garantie. **Sauvegarde ta carte SD et tes sauvegardes avant de commencer**, et
-> n'utilise que des dumps et des ROM de jeux que tu possèdes. Les jeux construits sont pour tes propres consoles : ne les partage pas.
+> Logiciel non officiel, sans lien avec Nintendo, fourni tel quel, sans garantie. **Sauvegarde ta carte SD et tes sauvegardes avant
+> de commencer.** N'utilise que des dumps et des ROM de jeux que tu possèdes : ce dépôt ne contient aucun jeu, aucune clé, aucun
+> fichier de console, et les jeux que tu construis sont pour tes propres consoles.
 
-## D'où il vient
+## Ce que ça fait
 
-Retro Switch réunit deux projets nés du même port Wii U, [3Dii U](https://github.com/J-Glitch2502/3dii-u) :
+- **Tes jeux 3DS, recompilés en vrais programmes Switch** (et Switch 2). Ce n'est pas un émulateur : le code du jeu est traduit en C
+  puis compilé pour la console ; le processeur graphique, le son et les services de la 3DS sont réécrits autour.
+- **Tes jeux rétro** : Game Boy, Game Boy Color et Advance, NES, Super Nintendo, Master System, Game Gear, Mega Drive et 32X, PC
+  Engine, Nintendo 64, Dreamcast, Nintendo DS, arcade (FinalBurn Neo), Atari 2600, 7800 et Lynx, PlayStation, PSP, PS Vita,
+  PlayStation 2, GameCube, Wii, Wii U et M.U.G.E.N. Ils sont lancés dans RetroArch ou dans un émulateur à part, que l'app installe.
+- **Tes dumps Switch et Switch 2**, ouverts par NX2 BreRun ou N Launcher (Switch 2 avec kaiHEN), avec leurs mods.
+- **Les portages** : des jeux refaits pour tourner comme un programme à eux (par exemple *Zelda : Twilight Princess* avec Dusklight),
+  à partir de ta propre copie du jeu.
+- **Un menu à toi** : cinq présentations (Étagère, Jaquettes, Cartouches, Grille, Icônes), la fiche de chaque jeu et son manuel, des
+  collections, une recherche, des thèmes, des images et des fonds d'écran par console, une musique de fond.
+- **L'envoi sans se lever** : par câble USB, par Wi-Fi (FTP) ou par la carte SD. Le menu ouvert sur la console fait lui-même serveur
+  USB et FTP.
 
-- **[3ds-nx](https://github.com/Olmectron/3ds-nx)** d'Olmectron, sa base : le port Switch du moteur (deko3d et OpenGL, Switch 2,
-  shaders compilés sur le PC, interpréteur pour le code manquant, packs de textures, dispositions d'écrans, forwarders NSP, jeu local,
-  Toronja Link...) ;
-- **3Dii U Switch** : le **Retro Launcher** (le menu de la console, avec son serveur MTP pour l'USB et son FTP) et l'envoi par câble USB.
+## C'est quoi, un homebrew ?
 
-Tous deux reposent sur le recompilateur [3dsrecomp](https://github.com/nathsou/3dsrecomp) de Nathan Soufflet. Tout est sous
-licence [EUPL-1.2](LICENSE) ; le détail de ce qui vient d'ailleurs est dans [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Un **homebrew** est un programme fait par des passionnés, pas par Nintendo, qui tourne sur une console débloquée. Sur la Switch 1, on
+la débloque avec un firmware modifié, [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere). Sur la Switch 2, avec
+[kaiHEN](https://github.com/ouncebrew/kaihen). Les homebrews sont des fichiers `.nro` rangés dans le dossier `/switch/` de la carte
+SD. On les ouvre depuis le **menu homebrew** (hbmenu).
 
-## Démarrer
+Retro Switch en est un : `/switch/retro-switch.nro`. Pour qu'il ait toute la mémoire de la console (les jeux lourds en ont besoin),
+on ouvre le menu homebrew **en maintenant R pendant qu'on lance un jeu**, puis Retro Switch dedans.
 
-Sur le PC (Windows) : double-clique **`retro-switch.bat`**. Il installe l'interface la première fois (PySide6), puis ouvre l'app.
+> [!CAUTION]
+> Une console modifiée qui va en ligne risque d'être bannie des serveurs de Nintendo. Garde-la hors ligne (mode avion, ou un DNS
+> qui bloque Nintendo comme 90DNS) ; Retro Switch n'a besoin d'Internet que sur le PC.
 
-L'app a six pages :
+## Comment ça marche
 
-| Page | Ce qu'on y fait |
+![Comment ça marche : l'app sur le PC, l'envoi, le menu sur la Switch](docs/images/retro-switch/fonctionnement.svg)
+
+1. **Sur le PC**, l'app Retro Switch range ta bibliothèque : tu y ajoutes tes ROM, tes dumps 3DS ou Switch, ta copie d'un jeu porté.
+   Elle va chercher ce qui manque chez ceux qui le font : les jaquettes ([libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails),
+   [GameTDB](https://www.gametdb.com/), ou tes images de [Skraper](https://www.skraper.net/)), les émulateurs et les portages
+   (sur leurs pages GitHub). Pour un jeu 3DS, elle le recompile : le code ARM du jeu devient du C, compilé avec devkitPro en un
+   programme Switch.
+2. **L'envoi** : par câble USB (la console apparaît comme un téléphone), par Wi-Fi ou en mettant la carte SD dans le PC. Seul ce qui
+   a changé repart.
+3. **Sur la console**, le menu Retro Switch lit tout sur la carte, sans Internet. Quand tu choisis un jeu, il lance le programme qui
+   lui va : le jeu 3DS lui-même, RetroArch avec le bon core, un émulateur à part, NX2 BreRun, N Launcher ou un portage.
+
+## En images
+
+| L'app sur le PC | |
 |---|---|
-| **Accueil** | où tu en es, et les trois étapes pour commencer |
-| **Jeux 3DS** | ajouter un dump (`.3ds`, `.cci`, `.cia`), le compiler pour la Switch, la Switch 2 ou les deux, l'envoyer ; lire le log d'un jeu sur la console ; « Code manquant » recompile ce que le jeu n'avait pas |
-| **Consoles rétro** | ta bibliothèque de ROM par console, leurs jaquettes (libretro-thumbnails, la française quand elle existe), l'émulateur de chaque console (téléchargé chez libretro), l'envoi sur la carte |
-| **Console** | la connexion : **USB** (le menu Retro Switch ouvert, un câble), **Wi-Fi** (FTP), la carte SD dans le PC, ou un dossier ; l'installation du menu |
-| **Prérequis** | devkitPro et ses paquets Switch (seulement pour les jeux 3DS), et le reste, avec un bouton pour chaque chose qui manque |
-| **Réglages** | les dossiers (jeux, compilation, ROM, clés 3DS) |
+| ![L'accueil de l'app](docs/images/retro-switch/app-accueil.png) | ![La page Consoles rétro : la console, les portages, la bibliothèque, l'envoi](docs/images/retro-switch/app-consoles.png) |
+| **Accueil** : où tu en es, et les trois étapes pour commencer | **Consoles rétro** : ta bibliothèque, console par console, et ce qui part sur la carte |
+| ![La page Console : la connexion, le menu, ses thèmes, ses collections, sa musique](docs/images/retro-switch/app-console.png) | |
+| **Console** : la connexion, l'installation du menu, ses thèmes, ses collections et sa musique | |
 
-Pour compiler les jeux 3DS il faut [devkitPro](https://devkitpro.org/wiki/Getting_Started) avec `switch-dev`, `switch-mesa`,
-`switch-libdrm_nouveau` et `switch-glad` (la page Prérequis les installe). Pour la Switch 2, en plus, ounce-devkit. Les consoles rétro
-n'ont besoin de rien de tout ça.
-
-## Sur la console
-
-Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console par console. À gauche, sous le logo, la colonne des
-consoles, chacune avec son image et son nombre de jeux : **ZL** et **ZR** (ou un appui sur une console) passent de l'une à l'autre. À
-droite, les jeux de la console : **gauche** et **droite** d'un jeu, **L**, **R**, **haut** et **bas** de 10 jeux ; **A** lance, **Y**
-change la présentation, **X** ouvre la fiche du jeu. Cinq présentations, gardées d'une fois sur l'autre : l'**Étagère** (celle de base,
-façon WiiFlow : les jeux dans leur boîtier, la bande et le nom de la console en haut, la jaquette entière dedans, le boîtier prenant sa
-forme — haut pour une jaquette européenne, large pour une américaine —, la tranche des boîtiers voisins, la vraie si Skraper l'a, et leur
-reflet au sol), les **Jaquettes** en carrousel, les **Cartouches** (la cartouche ou le disque de chaque jeu, celui de Skraper, sinon une
-cartouche grise avec la jaquette pour étiquette), la **Grille** (dix boîtiers par page, 5 × 2 ; L/R ou haut/bas tournent la page) et les
-**Icônes**. Un appui sur un boîtier le choisit, un second le lance. Quand Skraper a fait le logo d'un jeu, il remplace son nom.
-**Fiche du jeu** (**X**) : sa boîte en grand (**Y** la retourne : son dos), son année, son genre, ses joueurs, qui l'a fait, sa note, son
-résumé (haut et bas le font défiler) et deux captures ; gauche et droite passent au jeu d'à côté, **A** le lance, **B** revient. **X** sur
-la fiche ouvre son **manuel** : gauche et droite tournent les pages, L et R de 10, **Y** zoome (haut et bas descendent la page).
-Le FTP s'allume ou se coupe dans **−** (Réglages) → Toutes les consoles → **FTP (Wi-Fi)** ; **Ordre des jeux** y range les jeux par nom
-ou par année (celle des fiches).
-**Images et fonds d'écran** : le menu a les siens pour chaque onglet (dans `app/data/menu/`), envoyés avec les jeux ou par
-« Installer le menu » ; le fond d'écran s'affiche derrière les jeux quand aucun thème n'est choisi. Sur la page d'une console,
-« Image de la console… » et « Fond d'écran… » mettent les tiens (clic droit : revenir à ceux de Retro Switch ; Switch / Switch 2 : pour chacun de ses deux
-onglets ; Portages : celle de l'onglet Portages). **Collections** : elles se font sur la Switch (B → Collections) ; dans l'app,
-« Collections du menu » → « Lire les collections » les prend sur la console, « Image… » en donne une à chacune (clic droit : la
-retirer), « Envoyer les images » les met dans la colonne du menu.
-**Musique du menu** : des MP3, OGG ou WAV choisis dans l'app PC (Le menu → « Musique du menu »), pour toutes les consoles ou pour une ;
-l'onglet d'une console joue les siennes, sinon celles pour toutes, l'une après l'autre (`/retro-switch/music/<console>/` et `all/`). Dans
-**−** → Toutes les consoles : **Musique du menu** (allumée ou coupée) et son **volume**. Elle se tait quand un jeu se lance.
-**Émulateurs à part (Switch 2, kaiHEN)**, installés par l'app (la page de la console) : **melonDS NX2** (DS) et **mGBA NX2** (Game Boy,
-Color, Advance ; pas de version sur GitHub : « Installer depuis un .nro… » avec le tien) démarrent sur le jeu ; **SW2SNES** (SNES)
-s'ouvre sur le dossier des jeux SNES et le jeu se choisit dedans. On les prend à la place de RetroArch dans **−** sur l'onglet de la
-console → **Émulateur**. **Wii U** : **Cemu NX2**, ses jeux (.wua, .wud, .wux, .wuhb, .rpx) dans `/switch/cemu/games`, lancés
-directement (un .wud ou .wux veut `keys.txt` : bouton « Clés Wii U »). **M.U.G.E.N** : **Mugen-NX2**, un onglet avec une entrée qui
-l'ouvre ; l'app y met tes packs (« Ajouter un pack… » : un dossier avec `chars/`, `stages/`, `sound/`, `data/`, ou un .zip, ou un
-personnage seul). SW2NES n'est pas un programme .nro mais une appli CivHomebrew (.civapp) : le menu ne peut pas la lancer.
-**N Launcher** (github.com/davidkalil10/n-launcher, son propre chargeur : *Super Mario Bros. Wonder* et *Mario Tennis Fever* y sont
-confirmés) peut ouvrir les dumps Switch et Switch 2 à la place de NX2 BreRun : l'app l'installe (onglet Switch → « Installer N
-Launcher »), puis dans le menu **−** sur l'onglet Switch 2 (ou Switch) → **Lanceur** → N Launcher. Le menu lui donne SD:/Games comme
-bibliothèque et coupe sa recherche de mises à jour (la console reste hors ligne) ; le jeu se choisit dedans.
-**Portages** : des jeux refaits pour tourner sur la console comme un programme à eux, depuis ta propre copie du jeu. L'app les montre
-dans « Consoles rétro » → **Portages**, le menu dans un onglet **Portages**. Pour l'instant : **Zelda : Twilight Princess** avec
-[Dusklight Ounce](https://github.com/Tenno6/dusklight-ounce) (Switch 2, kaiHEN) : « Installer Dusklight », puis « Ajouter ton
-disque… » avec ton image du disque de Twilight Princess, **GameCube ou Wii, européen, américain ou japonais** (ceux que Dusklight
-accepte), en .iso, .gcm, .rvz, .wia ou .gcz (l'app lit le disque : un autre jeu va dans sa console), « Envoyer » le met à côté, dans
-`/switch/dusklight/`. L'autre portage Switch 2, [Dusklight NX2](https://github.com/Pyro1992/Dusklight-NX2) (mods, 120 Hz), se met à
-la même place : « Installer Dusklight NX2 » (il remplace l'autre ; les sauvegardes restent). Le menu
-lance Dusklight sur ce disque. Son premier démarrage prépare ses shaders (environ 18 minutes, une seule fois). Un **clic sur le stick gauche** cherche un jeu sur toutes
-les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
-collection.
-**Thèmes** : le menu garde son look, « Retro Switch », et peut prendre ceux de Recalbox. Dans l'app, page Console → « Thèmes du
-menu » → « Importer un thème » (le dossier d'un thème Recalbox, ou son .zip) : l'app le traduit (`app/themes.py`) en ce que le menu
-montre, pour chaque console, son image, son logo (à la place de son nom) et son fond (derrière ses jeux, assombri), et « Envoyer les
-thèmes » (ou « Installer le menu ») les met dans `/retro-switch/themes/<nom>/`. Autant de thèmes qu'on veut : sur la Switch, **−**
-(Réglages) → Toutes les consoles → **Thème du menu** choisit (Y : « Retro Switch » à nouveau). La mise en page, les vidéos et les menus
-d'un thème Recalbox ne sont pas repris ; un thème qui prend ses images dans un autre (recalbox-next, pour Next Pixel) n'a rien à
-traduire seul.
-
-Un **clic sur le stick droit** réduit la colonne à ses images (le logo en carré, sans les noms des consoles), pour laisser plus de
-place aux jeux ; un autre clic remet les noms. Le menu s'en souvient.
-
-Les images des consoles sont celles de RetroArch (son thème « systematic ») : l'app les prend dans le RetroArch qu'elle a téléchargé,
-ou sur GitHub, et les envoie dans `/retro-switch/launcher/consoles/` avec le menu et avec les jeux de chaque console. « Image de la
-console… », sur la page d'une console, en met une à toi à la place (clic droit : celle de RetroArch à nouveau).
-
-**B** ouvre les **Collections** : des onglets à toi, après ceux des consoles, avec des jeux de toutes les consoles. Une collection a un
-nom et des recherches : « mario » y met tous les jeux dont le nom contient ce mot, sur toutes les consoles (accents et majuscules à
-part), et d'autres recherches s'y ajoutent (« zelda », « mario kart »…). Le jeu choisi en ouvrant les collections peut y être ajouté
-à la main, ou retiré de ce qu'une recherche a trouvé. Les collections se renomment (Y) et se suppriment (X deux fois) ; les jeux restent
-sur la carte. A lance un jeu d'une collection comme sa console le lance. Elles sont dans `/retro-switch/launcher/collections.txt`, qui
-s'écrit aussi à la main :
-
-```
-[Mario]
-cherche = mario
-cherche = zelda
-jeu = nes/Duck Tales 1.nes
-sans = snes/Mario Paint (Europe).sfc
-```
-
-**−** ouvre les **Réglages** de RetroArch, en français, sans passer par son menu : une page pour toutes les consoles (bouton du menu en
-jeu, sauvegarde auto de l'état, format et lissage de l'image, compteur d'images par seconde…) et une pour la console affichée : son
-émulateur (`/retro-switch/cores.txt`) et les options choisies de son core (par exemple pour la DS : rendu 3D sur un cœur à part,
-disposition des écrans, écran tactile). Haut et bas choisissent, gauche, droite ou A changent, Y remet la valeur par défaut, L et R
-changent de page. Les changements vont dans `/retroarch/retroarch.cfg` et `/retroarch/config/<core>/<core>.opt`, les autres lignes y
-restent, et comptent au prochain jeu lancé.
-
-- Ouvre-le **en maintenant R au lancement d'un jeu** (title takeover) : un jeu 3DS a besoin de toute la mémoire, que l'album ne donne pas.
-- Tant qu'il est à l'écran, la carte SD est joignable depuis le PC par **câble USB** (comme un téléphone, MTP, sans pilote) et par
-  **Wi-Fi** (FTP, port 5000, l'adresse est en bas de l'écran).
-
-Sur la carte :
-
-```
-/switch/retro-switch.nro                         le menu
-/switch/retro-switch/<jeu>.nro                   les jeux 3DS
-/retro-switch/games/<jeu>/                       leurs fichiers (exheader.bin, code.bin, romfs.bin, exefs/)
-/retro-switch/saves/<title id>/                  leurs sauvegardes, log.txt et cheats.txt (codes de triche)
-/retro-switch/roms/<console>/                    les ROM : gb, gbc, gba, nes, snes, sms, gg, md, 32x, pce, nds, n64, psx, dc, arcade, a2600, a7800, lynx (jaquettes dans covers/)
-/retroarch/cores/<cœur>_libretro_libnx.nro       les émulateurs (RetroArch : mGBA pour la GBA, melonDS pour la DS, PCSX ReARMed pour la PlayStation ; un .vcd de POPStarter devient un .bin/.cue)
-/retroarch/cores/system/                         les BIOS (PlayStation : scph5502.bin… ; GBA : gba_bios.bin ; facultatifs)
-/retro-switch/cores.txt                          facultatif : « md = sdmc:/retroarch/cores/picodrive_libretro_libnx.nro »
-```
-
-Chaque console rétro prend le premier émulateur présent de sa liste : Game Boy gambatte, sameboy, gearboy, mgba ; NES mesen,
-nestopia, fceumm, quicknes ; Super Nintendo snes9x, snes9x2010, bsnes ; Master System et Game Gear genesis_plus_gx, picodrive,
-gearsystem ; Mega Drive genesis_plus_gx, picodrive. L'app installe le premier de la liste ; RetroArch gère ensuite les
-overlays, les filtres et les sauvegardes d'état.
-
-### Switch 2
-
-Avec « Pour quelle console ? » sur **Switch 2** (fiche d'un jeu 3DS), l'app fait tout pour la Switch 2 : les jeux 3DS en
-`<jeu>-switch2.nro`, le menu compilé avec ounce-devkit (il ne montre que les jeux de la Switch 2), et les émulateurs depuis
-**RetroArch pour Switch 2** ([retroarch-s2](https://github.com/NerdsMcGee/retroarch-s2)), installé en entier sur la carte au premier
-« Installer l'émulateur ». Les consoles exigeantes (Nintendo 64, Dreamcast) y sont bien plus fluides. Le menu n'affiche que les
-consoles qui ont des jeux sur la carte.
-
-L'app sait pour quelle console est la carte en y regardant : le dossier de kaiHEN (ou NS2xUSBDirect par USB) dit Switch 2,
-celui d'Atmosphère dit Switch. Le kit Switch 2 (ounce-devkit) s'installe depuis l'app (« Installer le kit Switch 2 »).
-
-**Jeux Switch et Switch 2** : la console « Switch / Switch 2 » de l'app prend tes dumps (.nsp, .xci, .nsz, .nup, et les parties
-.001, .002… de 7-Zip), les met dans `SD:/Games/` et installe [NX2 BreRun](https://github.com/byizmysh/nx2-brerun) (« Installer NX2
-BreRun », vérifié par sa somme SHA-256). Deux BreRun se partagent les jeux, et le menu Retro Switch a un onglet pour chacun ; A ouvre
-le bon BreRun, où l'on choisit le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer) :
-
-- onglet **Switch** (les .nsp, .xci, .nsz Switch 1) : **NX2 BreRun SW1**, `/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro`, la version
-  officielle 1.2 que l'app installe, corrigée à l'envoi (limite de 150 000 fichiers relevée, cache des services en ligne d'Epic que
-  demande Professor Layton, nom « NX2 BreRun SW1 ») ; ses réglages et sauvegardes sont dans son dossier ;
-- onglet **Switch 2** (les .nup, et les dumps dont le title id commence par 04) : **NX2 BreRun SW2**, `/switch/nx2-brerun/nx2-brerun.nro`,
-  la version Switch 2 seule compilée avec le kit BreRun de Retro Switch, plus légère : elle laisse assez de mémoire à Ocarina of Time et à
-  son randomizer (Loader room 512 Mo). L'app ne la remplace jamais.
-
-**Sauvegardes Switch 1** (console Switch / Switch 2, « Sauvegarde Switch 1… ») : une sauvegarde faite par JKSV sur la Switch 1
-(son dossier `/JKSV/<jeu>/<sauvegarde>/`, ou son .zip, copié sur le PC) part vers la Switch 2. Pour un jeu lancé par NX2 BreRun, elle
-va dans un emplacement libre du jeu (`/switch/nx2-brerun-sw1/contents/<title id>/saves/direct/slot-N/`, celui de NX2 BreRun SW1, le title id lu dans le nom du dump),
-sans toucher aux autres : il suffit de choisir cet emplacement dans BreRun (Y → Données sauvegardées → Y). Pour un jeu installé, elle va
-à côté des sauvegardes de [JKSV-NS2](https://github.com/Aster145/JKSV-NS2) (« Installer JKSV-NS2 ») dans `/JKSV/<jeu>/`, où on la
-restaure ; JKSV-NS2 doit avoir déjà fait une sauvegarde du jeu, pour que son dossier existe.
-
-**Mods des jeux Switch** (« Mods… » sur un jeu de la console Switch, `app/switch_mods.py`) : un mod tel qu'on le télécharge
-(GameBanana…), en .zip, .7z, .rar, en dossier, ou un patch .ips / .pchtxt. L'app trouve son `romfs/` (dans `romfs/`,
-`<title id>/romfs/`, `atmosphere/contents/<title id>/romfs/`…), refuse un mod fait pour un autre jeu, fait un pack de chaque variante
-(« Rouge », « Bleu »… : allume celle que tu veux), et le range comme NX2 BreRun le veut, dans le dossier du jeu du bon BreRun
-(`/switch/nx2-brerun-sw1/contents/<title id>/` pour un jeu Switch 1, `/switch/nx2-brerun/…` pour un Switch 2) : `mods/<pack>/romfs/`,
-allumé dans `profiles/selection.txt` (tes autres packs et ton emplacement de sauvegarde lié gardés ; le dernier de la liste gagne quand
-deux changent le même fichier, ↑ ↓ pour l'ordre). Les patchs de code vont dans `exefs_patches/` (le mode LayeredFS les prend) et
-`downloads/ips/` (pour le mode Direct, à importer une fois dans BreRun : Y → IPS patches → Import from SD card). Les codes de triche et
-les exécutables remplacés ne sont pas repris. Le title id vient du nom du dump (`[0100…]`), sinon du ticket de l'NSP, sinon tu le
-tapes. Chaque changement part tout de suite sur la console ; les mods restent aussi sur le PC (`~/.retro-switch/switch-mods/`).
-
-**GameTDB** (Switch et Switch 2, `app/gametdb.py`) : « Jaquettes » prend d'abord sur [GameTDB](https://www.gametdb.com) le scan de la
-boîte de chaque dump (une jaquette choisie à la main ou de Skraper est gardée ; l'image de l'eShop de titledb est remplacée), sa
-boîte entière coupée en dos et tranche (la fiche du jeu et l'étagère du menu), et ses infos (titre français, résumé, année, genre,
-joueurs, studio, éditeur). GameTDB range les jeux sous un code à lui (cinq lettres et chiffres, celui de la boîte) et non sous le
-title id : l'app cherche le jeu par son nom (celui du dump, et celui que titledb donne à son title id), la version française ou
-européenne d'abord ; sinon donne-lui son code (clic sur la jaquette → « Code GameTDB », celui de l'adresse de sa page). Sa base
-(switchtdb.zip) est téléchargée une fois par mois ; si GameTDB refuse l'app, télécharge-la avec ton navigateur (www.gametdb.com →
-Switch → Downloads) et donne-la à l'app (« Base GameTDB… »). Les jeux Switch 2 y sont cherchés aussi, et dans sa base Switch 2 quand
-elle existera.
-
-**Ce qui est déjà sur la console** : « Voir ce qui est sur la console » lit la carte (USB, FTP ou carte dans le PC) et marque chaque
-jeu (« ✓ sur la console », ou « à renvoyer » s'il manque un morceau). Un jeu que la carte a et que la bibliothèque n'a pas apparaît aussi, « sur la
-console seulement » : clic droit → « Copier sur le PC » (par USB, 2 Go au plus par fichier ; au-delà, la carte dans le PC ou le FTP).
-Supprimer un jeu dans l'app (✕, après confirmation) le retire de la bibliothèque et de la carte, avec ses jaquettes et images (ses
-sauvegardes restent) ; si la console n'est pas joignable, il est retiré au prochain envoi ou à la prochaine lecture de la carte. On coche des jeux (un par un, tous, aucun, ou ceux absents) et
-« Envoyer la sélection » n'envoie qu'eux, avec leurs jaquettes ; « Envoyer tout » envoie toute la console comme avant.
-« Envoyer les jaquettes » n'envoie que les jaquettes de la console (celles qui ont changé), sans toucher aux ROM : une jaquette
-remplacée par une image d'un autre format (un .jpg à la place d'un .png) voit l'ancienne retirée de la carte, pour que le menu
-montre la nouvelle.
-
-**GameCube et Wii** : Dolphin, un émulateur à part. « Installer Dolphin » met dans `/switch/dolphin/dolphin.nro`
-[dolphin-nx2](https://github.com/MegaCadeDev/dolphin-nx2) pour une carte de Switch 2 (kaiHEN), ou
-[dolphin-nx](https://github.com/NaGaa95/dolphin-nx) pour une carte de Switch. Les jeux (.iso, .rvz, .gcz, .wbfs, .wia, .wad…) vont
-dans `/retro-switch/roms/gc/` et `/retro-switch/roms/wii/`, avec leurs jaquettes libretro, et le menu lance le jeu choisi directement
-(`--game`). Un .iso n'est pas deviné : ajoute-le dans la bonne console (PlayStation, GameCube, Wii ou PlayStation 2).
-
-**PlayStation 2** (Switch 2) : [SW2PS2](https://github.com/Rodpad/SW2PS2). « Installer SW2PS2 » le met dans
-`/switch/sw2ps2/sw2ps2.nro` ; les jeux (.iso, .chd, .cso, .zso, .ciso, .gz, .cue/.bin, et les .iso découpés en .001, .002…) vont dans
-`/roms/ps2/` et le BIOS de ta console (« BIOS PS2… ») dans `/bios/ps2/`, les dossiers où SW2PS2 regarde lui-même. Le menu lance le
-jeu choisi : il l'écrit dans `/switch/sw2ps2/launch.json`, que SW2PS2 lit à son démarrage.
-
-**PSP** (Switch et Switch 2) : PPSSPP, la version [ppsspp-nx](https://github.com/NaGaa95/ppsspp-nx) (une même version a
-`PPSSPP-NX2.nro` pour la Switch 2 et `PPSSPP.nro` pour la Switch ; « Installer PPSSPP » met celui de ta console dans
-`/switch/ppsspp-nx/`). Les jeux (.iso, .cso, .chd, .pbp, .zso) vont dans `/switch/ppsspp-nx/games/`, sa propre bibliothèque ; aucun
-BIOS à fournir. Un .iso ou un .cso est lu à l'ajout : celui d'un UMD (dossier PSP_GAME) va dans PSP, celui d'un DVD de PS2 dans
-PlayStation 2. Le menu donne à PPSSPP le jeu choisi.
-
-**PS Vita** (Switch et Switch 2) : Vita3K, la version [Vita3K-nx](https://github.com/NaGaa95/Vita3K-nx) (`Vita3K-NX2.nro` ou
-`Vita3K.nro` dans `/switch/vita3k/`). Vita3K a besoin du firmware de la Vita : « Firmware Vita » télécharge sur le PC les trois fichiers
-officiels de Sony (≈ 320 Mo, vérifiés par leur SHA-256, gardés pour la fois suivante) et les met dans `/switch/vita3k/install/` sous les
-noms qu'il attend ; « Mes .PUP… » prend tes fichiers à la place. La console n'a jamais besoin d'Internet. Ensuite, une fois
-dans Vita3K : Firmware → fichiers locaux. Les jeux (.vpk, .pkg) sont envoyés dans `/switch/vita3k/install/` ; Vita3K les installe
-(Fichiers → ce dossier → le jeu → Installer ; un .pkg demande aussi sa licence zRIF). Le menu Retro Switch montre alors les jeux
-installés, avec leur nom et leur icône, et les lance directement ; « Installer N jeux », en dernier, ouvre Vita3K pour ceux qui
-attendent.
-
-**Randomizer Ocarina of Time** (Switch 2) : la page « Randomizer OoT » crée des seeds du remake Switch 2 avec
-[OOTRR](https://github.com/ootrando/ootrr) (GPL-3), quand tu veux. Toutes ses options sont en français (préréglages, monde, mélanges,
-clés, objectifs, départ, difficulté ; « Montrer aussi les options avancées » pour les plus rares), et une option qu'une autre empêche est
-grisée avec la raison. Le premier chargement télécharge OOTRR depuis sa page GitHub et le vérifie (SHA256SUMS.txt) ; l'app le pilote
-ensuite par `ootrr serve --stdio`, sans ouvrir de port. Le jeu : ton .nup de la bibliothèque Switch (`[0400486024dec000]` dans le nom,
-version 1.1.1), ou celui que tu choisis. « Créer la seed et l'installer » fait la seed, son mod, et le met dans
-`/switch/nx2-brerun/contents/0400486024DEC000/mods/OOTRR/romfs/`, un pack de mods de NX2 BreRun, et l'active dans sa sélection
-(`profiles/selection.txt`, tes autres packs gardés) : Y sur le jeu → Mods le montre sur On. La console n'a qu'une seed à la
-fois : la nouvelle prend la place de l'ancienne, et chaque seed reste sur le PC (`~/.retro-switch/randomizer/seeds/`, avec sa solution)
-pour être remise d'un clic. Commence une nouvelle partie pour chaque seed.
-« Apparence de Link » met dans le mod les couleurs des tuniques, de l'équipement, des cheveux, de Navi… (d'origine, tout au hasard,
-une teinte au hasard, ou partie par partie) et la ligne « Randomizer » sous le logo du titre, qui montre que le mod est chargé ;
-« Couleurs » sur une seed refait son mod avec l'apparence choisie, sans changer la seed. « Journaux de NX2 BreRun » copie sur le PC ce
-que BreRun a noté au lancement du jeu (`contents/0400486024DEC000/log.txt`, plantages, erreurs de lancement). Les trousseaux de clés
-viendront avec la version d'OOTRR qui les a (la 0.9.1 ne les a pas) : l'app prend la nouvelle version toute seule.
-
-**Tout envoyer (images et manuels)** : un seul bouton pour toutes les consoles qui ont des jeux : ce que Skraper a fait (et GameTDB
-pour la Switch) est repris, envoyé à la console, puis les manuels ; une console qui échoue est dite, les autres continuent. Les ROM
-ne sont pas renvoyées.
-
-**Le reste de Skraper** (`app/extras.py`) : si tu lui fais faire aussi le dos de la boîte (*box2dback*), sa tranche (*box2dside*), le
-support (*support*), le logo (*wheel*), une capture (*screenshot*), l'écran titre (*screenshottitle*) et le gamelist.xml (les infos),
-« Images de Skraper » (et chaque envoi) en fait, à côté des ROM, `spines/`, `backs/`, `supports/`, `logos/`, `shots/`, `titles/` et
-`info/<jeu>.txt`, envoyés avec les jaquettes : la vraie tranche sur l'étagère, les cartouches, les logos, la fiche du jeu, et les
-collections par **genre** (« genre = Plates-formes » dans `collections.txt`, ou « Ajouter un genre… » sur la console). Les **manuels**
-(*manual*, en PDF) deviennent des pages JPEG (`notices/<jeu>/001.jpg`…, 1440 pixels de haut, lues par Qt) avec « Envoyer les manuels »,
-à part : quelques mégaoctets chacun, ils ne partent pas avec les ROM.
-
-**Jaquettes de Skraper** : si tu passes [Skraper](https://www.skraper.net) (compte ScreenScraper) sur les dossiers de la
-bibliothèque, l'app reprend ses boîtes : `media/box2dfront/` (ou la boîte 3D, l'image composée, à défaut une capture) et les images de
-`gamelist.xml`, même avec le MD5 que Skraper ajoute aux noms. Elles sont réduites en JPEG de 600 pixels pour le menu, passent avant
-celles de libretro (« Jaquettes », ou « Jaquettes de Skraper » pour toutes les consoles d'un coup), et une jaquette choisie à la main
-reste. Les dossiers de Skraper (`media/`, manuels, vidéos) et `gamelist.xml` ne sont jamais envoyés sur la carte.
-
-**Jaquette à la main** : sur la fenêtre de jaquette d'un jeu, « Image sur ce PC… » prend un .png ou .jpg à toi, et « Image en URL… »
-un lien d'image du web (clic droit sur l'image → « Copier l'adresse de l'image ») : l'app la télécharge (png, jpg, webp, gif, bmp),
-la réduit en JPEG de 600 pixels, la renomme comme la ROM et la range dans `covers/`. Certains sites (boutiques…) refusent les
-téléchargements hors navigateur : clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée » dans la même fenêtre.
-Une jaquette choisie ainsi reste quand les jaquettes sont cherchées de nouveau.
-
-### Fichiers système 3DS et jaquettes
-
-Certains jeux (New Super Mario Bros. 2, Tomodachi Life, Miitopia…) ont besoin des **fichiers système de la 3DS** : les données
-Mii et la police. Au démarrage, l'app les cherche toute seule sur le PC, comme le faisait 3Dii U : dans les dossiers d'Azahar,
-de Citra ou de Lime3DS, et dans Téléchargements, le Bureau, Documents et les racines des disques (un dossier de 3DS ou le
-`games/system_archives` de l'ancienne version 3Dii U). Sinon : **Prérequis → Fichiers système 3DS → Importer depuis un
-dossier…** Un jeu qui en a besoin et ne les a pas affiche « Fichiers 3DS manquants ». Ils partent avec le jeu au prochain envoi,
-sans recompiler.
-
-Les **jaquettes** des jeux 3DS du menu de la console viennent de GameTDB (par le code produit du jeu, comme dans 3Dii U) ou des
-vignettes de libretro (par le nom du jeu). Elles sont téléchargées une fois puis envoyées avec le jeu. Pour en choisir une
-autre, mets un fichier `cover.jpg` ou `cover.png` dans le dossier du jeu (`games/<jeu>/`).
-
-### Langue et menu en jeu (jeux 3DS)
-
-Un jeu 3DS démarre **en français** s'il a le français (la version européenne ou américaine), sinon dans la langue de la console.
-Le menu en jeu (**+** et **−** ensemble) en propose une autre : « Langue du jeu », au prochain lancement. Ce menu est en français.
-
-### Codes de triche (jeux 3DS)
-
-Dans le menu en jeu (**+** et **−** ensemble), **Codes de triche** liste les codes du jeu : **A** les active ou les coupe, **X** les
-modifie, **Y** deux fois les supprime, et « Ajouter un code... » en ajoute un au clavier (un nom, puis les lignes `XXXXXXXX YYYYYYYY`). Ce
-sont des codes Action Replay au format Gateway, celui de Luma3DS, CTRPF et Citra ; les codes actifs tournent à chaque image.
-
-Avant de lancer le jeu, l'écran de la bannière 3D les montre aussi : **Y** (Réglages) → **Codes de triche**, où chaque
-code s'active ou se coupe (A, ou Gauche/Droite).
-
-Ils sont gardés dans `/retro-switch/saves/<title id>/cheats.txt`, au format de Citra (`[Nom du code]` puis les lignes ;
-`*citra_enabled` pour ceux qui sont actifs). Un fichier de Luma, `/cheats/<title id>.txt`, est lu aussi, et les codes d'une
-version 3Dii U du jeu (`/switch/<jeu>/save/cheats.txt`) sont repris tant que le jeu n'a pas encore les siens.
-
-« Chercher une valeur dans la mémoire... » trouve où le jeu garde un nombre (vies, rubis, argent) : une **valeur connue** (le nombre affiché)
-ou **inconnue** (la mémoire copiée), puis, en jouant entre deux, garder ce qui vaut tel nombre, ce qui a changé, augmenté ou
-diminué ; une adresse restante reçoit une valeur et devient un code si on la nomme.
-
-Le reste du fonctionnement des jeux 3DS (écran de démarrage, menu en jeu, dispositions, packs de textures, mods, multijoueur local)
-est décrit dans [docs/3ds-games.md](docs/3ds-games.md) et les autres pages de [docs/](docs/).
-
-## Le dépôt
-
-| Dossier | Contenu |
+| Le menu sur la console | |
 |---|---|
-| `app/` | l'app PC : `retro_switch.py` (la fenêtre, `ui/Main.qml`), `backend.py` (son travail), `test_app.py` |
-| `port/launcher/` | le menu de la console (`launcher.cpp`), ses serveurs MTP et FTP ; `tools/launcher/build_launcher.py` le compile |
-| `port/switch/` | le port Switch des jeux 3DS (frontend, rendu OpenGL et deko3d) ; `port/common/` le générateur de shaders |
-| `third_party/3dsrecomp/` | le recompilateur et le moteur (runtime) |
-| `tools/switch/` | la compilation d'un jeu (`build_switch.py`), les liens vers la console (`console_link.py`), les anciennes fenêtres |
-| `core/` | la lecture des dumps (déchiffrement, extraction, mods) et l'envoi par USB |
+| ![La Grille](docs/images/retro-switch/menu-grille.png) | ![Les Cartouches](docs/images/retro-switch/menu-cartouches.png) |
+| **Grille** : dix jeux par page | **Cartouches** : la cartouche ou le disque de chaque jeu |
+| ![La fiche d'un jeu](docs/images/retro-switch/menu-fiche.png) | ![Les réglages](docs/images/retro-switch/menu-reglages.png) |
+| **Fiche** (X) : année, genre, joueurs, note, résumé, et le manuel | **Réglages** (−) : l'émulateur de chaque console et ses options |
 
-Les tests sans console : `python app/test_app.py`, `python tools/launcher/test_mtp.py`, `test_ftp.py`, `test_usb.py`, et
-`python tools/selftest.py`.
+*Les jeux des captures sont inventés, leurs jaquettes dessinées pour l'occasion.*
+
+## Installer
+
+Il te faut un PC sous Windows avec [Python](https://www.python.org/downloads/) 3.10 ou plus récent (coche « Add python.exe to
+PATH »), et une Switch (Atmosphère) ou une Switch 2 (kaiHEN) qui ouvre le menu homebrew.
+
+1. **Télécharge Retro Switch** : bouton **Code → Download ZIP** en haut de cette page (ou `git clone`), et décompresse-le.
+2. **Ouvre l'app** : double-clique `retro-switch.bat`. La première fois, il installe l'interface (PySide6 et Pillow).
+3. **Prérequis** : la page du même nom installe [devkitPro](https://devkitpro.org/wiki/Getting_Started) et ses paquets Switch (pour le
+   menu et les jeux 3DS), et [ounce-devkit](https://github.com/ouncebrew/ounce-devkit) pour la Switch 2. Les consoles rétro seules
+   n'ont besoin de rien d'autre.
+4. **Installe le menu** : page **Console**, choisis comment tu envoies (USB, Wi-Fi, carte SD), puis **Installer le menu**. La première
+   fois, la carte SD dans le PC est le plus simple.
+5. **Ajoute tes jeux** dans **Consoles rétro** ou **Jeux 3DS**, puis **Envoyer tout**. Les émulateurs s'installent d'un bouton sur la
+   page de chaque console.
+6. **Sur la console** : menu homebrew (R en lançant un jeu) → **Retro Switch**.
+
+Le [guide complet](docs/guide.md) détaille chaque page de l'app, chaque console, les touches du menu, les mods, les sauvegardes et
+le reste. La documentation des jeux 3DS est dans [docs/](docs/).
+
+## Remerciements
+
+Retro Switch tient sur le travail de beaucoup d'autres. Merci à eux. La licence et l'auteur de chaque morceau sont dans
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+**La base du projet**
+
+| Projet | Auteur | Ce que Retro Switch en a pris |
+|---|---|---|
+| [3ds-nx](https://github.com/Olmectron/3ds-nx) | Olmectron | sa base : le port Switch et Switch 2 du moteur des jeux 3DS (rendu deko3d et OpenGL, shaders, packs de textures, dispositions d'écrans, forwarders…) |
+| [3Dii U](https://github.com/J-Glitch2502/3dii-u) | J-Glitch2502 et ses contributeurs | le Retro Launcher (le premier menu de la console, ses serveurs MTP et FTP) et l'envoi par USB |
+| [3dsrecomp](https://github.com/nathsou/3dsrecomp) | Nathan Soufflet (nathsou) | le recompilateur des jeux 3DS et leur moteur |
+
+**Dans le dépôt ou dans les programmes construits**
+
+| Projet | Auteur | Pour quoi |
+|---|---|---|
+| [devkitPro](https://devkitpro.org/), [libnx](https://github.com/switchbrew/libnx), [deko3d](https://github.com/devkitPro/deko3d), [UAM](https://github.com/devkitPro/uam) | devkitPro, switchbrew, fincs | la compilation pour la Switch, son rendu, ses shaders |
+| [ounce-devkit / libounce](https://github.com/ouncebrew/ounce-devkit), [kaiHEN](https://github.com/ouncebrew/kaihen) | ouncebrew | la compilation pour la Switch 2, et ce qui y fait tourner les homebrews |
+| [nx-hbloader](https://github.com/switchbrew/nx-hbloader) | switchbrew | les forwarders des jeux 3DS |
+| [stb](https://github.com/nothings/stb) (stb_image, stb_truetype, stb_vorbis) | Sean Barrett | les images, le texte et la musique OGG du menu |
+| [minimp3](https://github.com/lieff/minimp3) | lieff | la musique MP3 du menu |
+| [FFmpeg](https://ffmpeg.org/), [CityHash](https://github.com/google/cityhash), [makerom](https://github.com/3DSGuy/Project_CTR), [pyctr](https://github.com/ihaveamac/pyctr) | leurs auteurs | le son AAC, les packs de textures, la lecture des dumps 3DS |
+| [Qt et PySide6](https://www.qt.io/), [Python](https://www.python.org/) | The Qt Company, la PSF | l'app sur le PC |
+
+**Les programmes que le menu lance** (l'app les télécharge chez leurs auteurs, à ta demande ; aucun n'est dans ce dépôt)
+
+| Programme | Auteur | Pour |
+|---|---|---|
+| [RetroArch](https://www.retroarch.com/) et ses cores, [retroarch-s2](https://github.com/NerdsMcGee/retroarch-s2) | l'équipe libretro, NerdsMcGee | les consoles rétro (Switch, Switch 2) |
+| [NX2 BreRun](https://github.com/byizmysh/nx2-brerun) | byizmysh | les dumps Switch et Switch 2 |
+| [N Launcher](https://github.com/davidkalil10/n-launcher) | davidkalil10 | les dumps Switch et Switch 2, à la place de BreRun |
+| [melonDS NX2](https://github.com/Clutch0011/melonDS-NX2) | Clutch0011 | Nintendo DS |
+| [mGBA NX2](https://github.com/wowilookgood/mgba) | wowilookgood | Game Boy, Color et Advance |
+| [SW2SNES](https://github.com/Rodpad/SW2SNES), [SW2PS2](https://github.com/Rodpad/SW2PS2) | Rodpad | Super Nintendo, PlayStation 2 |
+| [Dolphin NX2](https://github.com/MegaCadeDev/dolphin-nx2), [dolphin-nx](https://github.com/NaGaa95/dolphin-nx) | MegaCadeDev, NaGaa95 | GameCube et Wii |
+| [PPSSPP-nx](https://github.com/NaGaa95/ppsspp-nx), [Vita3K-nx](https://github.com/NaGaa95/Vita3K-nx) | NaGaa95 | PSP, PS Vita |
+| [Cemu NX2](https://github.com/TheAJLive/Cemu-NX2) | TheAJLive | Wii U |
+| [Mugen-NX2](https://github.com/MEGASLAVMAN/Mugen-NX2) | MEGASLAVMAN | M.U.G.E.N |
+| [Dusklight Ounce](https://github.com/Tenno6/dusklight-ounce), [Dusklight NX2](https://github.com/Pyro1992/Dusklight-NX2) | Tenno6, Pyro1992, sur [Dusklight](https://github.com/TwilitRealm/dusklight) de Twilit Realm | le portage de *Twilight Princess* |
+| [JKSV-NS2](https://github.com/Aster145/JKSV-NS2) | Aster145 | les sauvegardes |
+| [OoT Randomizer (OOTRR)](https://github.com/ootrando/ootrr) | ootrando | le randomizer d'*Ocarina of Time* |
+
+**Les données et les idées**
+
+- Jaquettes, fiches et images : [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails),
+  [retroarch-assets](https://github.com/libretro/retroarch-assets), [GameTDB](https://www.gametdb.com/),
+  [titledb](https://github.com/blawar/titledb) (blawar), [Skraper](https://www.skraper.net/).
+- Les thèmes de [Recalbox](https://www.recalbox.com/) : l'app sait les traduire pour le menu. Ils restent à toi : aucun n'est dans
+  ce dépôt.
+- L'Étagère s'inspire de [WiiFlow](https://github.com/Fledge68/WiiFlow_Lite) ; quelques idées du menu viennent de nx2-flow (aucune
+  ligne de son code).
+- Les logos des consoles et les fonds d'écran du menu sont de [TamaPoms](https://github.com/TamaPoms).
+
+## Licence
+
+Retro Switch est libre et gratuit, sous licence [EUPL-1.2](LICENSE), comme 3ds-nx, 3Dii U et 3dsrecomp. Pas de version payante,
+pas de bêta payante.

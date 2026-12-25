@@ -798,7 +798,7 @@ ApplicationWindow {
                         Heading { text: "Bienvenue dans Retro Switch" }
                         Dim {
                             Layout.fillWidth: true
-                            text: "Tes jeux 3DS recompilés pour la Switch et la Switch 2, et tes jeux Game Boy, NES, Super Nintendo, Master System, Game Gear et Mega Drive avec leurs émulateurs : tout se range dans un seul menu sur la console, Retro Switch."
+                            text: "Tes jeux 3DS recompilés pour la Switch et la Switch 2, tes jeux rétro (de la Game Boy à la PS Vita) avec leurs émulateurs, tes dumps Switch et les portages : tout se range dans un seul menu sur la console, Retro Switch."
                         }
                         GridLayout {
                             Layout.fillWidth: true
