@@ -501,6 +501,27 @@ class Bridge(QObject):
         except (OSError, ValueError) as e:
             self.toast.emit(f'Jaquette : {e}')
 
+    @Slot(str, result=str)
+    def consolePicture(self, sid):
+        """the picture of a console in the menu's column (the player's, else RetroArch's icon, from the PC's RetroArch: no download
+        here), as a file URL; "" none yet"""
+        try:
+            p = be.console_picture(be.menu_ids(sid)[0], fetch=False)
+        except Exception:
+            p = None
+        return QUrl.fromLocalFile(p).toString() if p else ''
+
+    @Slot(str, str)
+    def setConsolePicture(self, sid, url):
+        """a picture of the player's as a console's, in the menu's column ("": RetroArch's icon again); sent with its games"""
+        try:
+            be.set_console_picture(sid, path_of(url) if url else None)
+            self.changed.emit()
+            self.toast.emit("Image de la console changée : elle part sur la carte avec ses jeux (ou « installer le menu »)" if url
+                            else "Image de la console : celle de RetroArch")
+        except (OSError, ValueError) as e:
+            self.toast.emit(f'Image de la console : {e}')
+
     @Slot(str, str, str)
     def coverFromUrl(self, sid, file, url):
         """a picture from a link as a ROM's cover: downloaded, made small, renamed after the ROM and put in place, in a thread"""

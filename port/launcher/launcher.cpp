@@ -39,6 +39,7 @@
 #define STBI_NO_LINEAR
 #define STBI_NO_HDR
 #include "../../third_party/stb/stb_image.h"
+#include "logo_png.h"
 
 #include "ftp_server.h"
 #include "layout.h"
@@ -53,6 +54,12 @@ long switch_utc_offset();  // nx_host.cpp: seconds east of UTC, from the console
 namespace {
 
 // ---------------------------------------------------------------- the consoles and their games
+// a picture with its transparency (the logo, a console's), made small once
+struct Pic {
+    std::vector<uint32_t> px;  // w x h, R G B A
+    int w = 0, h = 0;
+};
+
 struct Item {
     std::string key;    // what last_<console>.txt keeps: the 3DS game's name, the ROM's file name
     std::string title, detail;
@@ -76,6 +83,9 @@ struct System {
     std::string core, core_note;  // the core found, or why there is none
     std::vector<Item> items;
     bool collection = false;      // a collection of the player's (collections.txt), its games from every console
+    bool search = false;          // the games a search found (the left stick's click), on every console
+    Pic pic;                      // its picture in the column (launcher/consoles/<id>.png, the PC app's), once looked for
+    bool pic_tried = false;
 };
 
 std::vector<System> systems() {
@@ -608,10 +618,15 @@ bool in_collection(const Collection &c, const System &s, const Item &g) {
 
 // the collections' tabs again, after the consoles: their games copied from the consoles' (the names kept where the tabs point)
 std::deque<std::string> collection_names;
+constexpr uint32_t kSearchAccent = ui::rgb(0, 150, 200);
 void add_collections(std::vector<System> &all, const std::vector<Collection> &cols, const std::string &state) {
-    all.erase(std::remove_if(all.begin(), all.end(), [](const System &s) { return s.collection; }), all.end());
+    all.erase(std::remove_if(all.begin(), all.end(), [](const System &s) { return s.collection && !s.search; }), all.end());
     boxes.clear();
     collection_names.clear();
+    std::vector<System> found;  // (the search's tab stays the last)
+    for (auto it = all.begin(); it != all.end();)
+        if (it->search) found.push_back(std::move(*it)), it = all.erase(it);
+        else ++it;
     const size_t consoles = all.size();
     for (const Collection &c : cols) {
         const std::string id = collection_id(c.name);
@@ -648,6 +663,31 @@ void add_collections(std::vector<System> &all, const std::vector<Collection> &co
         });
         all.push_back(std::move(col));
     }
+    for (System &f : found) all.push_back(std::move(f));
+}
+
+// the games a search found (the left stick's click): a tab after the collections, the games of every console whose name has the word,
+// as a collection's are; none when the search is empty
+std::string search_name;
+void add_search(std::vector<System> &all, const std::string &q) {
+    all.erase(std::remove_if(all.begin(), all.end(), [](const System &s) { return s.search; }), all.end());
+    if (q.empty()) return;
+    search_name = "« " + q + " »";
+    System found{"search", search_name.c_str(), "?", kSearchAccent, "", {}};
+    found.collection = found.search = true;
+    for (const System &s : all) {
+        if (s.collection) continue;
+        for (const Item &g : s.items) {
+            if (g.key == "~install" || !found_by(q, g)) continue;
+            Item copy = g;
+            copy.key = game_ref(s, g);
+            copy.sys_id = s.id, copy.sys_tag = s.tag, copy.sys_accent = s.accent, copy.sys_note = s.core_note;
+            copy.detail = g.detail.empty() ? std::string(s.name) : std::string(s.name) + " · " + g.detail;
+            found.items.push_back(std::move(copy));
+        }
+    }
+    std::stable_sort(found.items.begin(), found.items.end(), [](const Item &a, const Item &b) { return lower(a.title) < lower(b.title); });
+    all.push_back(std::move(found));
 }
 
 // The consoles with games on the card (the 3DS always), their games found, then the player's collections
@@ -656,8 +696,69 @@ void find_all(const std::string &root, std::vector<System> &all, const std::stri
     add_collections(all, load_collections(state + "/collections.txt"), state);
 }
 
+// ---------------------------------------------------------------- pictures with their transparency: the logo, the consoles'
+// a picture fitted in bw x bh, its shape kept, averaged down (its transparency too: the colours weighed by it)
+Pic fit_pic(const uint32_t *src, int w, int h, int bw, int bh) {
+    Pic out;
+    if (w < 1 || h < 1) return out;
+    const double k = std::min(1.0, std::min((double)bw / w, (double)bh / h));
+    out.w = std::max(1, (int)std::lround(w * k)), out.h = std::max(1, (int)std::lround(h * k));
+    out.px.assign((size_t)out.w * out.h, 0);
+    for (int y = 0; y < out.h; y++)
+        for (int x = 0; x < out.w; x++) {
+            const int x0 = x * w / out.w, x1 = std::max(x0 + 1, (x + 1) * w / out.w), y0 = y * h / out.h, y1 = std::max(y0 + 1, (y + 1) * h / out.h);
+            uint64_t r = 0, g = 0, b = 0, a = 0;
+            for (int yy = y0; yy < y1; yy++)
+                for (int xx = x0; xx < x1; xx++) {
+                    const uint32_t c = src[(size_t)yy * w + xx], ca = c >> 24;
+                    r += (c & 255) * ca, g += (c >> 8 & 255) * ca, b += (c >> 16 & 255) * ca, a += ca;
+                }
+            const uint64_t n = (uint64_t)(x1 - x0) * (y1 - y0);
+            out.px[(size_t)y * out.w + x] = a ? ui::rgb((int)(r / a), (int)(g / a), (int)(b / a), (int)(a / n)) : 0;
+        }
+    return out;
+}
+
+Pic load_pic(const std::string &path, int bw, int bh) {
+    int w = 0, h = 0, n = 0;
+    Pic out;
+    if (unsigned char *d = stbi_load(path.c_str(), &w, &h, &n, 4)) {
+        out = fit_pic((const uint32_t *)d, w, h, bw, bh);
+        stbi_image_free(d);
+    }
+    return out;
+}
+
+// drawn as it is, at x, y, over what's there
+void draw_pic(const ui::Canvas &cv, const Pic &p, int x, int y) {
+    for (int yy = 0; yy < p.h; yy++) {
+        if (y + yy < 0 || y + yy >= cv.h) continue;
+        uint32_t *row = cv.row(y + yy);
+        for (int xx = 0; xx < p.w; xx++)
+            if (x + xx >= 0 && x + xx < cv.w) ui::blend(row[x + xx], p.px[(size_t)yy * p.w + xx]);
+    }
+}
+
+// the Retro Switch logo (logo_png.h: the Joy-Con, « RETRO SWITCH » beside them)
+const Pic &logo() {
+    static Pic p;
+    static bool tried = false;
+    if (!tried) {
+        tried = true;
+        int w = 0, h = 0, n = 0;
+        if (unsigned char *d = stbi_load_from_memory(kLogoPng, (int)sizeof kLogoPng, &w, &h, &n, 4)) {
+            p.w = w, p.h = h;
+            p.px.assign((const uint32_t *)d, (const uint32_t *)d + (size_t)w * h);
+            stbi_image_free(d);
+        }
+    }
+    return p;
+}
+
 // ---------------------------------------------------------------- covers
-constexpr int kFlowY = 340, kFlowH = 300, kFlowStep = 120, kFlowSide = 260;
+// the screen: the consoles in a column at the left (kSideW wide), the games beside them, centred on kMainCX
+constexpr int kSideW = 320, kMainCX = kSideW + (layout::OUT_W - kSideW) / 2, kMainW = layout::OUT_W - kSideW;
+constexpr int kFlowY = 350, kFlowH = 300, kFlowStep = 110, kFlowSide = 240;
 
 // A cover picture into g.cover, at most kFlowH tall (cover.rgba: "CVR1", width and height, R G B A; else a PNG or JPEG)
 void load_art(Item &g) {
@@ -709,34 +810,13 @@ constexpr uint32_t kGround = ui::rgb(40, 42, 48), kGroundLow = ui::rgb(24, 25, 2
                    kWarn = ui::rgb(255, 196, 0);
 constexpr int kTileSize = 240, kGap = 28, kRowY = 210, kTabsY = 100, kTabH = 44;
 
-int hint(const ui::Canvas &cv, ui::Font &f, int x, int y, const char *button, const char *what) {
-    const int d = 32;
-    ui::round_rect(cv, x, y, d, d, d / 2, kBadge);
-    f.draw_centred(cv, button, x + d / 2, y + 4, 21, kGround);
-    return f.draw(cv, what, x + d + 10, y + 4, 22, kText) + 36;
-}
+int hint_badge(ui::Font &f, const char *button) { return std::max(32, f.width(button, 19) + 16); }
 
-// the consoles' tabs: where each is, for taps
-struct TabPlace {
-    int x, w;
-};
-// a tab's text: the console's name, or its short tag (all but the chosen one) when the names don't fit between L and R
-const char *tab_text(ui::Font &f, const std::vector<System> &all, size_t i, int chosen) {
-    int total = 0;
-    for (const System &s : all) total += f.width(s.name, 22) + 40 + 12;
-    return total <= layout::OUT_W - 160 || (int)i == chosen ? all[i].name : all[i].tag;
-}
-std::vector<TabPlace> tab_places(ui::Font &f, const std::vector<System> &all, int chosen) {
-    std::vector<TabPlace> out;
-    int total = 0;
-    for (size_t i = 0; i < all.size(); i++) total += f.width(tab_text(f, all, i, chosen), 22) + 40 + 12;
-    int x = std::max(64, (layout::OUT_W - total) / 2);
-    for (size_t i = 0; i < all.size(); i++) {
-        const int w = f.width(tab_text(f, all, i, chosen), 22) + 40;
-        out.push_back({x, w});
-        x += w + 12;
-    }
-    return out;
+int hint(const ui::Canvas &cv, ui::Font &f, int x, int y, const char *button, const char *what) {
+    const int d = hint_badge(f, button);
+    ui::round_rect(cv, x, y, d, 32, 16, kBadge);
+    f.draw_centred(cv, button, x + d / 2, y + 5, 19, kGround);
+    return f.draw(cv, what, x + d + 10, y + 4, 22, kText) + 30;
 }
 
 // a box for a game without a cover: its icon (3DS) or the console's tag on a card of the console's colour, its name below
@@ -788,7 +868,7 @@ struct Placed {
 Placed place(float d, float aspect) {
     const float ad = std::fabs(d), near = std::min(ad, 1.0f), s = d < 0 ? -1.0f : 1.0f;
     const float w = kFlowH * aspect;
-    const float cx = layout::OUT_W / 2.0f + s * (near * kFlowSide + std::max(0.0f, ad - 1) * kFlowStep);
+    const float cx = kMainCX + s * (near * kFlowSide + std::max(0.0f, ad - 1) * kFlowStep);
     const float half = w / 2 * (1 - 0.55f * near);
     const float inner = kFlowH * (1 - 0.18f * near), outer = kFlowH * (1 - 0.02f * near);
     Placed p = d < 0 ? Placed{cx - half, cx + half, outer, inner, 0} : Placed{cx - half, cx + half, inner, outer, 0};
@@ -814,7 +894,7 @@ const uint32_t *picture(Item &g, const System &s, ui::Font &f, int &w, int &h) {
     return boxes.back().second.data();
 }
 
-int tile_x(int i, float scroll) { return (int)std::lround(64 + i * (kTileSize + kGap) - scroll); }
+int tile_x(int i, float scroll) { return (int)std::lround(kSideW + 40 + i * (kTileSize + kGap) - scroll); }
 
 void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel) {
     std::vector<int> order(s.items.size());
@@ -829,8 +909,8 @@ void draw_flow(const ui::Canvas &cv, ui::Font &f, System &s, float pos, int sel)
         draw_turned(cv, src, sw, sh, p.x0, p.x1, p.h0, p.h1, p.shade);
     }
     const Item &g = s.items[sel];
-    f.draw_centred(cv, g.title, cv.w / 2, kFlowY + kFlowH / 2 + 50, 30, kText, cv.w - 160);
-    if (!g.detail.empty()) f.draw_centred(cv, g.detail, cv.w / 2, kFlowY + kFlowH / 2 + 90, 22, kDim, cv.w - 160);
+    f.draw_centred(cv, g.title, kMainCX, kFlowY + kFlowH / 2 + 46, 30, kText, kMainW - 80);
+    if (!g.detail.empty()) f.draw_centred(cv, g.detail, kMainCX, kFlowY + kFlowH / 2 + 86, 22, kDim, kMainW - 80);
 }
 
 int flow_hit(System &s, float pos, int x, int y) {
@@ -1052,7 +1132,7 @@ void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsV
 
 
 // ---------------------------------------------------------------- « Collections » (B): make, change and delete the collections
-enum class CK { col, add_col, name, search, add_search, add_pick, take_pick, game, without, remove_col };
+enum class CK { col, add_col, keep_search, name, search, add_search, add_pick, take_pick, game, without, remove_col };
 struct ColRow {
     CK kind;
     int index;
@@ -1069,6 +1149,7 @@ struct ColView {
     // the game chosen when the page was opened ("<console>/<key>"), its name and console's; the collection whose tab it was on
     std::string pick, pick_title, pick_console, from_col;
     std::string last;  // the collection last made or changed: its tab is shown when the page closes
+    std::string search;  // the search shown in its tab (the left stick's): it can be kept as a collection
 };
 
 const Item *find_ref(const std::vector<System> &all, const std::string &ref, const System **in = nullptr) {
@@ -1105,6 +1186,9 @@ std::vector<ColRow> collection_rows(const std::vector<System> &all, const ColVie
             rows.push_back({CK::col, i, cv.cols[i].name, games_text(tab ? tab->items.size() : 0),
                             "A : la modifier (ses recherches, ses jeux) · Y : la renommer · X : la supprimer."});
         }
+        if (!cv.search.empty())
+            rows.push_back({CK::keep_search, -1, "Garder la recherche comme collection", "« " + cv.search + " »",
+                            "Une collection de ce nom, avec cette recherche : son onglet reste, avec les jeux qu'elle trouve."});
         rows.push_back({CK::add_col, -1, "Nouvelle collection…", "",
                         "Un nom, puis une recherche (« mario », « zelda »…) : tous les jeux de toutes les consoles dont le nom a ce mot. "
                         "D'autres recherches et des jeux un par un peuvent s'y ajouter ensuite."});
@@ -1164,7 +1248,8 @@ void draw_collections(const ui::Canvas &cv, ui::Font &f, const std::vector<Syste
             ui::round_rect(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, ui::rgb(58, 61, 70));
             ui::round_frame(cv, 48, y, cv.w - 96, kSetRowH - 8, 14, 2, kGold);
         }
-        const bool action = r.kind == CK::add_col || r.kind == CK::add_search || r.kind == CK::add_pick || r.kind == CK::take_pick;
+        const bool action = r.kind == CK::add_col || r.kind == CK::keep_search || r.kind == CK::add_search || r.kind == CK::add_pick ||
+                            r.kind == CK::take_pick;
         f.draw(cv, r.label, 76, y + 14, 24, r.kind == CK::remove_col ? ui::rgb(255, 120, 110) : action ? kGold : kText, cv.w / 2 - 90);
         const int vw = f.width(r.value, 23);
         f.draw(cv, r.value, cv.w - 76 - std::min(vw, cv.w / 2 - 40), y + 15, 23, kText, cv.w / 2 - 40);
@@ -1229,6 +1314,15 @@ bool collections_step(ColView &v, const std::vector<ColRow> &rows, uint32_t down
             v.cols.push_back(c);
             v.col = (int)v.cols.size() - 1, v.row = 0, v.last = t;
             v.note = "Collection « " + t + " » créée.";
+            return true;
+        }
+        if (r.kind == CK::keep_search && a) {
+            std::string name = v.search;
+            if (!name.empty() && name[0] >= 'a' && name[0] <= 'z') name[0] = (char)(name[0] - 'a' + 'A');
+            if (name_taken(v, name, -1)) return v.note = "Une collection « " + name + " » existe déjà.", false;
+            v.cols.push_back({name, {v.search}, {}, {}});
+            v.col = (int)v.cols.size() - 1, v.row = 0, v.last = name;
+            v.note = "Collection « " + name + " » créée.";
             return true;
         }
         if (r.kind != CK::col) return false;
@@ -1313,60 +1407,127 @@ struct View {
     int sys = 0;
     std::vector<int> sel;  // the chosen game, on each console
     float scroll = 0, pos = 0;
+    float side = 0;  // the consoles' column, scrolled
     bool flow = true;
 };
+
+// the consoles' column: the logo, then a row each (its picture, its name, how many games), the one shown lit
+constexpr int kListTop = 172, kListBottom = layout::OUT_H - 72 - 40, kSideRowH = 68, kPicW = 64, kPicH = 50;
+std::string pictures_dir;  // launcher/consoles/: the consoles' pictures (the PC app puts them there)
+
+int side_row_y(int i, float side) { return kListTop + i * kSideRowH - (int)std::lround(side); }
+
+void draw_side(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, const View &v) {
+    const uint32_t ground = ui::rgb(30, 31, 36);
+    ui::fill(cv, 0, 0, kSideW, cv.h - 72, ground);
+    for (int i = 0; i < (int)all.size(); i++) {
+        const int y = side_row_y(i, v.side);
+        if (y + kSideRowH < kListTop - 10 || y > kListBottom + 10) continue;
+        System &s = all[i];
+        const bool on = i == v.sys;
+        if (on) ui::round_rect(cv, 12, y + 2, kSideW - 24, kSideRowH - 4, 16, s.accent);
+        if (!s.pic_tried) {
+            s.pic_tried = true;
+            if (!s.collection) {
+                s.pic = load_pic(pictures_dir + "/" + s.id + ".png", kPicW, kPicH);
+                if (s.pic.px.empty()) s.pic = load_pic(pictures_dir + "/" + s.id + ".jpg", kPicW, kPicH);
+            }
+        }
+        const int px = 26, py = y + (kSideRowH - kPicH) / 2;
+        if (!s.pic.px.empty()) {
+            draw_pic(cv, s.pic, px + (kPicW - s.pic.w) / 2, py + (kPicH - s.pic.h) / 2);
+        } else {  // (no picture: its tag on its colour; a collection's and the search's, gold and blue)
+            ui::round_rect(cv, px, py + 4, kPicW, kPicH - 8, 10, on ? ui::rgb(255, 255, 255, 60) : s.accent);
+            f.draw_centred(cv, s.search ? "?" : s.tag, px + kPicW / 2, py + 14, s.search ? 24 : 17, kText, kPicW - 6);
+        }
+        const int tx = px + kPicW + 14, tw = kSideW - tx - 22;
+        f.draw(cv, s.name, tx, y + 12, 22, kText, tw);
+        char count[32];
+        snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
+        f.draw(cv, count, tx, y + 40, 16, on ? kText : kDim, tw);
+    }
+    // over the rows that slid out: the logo above, ZL and ZR
+    ui::fill(cv, 0, 0, kSideW, kListTop - 4, ground);
+    ui::fill(cv, 0, kListBottom, kSideW, cv.h - 72 - kListBottom, ground);
+    const Pic &lg = logo();
+    if (!lg.px.empty()) draw_pic(cv, lg, (kSideW - lg.w) / 2, 22);
+    else f.draw(cv, "Retro Switch", 26, 40, 34, kText);
+    auto badge = [&](const char *b, const char *what, int y) {
+        const int w = f.width(b, 17) + 18, tw = f.width(what, 17), x = (kSideW - w - 8 - tw) / 2;
+        ui::round_rect(cv, x, y, w, 26, 13, kBadge);
+        f.draw_centred(cv, b, x + w / 2, y + 3, 17, kGround);
+        f.draw(cv, what, x + w + 8, y + 3, 17, kDim);
+    };
+    if (all.size() > 1) badge("ZL", "console précédente", kListTop - 36);
+    if (all.size() > 1) badge("ZR", "console suivante", kListBottom + 8);
+    ui::fill(cv, kSideW - 1, 0, 1, cv.h - 72, ui::rgb(56, 58, 66));
+}
+
 
 void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, bool app_mode, const std::string &note, bool ftp_on,
           const ftp::Status &fs, const mtp::Status &us) {
     System &s = all[v.sys];
     ui::gradient(cv, 0, 0, cv.w, cv.h, kGround, kGroundLow);
-    f.draw(cv, "Retro Switch", 64, 34, 34, kText);
     // the time and the battery
     const time_t now = time(nullptr) + switch_utc_offset();
     char clock[16];
     strftime(clock, sizeof clock, "%H:%M", gmtime(&now));
-    const int clock_x = cv.w - 64 - f.width(clock, 28);
-    f.draw(cv, clock, clock_x, 38, 28, kText);
+    const int clock_x = cv.w - 48 - f.width(clock, 28);
+    f.draw(cv, clock, clock_x, 34, 28, kText);
     int percent = 0;
     bool charging = false;
+    int head_end = clock_x - 24;
     if (nxhost::battery(&percent, &charging)) {
         percent = std::clamp(percent, 0, 100);
         const uint32_t c = charging ? kAccent : percent <= 15 ? ui::rgb(255, 80, 70) : kText;
         char figure[16];
         snprintf(figure, sizeof figure, "%d %%", percent);
-        const int bw = 46, bh = 24, by = 43, bx = clock_x - 28 - bw - 6;
+        const int bw = 46, bh = 24, by = 39, bx = clock_x - 28 - bw - 6;
         ui::round_frame(cv, bx, by, bw, bh, 5, 2, c);
         ui::fill(cv, bx + bw + 1, by + 7, 4, bh - 14, c);
         if (percent > 0) ui::round_rect(cv, bx + 4, by + 4, std::max(3, (bw - 8) * percent / 100), bh - 8, 2, c);
-        f.draw(cv, figure, bx - 12 - f.width(figure, 22), 46, 22, charging ? kAccent : kDim);
+        head_end = bx - 12 - f.width(figure, 22);
+        f.draw(cv, figure, head_end, 42, 22, charging ? kAccent : kDim);
+        head_end -= 24;
     }
-    // the consoles' tabs, L and R at their ends
-    const auto tabs = tab_places(f, all, v.sys);
-    for (size_t i = 0; i < all.size(); i++) {
-        const bool on = (int)i == v.sys;
-        ui::round_rect(cv, tabs[i].x, kTabsY, tabs[i].w, kTabH, kTabH / 2, on ? all[i].accent : ui::rgb(56, 58, 66));
-        if (on) ui::round_frame(cv, tabs[i].x, kTabsY, tabs[i].w, kTabH, kTabH / 2, 2, kText);
-        f.draw_centred(cv, tab_text(f, all, i, v.sys), tabs[i].x + tabs[i].w / 2, kTabsY + 10, 22, on ? kText : kDim);
+    // under them: USB and FTP, as the PC app reaches the card
+    {
+        const std::string usb = !us.available ? us.why
+                                : !us.activity.empty() ? "USB  " + us.activity
+                                : us.connected ? "USB connecté au PC" : "USB : câble à brancher au PC";
+        const std::string ftp = !ftp_on ? "FTP coupé (X)"
+                                : !fs.activity.empty() ? "FTP  " + fs.activity
+                                : !fs.client.empty() ? "FTP " + fs.address + " · " + fs.client
+                                : "FTP " + fs.address;
+        const int right = cv.w - 48, fw = std::min(f.width(ftp, 17), 300);
+        f.draw(cv, ftp, right - fw, 80, 17, ftp_on && fs.listening ? kAccent : kDim, 300);
+        const int uw = std::min(f.width(usb, 17), 300);
+        f.draw(cv, usb, right - fw - 24 - uw, 80, 17, us.available && us.connected ? kAccent : kDim, 300);
     }
-    if (!tabs.empty()) {
-        f.draw_centred(cv, "L", tabs.front().x - 30, kTabsY + 10, 22, kDim);
-        f.draw_centred(cv, "R", tabs.back().x + tabs.back().w + 30, kTabsY + 10, 22, kDim);
-    }
-    char count[64];
+    // the console shown: its name, how many games, how to move among them
+    const int head_x = kSideW + 40;
+    ui::round_rect(cv, head_x, 34, 8, 64, 4, s.accent);
+    f.draw(cv, s.search ? "Recherche " + std::string(s.name) : std::string(s.name), head_x + 22, 30, 34, kText, head_end - head_x - 22);
+    char count[96];
     snprintf(count, sizeof count, s.items.size() == 1 ? "%zu jeu" : "%zu jeux", s.items.size());
-    f.draw_centred(cv, count, cv.w / 2, kTabsY + kTabH + 12, 19, kDim);
+    std::string sub = count;
+    if (s.items.size() > 10) sub += "  ·  L R : 10 jeux plus loin";
+    f.draw(cv, sub, head_x + 22, 76, 19, kDim, 360);
 
-    if (s.items.empty() && s.collection) {
-        f.draw_centred(cv, "Aucun jeu dans « " + std::string(s.name) + " »", cv.w / 2, 300, 34, kText, cv.w - 160);
-        f.draw_centred(cv, "B : Collections, pour y ajouter une recherche (« mario »…) ou un jeu.", cv.w / 2, 360, 22, kDim);
+    if (s.items.empty() && s.search) {
+        f.draw_centred(cv, "Aucun jeu ne s'appelle " + std::string(s.name), kMainCX, 300, 34, kText, kMainW - 80);
+        f.draw_centred(cv, "Clic du stick gauche : une autre recherche.", kMainCX, 360, 22, kDim, kMainW - 80);
+    } else if (s.items.empty() && s.collection) {
+        f.draw_centred(cv, "Aucun jeu dans « " + std::string(s.name) + " »", kMainCX, 300, 34, kText, kMainW - 80);
+        f.draw_centred(cv, "B : Collections, pour y ajouter une recherche (« mario »…) ou un jeu.", kMainCX, 360, 22, kDim, kMainW - 80);
     } else if (s.items.empty()) {
-        f.draw_centred(cv, "Aucun jeu " + std::string(s.name), cv.w / 2, 300, 34, kText);
+        f.draw_centred(cv, "Aucun jeu " + std::string(s.name), kMainCX, 300, 34, kText, kMainW - 80);
         if (!s.exts) {
-            f.draw_centred(cv, "Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi.", cv.w / 2, 360, 22, kDim);
-            f.draw_centred(cv, "/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/", cv.w / 2, 394, 22, kDim);
+            f.draw_centred(cv, "Compilez-en avec l'app Retro Switch sur le PC : elle les envoie par USB ou Wi-Fi.", kMainCX, 360, 22, kDim, kMainW - 60);
+            f.draw_centred(cv, "/switch/retro-switch/<nom>.nro et /retro-switch/games/<nom>/", kMainCX, 394, 22, kDim, kMainW - 60);
         } else {
-            f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", cv.w / 2, 360, 22, kDim);
-            f.draw_centred(cv, rom_dir("", s) + "/", cv.w / 2, 394, 22, kDim);
+            f.draw_centred(cv, "Ajoutez vos ROM avec l'app Retro Switch, ou copiez-les dans :", kMainCX, 360, 22, kDim, kMainW - 60);
+            f.draw_centred(cv, rom_dir("", s) + "/", kMainCX, 394, 22, kDim, kMainW - 60);
         }
     } else if (v.flow) {
         draw_flow(cv, f, s, v.pos, v.sel[v.sys]);
@@ -1388,13 +1549,14 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
             }
         }
         const Item &g = s.items[sel];
-        f.draw_centred(cv, g.title, cv.w / 2, kRowY + kTileSize + 44, 30, kText, cv.w - 160);
-        if (!g.detail.empty()) f.draw_centred(cv, g.detail, cv.w / 2, kRowY + kTileSize + 88, 22, kDim, cv.w - 160);
+        f.draw_centred(cv, g.title, kMainCX, kRowY + kTileSize + 44, 30, kText, kMainW - 80);
+        if (!g.detail.empty()) f.draw_centred(cv, g.detail, kMainCX, kRowY + kTileSize + 88, 22, kDim, kMainW - 80);
     }
-    int warn_y = cv.h - 72 - 64;
-    if (s.exts && !s.core_note.empty() && !s.items.empty()) f.draw_centred(cv, s.core_note, cv.w / 2, warn_y, 20, kWarn, cv.w - 100), warn_y -= 28;
-    if (!app_mode && !s.exts) f.draw_centred(cv, "Lancé depuis l'album : un jeu 3DS a besoin du mode application (R en lançant un jeu).", cv.w / 2, warn_y, 20, kWarn, cv.w - 100), warn_y -= 28;
-    if (!note.empty()) f.draw_centred(cv, note, cv.w / 2, warn_y, 20, kWarn, cv.w - 100);
+    int warn_y = cv.h - 72 - 44;
+    if (s.exts && !s.core_note.empty() && !s.items.empty()) f.draw_centred(cv, s.core_note, kMainCX, warn_y, 20, kWarn, kMainW - 60), warn_y -= 28;
+    if (!app_mode && !s.exts) f.draw_centred(cv, "Lancé depuis l'album : un jeu 3DS a besoin du mode application (R en lançant un jeu).", kMainCX, warn_y, 20, kWarn, kMainW - 60), warn_y -= 28;
+    if (!note.empty()) f.draw_centred(cv, note, kMainCX, warn_y, 20, kWarn, kMainW - 60);
+    draw_side(cv, f, all, v);  // (over the covers that slid out to the left)
 
     ui::fill(cv, 0, cv.h - 72, cv.w, 72, kBar);
     // the buttons' hints, right-aligned: their width measured
@@ -1406,20 +1568,11 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
         hints.push_back({"A", dump ? "BreRun" : "Lancer"});
     }
     hints.push_back({"B", "Collections"});
+    hints.push_back({"LS", "Chercher"});
     hints.push_back({"−", "Réglages"});
     hints.push_back({"+", "Quitter"});
-    int hx = cv.w - 64 + 36;
-    for (const auto &h : hints) hx -= 32 + 10 + f.width(h.second, 22) + 36;
-    const std::string line1 = !us.available ? us.why
-                              : !us.activity.empty() ? "USB  " + us.activity
-                              : us.connected ? "USB  connecté au PC : la carte SD est dans son explorateur de fichiers"
-                                             : "USB : câble à brancher au PC (jeux, ROM et logs depuis l'app)";
-    const std::string ftp_line = !ftp_on ? "FTP coupé (X pour l'allumer)"
-                                 : !fs.activity.empty() ? "FTP  " + fs.activity
-                                 : !fs.client.empty() ? "FTP  " + fs.address + " · connecté : " + fs.client
-                                 : fs.listening ? "FTP  " + fs.address : "FTP : " + fs.address;
-    f.draw(cv, line1, 64, cv.h - 64, 20, us.available && us.connected ? kAccent : kDim, hx - 64 - 16);
-    f.draw(cv, ftp_line, 64, cv.h - 34, 17, ftp_on && fs.listening ? kAccent : kDim, hx - 64 - 16);
+    int hx = cv.w - 40 + 30;
+    for (const auto &h : hints) hx -= hint_badge(f, h.first) + 10 + f.width(h.second, 22) + 30;
     for (const auto &h : hints) hx = hint(cv, f, hx, cv.h - 52, h.first, h.second.c_str());
 }
 }  // namespace
@@ -1436,6 +1589,7 @@ int main(int argc, char **argv) {
     const std::string state = root + "/retro-switch/launcher";
     mkdir((root + "/retro-switch").c_str(), 0777);
     mkdir(state.c_str(), 0777);
+    pictures_dir = state + "/consoles";
 
     const char *why = nullptr;
     if (!nxhost::init(&why, false)) {
@@ -1465,6 +1619,7 @@ int main(int argc, char **argv) {
     uint64_t ftp_seen = 0, usb_seen = 0;
     mtp::start(root + "/");
 
+    std::string search_q;  // the search shown in its tab (the left stick's click), "" none
     auto switch_to = [&](int sys) {
         v.sys = (sys % (int)all.size() + (int)all.size()) % (int)all.size();
         v.pos = (float)v.sel[v.sys];
@@ -1480,6 +1635,7 @@ int main(int argc, char **argv) {
         save_collections(state + "/collections.txt", cv.cols);
         const size_t consoles = std::count_if(all.begin(), all.end(), [](const System &s) { return !s.collection; });
         add_collections(all, cv.cols, state);
+        add_search(all, search_q);
         v.sel.resize(consoles);
         v.sel.resize(all.size(), 0);
         int at = -1;
@@ -1505,6 +1661,7 @@ int main(int argc, char **argv) {
                 if (sv.cores_changed) {  // (another emulator: the lists again, the console shown stays)
                     const std::string shown = all[v.sys].id;
                     find_all(root, all, state);
+                    add_search(all, search_q);
                     v.sel.assign(all.size(), 0);
                     v.sys = 0;
                     for (size_t i = 0; i < all.size(); i++)
@@ -1599,6 +1756,7 @@ int main(int argc, char **argv) {
             cv = ColView{};
             cv.open = true;
             cv.cols = load_collections(state + "/collections.txt");
+            cv.search = search_q;
             if (!s.items.empty()) {
                 const Item &g = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
                 if (g.key != "~install") {
@@ -1607,7 +1765,7 @@ int main(int argc, char **argv) {
                     cv.pick_console = g.sys_id ? g.detail.substr(0, g.detail.find(" · ")) : s.name;
                 }
             }
-            if (s.collection) {
+            if (s.collection && !s.search) {
                 cv.from_col = s.name;
                 for (int i = 0; i < (int)cv.cols.size(); i++)
                     if (cv.cols[i].name == s.name) cv.col = i;
@@ -1622,8 +1780,25 @@ int main(int argc, char **argv) {
             in.down = 0;
         }
         if (in.down & ui::BTN_PLUS) break;
-        if (in.down & (ui::BTN_L | ui::BTN_ZL)) switch_to(v.sys - 1);
-        if (in.down & (ui::BTN_R | ui::BTN_ZR)) switch_to(v.sys + 1);
+        if (in.down & ui::BTN_ZL) switch_to(v.sys - 1);
+        if (in.down & ui::BTN_ZR) switch_to(v.sys + 1);
+        if (in.down & ui::BTN_LS) {  // a search: every console's games whose name has the word, in a tab of their own
+            std::string t;
+            if (ask("Chercher un jeu sur toutes les consoles : mario, zelda, sonic…", search_q, t)) {
+                const bool was = all[v.sys].search;
+                search_q = t;
+                add_search(all, search_q);
+                v.sel.resize(all.size(), 0);
+                if (!search_q.empty()) {
+                    v.sel.back() = 0;
+                    switch_to((int)all.size() - 1);
+                } else if (was) {
+                    switch_to(0);
+                } else {
+                    v.sys = std::min(v.sys, (int)all.size() - 1);
+                }
+            }
+        }
         if (in.down & ui::BTN_X) {
             ftp_on = !ftp_on;
             if (ftp_on) ftp::start(root);
@@ -1648,17 +1823,19 @@ int main(int argc, char **argv) {
                 if (!all[i].items.empty()) write_line(state + "/last_" + all[i].id + ".txt", all[i].items[std::min<size_t>(v.sel[i], all[i].items.size() - 1)].key);
             const std::string shown = all[v.sys].id;  // (a console whose games came or went: its tab comes or goes, the one shown stays)
             find_all(root, all, state);
+            add_search(all, search_q);
             v.sel.assign(all.size(), 0);
             v.sys = 0;
             for (size_t i = 0; i < all.size(); i++)
                 if (all[i].id == shown) v.sys = (int)i;
             v.pos = v.scroll = 0;
         }
-        // a tap on a console's name
-        if (in.screen_touch && !touching && in.sy >= kTabsY && in.sy < kTabsY + kTabH) {
-            const auto tabs = tab_places(font, all, v.sys);
-            for (size_t i = 0; i < tabs.size(); i++)
-                if (in.sx >= tabs[i].x && in.sx < tabs[i].x + tabs[i].w) switch_to((int)i);
+        // a tap on a console in the column
+        if (in.screen_touch && !touching && in.sx < kSideW && in.sy >= kListTop && in.sy < kListBottom) {
+            for (int i = 0; i < (int)all.size(); i++) {
+                const int y = side_row_y(i, v.side);
+                if (in.sy >= y && in.sy < y + kSideRowH) switch_to(i);
+            }
         }
         System &s = all[v.sys];
         int &sel = v.sel[v.sys];
@@ -1667,6 +1844,8 @@ int main(int argc, char **argv) {
             sel = std::min(sel, n - 1);
             if (press & ui::BTN_RIGHT) sel = std::min(sel + 1, n - 1);
             if (press & ui::BTN_LEFT) sel = std::max(sel - 1, 0);
+            if ((press & ui::BTN_DOWN) || (in.down & ui::BTN_R)) sel = std::min(sel + 10, n - 1);  // (ten games further, or back)
+            if ((press & ui::BTN_UP) || (in.down & ui::BTN_L)) sel = std::max(sel - 10, 0);
             bool launch = in.down & ui::BTN_A;
             if (in.screen_touch && !touching) {
                 if (v.flow) {
@@ -1704,8 +1883,15 @@ int main(int argc, char **argv) {
             }
         }
         touching = in.screen_touch;
-        const float want = std::max(0.0f, (float)(sel * (kTileSize + kGap)) - (layout::OUT_W - 128 - kTileSize) / 2.0f);
+        const float want = std::max(0.0f, (float)(sel * (kTileSize + kGap)) - (kMainW - 80 - kTileSize) / 2.0f);
         v.scroll += (want - v.scroll) * 0.25f;
+        {  // the column: the console shown kept in view, near the middle
+            const float room = kListBottom - kListTop;
+            const float want_side = std::clamp((float)(v.sys * kSideRowH) - room / 2 + kSideRowH / 2.0f, 0.0f,
+                                               std::max(0.0f, (float)(all.size() * kSideRowH) - room));
+            v.side += (want_side - v.side) * 0.25f;
+            if (std::fabs(want_side - v.side) < 0.5f) v.side = want_side;
+        }
         v.pos += (sel - v.pos) * 0.22f;
         if (std::fabs(sel - v.pos) < 0.002f) v.pos = (float)sel;
         int stride = 0;

@@ -201,6 +201,12 @@ ApplicationWindow {
         onAccepted: app.addRoms(retroSys, selectedFiles)
     }
     FileDialog {
+        id: consolePicDlg
+        title: "Une image pour la console (dans le menu de la Switch)"
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
+        onAccepted: app.setConsolePicture(retroSys, selectedFile)
+    }
+    FileDialog {
         id: coverFileDlg
         title: "Une image pour la jaquette"
         nameFilters: ["Images (*.png *.jpg *.jpeg)"]
@@ -481,14 +487,12 @@ ApplicationWindow {
                 RowLayout {
                     spacing: 10
                     Layout.bottomMargin: 22
-                    Rectangle {
-                        width: 38; height: 38; radius: 10
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: c.red }
-                            GradientStop { position: 1; color: c.accent }
-                        }
-                        Text { anchors.centerIn: parent; text: "RS"; color: "white"; font.pixelSize: 15; font.bold: true }
+                    Image {  // the logo's Joy-Con (tools/make_logo.py)
+                        source: "logo.png"
+                        Layout.preferredHeight: 46
+                        Layout.preferredWidth: 46 * sourceSize.width / Math.max(1, sourceSize.height)
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true; mipmap: true
                     }
                     ColumnLayout {
                         spacing: 0
@@ -916,7 +920,8 @@ ApplicationWindow {
                             delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
                         }
                     }
-                    RowLayout {
+                    Flow {  // (to the next line when the window is too narrow for them all)
+                        Layout.fillWidth: true
                         Layout.leftMargin: 36
                         Layout.rightMargin: 36
                         spacing: 10
@@ -956,6 +961,22 @@ ApplicationWindow {
                         Btn { text: "Vérifier les émulateurs"; onClicked: { app.checkEmulators(); logOpen = true } }
                         Btn { text: "Dossier"; onClicked: app.openRomFolder(retroSys) }
                         Item { Layout.fillWidth: true }
+                        // the console's picture in the menu's column: RetroArch's icon, or one of the player's
+                        Image {
+                            source: { app.games; return app.consolePicture(retroSys) }
+                            visible: source != ""
+                            cache: false
+                            height: 40
+                            width: 52
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true; mipmap: true
+                        }
+                        Btn {
+                            text: "Image de la console…"; onClicked: consolePicDlg.open()
+                            ToolTip.text: "Son image dans la colonne du menu de la Switch (une icône de RetroArch au départ). Clic droit : remettre celle de RetroArch"
+                            ToolTip.visible: hovered; ToolTip.delay: 400
+                            MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: app.setConsolePicture(retroSys, "") }
+                        }
                     }
                     Dim {
                         Layout.leftMargin: 36
@@ -986,7 +1007,8 @@ ApplicationWindow {
                                      (retroSys === "psx" ? " · un jeu sur plusieurs CD (« (Disc 1) », « (Disc 2) »…) devient une seule entrée ; un .cue amène ses .bin" : "")) : ""
                     }
                     // the card: what it holds of these games, and what to send (all, or the games ticked)
-                    RowLayout {
+                    Flow {
+                        Layout.fillWidth: true
                         Layout.leftMargin: 36
                         Layout.rightMargin: 36
                         spacing: 10
@@ -998,6 +1020,7 @@ ApplicationWindow {
                             ToolTip.visible: hovered; ToolTip.delay: 400
                         }
                         Dim {
+                            height: 36; verticalAlignment: Text.AlignVCenter
                             font.pixelSize: 12
                             color: parent.info.error ? c.warn : c.dim
                             text: parent.info.error ? ("Carte illisible : " + parent.info.error)
@@ -1005,7 +1028,7 @@ ApplicationWindow {
                                 : "Pas encore regardé"
                         }
                         Item { Layout.fillWidth: true }
-                        Text { text: "Cocher :"; color: c.dim; font.pixelSize: 12 }
+                        Text { text: "Cocher :"; color: c.dim; font.pixelSize: 12; height: 34; verticalAlignment: Text.AlignVCenter }
                         Btn { text: "Absents"; implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" }) }
                         Btn { text: "Tous"; implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return true }) }
                         Btn { text: "Aucun"; implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }

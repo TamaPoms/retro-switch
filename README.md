@@ -43,8 +43,16 @@ n'ont besoin de rien de tout ça.
 
 ## Sur la console
 
-Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console par console : **L** et **R** (ou un appui sur le nom)
-changent de console, **A** lance, **Y** passe des jaquettes en carrousel aux icônes, **X** coupe ou rallume le FTP.
+Le menu **Retro Switch** (`/switch/retro-switch.nro`) montre tes jeux console par console. À gauche, sous le logo, la colonne des
+consoles, chacune avec son image et son nombre de jeux : **ZL** et **ZR** (ou un appui sur une console) passent de l'une à l'autre. À
+droite, les jeux de la console : **gauche** et **droite** d'un jeu, **L**, **R**, **haut** et **bas** de 10 jeux ; **A** lance, **Y**
+passe des jaquettes en carrousel aux icônes, **X** coupe ou rallume le FTP. Un **clic sur le stick gauche** cherche un jeu sur toutes
+les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
+collection.
+
+Les images des consoles sont celles de RetroArch (son thème « systematic ») : l'app les prend dans le RetroArch qu'elle a téléchargé,
+ou sur GitHub, et les envoie dans `/retro-switch/launcher/consoles/` avec le menu et avec les jeux de chaque console. « Image de la
+console… », sur la page d'une console, en met une à toi à la place (clic droit : celle de RetroArch à nouveau).
 
 **B** ouvre les **Collections** : des onglets à toi, après ceux des consoles, avec des jeux de toutes les consoles. Une collection a un
 nom et des recherches : « mario » y met tous les jeux dont le nom contient ce mot, sur toutes les consoles (accents et majuscules à

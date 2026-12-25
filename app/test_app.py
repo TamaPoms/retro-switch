@@ -76,6 +76,41 @@ def main():
     on_card = sorted(os.listdir(os.path.join(card, 'retro-switch', 'roms', 'snes', 'covers')))
     check(n == 1 and on_card == ['Super Mario World (USA).jpg'] and os.path.getmtime(rom_on_card) == 1,
           f'send_covers: the covers alone, an old one of another format taken off ({n} {on_card})')
+    # the consoles' pictures in the menu's column: RetroArch's icon from the PC's RetroArch (made 128 high), else from GitHub; one of the
+    # player's in its place; sent with the console's games, not again when the card has it
+    from PIL import Image as _Im
+    icons = os.path.join(be.core.HOME, 'retroarch-s2', 'switch2-v9', 'retroarch', 'assets', 'xmb', 'systematic', 'png')
+    os.makedirs(icons, exist_ok=True)
+    _Im.new('RGBA', (256, 256), (200, 200, 190, 255)).save(os.path.join(icons, 'Nintendo - Super Nintendo Entertainment System.png'))
+    pic = be.console_picture('snes', fetch=False)
+    with _Im.open(pic) as _im:
+        check(_im.size == (128, 128) and _im.mode == 'RGBA', f"a console's picture: RetroArch's icon, made small ({pic} {_im.size})")
+    import io as _io2
+    _png = _io2.BytesIO(); _Im.new('RGBA', (200, 100), (0, 0, 255, 128)).save(_png, 'PNG')
+
+    class _R(_io2.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): self.close()
+    _asked = []
+    _uo2 = be.urllib.request.urlopen
+    be.urllib.request.urlopen = lambda req, timeout=20: (_asked.append(req.full_url), _R(_png.getvalue()))[1]
+    try:
+        gb = be.console_picture('gb')
+    finally:
+        be.urllib.request.urlopen = _uo2
+    check(gb and _asked and 'xmb/systematic/png/Nintendo%20-%20Game%20Boy.png' in _asked[0], f'from GitHub when the PC has none ({_asked})')
+    _Im.new('RGB', (600, 300), (255, 0, 0)).save(os.path.join(src, 'mine.jpg'))
+    be.set_console_picture('snes', os.path.join(src, 'mine.jpg'))
+    with _Im.open(be.console_picture('snes')) as _im:
+        check(_im.size == (256, 128) and _im.getpixel((128, 64))[0] > 240 and _im.getpixel((128, 64))[1] < 15, f"one of the player's in its place ({_im.size})")
+    be.send_roms(s, 'snes', FakeJob())
+    on_card = os.path.join(card, 'retro-switch', 'launcher', 'consoles', 'snes.png')
+    check(os.path.isfile(on_card) and os.path.getsize(on_card) == os.path.getsize(be.console_picture('snes')), 'sent with its games')
+    import console_link as _cl
+    _link = _cl.CardLink(card)
+    check(be.send_console_pictures(s, _link, ['snes'], lambda l: None) == 0, 'not again when the card has it')
+    be.set_console_picture('snes', None)
+    check(be.console_picture('snes', fetch=False).endswith(os.path.join('retroarch', 'snes.png')), "RetroArch's again")
     be.remove_rom(s, 'snes', 'Super Mario World (USA).sfc')
     check(be.roms(s, 'snes') == [] and not [n for n in os.listdir(os.path.join(be.system_dir(s, 'snes'), 'covers')) if n != 'sources.json'],
           'remove_rom takes its cover too')
@@ -659,7 +694,7 @@ def main():
     on = lambda *f: open(os.path.join(card, *f), 'rb').read()
     check(on('switch', 'ppsspp-nx', 'PPSSPP.nro') == bodies['PPSSPP.nro'] and on('switch', 'ppsspp-nx', 'PPSSPP-NX2.nro') == bodies['PPSSPP-NX2.nro'] and
           on('switch', 'vita3k', 'Vita3K.nro') == bodies['Vita3K.nro'] and on('switch', 'vita3k', 'Vita3K-NX2.nro') == bodies['Vita3K-NX2.nro'] and
-          all('NaGaa95/' in u for u in asked) and [c for _w, c, _l in parts] == ['/switch/ppsspp-nx/PPSSPP-NX2.nro', '/switch/vita3k/Vita3K.nro'] and
+          all('NaGaa95/' in u for u in asked if 'retroarch-assets' not in u) and [c for _w, c, _l in parts] == ['/switch/ppsspp-nx/PPSSPP-NX2.nro', '/switch/vita3k/Vita3K.nro'] and
           os.path.isfile(os.path.join(card, 'switch', 'ppsspp-nx', 'games', 'Daxter (Europe).iso')) and
           os.path.isfile(os.path.join(card, 'switch', 'vita3k', 'install', 'Persona 4 Golden.vpk')),
           f"PPSSPP and Vita3K: each console's file from one release, the games in their folders ({asked}, {parts})")

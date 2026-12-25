@@ -1038,6 +1038,159 @@ def small_cover(src, dest):
     return dest
 
 
+# ---------------------------------------------------------------- the consoles' pictures in the menu's column
+# The menu shows each console with a picture (/retro-switch/launcher/consoles/<id>.png, the menu's ids): the player's own when one was
+# chosen (« Image de la console… »), else RetroArch's icon of it (its systematic theme, else automatic), from the RetroArch the app
+# downloaded, else from RetroArch's assets on GitHub. Made PNGs of CONSOLE_PICTURE_H pixels high, kept in covers/consoles/.
+CONSOLE_PICTURE = {
+    '3ds': 'Nintendo - Nintendo 3DS', 'gb': 'Nintendo - Game Boy', 'gbc': 'Nintendo - Game Boy Color', 'gba': 'Nintendo - Game Boy Advance',
+    'nes': 'Nintendo - Nintendo Entertainment System', 'snes': 'Nintendo - Super Nintendo Entertainment System',
+    'sms': 'Sega - Master System - Mark III', 'gg': 'Sega - Game Gear', 'md': 'Sega - Mega Drive - Genesis', 'nds': 'Nintendo - Nintendo DS',
+    'psx': 'Sony - PlayStation', 'n64': 'Nintendo - Nintendo 64', 'dc': 'Sega - Dreamcast', '32x': 'Sega - 32X',
+    'pce': 'NEC - PC Engine - TurboGrafx 16', 'arcade': 'FBNeo - Arcade Games', 'a2600': 'Atari - 2600', 'a7800': 'Atari - 7800',
+    'lynx': 'Atari - Lynx', 'switch': 'Nintendo - Switch', 'switch2': 'Nintendo - Switch 2', 'gc': 'Nintendo - GameCube', 'wii': 'Nintendo - Wii',
+    'ps2': 'Sony - PlayStation 2', 'psp': 'Sony - PlayStation Portable', 'vita': 'Sony - PlayStation Vita',
+}
+CONSOLE_PICTURE_THEMES = ('systematic', 'automatic')
+CONSOLE_PICTURE_H = 128
+CARD_CONSOLE_PICTURES = '/retro-switch/launcher/consoles'
+RA_ASSETS_URL = 'https://raw.githubusercontent.com/libretro/retroarch-assets/master/xmb/{theme}/png/{name}.png'
+
+
+def menu_ids(sid):
+    """the menu's consoles for one of the app's: the Switch's dumps are two there (Switch, Switch 2)"""
+    return ['switch', 'switch2'] if sid == 'switch' else [sid]
+
+
+def console_pictures_dir():
+    return os.path.join(covers_dir(), 'consoles')
+
+
+def picture_png(src, dest, height=CONSOLE_PICTURE_H):
+    """a picture as a console's: a PNG height pixels high at most, its transparency kept (Pillow, or Qt's QImage). Returns dest"""
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    try:
+        from PIL import Image
+        with Image.open(src) as im:
+            im = im.convert('RGBA')
+            if im.height > height:
+                im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
+            im.save(dest, 'PNG')
+        return dest
+    except ImportError:
+        pass
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QImage
+    img = QImage(src)
+    if img.isNull():
+        raise ValueError("ce n'est pas une image")
+    if img.height() > height:
+        img = img.scaledToHeight(height, Qt.SmoothTransformation)
+    if not img.save(dest, 'PNG'):
+        raise OSError(f"{dest} : pas écrit")
+    return dest
+
+
+def retroarch_icon_dirs():
+    """RetroArch's icon folders on the PC (assets/xmb/<theme>/png of the RetroArch the app downloaded), the themes in their order"""
+    import glob
+    out = []
+    for theme in CONSOLE_PICTURE_THEMES:
+        for pattern in ('*', os.path.join('*', '*'), os.path.join('*', '*', '*')):
+            out += sorted(glob.glob(os.path.join(core.HOME, pattern, 'retroarch', 'assets', 'xmb', theme, 'png')))
+    return out
+
+
+def console_picture(mid, fetch=True, log=print):
+    """the picture of one of the menu's consoles: the player's own (covers/consoles/<id>.png), else RetroArch's icon of it, made once
+    (covers/consoles/retroarch/<id>.png); fetch: from GitHub when the PC's RetroArch hasn't it. None when there's none"""
+    mine = os.path.join(console_pictures_dir(), mid + '.png')
+    if os.path.isfile(mine):
+        return mine
+    made = os.path.join(console_pictures_dir(), 'retroarch', mid + '.png')
+    if os.path.isfile(made):
+        return made
+    name = CONSOLE_PICTURE.get(mid)
+    if not name:
+        return None
+    for d in retroarch_icon_dirs():
+        src = os.path.join(d, name + '.png')
+        if os.path.isfile(src):
+            return picture_png(src, made)
+    if not fetch:
+        return None
+    for theme in CONSOLE_PICTURE_THEMES:
+        url = RA_ASSETS_URL.format(theme=theme, name=urllib.parse.quote(name))
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}'})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = r.read(4 << 20)
+        except (urllib.error.URLError, OSError):
+            continue
+        if picture_kind(data[:64]) != 'png':
+            continue
+        tmp = made + '.download'
+        os.makedirs(os.path.dirname(made), exist_ok=True)
+        with open(tmp, 'wb') as f:
+            f.write(data)
+        try:
+            return picture_png(tmp, made)
+        finally:
+            os.remove(tmp)
+    log(f"Pas d'image pour {name} (ni dans RetroArch sur le PC, ni sur GitHub)\n")
+    return None
+
+
+def set_console_picture(sid, src):
+    """the player's own picture for a console of the app (both the Switch's for its dumps); src None: RetroArch's again"""
+    for mid in menu_ids(sid):
+        mine = os.path.join(console_pictures_dir(), mid + '.png')
+        if src is None:
+            if os.path.isfile(mine):
+                os.remove(mine)
+        else:
+            picture_png(src, mine)
+
+
+def send_console_pictures(s, link, ids=None, log=print):
+    """the consoles' pictures onto the card (CARD_CONSOLE_PICTURES), those there of the same size left; ids: the menu's consoles
+    (default every one). Returns how many went"""
+    there = link.listdir(CARD_CONSOLE_PICTURES) or {}
+    sent = 0
+    for mid in ids or list(CONSOLE_PICTURE):
+        try:
+            pic = console_picture(mid, log=log)
+        except Exception as e:
+            log(f"⚠ Image de console {mid} : {e}\n")
+            continue
+        if not pic or there.get(mid + '.png') == os.path.getsize(pic):
+            continue
+        link.put(pic, f'{CARD_CONSOLE_PICTURES}/{mid}.png')
+        sent += 1
+    if sent:
+        log(f'{sent} image(s) de console envoyée(s) pour le menu\n')
+    return sent
+
+
+def send_console_pictures_now(s, ids, log=print):
+    """send_console_pictures on a link of its own (a failure only said)"""
+    try:
+        link = open_link(s)
+    except Exception as e:
+        log(f"⚠ Images des consoles pas envoyées : {e}\n")
+        return 0
+    try:
+        return send_console_pictures(s, link, ids, log)
+    except Exception as e:
+        log(f"⚠ Images des consoles pas envoyées : {e}\n")
+        return 0
+    finally:
+        try:
+            link.close()
+        except Exception:
+            pass
+
+
 def scraper_covers(s, sid, log=print, stop=lambda: False):
     """the covers a scraper left in a console's folder (Skraper's...) taken as its games' covers, a cover chosen by hand kept, one
     taken before made again only when the scraper's picture changed. Returns how many were taken"""
@@ -1317,6 +1470,7 @@ def send_roms(s, sid, job, only=None):
     except Exception as e:
         job.on_line(f"⚠ Jaquettes de Skraper : {e}\n")
     drop_stale_covers(s, sid, job.on_line)
+    send_console_pictures_now(s, menu_ids(sid), job.on_line)
     skip = scraper_skip
     if only is not None:
         wanted = game_files(s, sid, only)
@@ -1387,6 +1541,7 @@ def send_covers(s, sid, job):
         job.on_line(f"{SYSTEM[sid]['name']} : aucune jaquette dans la bibliothèque\n")
         return 0, 0
     drop_stale_covers(s, sid, job.on_line)
+    send_console_pictures_now(s, menu_ids(sid), job.on_line)
     skip = lambda rel: not rel.startswith('covers/') or rel.count('/') != 1 or \
         os.path.splitext(rel)[1].lower() not in ('.png', '.jpg', '.jpeg')  # noqa: E731
     n, total, _name = send_robust(s, d, job, card_rom_dir(sid), what=f'{SYSTEM[sid]["name"]}, jaquettes : ', skip=skip)
@@ -1979,6 +2134,10 @@ def install_launcher(s, log=print):
         with open(tmp, 'w', encoding='ascii') as f:
             f.write(f'{launcher_sources_digest()} {target}')
         link.put(tmp, MENU_VERSION)  # (what check_menu compares: this version's, for this console)
+        try:  # (the consoles' pictures in its column)
+            send_console_pictures(s, link, log=log)
+        except Exception as e:
+            log(f"⚠ Images des consoles pas envoyées : {e}\n")
     finally:
         link.close()
     log(f'Menu Retro Switch installé : {LAUNCHER_NRO}\n')

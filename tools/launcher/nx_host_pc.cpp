@@ -103,6 +103,18 @@ void read_input(Input &in) {
     in.held = scripted(pictures);
     in.down = in.held & ~prev;
     prev = in.held;
+    // RECOMP_TOUCH="frame:x:y,...": the screen touched there on that picture (the Switch's pixels)
+    if (const char *t = getenv("RECOMP_TOUCH")) {
+        const std::string spec = t;
+        for (size_t at = 0; at < spec.size();) {
+            size_t comma = spec.find(',', at);
+            if (comma == std::string::npos) comma = spec.size();
+            int f = -1, x = 0, y = 0;
+            if (sscanf(spec.substr(at, comma - at).c_str(), "%d:%d:%d", &f, &x, &y) == 3 && f == pictures)
+                in.screen_touch = true, in.sx = x, in.sy = y;
+            at = comma + 1;
+        }
+    }
     // the game's buttons too (the 3DS's bit order, as nx_host.cpp maps the Switch's): a game can be played through by script
     static const struct {
         uint32_t ui, bit;
