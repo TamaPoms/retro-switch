@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The emulators of their own on the PC build: melonDS NX2 chosen for the DS in « Réglages » (Émulateur), then the game started in it
 (its path after the .nro's); SW2SNES opened alone (it can't be given a game); the Wii U's games started in Cemu NX2; M.U.G.E.N's entry
-(its characters and stages counted) opening Mugen-NX2.
+(its characters and stages counted) opening Mugen-NX2; the Switch 2 dumps opened by NX2 BreRun, then by N Launcher once chosen (its
+library put on SD:/Games, its update check off, the rest of its menu.cfg kept).
 
     python tools/launcher/test_standalone.py"""
 import os
@@ -31,13 +32,14 @@ def main():
     build_launcher.build(host=True)
     card = tempfile.mkdtemp()
     for d in ('retroarch/cores', 'retro-switch/roms/nds', 'retro-switch/roms/snes', 'retro-switch/launcher', 'switch/melonDS-NX2',
-              'switch/sw2snes', 'switch/cemu/games', 'switch/Mugen-NX2/chars/Ryu', 'switch/Mugen-NX2/chars/Ken', 'switch/Mugen-NX2/stages'):
+              'switch/sw2snes', 'switch/cemu/games', 'Games', 'switch/nx2-brerun', 'switch/n-launcher', 'switch/Mugen-NX2/chars/Ryu', 'switch/Mugen-NX2/chars/Ken', 'switch/Mugen-NX2/stages'):
         os.makedirs(os.path.join(card, d))
     for c in ('melonds', 'snes9x'):
         open(os.path.join(card, 'retroarch', 'cores', f'{c}_libretro_libnx.nro'), 'w').close()
     for p in ('switch/melonDS-NX2/melonDS-NX2.nro', 'switch/sw2snes/sw2snes.nro', 'switch/cemu/cemu.nro', 'switch/Mugen-NX2/Mugen-NX2.nro',
               'switch/Mugen-NX2/stages/kfm.def', 'retro-switch/roms/nds/Mario Kart DS.nds', 'retro-switch/roms/snes/Zelda.sfc',
-              'switch/cemu/games/Zelda BotW.wua'):
+              'switch/cemu/games/Zelda BotW.wua', 'Games/Super Mario Bros Wonder.nup', 'switch/nx2-brerun/nx2-brerun.nro',
+              'switch/n-launcher/n-launcher.nro'):
         open(os.path.join(card, p), 'w').write('x')
     fails = 0
 
@@ -67,6 +69,14 @@ def main():
     check(got and '/switch/cemu/cemu.nro" "' in got[0] and 'Zelda BotW.wua"' in got[0], f"a Wii U game started in Cemu NX2 ({got})")
     got = run(card, 'mugen', ['20:a'])
     check(got and got[0].endswith('/switch/Mugen-NX2/Mugen-NX2.nro")'), f"M.U.G.E.N's entry: Mugen-NX2 opened ({got})")
+    got = run(card, 'switch2', ['20:a'])
+    check(got and got[0].endswith('/switch/nx2-brerun/nx2-brerun.nro")'), f'a Switch 2 dump: NX2 BreRun opened ({got})')
+    open(os.path.join(card, 'switch', 'n-launcher', 'menu.cfg'), 'w').write('language=en\ngames=/switch/n-launcher/input\n')
+    run(card, 'switch2', ['20:minus', '30:right', '44:b'])  # (− on the Switch 2's tab, « Lanceur » → N Launcher)
+    got = run(card, 'switch2', ['20:a'])
+    cfg = open(os.path.join(card, 'switch', 'n-launcher', 'menu.cfg')).read()
+    check(got and got[0].endswith('("' + card + '/switch/n-launcher/n-launcher.nro")') and
+          cfg == 'language=en\ngames=/Games\ncheck_updates=0\n', f'N Launcher chosen: opened alone, on SD:/Games, offline ({got}, {cfg!r})')
     sys.exit(1 if fails else 0)
 
 

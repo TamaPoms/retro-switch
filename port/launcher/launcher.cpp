@@ -166,7 +166,8 @@ struct App {
     Give give;
 };
 // the programs of their own that can take a console's games in place of RetroArch (Réglages → Émulateur: cores.txt names their .nro):
-// melonDS NX2, mGBA NX2 (both started on the game, its path after theirs), SW2SNES (opened alone: the game chosen in it)
+// melonDS NX2, mGBA NX2 (both started on the game, its path after theirs), SW2SNES (opened alone: the game chosen in it); for the Switch
+// and Switch 2 dumps, N Launcher (github.com/davidkalil10/n-launcher) in place of NX2 BreRun (opened alone too, on SD:/Games)
 struct Alt {
     const char *id, *name;
     std::vector<const char *> paths;
@@ -178,6 +179,7 @@ const std::vector<Alt> &alts() {
         {"melonds-nx2", "melonDS NX2", {"/switch/melonDS-NX2/melonDS-NX2.nro", "/switch/melonDS-NX2.nro"}, true, " nds "},
         {"mgba-nx2", "mGBA NX2", {"/switch/mgba/mgba.nro", "/switch/mgba.nro"}, true, " gba gb gbc "},
         {"sw2snes", "SW2SNES", {"/switch/sw2snes/sw2snes.nro"}, false, " snes "},
+        {"n-launcher", "N Launcher", {"/switch/n-launcher/n-launcher.nro"}, false, " switch switch2 "},
     };
     return a;
 }
@@ -252,6 +254,32 @@ void json_set(const std::string &path, const std::string &key, const std::string
     }
     if (FILE *f = fopen(path.c_str(), "wb")) {
         fwrite(t.data(), 1, t.size(), f);
+        fclose(f);
+    }
+}
+
+// a « key=value » settings file's line set (N Launcher's menu.cfg), the other lines as they were
+void kv_set(const std::string &path, const std::string &key, const std::string &value) {
+    std::string out;
+    bool done = false;
+    if (FILE *f = fopen(path.c_str(), "rb")) {
+        char line[1024];
+        while (fgets(line, sizeof line, f)) {
+            std::string l = line;
+            while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) l.pop_back();
+            std::string k = l.substr(0, l.find('='));
+            while (!k.empty() && std::isspace((unsigned char)k.back())) k.pop_back();
+            if (l.find('=') != std::string::npos && k == key) {
+                if (done) continue;
+                l = key + "=" + value, done = true;
+            }
+            out += l + "\n";
+        }
+        fclose(f);
+    }
+    if (!done) out += key + "=" + value + "\n";
+    if (FILE *f = fopen(path.c_str(), "wb")) {
+        fwrite(out.data(), 1, out.size(), f);
         fclose(f);
     }
 }
@@ -439,6 +467,14 @@ void find_roms(const std::string &root, System &s) {
             s.items.push_back(std::move(g));
         }
         closedir(d);
+    }
+    if (dumps) {  // (the dumps in N Launcher if Réglages chose it: cores.txt's line)
+        const std::string chosen = core_override(root, s.id);
+        if (const Alt *alt = alt_of(chosen); alt && is_file(chosen)) {
+            s.core = chosen;
+            for (Item &g : s.items) g.nro = s.core, g.detail = std::string("s'ouvre dans ") + alt->name + ", où tu choisis le jeu";
+            return;
+        }
     }
     if (const App *app = app_of(s.id)) {
         s.core.clear();
@@ -1602,6 +1638,26 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
     }
     if (const App *app = app_of(s.id)) {
         intro = std::string(app->name) + " n'est pas RetroArch : ses réglages sont dans son propre menu.";
+        if (is_switch_dumps(s)) {  // (what opens the dumps: NX2 BreRun, or N Launcher when it's on the card)
+            const std::string chosen = core_override(root, s.id);
+            const Alt *chosen_alt = alt_of(chosen);
+            Row emu{"Lanceur", "Le programme qui ouvre les jeux " + std::string(s.name) + " : " + app->name + ", ou N Launcher (l'app PC l'installe ; "
+                    "Super Mario Bros. Wonder et Mario Tennis Fever y marchent). Le jeu se choisit dedans.",
+                    root + "/retro-switch/cores.txt", s.id, "", chosen_alt ? std::string("app:") + chosen_alt->id : "", {}};
+            emu.emulator = true;
+            emu.choices.emplace_back("", app->name);
+            for (const Alt &a : alts())
+                if (strstr(a.consoles, (" " + std::string(s.id) + " ").c_str()))
+                    for (const char *p : a.paths)
+                        if (is_file(root + p)) {
+                            emu.choices.emplace_back(std::string("app:") + a.id, a.name);
+                            break;
+                        }
+            if (!emu.value.empty() && std::none_of(emu.choices.begin(), emu.choices.end(), [&](auto &c) { return c.first == emu.value; }))
+                emu.choices.emplace_back(emu.value, std::string(chosen_alt->name) + " (absent)");
+            if (emu.choices.size() > 1 || !emu.value.empty()) rows.push_back(std::move(emu));
+            if (const Alt *a = alt_of(s.core)) intro = std::string(a->name) + " ouvre ces jeux : ses réglages sont dans son propre menu (Y sur un jeu).";
+        }
         return rows;
     }
     // the emulator: automatic (the first of the list on the card), or one of those on the card
@@ -2785,7 +2841,7 @@ int main(int argc, char **argv) {
         }
         if (in.down & ui::BTN_MINUS && !sv.open) {
             sv.open = true;
-            sv.page = all[v.sys].exts && !app_of(all[v.sys].id) && !all[v.sys].collection ? 1 : 0;
+            sv.page = all[v.sys].exts && (!app_of(all[v.sys].id) || is_switch_dumps(all[v.sys])) && !all[v.sys].collection ? 1 : 0;
             sv.row = 0, sv.scroll = 0;
             settings_load();
             in.down = 0;
@@ -2899,6 +2955,10 @@ int main(int argc, char **argv) {
                     if (const Alt *alt = alt_of(g.nro); alt && !alt->takes_game) {  // (SW2SNES: opened alone, on the console's folder)
                         line = "\"" + g.nro + "\"";
                         if (!strcmp(alt->id, "sw2snes")) json_set(root + "/switch/sw2snes/settings.json", "romDir", root + "/retro-switch/roms/snes");
+                        if (!strcmp(alt->id, "n-launcher")) {  // (its library on the dumps' folder; no update check: the console stays offline)
+                            kv_set(root + "/switch/n-launcher/menu.cfg", "games", "/Games");
+                            kv_set(root + "/switch/n-launcher/menu.cfg", "check_updates", "0");
+                        }
                     }
                     if (app && app->give == Give::game_flag) line = "\"" + g.nro + "\" --game \"" + g.rom + "\"";  // (Dolphin, as its forwarders)
                     if (app && app->give == Give::vita_id)  // (Vita3K's launcher: -g <title id> starts the game; the install entry, it alone)

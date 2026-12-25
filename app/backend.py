@@ -148,7 +148,7 @@ SYSTEMS = [
      'card': '/switch/Mugen-NX2', 'only': 'switch2', 'packs': True},
 ]
 # the emulators of their own that can take a console's games in place of RetroArch's core (the menu's « Réglages » → Émulateur)
-ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes']}
+ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes'], 'switch': ['n-launcher']}
 MUGEN_DIRS = ('chars', 'stages', 'sound', 'data', 'font')
 SYSTEM = {s['id']: s for s in SYSTEMS}
 CORES_URL = 'https://buildbot.libretro.com/nightly/nintendo/switch/libnx/latest/{core}_libretro_libnx.nro.zip'
@@ -2012,6 +2012,10 @@ APPS = {
     # (no release on GitHub for now: its .nro given from the PC, « Installer depuis un .nro… »)
     'mgba': {'name': 'mGBA NX2', 'repos': {'switch2': 'wowilookgood/mgba'}, 'asset': r'mgba[\w.-]*\.nro', 'card': '/switch/mgba/mgba.nro'},
     'sw2snes': {'name': 'SW2SNES', 'repos': {'switch2': 'Rodpad/SW2SNES'}, 'asset': r'sw2snes\.nro', 'card': '/switch/sw2snes/sw2snes.nro'},
+    # the Switch and Switch 2 dumps: N Launcher (its own loader; Super Mario Bros. Wonder and Mario Tennis Fever confirmed there) in place of
+    # NX2 BreRun when the menu's Réglages say so (« Lanceur »); its library on SD:/Games, its update check off (written by the menu)
+    'n-launcher': {'name': 'N Launcher', 'repos': {'switch2': 'davidkalil10/n-launcher'}, 'asset': r'n-launcher\.nro',
+                   'card': '/switch/n-launcher/n-launcher.nro'},
     # the Wii U: Cemu NX2, its games in its own folder (/switch/cemu/games), started on the one chosen
     'cemu': {'name': 'Cemu NX2', 'repos': {'switch2': 'TheAJLive/Cemu-NX2'}, 'asset': r'cemu[\w.-]*\.nro', 'card': '/switch/cemu/cemu.nro'},
     # M.U.G.E.N: Mugen-NX2, its characters and stages beside it (the player's packs, « Ajouter un pack… »)
@@ -2183,6 +2187,9 @@ def install_app(s, app, log=print):
            "Le menu a un onglet M.U.G.E.N qui l'ouvre ; tes personnages et décors : « Ajouter un pack… », puis « Envoyer »\n" if app == 'mugen' else
            "Le menu a un onglet Wii U (ses jeux dans /switch/cemu/games) ; un .wud ou .wux a besoin de keys.txt (« BIOS… »), pas un .wua\n"
            if app == 'cemu' else
+           "Pour ouvrir tes dumps Switch et Switch 2 avec lui à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 (ou Switch) → "
+           "Lanceur → N Launcher. Le menu met sa bibliothèque sur SD:/Games et coupe sa recherche de mises à jour (la console reste hors ligne) ; "
+           "le jeu se choisit dedans (Y sur un jeu : mémoire, mods)\n" if app == 'n-launcher' else
            "Le menu Retro Switch lui donne le jeu choisi\n")
         + ("Le BIOS PS2 de ta console (scph….bin) va dans /bios/ps2 : bouton « BIOS (facultatif)… »\n" if app == 'sw2ps2' else '')
         + ("Il lui faut le firmware de la Vita : bouton « Firmware Vita » (le PC le télécharge chez Sony et le met sur la carte)\n"

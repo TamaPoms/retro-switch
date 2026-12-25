@@ -66,7 +66,11 @@ s'ouvre sur le dossier des jeux SNES et le jeu se choisit dedans. On les prend �
 console → **Émulateur**. **Wii U** : **Cemu NX2**, ses jeux (.wua, .wud, .wux, .wuhb, .rpx) dans `/switch/cemu/games`, lancés
 directement (un .wud ou .wux veut `keys.txt` : bouton « Clés Wii U »). **M.U.G.E.N** : **Mugen-NX2**, un onglet avec une entrée qui
 l'ouvre ; l'app y met tes packs (« Ajouter un pack… » : un dossier avec `chars/`, `stages/`, `sound/`, `data/`, ou un .zip, ou un
-personnage seul). SW2NES n'est pas un programme .nro mais une appli CivHomebrew (.civapp) : le menu ne peut pas la lancer. Un **clic sur le stick gauche** cherche un jeu sur toutes
+personnage seul). SW2NES n'est pas un programme .nro mais une appli CivHomebrew (.civapp) : le menu ne peut pas la lancer.
+**N Launcher** (github.com/davidkalil10/n-launcher, son propre chargeur : *Super Mario Bros. Wonder* et *Mario Tennis Fever* y sont
+confirmés) peut ouvrir les dumps Switch et Switch 2 à la place de NX2 BreRun : l'app l'installe (onglet Switch → « Installer N
+Launcher »), puis dans le menu **−** sur l'onglet Switch 2 (ou Switch) → **Lanceur** → N Launcher. Le menu lui donne SD:/Games comme
+bibliothèque et coupe sa recherche de mises à jour (la console reste hors ligne) ; le jeu se choisit dedans. Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.
 **Thèmes** : le menu garde son look, « Retro Switch », et peut prendre ceux de Recalbox. Dans l'app, page Console → « Thèmes du

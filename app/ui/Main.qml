@@ -1141,7 +1141,8 @@ ApplicationWindow {
                             delegate: Btn {
                                 required property var modelData
                                 text: "Installer " + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
-                                ToolTip.text: modelData.name + " (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur"
+                                ToolTip.text: modelData.id === "n-launcher" ? "N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur"
+                                              : modelData.name + " (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur"
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                         }
