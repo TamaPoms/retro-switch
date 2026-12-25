@@ -77,6 +77,9 @@ void audio_mute(bool mute);  // silence, while the menu is open, without losing 
 // The CPU's boost mode: 1785 MHz in place of 1020, the GPU throttled meanwhile (the screens are drawn by the CPU for now, so it costs
 // nothing but heat and battery). An application's only (a title held at launch); false when the system refused.
 bool set_cpu_boost(bool on);
+// The console kept awake (no auto sleep, no screen dimming) while files come in or go by USB or Wi-Fi: asleep, the USB link and Wi-Fi
+// go, and the PC starts the file it was sending again. Asked again from time to time: the FTP server's own start and stop set it too.
+void keep_awake(bool on);
 // The GPU in handheld mode at 460.8 MHz (the highest of the system's own handheld clocks) instead of 384, while the processor's boost is
 // on: for a game drawn larger than the 3DS's size (the menu's Résolution). Docked, 768 MHz either way.
 void set_gpu_fast(bool on);

@@ -1000,10 +1000,10 @@ def main():
     gt.folder = lambda: os.path.join(tmp, 'gametdb')
     be.titledb_index = lambda log, which=0: {'ids': {'0100ABCD12340000': ['Zelda Breath of the Wild', '']}, 'names': {}}
     xml = ('<?xml version="1.0" encoding="utf-8"?>\n<datafile><SwitchTDB version="1" games="3"/>'
-           '<game name="Super Mario Odyssey"><id>AAACE</id><region>NTSC-U</region><locale lang="EN"><title>Super Mario Odyssey</title>'
+           '<game name="Super Mario Odyssey"><id>AAACE</id><type>Switch</type><region>USA</region><locale lang="EN"><title>Super Mario Odyssey</title>'
            '<synopsis>Mario travels.</synopsis></locale><developer>Nintendo EPD</developer><publisher>Nintendo</publisher>'
            '<date year="2017" month="10" day="27"/><genre>action,platformer</genre><input players="2"/></game>'
-           '<game name="Super Mario Odyssey"><id>AAACP</id><region>PAL</region><locale lang="EN"><title>Super Mario Odyssey</title></locale>'
+           '<game name="Super Mario Odyssey"><id>AAACP</id><type>Switch</type><region>EUR</region><locale lang="EN"><title>Super Mario Odyssey</title></locale>'
            '<locale lang="FR"><title>Super Mario Odyssey</title><synopsis>Mario voyage.</synopsis></locale><developer>Nintendo EPD</developer>'
            '<publisher>Nintendo</publisher><date year="2017"/><genre>action,platformer</genre><input players="2"/></game>'
            '<game name="The Legend of Zelda: Breath of the Wild"><id>AAAAP</id><locale lang="EN"><title>Zelda: Breath of the Wild</title>'

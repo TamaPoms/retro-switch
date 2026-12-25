@@ -25,7 +25,6 @@ ART = 'https://art.gametdb.com/{site}/{kind}/{region}/{code}.jpg'
 REGIONS = ('FR', 'EN', 'US', 'AU', 'JA', 'DE', 'ES', 'IT', 'NL', 'PT', 'KO', 'ZH', 'RU')
 REGION_FIRST = {'E': ('US', 'EN', 'FR'), 'J': ('JA',), 'K': ('KO',), 'C': ('ZH',), 'D': ('DE', 'EN'), 'F': ('FR', 'EN'),
                 'P': ('FR', 'EN', 'DE'), 'B': ('FR', 'EN', 'DE'), 'A': ('FR', 'EN', 'US')}
-CODE_RANK = 'FPBADEJKC'  # (of a game's codes, its regions in this order: France, Europe, everywhere, the USA, Japan...)
 CODE = re.compile(r'^[A-Z0-9]{4,6}$')
 KEEP = 30 * 86400
 GENRES = {'action': 'Action', 'adventure': 'Aventure', 'arcade': 'Arcade', 'platformer': 'Plates-formes', 'platform': 'Plates-formes',
@@ -62,8 +61,13 @@ def _xml_of(data):
 
 def parse(xml_bytes, site):
     """GameTDB's XML as {'games': {code: {...}}, 'names': {plain title: [codes]}}"""
-    games, names = {}, {}
+    games, names, genres = {}, {}, {}
     for _ev, g in ET.iterparse(io.BytesIO(xml_bytes)):
+        if g.tag in ('maingenre', 'subgenre') and g.get('name'):  # (its genres' names in French: <genres> at its top)
+            fr = next((x.text for x in g.findall('loc') if (x.get('lang') or '').upper() == 'FR' and x.text), None)
+            if fr:
+                genres[g.get('name').lower()] = fr[:1].upper() + fr[1:]
+            continue
         if g.tag != 'game':
             continue
         code = (g.findtext('id') or '').strip().upper()
@@ -84,14 +88,15 @@ def parse(xml_bytes, site):
         date = g.find('date')
         year = (date.get('year') or '').strip() if date is not None else ''
         inp = g.find('input')
-        rec = {'code': code, 'site': site, 'titles': titles, 'synopsis': synopsis, 'year': year if re.fullmatch(r'\d{4}', year) else '',
+        rec = {'code': code, 'site': site, 'type': (g.findtext('type') or '').strip(), 'region': (g.findtext('region') or '').strip(),
+               'titles': titles, 'synopsis': synopsis, 'year': year if re.fullmatch(r'\d{4}', year) else '',
                'developer': (g.findtext('developer') or '').strip(), 'publisher': (g.findtext('publisher') or '').strip(),
                'genre': (g.findtext('genre') or '').strip(), 'players': (inp.get('players') or '').strip() if inp is not None else ''}
         games[code] = rec
         for t in set(titles.values()):
             names.setdefault(be.plain_title(t), []).append(code)
         g.clear()
-    return {'games': games, 'names': names}
+    return {'games': games, 'names': names, 'genres': genres}
 
 
 def index(log=print, site='switch'):
@@ -166,35 +171,80 @@ def import_db(path, log=print):
     return len(idx['games'])
 
 
-def _rank(code):
-    k = CODE_RANK.find(code[-1])
-    return k if k >= 0 else len(CODE_RANK)
+REGION_RANK = ('FRA', 'EUR', 'ALL', 'USA', 'AUS', 'DEU', 'ESP', 'JPN', 'KOR', 'TWN', 'CHN', 'RUS')
+
+
+def _rank(rec):
+    """of a game's entries, the box's scan (Switch) before the eShop's picture, then France, Europe, everywhere, the USA..."""
+    regions = (rec.get('region') or '').split(',')
+    best = min((REGION_RANK.index(r) for r in regions if r in REGION_RANK), default=len(REGION_RANK))
+    return (rec.get('type') != 'Switch', best)
+
+
+# a dump's name, as scene groups and tools write them: the words that aren't its game's
+JUNK = re.compile(r'(?i)\b(v\d+(\.\d+)*|super ?(xci|nsp|nsz)\S*|nsp|nsz|xci|nup|nx|clc|mbc|nufan|eur?|usa?|jp|jpn|incl|dlcs?|'
+                  r'update|sxs|[a-z0-9-]+\.com)\b')
+
+
+def dump_names(name):
+    """a dump's name as its game's (as it is, its tags taken off; then the scene's words too), and those without « Switch 2 Edition »
+    (GameTDB files the game it's an edition of)"""
+    n = os.path.splitext(name)[0].replace('\ua789', ':')
+    n = re.sub(r'[\[(][^\])]*[\])]', ' ', n)
+    n = re.sub(r'[._]+', ' ', n)
+    n = re.sub(r'\bv\d+(\s+\d+)*\b', ' ', n, flags=re.I)
+    tidy = lambda x: re.sub(r'(\s+-)+\s*$', '', re.sub(r'\s+', ' ', x)).strip(' -&+')  # noqa: E731
+    out = [tidy(n), tidy(JUNK.sub(' ', n))]
+    for x in list(out):
+        if re.search(r'(?i)switch 2 edition', x):
+            out.append(tidy(re.sub(r'(?i)\s*-?\s*(nintendo )?switch 2 edition', '', x)))
+    return list(dict.fromkeys(x for x in out if x))
 
 
 def pick(indexes, names, chosen=None):
-    """the game's code: the one chosen, else the one whose title is one of these names (plain words), else the nearest one (a name in
-    the other, most of its words). Returns (code, its site's index) or (None, None)"""
+    """the game's code: the one chosen, else the one whose title is one of these names (plain words), else the nearest one (most of
+    its letters in the same order, 0.86 at least, among the titles that share a word with it). Returns (code, its site's index) or
+    (None, None)"""
+    import difflib
     if chosen:
         for idx in indexes:
             if chosen in idx['games']:
                 return chosen, idx
         return None, None
-    plains = [p for p in dict.fromkeys(be.plain_title(n) for n in names if n) if p]
+    plains = [p for p in dict.fromkeys(be.plain_title(x) for n in names if n for x in dump_names(n)) if p]
+
+    def best_of(idx, codes):
+        return min(codes, key=lambda c: _rank(idx['games'][c]))
     for idx in indexes:
         for p in plains:
             codes = idx['names'].get(p)
             if codes:
-                return min(codes, key=_rank), idx
+                return best_of(idx, codes), idx
     best = None
     for idx in indexes:
+        words = idx.setdefault('_words', {})
+        if not words:
+            for title in idx['names']:
+                for w in set(title.split()):
+                    words.setdefault(w, []).append(title)
         for p in plains:
-            if len(p) < 6:
+            if len(p) < 5:
                 continue
-            for title, codes in idx['names'].items():
-                if (title.startswith(p) or p.startswith(title)) and min(len(p), len(title)) / max(len(p), len(title)) >= 0.75:
-                    score = (min(len(p), len(title)) / max(len(p), len(title)), -_rank(min(codes, key=_rank)))
-                    if best is None or score > best[0]:
-                        best = (score, min(codes, key=_rank), idx)
+            seen = set()
+            for w in set(p.split()):
+                if len(w) < 3 or len(words.get(w, ())) > 3000:
+                    continue
+                for title in words.get(w, ()):
+                    if title in seen:
+                        continue
+                    seen.add(title)
+                    tw, pw = len(title.split()), len(p.split())
+                    if tw >= 3 and p.startswith(title + ' ') and tw >= 0.6 * pw:  # (its name, then a subtitle GameTDB hasn't)
+                        r = 0.86 + 0.1 * tw / pw
+                    else:
+                        r = difflib.SequenceMatcher(None, p, title).ratio()
+                    if r >= 0.86 and (best is None or r > best[0]):
+                        best = (r, best_of(idx, idx['names'][title]), idx)
     return (best[1], best[2]) if best else (None, None)
 
 
@@ -261,15 +311,15 @@ def split_full(src, back, spine):
             os.replace(dest + '.part', dest)
 
 
-def info_text(rec):
-    """a game's info as the menu reads it (as app/extras.py writes Skraper's)"""
+def info_text(rec, fr=None, name_fr=None):
+    """a game's info as the menu reads it (as app/extras.py writes Skraper's); fr: the database's genres in French"""
     t = rec['titles']
-    lines = [f"name={t.get('FR') or t.get('EN') or next(iter(t.values()), '')}"]
+    lines = [f"name={t.get('FR') or name_fr or t.get('EN') or next(iter(t.values()), '')}"]  # (else the eShop's French name, titledb's)
     if rec.get('year'):
         lines.append(f"year={rec['year']}")
     genres = []
     for g in re.split(r'[,/;]', rec.get('genre') or ''):
-        g = GENRES.get(g.strip().lower(), g.strip().capitalize())
+        g = (fr or {}).get(g.strip().lower()) or GENRES.get(g.strip().lower(), g.strip().capitalize())
         if g and g not in genres:
             genres.append(g)
     if genres:
@@ -295,10 +345,12 @@ def fetch_all(s, sid, log=print, stop=lambda: False):
     d = be.system_dir(s, sid)
     path, sources = be._sources(sid, s)
     os.makedirs(os.path.join(d, 'covers'), exist_ok=True)
-    try:
-        tdb = be.titledb_index(lambda m: None, 0)['ids']
-    except Exception:
-        tdb = {}
+    tdbs = []  # (titledb's names for the title ids: French, then English, GameTDB having the English one of most games)
+    for which in (0, 1):
+        try:
+            tdbs.append(be.titledb_index(lambda m: None, which)['ids'])
+        except Exception:
+            pass
     chosen = s.get('a_gametdb_codes') or {}
     got = missing = 0
     for r in be.roms(s, sid):
@@ -306,7 +358,7 @@ def fetch_all(s, sid, log=print, stop=lambda: False):
             break
         base = os.path.splitext(r['file'])[0]
         tid = switch_mods.game_tid(s, r['file'])
-        names = [r['title'], (tdb.get(tid) or [''])[0] if tid else '']
+        names = [r['file']] + [(t.get(tid) or [''])[0] for t in tdbs if tid]
         code, idx = pick(indexes, names, chosen.get(r['file']))
         if not code:
             missing += 1
@@ -336,7 +388,7 @@ def fetch_all(s, sid, log=print, stop=lambda: False):
             finally:
                 if os.path.exists(tmp):
                     os.remove(tmp)
-        text = info_text(rec)
+        text = info_text(rec, idx.get('genres'), (tdbs[0].get(tid) or [None])[0] if tid and tdbs else None)
         dest = os.path.join(d, 'info', base + '.txt')
         if not os.path.isfile(dest) or open(dest, encoding='utf-8').read() != text:
             os.makedirs(os.path.dirname(dest), exist_ok=True)

@@ -476,6 +476,11 @@ static void keep_gpu_clock() {
 
 void set_gpu_fast(bool on) { gpu_fast = on; }
 
+void keep_awake(bool on) {
+    appletSetAutoSleepDisabled(on);
+    appletSetMediaPlaybackState(on);
+}
+
 bool set_cpu_boost(bool on) {
     const bool ok = R_SUCCEEDED(appletSetCpuBoostMode(on ? ApmCpuBoostMode_FastLoad : ApmCpuBoostMode_Normal));
     boosted = on && ok;

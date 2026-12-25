@@ -2654,6 +2654,12 @@ int main(int argc, char **argv) {
         }
         const ftp::Status fs = ftp::status();
         const mtp::Status us = mtp::status();
+        {  // awake while a PC is at the card (USB in use in the last two minutes, or the FTP on): asked again every two seconds
+            static bool awake = false;
+            static int asked = 0;
+            const bool want = ftp_on || (us.connected && us.idle_s < 120) || !us.activity.empty();
+            if (want != awake || (want && ++asked % 120 == 0)) nxhost::keep_awake(want), awake = want;
+        }
         {  // the FTP server's address on the card (launcher/address.txt): the PC app reads it over USB, to go on by Wi-Fi when USB fails
             static std::string written;
             if (fs.listening && fs.address != written) write_line(state + "/address.txt", fs.address), written = fs.address;

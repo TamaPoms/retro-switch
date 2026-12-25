@@ -62,6 +62,7 @@ bool keyboard(const char *hint, const char *, int, bool, char *out, size_t out_s
 }
 void raise_priority() {}
 bool set_cpu_boost(bool) { return true; }
+void keep_awake(bool) {}
 void set_gpu_fast(bool) {}
 void core_load(int out[3]) { out[0] = out[1] = out[2] = -1; }
 void shutdown() {}
