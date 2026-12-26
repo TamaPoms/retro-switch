@@ -3,6 +3,7 @@
 // time the PC lists the folder it is in. Files are read and written by blocks of 1 MB; a PC's copy of a game is a SendObjectInfo (or
 // Windows' SendObjectPropList) then a SendObject per file, a MakeFolder being a SendObjectInfo of a folder.
 #include "mtp_server.h"
+#include "spawn.h"
 
 #include <dirent.h>
 #include <fcntl.h>
@@ -235,34 +236,43 @@ bool remove_tree(const std::string &root, const std::string &path) {
 // back at once. Removing a mod's hundreds of files took longer than Windows waits: it gave up on the console. The bin isn't shown
 // over USB, and what a launcher quit before removing goes at the next start.
 const char *const kBin = "retro-switch/.usb-bin";
-std::mutex bin_mu;
-bool bin_busy = false, bin_again = false;
-void empty_bin(std::string root) {
+// One thread for it, started at the first need and kept for the program's life: libnx can't detach a thread (spawn.h), and one per
+// folder would each keep its stack. Its lock and signal are never destroyed either (at the program's end, a signal still waited on
+// would hold the exit up).
+std::mutex &bin_mu = *new std::mutex;
+std::condition_variable &bin_cv = *new std::condition_variable;
+std::string bin_root;
+bool bin_want = false, bin_started = false;
+void empty_bin(const std::string &root) {
     const std::string bin = join(root, kBin);
+    std::vector<std::string> names;
+    if (DIR *d = opendir(bin.c_str())) {
+        while (dirent *e = readdir(d))
+            if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) names.emplace_back(e->d_name);
+        closedir(d);
+    }
+    for (const std::string &n : names) remove_tree(root, bin + "/" + n);
+}
+void bin_loop() {
+    std::unique_lock<std::mutex> l(bin_mu);
     for (;;) {
-        std::vector<std::string> names;
-        if (DIR *d = opendir(bin.c_str())) {
-            while (dirent *e = readdir(d))
-                if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) names.emplace_back(e->d_name);
-            closedir(d);
-        }
-        for (const std::string &n : names) remove_tree(root, bin + "/" + n);
-        std::lock_guard<std::mutex> l(bin_mu);
-        if (!bin_again) {
-            bin_busy = false;
-            return;
-        }
-        bin_again = false;
+        bin_cv.wait(l, [] { return bin_want; });
+        bin_want = false;
+        const std::string root = bin_root;
+        l.unlock();
+        empty_bin(root);
+        l.lock();
     }
 }
 void kick_bin(const std::string &root) {
     std::lock_guard<std::mutex> l(bin_mu);
-    if (bin_busy) {
-        bin_again = true;
-        return;
+    bin_root = root;
+    bin_want = true;
+    if (!bin_started) {
+        bin_started = true;
+        spawn(bin_loop);
     }
-    bin_busy = true;
-    std::thread(empty_bin, root).detach();
+    bin_cv.notify_one();
 }
 // a folder into the bin (false: it couldn't be moved there)
 bool to_bin(const std::string &root, const std::string &path) {
