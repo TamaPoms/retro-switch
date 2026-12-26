@@ -635,10 +635,28 @@ private:
         pending_ = 0;
         stashed_ = n;
     }
+    // a file, or a folder and all it holds, off the card: by hand (unlink, rmdir), its names read first and the folder closed before
+    // anything in it goes, with only what the console's card surely has (std::filesystem::remove_all leans on more). What the card
+    // refuses is noted in usb-errors.txt
     bool remove_tree(const std::string &path) {
-        std::error_code e;
-        std::filesystem::remove_all(path, e);
-        return !e;
+        struct stat st{};
+        if (stat(path.c_str(), &st) != 0) return errno == ENOENT;  // (already gone)
+        if (S_ISDIR(st.st_mode)) {
+            std::vector<std::string> names;
+            if (DIR *d = opendir(path.c_str())) {
+                while (dirent *e = readdir(d))
+                    if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) names.emplace_back(e->d_name);
+                closedir(d);
+            }
+            bool ok = true;
+            for (const std::string &n : names) ok = remove_tree(path + "/" + n) && ok;
+            if (ok && rmdir(path.c_str()) == 0) return true;
+            if (ok) note_error(path, errno);
+            return false;
+        }
+        if (unlink(path.c_str()) == 0) return true;
+        note_error(path, errno);
+        return false;
     }
 
     // ---- properties
