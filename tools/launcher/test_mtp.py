@@ -233,6 +233,26 @@ def main():
         check('DeleteObject of a folder and what is in it', code == 0x2001 and not os.path.exists(os.path.join(card, 'switch', 'nsmb2')))
         code, _, _ = pc.command(0x1008, files['nsmb2.nro'][0])
         check('what was in it is gone', code == 0x2009)
+        # a big folder (a randomizer's mod): answered at once, through the card's bin, which empties behind and isn't shown
+        big = os.path.join(card, 'switch', 'mod', 'romfs')
+        for i in range(400):
+            os.makedirs(os.path.join(big, f'd{i % 20}'), exist_ok=True)
+            open(os.path.join(big, f'd{i % 20}', f'f{i}.bin'), 'wb').write(b'x' * 100)
+        code, _, d = pc.command(0x1007, STORAGE, 0, sw)
+        mod = next(h for h in struct.unpack(f'<{len(d) // 4 - 1}I', d[4:]) if pc.command(0x9803, h, 0xDC07)[2] == mtp_str('mod'))
+        t0 = time.time()
+        code, _, _ = pc.command(0x100B, mod)
+        check('DeleteObject of a big folder: answered, the folder gone', code == 0x2001 and not os.path.exists(os.path.join(card, 'switch', 'mod')))
+        bin_ = os.path.join(card, 'retro-switch', '.usb-bin')
+        for _ in range(100):
+            if not os.path.isdir(bin_) or not os.listdir(bin_):
+                break
+            time.sleep(0.05)
+        check('the bin empties behind', os.path.isdir(bin_) and not os.listdir(bin_))
+        code, _, d = pc.command(0x1007, STORAGE, 0, 0xffffffff)
+        rs = next(h for h in struct.unpack(f'<{len(d) // 4 - 1}I', d[4:]) if pc.command(0x9803, h, 0xDC07)[2] == mtp_str('retro-switch'))
+        code, _, d = pc.command(0x1007, STORAGE, 0, rs)
+        check('the bin is not shown', code == 0x2001 and d[:4] == b'\0\0\0\0')
         check('an unknown operation', pc.command(0x9999)[0] == 0x2005)
         code, _, _ = pc.command(0x100C, STORAGE, 0xffffffff, data=object_info('../escape', 3))
         check('a name with a path refused', code == 0x201D)

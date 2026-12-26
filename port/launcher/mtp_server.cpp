@@ -199,6 +199,82 @@ std::string mtp_date(time_t t) {
 std::string join(const std::string &dir, const std::string &name) {
     return !dir.empty() && dir.back() == '/' ? dir + name : dir + "/" + name;
 }
+
+// a file the card wouldn't make or remove: why, in /retro-switch/launcher/usb-errors.txt (the PC app tells the player to look there)
+std::mutex note_mu;
+void note_error(const std::string &root, const std::string &path, int err) {
+    std::lock_guard<std::mutex> l(note_mu);
+    if (FILE *f = fopen(join(root, "retro-switch/launcher/usb-errors.txt").c_str(), "a")) {
+        fprintf(f, "%s : %s (%d)\n", path.c_str(), strerror(err), err);
+        fclose(f);
+    }
+}
+// a file, or a folder and all it holds, off the card: by hand (unlink, rmdir), its names read first and the folder closed before
+// anything in it goes, with only what the console's card surely has (std::filesystem::remove_all leans on more)
+bool remove_tree(const std::string &root, const std::string &path) {
+    struct stat st{};
+    if (stat(path.c_str(), &st) != 0) return errno == ENOENT;  // (already gone)
+    if (S_ISDIR(st.st_mode)) {
+        std::vector<std::string> names;
+        if (DIR *d = opendir(path.c_str())) {
+            while (dirent *e = readdir(d))
+                if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) names.emplace_back(e->d_name);
+            closedir(d);
+        }
+        bool ok = true;
+        for (const std::string &n : names) ok = remove_tree(root, path + "/" + n) && ok;
+        if (ok && rmdir(path.c_str()) == 0) return true;
+        if (ok) note_error(root, path, errno);
+        return false;
+    }
+    if (unlink(path.c_str()) == 0) return true;
+    note_error(root, path, errno);
+    return false;
+}
+// The card's bin: a folder the PC deletes is moved there (a rename: at once) and emptied in the background, so the answer goes
+// back at once. Removing a mod's hundreds of files took longer than Windows waits: it gave up on the console. The bin isn't shown
+// over USB, and what a launcher quit before removing goes at the next start.
+const char *const kBin = "retro-switch/.usb-bin";
+std::mutex bin_mu;
+bool bin_busy = false, bin_again = false;
+void empty_bin(std::string root) {
+    const std::string bin = join(root, kBin);
+    for (;;) {
+        std::vector<std::string> names;
+        if (DIR *d = opendir(bin.c_str())) {
+            while (dirent *e = readdir(d))
+                if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) names.emplace_back(e->d_name);
+            closedir(d);
+        }
+        for (const std::string &n : names) remove_tree(root, bin + "/" + n);
+        std::lock_guard<std::mutex> l(bin_mu);
+        if (!bin_again) {
+            bin_busy = false;
+            return;
+        }
+        bin_again = false;
+    }
+}
+void kick_bin(const std::string &root) {
+    std::lock_guard<std::mutex> l(bin_mu);
+    if (bin_busy) {
+        bin_again = true;
+        return;
+    }
+    bin_busy = true;
+    std::thread(empty_bin, root).detach();
+}
+// a folder into the bin (false: it couldn't be moved there)
+bool to_bin(const std::string &root, const std::string &path) {
+    static unsigned n = 0;
+    mkdir(join(root, "retro-switch").c_str(), 0777);
+    const std::string bin = join(root, kBin);
+    mkdir(bin.c_str(), 0777);
+    const std::string to = bin + "/" + std::to_string((long long)time(nullptr)) + "-" + std::to_string(++n);
+    if (rename(path.c_str(), to.c_str()) != 0) return false;
+    kick_bin(root);
+    return true;
+}
 std::string base_name(const std::string &p) {
     const size_t s = p.rfind('/');
     return s == std::string::npos ? p : p.substr(s + 1);
@@ -299,6 +375,7 @@ class Server {
 public:
     Server(Transport &t, const std::string &root) : t_(t), root_(root) {
         buf_ = (u8 *)aligned_alloc(4096, kBuf);
+        kick_bin(root_);  // (what an earlier launcher left in the bin)
     }
     ~Server() { free(buf_); }
     void run(const std::atomic<bool> &q);
@@ -346,6 +423,7 @@ private:
                 const std::string n = e->d_name;
                 if (n == "." || n == "..") continue;
                 const std::string path = join(d, n);
+                if (path == join(root_, kBin)) continue;  // (the bin isn't shown)
                 bool dir;
 #ifdef DT_DIR
                 if (e->d_type == DT_DIR) dir = true;
@@ -553,13 +631,6 @@ private:
         if (props) respond(OK, {kStorage, p, h, 0});
         else respond(OK, {kStorage, p, h});
     }
-    // a file the card wouldn't make: why, in /retro-switch/launcher/usb-errors.txt (the PC app tells the player to look there)
-    void note_error(const std::string &path, int err) {
-        if (FILE *f = fopen((root_ + (root_.back() == '/' ? "" : "/") + "retro-switch/launcher/usb-errors.txt").c_str(), "a")) {
-            fprintf(f, "%s : %s (%d)\n", path.c_str(), strerror(err), err);
-            fclose(f);
-        }
-    }
     // SendObject: the announced file's bytes. A command where the data should go on is a PC that gave up on the file (Windows does
     // after a while without progress): the file is dropped, and that command answered.
     void receive_file(const std::atomic<bool> &q) {
@@ -573,7 +644,7 @@ private:
         memcpy(&len, buf_, 4);
         Obj *ob = obj(pending_);
         const int fd = ob ? ::open(ob->path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666) : -1;
-        if (ob && fd < 0) note_error(ob->path, errno);
+        if (ob && fd < 0) note_error(root_, ob->path, errno);
         // the length the header gives, or (4 GB and more) the one announced
         const u64 total = len != 0xffffffff ? (u64)len - 12 : pending_size_;
         u64 got = 0;
@@ -634,29 +705,6 @@ private:
         set_activity("");
         pending_ = 0;
         stashed_ = n;
-    }
-    // a file, or a folder and all it holds, off the card: by hand (unlink, rmdir), its names read first and the folder closed before
-    // anything in it goes, with only what the console's card surely has (std::filesystem::remove_all leans on more). What the card
-    // refuses is noted in usb-errors.txt
-    bool remove_tree(const std::string &path) {
-        struct stat st{};
-        if (stat(path.c_str(), &st) != 0) return errno == ENOENT;  // (already gone)
-        if (S_ISDIR(st.st_mode)) {
-            std::vector<std::string> names;
-            if (DIR *d = opendir(path.c_str())) {
-                while (dirent *e = readdir(d))
-                    if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) names.emplace_back(e->d_name);
-                closedir(d);
-            }
-            bool ok = true;
-            for (const std::string &n : names) ok = remove_tree(path + "/" + n) && ok;
-            if (ok && rmdir(path.c_str()) == 0) return true;
-            if (ok) note_error(path, errno);
-            return false;
-        }
-        if (unlink(path.c_str()) == 0) return true;
-        note_error(path, errno);
-        return false;
     }
 
     // ---- properties
@@ -795,7 +843,7 @@ void Server::command(const u32 *p, int np, const std::atomic<bool> &q) {
         Obj *ob = obj(a);
         if (!ob) return void(respond(InvalidObjectHandle));
         const std::string path = ob->path;
-        const bool ok = remove_tree(path);
+        const bool ok = (ob->dir && to_bin(root_, path)) || remove_tree(root_, path);
         forget(path);
         changed();
         respond(ok ? OK : AccessDenied);
