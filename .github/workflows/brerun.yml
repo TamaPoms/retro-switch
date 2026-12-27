@@ -25,7 +25,10 @@ jobs:
       - name: ounce-devkit
         run: |
           git clone -q --depth 1 https://github.com/ouncebrew/ounce-devkit /tmp/ounce-devkit
-          cd /tmp/ounce-devkit && sh install.sh
+          cd /tmp/ounce-devkit
+          # (devkitPro's package server sometimes refuses a runner for a while: tried again)
+          for i in 1 2 3 4 5 6; do sh install.sh && exit 0; echo "retry $i"; sleep $((i * 30)); done
+          exit 1
       - name: Build
         env:
           PLAIN: ${{ github.event.inputs.plain || '0' }}
