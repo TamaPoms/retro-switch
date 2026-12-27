@@ -3,7 +3,7 @@
 (its path after the .nro's); SW2SNES opened alone (it can't be given a game); the Wii U's games started in Cemu NX2; M.U.G.E.N's entry
 (its characters and stages counted) opening Mugen-NX2; the Switch 2 dumps opened by NX2 BreRun, then by N Launcher once chosen (its
 library put on SD:/Games, its update check off, the rest of its menu.cfg kept); the « Portages » tab: Dusklight started on the disc beside
-it, and with none, opened alone.
+it, and with none, opened alone; the ports the PC app lists in ports.txt, opened alone.
 
     python tools/launcher/test_standalone.py"""
 import os
@@ -86,6 +86,15 @@ def main():
     got = run(card, 'ports', ['20:a'])
     check(got and got[0].endswith('("' + card + '/switch/dusklight/dusklight.nro" "' + card + '/switch/dusklight/Zelda TP (USA).rvz")'),
           f'Portages: Dusklight started on the disc ({got})')
+    # the ports the PC app lists in ports.txt: one whose .nro is there opened alone, one whose .nro isn't left out
+    import shutil
+    shutil.rmtree(os.path.join(card, 'switch', 'dusklight'))
+    open(os.path.join(card, 'switch', 'perfectdark.nro'), 'wb').write(b'NRO')
+    with open(os.path.join(card, 'retro-switch', 'launcher', 'ports.txt'), 'w') as f:
+        f.write('pd|Perfect Dark|perfectdark-switch2|/switch/perfectdark.nro|/switch/pd/data/pd.ntsc-final.z64|ta ROM\n'
+                'hl|Half-Life|Xash3D|/switch/halflife.nro||\nbroken line\n')
+    got = run(card, 'ports', ['20:a'])
+    check(got and got[0].endswith('("' + card + '/switch/perfectdark.nro")'), f'Portages: a port of ports.txt opened alone ({got})')
     sys.exit(1 if fails else 0)
 
 

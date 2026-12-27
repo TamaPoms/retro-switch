@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import backend as be  # noqa: E402
 import randomizer as rando  # noqa: E402
+import ports  # noqa: E402
 import saves  # noqa: E402
 import switch_mods  # noqa: E402
 import gametdb  # noqa: E402
@@ -663,6 +664,22 @@ class Bridge(QObject):
     def installApp(self, appid):
         """an emulator of its own (melonDS NX2, mGBA NX2, SW2SNES…) onto the card, its latest release"""
         self._bg(be.APPS[appid]['name'], lambda log: be.install_app(self.s, appid, log) or _L('{0} installé sur la console', be.APPS[appid]['name']))
+
+    # ---- the ports besides Twilight Princess (ports.py): each its program, then the player's own files for it
+    @Property('QVariantList', notify=changed)
+    def ports(self):
+        return ports.view()
+
+    @Slot(str)
+    def installPort(self, pid):
+        p = ports.PORT[pid]
+        self._steps(_L('Portage : {0}', p['program']), [lambda job: ports.install(self.s, pid, job)])
+
+    @Slot(str, 'QVariant')
+    def addPortGame(self, pid, url):
+        path = path_of(url)
+        p = ports.PORT[pid]
+        self._steps(_L('Portage : {0}, ton jeu', p['game']), [lambda job: ports.add_game(self.s, pid, path, job)])
 
     @Slot(str, 'QVariant')
     def installAppFile(self, appid, url):

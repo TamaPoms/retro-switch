@@ -33,6 +33,8 @@ ApplicationWindow {
     property string page: startPage
     property string retroSys: startSys || "gb"
     property var curSys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
+    // a port besides Twilight Princess (ports.py): its own card in place of the library's sections
+    property var curPort: { for (var i = 0; i < app.ports.length; i++) if (app.ports[i].id === retroSys) return app.ports[i]; return null }
     // the games ticked on the console page, to send only them (cleared with another console)
     property var picked: ({})
     property int pickedCount: 0
@@ -254,6 +256,13 @@ ApplicationWindow {
         nameFilters: [app.tr("Musiques (*.mp3 *.ogg *.wav)", app.lang), app.tr("Tous les fichiers (*)", app.lang)]
         onAccepted: app.addMusic(musicCol.target, selectedFiles)
     }
+    FileDialog {
+        id: portFileDlg
+        title: curPort ? app.tr("Ton jeu pour ", app.lang) + curPort.program + " : " + curPort.needs : ""
+        nameFilters: curPort && curPort.exts.length ? [curPort.game + " (" + curPort.exts.map(e => "*" + e).join(" ") + ")"] : []
+        onAccepted: app.addPortGame(retroSys, selectedFile)
+    }
+    FolderDialog { id: portDirDlg; title: curPort ? app.tr("Le dossier de ton jeu pour ", app.lang) + curPort.program + " : " + curPort.needs : ""; onAccepted: app.addPortGame(retroSys, selectedFolder) }
     FolderDialog { id: mugenDirDlg; title: app.tr("Un pack M.U.G.E.N (son dossier : chars/, stages/…, ou un personnage)", app.lang); onAccepted: app.addMugenPack(selectedFolder) }
     FileDialog {
         id: mugenZipDlg
@@ -1160,9 +1169,52 @@ ApplicationWindow {
                                 model: app.systems.filter(x => x.port)
                                 delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
                             }
+                            Repeater {
+                                model: app.ports
+                                delegate: Pill { required property var modelData; label: modelData.game; tone: "#F5A524"; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
+                            }
                         }
                     }
                     Section {
+                        visible: !!curPort
+                        title: curPort ? curPort.game.toUpperCase() + " · " + curPort.program : ""
+                        tone: "#F5A524"
+                        Dim { Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap; text: curPort ? curPort.notes : "" }
+                        Dim {
+                            Layout.fillWidth: true; font.pixelSize: 12; wrapMode: Text.WordWrap
+                            text: !curPort ? "" : (curPort.needs ? app.tr("Il lui faut ", app.lang) + curPort.needs + ". " : "")
+                                  + (curPort.tested ? app.tr("Testé sur Switch 2 par son auteur. ", app.lang) : "")
+                                  + app.tr("Switch 2 avec kaiHEN seulement.", app.lang)
+                        }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            Btn {
+                                text: curPort && curPort.installed ? app.tr("Mettre à jour ", app.lang) + (curPort ? curPort.program : "") : app.tr("Installer ", app.lang) + (curPort ? curPort.program : "")
+                                primary: !!curPort && !curPort.installed
+                                onClicked: { app.installPort(retroSys); logOpen = true }
+                                ToolTip.text: app.tr("Télécharge sa dernière version sur GitHub et la met sur la console", app.lang)
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                visible: !!curPort && curPort.pick !== ""
+                                text: curPort && curPort.pick === "folder" ? app.tr("Ajouter ton jeu (dossier)…", app.lang) : app.tr("Ajouter ton jeu…", app.lang)
+                                primary: !!curPort && curPort.installed !== "" && !curPort.data
+                                onClicked: curPort.pick === "folder" ? portDirDlg.open() : portFileDlg.open()
+                                ToolTip.text: app.tr("Vérifie tes fichiers, les prépare si besoin, et les envoie où le programme les cherche sur la carte", app.lang)
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn { text: app.tr("Page du projet", app.lang); onClicked: app.openUrl(curPort.url) }
+                        }
+                        Dim {
+                            Layout.fillWidth: true; font.pixelSize: 12
+                            text: !curPort ? "" : (curPort.installed ? app.tr("Sur la console : version ", app.lang) + curPort.installed : app.tr("Pas encore sur la console", app.lang))
+                                  + (curPort.data ? app.tr(" · ton jeu : ", app.lang) + curPort.data : "")
+                                  + (curPort.ready ? app.tr(" · prêt : onglet Portages du menu", app.lang) : "")
+                        }
+                    }
+                    Section {
+                        visible: !curPort
                         title: app.tr("SUR LE PC : TA BIBLIOTHÈQUE", app.lang)
                         tone: "#A78BFA"
                         Flow {  // (to the next line when the window is too narrow for them all)
@@ -1311,6 +1363,7 @@ ApplicationWindow {
                         }
                     }
                     Section {
+                        visible: !curPort
                         title: app.tr("SUR LA CONSOLE", app.lang)
                         tone: "#3DDC84"
                         // the card: what it holds of these games, and what to send (all, or the games ticked)

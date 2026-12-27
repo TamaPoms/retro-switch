@@ -21,8 +21,11 @@ starts the right program for each one.
   Engine, Nintendo 64, Dreamcast, Nintendo DS, arcade (FinalBurn Neo), Atari 2600, 7800 and Lynx, PlayStation, PSP, PS Vita,
   PlayStation 2, GameCube, Wii, Wii U and M.U.G.E.N. They start in RetroArch or in an emulator of their own, which the app installs.
 - **Your Switch and Switch 2 dumps**, opened by NX2 BreRun or N Launcher (Switch 2 with kaiHEN), with their mods.
-- **Ports**: games remade to run as programs of their own (for instance *Zelda: Twilight Princess* with Dusklight), from your own
-  copy of the game.
+- **Ports**: games remade to run as programs of their own, from your own copy of the game: *Zelda: Twilight Princess*
+  (Dusklight), *Mario Kart Wii* (KaiKart), *Perfect Dark*, *Metroid: Zero Mission*, *Sonic 3 & Knuckles* (Sonic 3 A.I.R.), *Sonic CD*,
+  *Half-Life*, *GTA Vice City*, *Diablo*, *Harry Potter and the Philosopher's Stone*, *Balatro*, *Brotato*, *Warcraft III: Reforged*,
+  *Geometry Dash*, *Doom* (UZDoom), and the free *Cave Story* and *Super Mario War*. The app installs each port's latest release and
+  puts your game's files where it looks for them.
 - **A menu of your own**: five layouts (Shelf, Covers, Cartridges, Grid, Icons), each game's page and its manual, collections, a
   search, themes, pictures and wallpapers for each console, background music.
 - **Sending without getting up**: over a USB cable, over Wi-Fi (FTP) or with the SD card. The menu, open on the console, is itself
@@ -139,6 +142,18 @@ Retro Switch stands on the work of many others. Thank you all. The licence and t
 | [Cemu NX2](https://github.com/TheAJLive/Cemu-NX2) | TheAJLive | Wii U |
 | [Mugen-NX2](https://github.com/MEGASLAVMAN/Mugen-NX2) | MEGASLAVMAN | M.U.G.E.N |
 | [Dusklight Ounce](https://github.com/Tenno6/dusklight-ounce), [Dusklight NX2](https://github.com/Pyro1992/Dusklight-NX2) | Tenno6, Pyro1992, on Twilit Realm's [Dusklight](https://github.com/TwilitRealm/dusklight) | the port of *Twilight Princess* |
+| [KaiKart](https://github.com/6rimson/KaiKart) | 6rimson | *Mario Kart Wii* |
+| [Perfect Dark](https://github.com/OverkillLabs3/perfectdark-switch2), [Half-Life](https://github.com/OverkillLabs3/halflife-switch2), [Vice City](https://github.com/OverkillLabs3/vicecity-switch2), [Balatro](https://github.com/OverkillLabs3/balatro-switch2) | OverkillLabs, on [perfect_dark](https://github.com/fgsfdsfgs/perfect_dark), [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), [reVC](https://github.com/mrxenginner/reVC), [LÖVE](https://love2d.org) | the ports of these games |
+| [Metroid: Zero Mission NX](https://github.com/JJTapiaXX/Metroid-Zero-Mission-NX) | JJTapia_XX | *Metroid: Zero Mission* |
+| [Sonic 3 A.I.R. for Switch 2](https://github.com/NerdsMcGee/sonic3air-s2) | NerdsMcGee, on Eukaryot's [Sonic 3 A.I.R.](https://github.com/Eukaryot/sonic3air) | *Sonic 3 & Knuckles* |
+| [Sonic CD (RSDKv3)](https://github.com/oracleofseasons/RSDKv3-Decompilation-Switch2) | oracleofseasons, on Rubberduckycooly's RSDKv3 decompilation | *Sonic CD* |
+| [NXEngine-evo](https://github.com/ya-v-ia/ounce-nxengine-evo) | ya-v-ia, on [NXEngine-evo](https://github.com/nxengine/nxengine-evo) | *Cave Story* |
+| [UZDoom NX2](https://github.com/DidierSardine/UZDoom-NX2) | DidierSardine, on [UZDoom](https://github.com/UZDoom/UZDoom) | *Doom* |
+| [Super Mario War](https://github.com/HunterMario/supermariowar-oz) | HunterMario, on [Super Mario War](https://github.com/mmatyas/supermariowar) | *Super Mario War* |
+| [DevilutionX NX2](https://github.com/cyberpunkych/DevilutionX-NX2), [Flipendo](https://github.com/cyberpunkych/hp1-nx2) | cyberpunkych, on [DevilutionX](https://github.com/diasurgical/devilutionX) and SurrealEngine | *Diablo*, *Harry Potter and the Philosopher's Stone* |
+| [Ouncetato](https://github.com/asuasu/ouncetato) | asuasu | *Brotato* |
+| [ReforgedNX2](https://github.com/portyport/ReforgedNX2) | portyport | *Warcraft III: Reforged* |
+| [gdash_ounce](https://github.com/bigbigrat18/gdash_ounce) | bigbigrat18 | *Geometry Dash* |
 | [JKSV-NS2](https://github.com/Aster145/JKSV-NS2) | Aster145 | saves |
 | [OoT Randomizer (OOTRR)](https://github.com/ootrando/ootrr) | ootrando | the *Ocarina of Time* randomizer |
 

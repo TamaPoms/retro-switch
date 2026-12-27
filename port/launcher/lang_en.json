@@ -355,5 +355,7 @@
  "Émulateur": "Emulator",
  "Émulateur absent (": "Emulator missing (",
  "Étagère": "Shelf",
- "États-Unis (60 Hz)": "United States (60 Hz)"
+ "États-Unis (60 Hz)": "United States (60 Hz)",
+ " : pas encore ton jeu, il faut ": ": not your game yet, it needs ",
+ " (« Ajouter ton jeu… » dans l'app PC)": " (« Add your game… » in the PC app)"
 }

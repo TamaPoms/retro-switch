@@ -861,9 +861,18 @@ def cache_titles(link):
     return [n.lower() for n, is_dir in list_dir(link, '/retro-switch/cache') if is_dir and re.fullmatch(r'[0-9a-fA-F]{16}', n)]
 
 
+class Only(set):
+    """a skip(rel) that keeps only these files at the folder's top: the folder isn't walked (a ROM sent from a folder of thousands)"""
+    def __call__(self, rel):
+        return rel not in self
+
+
 def folder_files(folder, skip=None):
     """[(local, remote relative path, size)] under a folder (skip(rel): a file left out)"""
     out = []
+    if isinstance(skip, Only):
+        return [(os.path.join(folder, n), n, os.path.getsize(os.path.join(folder, n))) for n in sorted(skip)
+                if os.path.isfile(os.path.join(folder, n))]
     for base, _dirs, files in os.walk(folder):
         for f in sorted(files):
             p = os.path.join(base, f)
@@ -877,7 +886,7 @@ class Cancelled(Exception):
     pass
 
 
-def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=(), remote_root='/', skip=None):
+def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=(), remote_root='/', skip=None, log_path=None):
     """every file under `folder` onto the card's root, or remote_root (console_link.copy_tree), then `extra` [(local, remote)]: progress(file, sent, total)
     with the bytes of the whole lot. A file the card has already, the same size and no older, stays (CardLink: the romfs is gigabytes)."""
     import console_link
@@ -895,7 +904,7 @@ def send_folder(link, folder, progress=None, cancelled=lambda: False, extra=(), 
         if progress:
             progress(rel, state['base'], total)
     # (what went over USB, kept beside the folder: a send cut short goes on where it stopped)
-    log = folder.rstrip('/\\') + '.sent.json'
+    log = log_path or folder.rstrip('/\\') + '.sent.json'  # (log_path: elsewhere, a folder of the player's left as it is)
     sent = None
     if hasattr(link, 'size_of'):
         try:

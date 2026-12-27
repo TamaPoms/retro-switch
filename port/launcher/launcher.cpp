@@ -740,8 +740,34 @@ bool game_order(const Item &a, const Item &b) {
     return lower(a.title) < lower(b.title);
 }
 
-// The consoles with games on the card (the 3DS always), their games found// The ports on the card: each its copies of the game beside it (one entry each, the program started on it), or, with none yet, one
-// entry that opens it alone (it says what it wants)
+// The ports the PC app put on the card besides those above, listed by it in /retro-switch/launcher/ports.txt as it puts them there:
+// a line each, id|game|program|its .nro|what must be there for the game to be ready ("" nothing)|what it needs, said when it isn't.
+// Each opens alone (it finds the game's files itself)
+struct Listed {
+    std::string id, title, program, nro, data, needs;
+};
+std::vector<Listed> listed_ports(const std::string &root) {
+    std::vector<Listed> out;
+    FILE *f = fopen((root + "/retro-switch/launcher/ports.txt").c_str(), "rb");
+    if (!f) return out;
+    char line[1024];
+    while (fgets(line, sizeof line, f)) {
+        std::vector<std::string> w(1);
+        for (char *c = line; *c && *c != '\n' && *c != '\r'; c++) {
+            if (*c == '|') w.emplace_back();
+            else w.back() += *c;
+        }
+        if (w.size() < 4 || w[0].empty() || w[3].empty() || w[3][0] != '/') continue;
+        w.resize(6);
+        out.push_back({w[0], w[1], w[2], w[3], w[4], w[5]});
+    }
+    fclose(f);
+    return out;
+}
+
+// The consoles with games on the card (the 3DS always), their games found
+// The ports on the card: each its copies of the game beside it (one entry each, the program started on it), or, with none yet, one
+// entry that opens it alone (it says what it wants); then those of ports.txt
 void find_ports(const std::string &root, System &s) {
     for (const Port &p : ports()) {
         const std::string nro = root + p.nro;
@@ -759,6 +785,19 @@ void find_ports(const std::string &root, System &s) {
             t.items.push_back(std::move(g));
         }
         for (Item &g : t.items) s.items.push_back(std::move(g));
+        if (s.core.empty()) s.core = nro;
+    }
+    for (const Listed &p : listed_ports(root)) {
+        const std::string nro = root + p.nro;
+        if (!is_file(nro)) continue;
+        struct stat st;
+        const bool ready = p.data.empty() || stat((root + p.data).c_str(), &st) == 0;
+        Item g;
+        g.key = p.id;
+        g.title = p.title;
+        g.detail = ready ? p.program : p.program + L(" : pas encore ton jeu, il faut ") + p.needs + L(" (« Ajouter ton jeu… » dans l'app PC)");
+        g.nro = nro;
+        s.items.push_back(std::move(g));
         if (s.core.empty()) s.core = nro;
     }
 }

@@ -65,7 +65,36 @@ disque… » avec ton image du disque de Twilight Princess, **GameCube ou Wii, e
 accepte), en .iso, .gcm, .rvz, .wia ou .gcz (l'app lit le disque : un autre jeu va dans sa console), « Envoyer » le met à côté, dans
 `/switch/dusklight/`. L'autre portage Switch 2, [Dusklight NX2](https://github.com/Pyro1992/Dusklight-NX2) (mods, 120 Hz), se met à
 la même place : « Installer Dusklight NX2 » (il remplace l'autre ; les sauvegardes restent). Le menu
-lance Dusklight sur ce disque. Son premier démarrage prépare ses shaders (environ 18 minutes, une seule fois). Un **clic sur le stick gauche** cherche un jeu sur toutes
+lance Dusklight sur ce disque. Son premier démarrage prépare ses shaders (environ 18 minutes, une seule fois).
+
+Les autres portages ont chacun leur bouton dans « Consoles rétro » → **Portages** : « Installer » télécharge sa dernière version sur
+GitHub et la met sur la carte, « Ajouter ton jeu… » vérifie tes fichiers et les met où le programme les cherche (sans les copier
+d'abord sur le PC), puis le menu le montre dans l'onglet Portages (« pas encore ton jeu » tant qu'il manque). Seuls ceux que
+[switch2homebrew.com](https://switch2homebrew.com/projects) donne comme version publique, et qui s'installent en copiant des
+fichiers :
+
+| Jeu | Portage | Ce qu'il lui faut | Sur la carte |
+|---|---|---|---|
+| Mario Kart Wii | [KaiKart](https://github.com/6rimson/KaiKart) | ton disque européen (RMCP01), .iso ou .wbfs | `/switch/KaiKart.nro`, `/wiicompiled/` |
+| Perfect Dark | [perfectdark-switch2](https://github.com/OverkillLabs3/perfectdark-switch2) | la ROM américaine (.z64 ; une .n64 ou .v64 est remise dans l'ordre) | `/switch/pd/data/pd.ntsc-final.z64` |
+| Metroid: Zero Mission | [Metroid-Zero-Mission-NX](https://github.com/JJTapiaXX/Metroid-Zero-Mission-NX) | la ROM GBA (américaine de préférence) | `/switch/mzm/mzm.gba` |
+| Sonic 3 & Knuckles | [Sonic 3 A.I.R.](https://github.com/NerdsMcGee/sonic3air-s2) | `Sonic_Knuckles_wSonic3.bin` (Steam) | `/switch/sonic3air_switch/savedata/` |
+| Sonic CD | [RSDKv3](https://github.com/oracleofseasons/RSDKv3-Decompilation-Switch2) | le dossier Steam (`Data.rsdk`, `videos`) | `/switch/SonicCD/` |
+| Cave Story | [NXEngine-evo](https://github.com/ya-v-ia/ounce-nxengine-evo) | rien (le jeu est dedans) | |
+| Doom | [UZDoom NX2](https://github.com/DidierSardine/UZDoom-NX2) | rien (Freedoom fourni) ; tes IWAD en plus | `/switch/uzdoom-nx2/iwads/` |
+| Super Mario War | [supermariowar-oz](https://github.com/HunterMario/supermariowar-oz) | rien | |
+| Half-Life | [halflife-switch2](https://github.com/OverkillLabs3/halflife-switch2) | le dossier Steam, version d'avant les 25 ans (`steam_legacy`) | `/switch/xash3d/valve/` |
+| GTA Vice City | [vicecity-switch2](https://github.com/OverkillLabs3/vicecity-switch2) | le dossier Steam (les fichiers du portage restent) | `/switch/gtavc/` |
+| Diablo | [DevilutionX-NX2](https://github.com/cyberpunkych/DevilutionX-NX2) | `diabdat.mpq` (et Hellfire), CD ou GOG | `/switch/devilutionx/` |
+| Harry Potter à l'école des sorciers | [Flipendo](https://github.com/cyberpunkych/hp1-nx2) | le dossier du jeu PC (2001) | `/switch/flipendo/games/HP/` |
+| Balatro | [balatro-switch2](https://github.com/OverkillLabs3/balatro-switch2) | `Balatro.exe` (Steam) : le jeu en est sorti ici | `/switch/balatro/game/` |
+| Brotato | [Ouncetato](https://github.com/asuasu/ouncetato) | `Brotato.pck` 1.2.0.3 (Steam) | `/switch/brotato/` |
+| Warcraft III: Reforged | [ReforgedNX2](https://github.com/portyport/ReforgedNX2) | le dossier PC (3.0.1.24371) : `Data`, `.build.info` | `/switch/reforged-nx/` |
+| Geometry Dash | [gdash_ounce](https://github.com/bigbigrat18/gdash_ounce) | l'APK Android 2.2.14x arm64 : ses bibliothèques et ses assets en sont sortis ici | `/switch/gdash/` |
+
+Pas dans la liste : ceux qui ont leur propre installateur sur PC (The Wind Waker HD, Minecraft, Ratchet & Clank, Black Ops, Need
+for Speed Hot Pursuit 2), ceux qu'il faut compiler soi-même (F.E.A.R., F.E.A.R. 2, DriveClub, Phantasy Star Nova, Super Mario 64),
+et ceux en bêta ou expérimentaux. Un **clic sur le stick gauche** cherche un jeu sur toutes
 les consoles (« mario » : tous les jeux dont le nom a ce mot) et montre les résultats dans un onglet à part, qu'on peut garder comme
 collection.
 **Thèmes** : le menu garde son look, « Retro Switch », et peut prendre ceux de Recalbox. Dans l'app, page Console → « Thèmes du

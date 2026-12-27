@@ -1507,6 +1507,117 @@ def main():
     finally:
         be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
     check(got and spoiled, 'OOTRR downloaded from its release and checked, a download that fails its SHA256SUMS.txt refused')
+    # the ports (ports.py): a release laid out as the card whatever its shape, sent, listed for the menu (ports.txt); the player's
+    # files checked, made ready (a ROM's byte order, Balatro.exe's .zip, an APK's libraries) and sent where each program looks
+    import hashlib as _h
+    import ports
+    pcard = s['m_dest']
+    os.makedirs(os.path.join(pcard, 'kaihen'), exist_ok=True)
+    pdir = os.path.join(tmp, 'portrel')
+    os.makedirs(pdir, exist_ok=True)
+
+    def zipped(name, files):
+        path = os.path.join(pdir, name)
+        with zipfile.ZipFile(path, 'w') as z:
+            for k, v in files.items():
+                z.writestr(k, v)
+        return path
+
+    def card_text(rel):
+        p = os.path.join(pcard, rel)
+        return open(p, encoding='latin-1').read() if os.path.isfile(p) else None
+    lay = [ports.lay_out(ports.PORT['pd'], zipped('a.zip', {'switch/perfectdark.nro': 'NRO', 'switch/pd/data/README.txt': 'x'}), os.path.join(tmp, 'lay1')),
+           ports.lay_out(ports.PORT['brotato'], zipped('b.zip', {'brotato-switch2/brotato/brotato.nro': 'NRO', 'brotato-switch2/brotato/override.cfg': 'c',
+                                                                'brotato-switch2/README.md': 'r'}), os.path.join(tmp, 'lay2')),
+           ports.lay_out(ports.PORT['s3air'], zipped('c.zip', {'sonic3air.nro': 'NRO', 'data/gamedata.bin': 'g'}), os.path.join(tmp, 'lay3')),
+           ports.lay_out(ports.PORT['uzdoom'], zipped('d.zip', {'UZDoom-NX2-1.0/switch/uzdoom-nx2/uzdoom-nx2.nro': 'NRO',
+                                                               'UZDoom-NX2-1.0/switch/uzdoom-nx2/iwads/freedoom1.wad': 'W'}), os.path.join(tmp, 'lay4'))]
+    try:
+        ports.lay_out(ports.PORT['pd'], zipped('e.zip', {'../evil.nro': 'x'}), os.path.join(tmp, 'lay5'))
+        evil = False
+    except RuntimeError:
+        evil = True
+    check(lay[0] == ('/switch/perfectdark.nro', ['switch/pd/data/README.txt', 'switch/perfectdark.nro']) and
+          lay[1] == ('/switch/brotato/brotato.nro', ['switch/brotato/brotato.nro', 'switch/brotato/override.cfg']) and
+          lay[2] == ('/switch/sonic3air_switch/sonic3air.nro', ['switch/sonic3air_switch/data/gamedata.bin', 'switch/sonic3air_switch/sonic3air.nro']) and
+          lay[3][0] == '/switch/uzdoom-nx2/uzdoom-nx2.nro' and evil,
+          f"a port's release laid out as the card: a .zip with switch/, inside a folder, around its .nro's folder, at its top; a path out refused ({lay})")
+    zvc = zipped('vicecity-switch2-1.0.0.zip', {'switch/vicecity.nro': 'NRO', 'switch/gtavc/data/main.scm': 'PORT', 'switch/gtavc/TEXT/american.gxt': 'PORT'})
+    real_rel, real_dl = ports.latest_release, ports.download
+    ports.latest_release = lambda repo: [{'tag_name': 'v1.0.0', 'assets': [
+        {'name': 'notes.txt', 'browser_download_url': 'x'},
+        {'name': 'vicecity-switch2-1.0.0.zip', 'browser_download_url': zvc, 'digest': 'sha256:' + _h.sha256(open(zvc, 'rb').read()).hexdigest()}]}]
+    ports.download = lambda url, dest: (os.makedirs(os.path.dirname(dest), exist_ok=True), shutil.copyfile(url, dest))
+    pjob = be.LogJob(lines.append)
+    try:
+        ports.install(s, 'vc', pjob)
+    finally:
+        ports.latest_release, ports.download = real_rel, real_dl
+    steam = os.path.join(tmp, 'GTA Vice City')
+    for n in ports.VC_FOLDERS:
+        os.makedirs(os.path.join(steam, n.lower() if n == 'TEXT' else n))
+    open(os.path.join(steam, 'data', 'main.scm'), 'w').write('GAME')
+    open(os.path.join(steam, 'data', 'other.dat'), 'w').write('GAME')
+    open(os.path.join(steam, 'models', 'gta3.img'), 'w').write('GAME')
+    open(os.path.join(steam, 'gta-vc.exe'), 'w').write('EXE')
+    v0 = [x for x in ports.view() if x['id'] == 'vc'][0]
+    ports.add_game(s, 'vc', steam, pjob)
+    v1 = [x for x in ports.view() if x['id'] == 'vc'][0]
+    listed = card_text('retro-switch/launcher/ports.txt') or ''
+    check(card_text('switch/vicecity.nro') == 'NRO' and listed.startswith('vc|GTA Vice City|reVC|/switch/vicecity.nro|/switch/gtavc/models|') and
+          card_text('switch/gtavc/data/main.scm') == 'PORT' and card_text('switch/gtavc/data/other.dat') == 'GAME' and
+          card_text('switch/gtavc/models/gta3.img') == 'GAME' and card_text('switch/gtavc/TEXT/american.gxt') == 'PORT' and
+          card_text('switch/gtavc/gta-vc.exe') is None and v0['installed'] == 'v1.0.0' and not v0['ready'] and v1['ready'],
+          f"a port installed from its release and listed for the menu; the game's folders sent beside it, the port's own files kept ({listed!r}, {v0}, {v1})")
+    z64 = bytearray(64)
+    z64[0:4] = b'\x80\x37\x12\x40'
+    z64[0x3B:0x3F] = b'NPDE'
+    v64 = bytearray(64)
+    v64[0::2], v64[1::2] = z64[1::2], z64[0::2]
+    rom = os.path.join(tmp, 'Perfect Dark (USA).v64')
+    open(rom, 'wb').write(bytes(v64))
+    ports.add_game(s, 'pd', rom, pjob)
+    pal = bytearray(z64)
+    pal[0x3E] = ord('P')
+    open(rom, 'wb').write(bytes(pal))
+    try:
+        ports.add_game(s, 'pd', rom, pjob)
+        refused = False
+    except RuntimeError as e:
+        refused = 'américaine' in str(e)
+    check(open(os.path.join(pcard, 'switch', 'pd', 'data', 'pd.ntsc-final.z64'), 'rb').read() == bytes(z64) and refused,
+          "Perfect Dark's ROM put in the .z64 order under the name the port wants; a European one refused")
+    exe = os.path.join(tmp, 'Balatro.exe')
+    with open(exe, 'wb') as f:
+        f.write(b'MZ' + b'\0' * 100)
+    with zipfile.ZipFile(exe, 'a') as z:
+        z.writestr('main.lua', 'print(1)')
+        z.writestr('resources/x.png', 'P')
+    ports.add_game(s, 'balatro', exe, pjob)
+    apk = zipped('gd.apk', {'lib/arm64-v8a/libcocos2dcpp.so': 'C', 'lib/arm64-v8a/libfmod.so': 'F', 'lib/armeabi-v7a/libfmod.so': '32',
+                            'assets/a.png': 'A', 'classes.dex': 'D'})
+    ports.add_game(s, 'gdash', apk, pjob)
+    roms_dir = os.path.join(tmp, 'many')
+    os.makedirs(os.path.join(roms_dir, 'sub'))
+    wbfs = bytearray(0x400)
+    wbfs[0:4] = b'WBFS'
+    wbfs[0x200:0x206] = b'RMCP01'
+    open(os.path.join(roms_dir, 'Mario Kart Wii.wbfs'), 'wb').write(bytes(wbfs))
+    open(os.path.join(roms_dir, 'other.iso'), 'w').write('x')
+    ports.add_game(s, 'kaikart', os.path.join(roms_dir, 'Mario Kart Wii.wbfs'), pjob)
+    gog = os.path.join(tmp, 'Diablo')
+    os.makedirs(gog)
+    open(os.path.join(gog, 'DIABDAT.MPQ'), 'w').write('M')
+    open(os.path.join(gog, 'readme.txt'), 'w').write('r')
+    ports.add_game(s, 'diablo', gog, pjob)
+    check(card_text('switch/balatro/game/main.lua') == 'print(1)' and card_text('switch/balatro/game/resources/x.png') == 'P' and
+          card_text('switch/gdash/libcocos2dcpp.so') == 'C' and card_text('switch/gdash/libfmod.so') == 'F' and card_text('switch/gdash/assets/a.png') == 'A'
+          and card_text('switch/gdash/classes.dex') is None and os.path.isfile(os.path.join(pcard, 'wiicompiled', 'Mario Kart Wii.wbfs')) and
+          not os.path.exists(os.path.join(pcard, 'wiicompiled', 'other.iso')) and card_text('switch/devilutionx/DIABDAT.MPQ') == 'M' and
+          card_text('switch/devilutionx/readme.txt') is None and not os.path.exists(steam + '.sent.json') and not os.path.exists(gog + '.sent.json'),
+          "the game's files for Balatro (out of Balatro.exe), Geometry Dash (out of its APK), KaiKart (the .wbfs alone, RMCP01 read in it) and Diablo "
+          "(its .mpq alone): each where its program looks, nothing written beside the player's folders")
+    shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
     # the list of tasks: one runs, the others wait their turn
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))

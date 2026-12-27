@@ -1,0 +1,503 @@
+"""The ports (« Portages ») besides Zelda: Twilight Princess (a console of the library, backend.SYSTEMS 'tp'): games remade to run on a
+Switch 2 under kaiHEN as programs of their own, each from the player's own copy of the game. Only those switch2homebrew.com lists as a
+public build, whose release is a program to copy (no build on the PC), and whose game files go on the card as they are, or after a
+step done here (a ROM's byte order, a .zip inside Balatro.exe, an .apk's libraries).
+
+Each one: its latest release from GitHub (an .nro, or a .zip laid out as the card or as its folder), laid out as the card in
+~/.retro-switch/ports/<id>/<version>/ and sent; then the player's files, from the file or folder they choose, sent where the program
+looks for them (from where they are: a game's folder isn't copied on this PC first). The menu learns of each port from
+/retro-switch/launcher/ports.txt, a line each (id|game|program|its .nro|what must be there|what it needs), written here."""
+import hashlib
+import json
+import os
+import re
+import shutil
+import urllib.error
+import urllib.request
+import zipfile
+
+import backend as be
+from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
+
+core = be.core
+CARD_LIST = '/retro-switch/launcher/ports.txt'
+
+
+def _ci(folder, name):
+    """the entry of a folder named `name`, whatever its case (None if none)"""
+    try:
+        for n in os.listdir(folder):
+            if n.lower() == name.lower():
+                return os.path.join(folder, n)
+    except OSError:
+        pass
+    return None
+
+
+def _need(cond, msg):
+    if not cond:
+        raise RuntimeError(msg)
+
+
+# ---------------------------------------------------------------- the player's files, port by port
+# Each `plan(src, stage, log)` returns what to send: [(local folder, its place on the card, skip(rel) or None)]. `stage` is a folder
+# of this PC for the files made here (renamed, converted, unpacked); the others go from where they are.
+def _one(stage, data, remote_dir, name):
+    """a file made here, to go as remote_dir/name"""
+    d = os.path.join(stage, 'one')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    with open(os.path.join(d, name), 'wb') as f:
+        f.write(data)
+    return [(d, remote_dir, None)]
+
+
+def _copy_one(stage, src, remote_dir, name):
+    d = os.path.join(stage, 'one')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    shutil.copyfile(src, os.path.join(d, name))
+    return [(d, remote_dir, None)]
+
+
+def _only(src, remote_dir):
+    """a file as it is, from where it is (its own name)"""
+    return [(os.path.dirname(src), remote_dir, core.Only({os.path.basename(src)}))]
+
+
+def n64_z64(data):
+    """an N64 ROM in its .z64 order (big endian): a .v64 (bytes swapped in pairs) or .n64 (little endian, by fours) turned round"""
+    head = data[:4]
+    if head == b'\x80\x37\x12\x40':
+        return data
+    if head == b'\x37\x80\x40\x12':
+        b = bytearray(data)
+        b[0::2], b[1::2] = data[1::2], data[0::2]
+        return bytes(b)
+    if head == b'\x40\x12\x37\x80':
+        b = bytearray(len(data))
+        for i in range(4):
+            b[i::4] = data[3 - i::4]
+        return bytes(b)
+    raise RuntimeError(_L("ce n'est pas une ROM Nintendo 64 (.z64, .v64 ou .n64)"))
+
+
+def plan_pd(src, stage, log):
+    with open(src, 'rb') as f:
+        data = n64_z64(f.read())
+    _need(data[0x3B:0x3E] == b'NPD', _L("ce n'est pas Perfect Dark (le code du jeu dans la ROM est {0})", data[0x3B:0x3F].decode('latin-1')))
+    _need(data[0x3E:0x3F] == b'E', _L("ce Perfect Dark n'est pas la version américaine (NTSC-U), la seule que ce portage prend"))
+    if hashlib.md5(data).hexdigest() != '7f4171b0c8d17815be37913f535e4e93':
+        log(_L("ⓘ Ce n'est pas la ROM américaine 1.0 avec laquelle le portage a été testé (une autre révision) : elle peut marcher quand même\n"))
+    return _one(stage, data, '/switch/pd/data', 'pd.ntsc-final.z64')
+
+
+def plan_mzm(src, stage, log):
+    with open(src, 'rb') as f:
+        data = f.read()
+    code = data[0xAC:0xB0]
+    _need(code[:3] == b'BMX', _L("ce n'est pas Metroid: Zero Mission (le code du jeu dans la ROM est {0})", code.decode('latin-1')))
+    if code != b'BMXE':
+        log(_L("ⓘ Ce n'est pas la version américaine, la mieux testée par l'auteur : les versions européenne et japonaise l'ont moins été\n"))
+    return _copy_one(stage, src, '/switch/mzm', 'mzm.gba')
+
+
+def plan_s3air(src, stage, log):
+    size = os.path.getsize(src)
+    with open(src, 'rb') as f:
+        head = f.read(0x200)
+    _need(size == 4 << 20 and head[0x100:0x104] == b'SEGA', _L("il faut la ROM Sonic & Knuckles + Sonic 3 (Sonic_Knuckles_wSonic3.bin, 4 Mo, celle de Steam)"))
+    return _copy_one(stage, src, '/switch/sonic3air_switch/savedata', 'Sonic_Knuckles_wSonic3.bin')
+
+
+def plan_soniccd(src, stage, log):
+    folder = os.path.dirname(src) if os.path.isfile(src) else src
+    data = _ci(folder, 'Data.rsdk')
+    _need(data, _L("il faut le dossier de Sonic CD de Steam (avec Data.rsdk)"))
+    out = _only(data, '/switch/SonicCD')
+    videos = _ci(folder, 'videos')
+    if videos and os.path.isdir(videos):
+        out.append((videos, '/switch/SonicCD/videos', None))
+    return out
+
+
+def plan_uzdoom(src, stage, log):
+    _need(src.lower().endswith('.wad'), _L("il faut un IWAD de Doom (doom.wad, doom2.wad, tnt.wad, plutonia.wad…)"))
+    with open(src, 'rb') as f:
+        _need(f.read(4) in (b'IWAD', b'PWAD'), _L("{0} n'est pas un fichier WAD de Doom", os.path.basename(src)))
+    return _only(src, '/switch/uzdoom-nx2/iwads')
+
+
+def plan_hl(src, stage, log):
+    valve = src if os.path.basename(src).lower() == 'valve' else _ci(src, 'valve')
+    _need(valve and _ci(valve, 'liblist.gam') and _ci(valve, 'pak0.pak'),
+          _L("il faut le dossier de Half-Life de Steam (celui qui contient valve, avec pak0.pak et liblist.gam)"))
+    log(_L("ⓘ Half-Life doit être la version d'avant la mise à jour des 25 ans (Steam : Propriétés → Bêtas → steam_legacy)\n"))
+    return [(valve, '/switch/xash3d/valve', None)]
+
+
+VC_FOLDERS = ['Audio', 'anim', 'data', 'models', 'mp3', 'skins', 'TEXT', 'txd']
+
+
+def plan_vc(src, stage, log, keep=()):
+    found = {n: _ci(src, n) for n in VC_FOLDERS}
+    missing = [n for n, p in found.items() if not p]
+    _need(not missing, _L("il faut le dossier de GTA Vice City de Steam (il y manque {0})", ', '.join(missing)))
+    out = []
+    for n, p in found.items():
+        mine = {k[len(f'switch/gtavc/{n}/'):].lower() for k in keep if k.lower().startswith(f'switch/gtavc/{n.lower()}/')}
+        # (the release's own files in data, models and TEXT replace the game's: theirs stay)
+        out.append((p, f'/switch/gtavc/{n}', (lambda rel, m=mine: rel.lower() in m) if mine else None))
+    return out
+
+
+DIABLO = ['diabdat.mpq', 'hellfire.mpq', 'hfmonk.mpq', 'hfmusic.mpq', 'hfvoice.mpq', 'hfbard.mpq', 'hfbarb.mpq']
+
+
+def plan_diablo(src, stage, log):
+    folder = os.path.dirname(src) if os.path.isfile(src) else src
+    have = {n: _ci(folder, n) for n in DIABLO}
+    _need(have['diabdat.mpq'], _L("il faut diabdat.mpq, de ton Diablo (CD ou GOG)"))
+    found = sorted(p for p in have.values() if p)
+    log(_L('Fichiers de Diablo trouvés : {0}\n', ', '.join(os.path.basename(p) for p in found)))
+    return [(folder, '/switch/devilutionx', core.Only({os.path.basename(p) for p in found}))]
+
+
+def plan_hp1(src, stage, log):
+    system = _ci(src, 'System')
+    _need(system and any(n.lower().endswith('.u') for n in os.listdir(system)),
+          _L("il faut le dossier de Harry Potter à l'école des sorciers sur PC (celui qui contient System, avec HP.exe et les .u)"))
+    return [(src, '/switch/flipendo/games/HP', None)]
+
+
+def plan_balatro(src, stage, log):
+    exe = src if os.path.isfile(src) else _ci(src, 'Balatro.exe')
+    _need(exe and zipfile.is_zipfile(exe), _L("il faut Balatro.exe, du dossier du jeu sur Steam (il contient le jeu)"))
+    out = os.path.join(stage, 'balatro')
+    shutil.rmtree(out, ignore_errors=True)
+    with zipfile.ZipFile(exe) as z:
+        names = z.namelist()
+        _need('main.lua' in names, _L("Balatro.exe ne contient pas le jeu (pas de main.lua)"))
+        _safe(names)
+        z.extractall(out)
+    return [(out, '/switch/balatro/game', None)]
+
+
+def plan_brotato(src, stage, log):
+    pck = src if os.path.isfile(src) else _ci(src, 'Brotato.pck')
+    _need(pck and pck.lower().endswith('.pck'), _L("il faut Brotato.pck, du dossier du jeu sur Steam (version 1.2.0.3)"))
+    return _copy_one(stage, pck, '/switch/brotato', 'brotato.pck')
+
+
+def plan_wc3(src, stage, log):
+    data, info = _ci(src, 'Data'), _ci(src, '.build.info')
+    _need(data and info, _L("il faut le dossier de Warcraft III: Reforged sur PC (avec Data et .build.info)"))
+    with open(info, encoding='utf-8', errors='replace') as f:
+        text = f.read()
+    if '3.0.1.24371' not in text:
+        log(_L("ⓘ Ce Warcraft III n'est pas la version 3.0.1.24371 pour laquelle le portage est fait : il peut refuser de démarrer\n"))
+    return [(data, '/switch/reforged-nx/Data', None)] + _only(info, '/switch/reforged-nx')
+
+
+def plan_gdash(src, stage, log):
+    _need(zipfile.is_zipfile(src), _L("il faut l'APK Android de Geometry Dash (2.2.14x, arm64)"))
+    out = os.path.join(stage, 'gdash')
+    shutil.rmtree(out, ignore_errors=True)
+    with zipfile.ZipFile(src) as z:
+        names = z.namelist()
+        _safe(names)
+        libs = [n for n in names if n in ('lib/arm64-v8a/libcocos2dcpp.so', 'lib/arm64-v8a/libfmod.so')]
+        _need(len(libs) == 2, _L("cet APK n'a pas les bibliothèques arm64 de Geometry Dash (lib/arm64-v8a/libcocos2dcpp.so et libfmod.so)"))
+        for n in libs:
+            with z.open(n) as i, open(os.path.join(_mk(out), os.path.basename(n)), 'wb') as o:
+                shutil.copyfileobj(i, o)
+        for n in names:
+            if n.startswith('assets/') and not n.endswith('/'):
+                dest = os.path.join(out, n.replace('/', os.sep))
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with z.open(n) as i, open(dest, 'wb') as o:
+                    shutil.copyfileobj(i, o)
+    return [(out, '/switch/gdash', None)]
+
+
+def plan_kaikart(src, stage, log):
+    gid = be.disc_game_id(src)
+    if gid is None and src.lower().endswith('.wbfs'):  # (a .wbfs: the disc's header one sector in)
+        with open(src, 'rb') as f:
+            head = f.read(0x206)
+        gid = head[0x200:0x206].decode('ascii', 'replace') if head[:4] == b'WBFS' else None
+    _need(gid == 'RMCP01', _L("il faut ton disque européen de Mario Kart Wii (RMCP01), non modifié ; celui-ci est {0}", gid or '?'))
+    return _only(src, '/wiicompiled')
+
+
+def _mk(d):
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _safe(names):
+    for n in names:
+        if n.startswith(('/', '\\')) or '..' in n.replace('\\', '/').split('/') or ':' in n:
+            raise RuntimeError(_L('chemin refusé dans le .zip ({0})', n))
+
+
+# ---------------------------------------------------------------- the ports
+# game, program, repo, the release's file (patterns, first found wins), its .nro on the card (where the release puts it), what the
+# menu checks is there before saying the game's ready, the player's files (pick: a file or a folder; exts for a file), the plan
+PORTS = [
+    {'id': 'kaikart', 'game': 'Mario Kart Wii', 'program': 'KaiKart', 'repo': '6rimson/KaiKart',
+     'assets': [r'(?i)kaikart.*\.zip', r'(?i)kaikart[\w.-]*\.nro'], 'nro': '/switch/KaiKart.nro', 'data': '',
+     'pick': 'file', 'exts': ['.iso', '.wbfs'], 'plan': plan_kaikart,
+     'needs': "ton disque européen de Mario Kart Wii (RMCP01, .iso ou .wbfs)",
+     'notes': "Mario Kart Wii et Retro Rewind, jusqu'à 4 en écran partagé. Son lanceur prépare le jeu sur la console à partir de ton disque."},
+    {'id': 'pd', 'game': 'Perfect Dark', 'program': 'perfectdark-switch2', 'repo': 'OverkillLabs3/perfectdark-switch2',
+     'assets': [r'(?i)perfectdark.*\.zip'], 'nro': '/switch/perfectdark.nro', 'data': '/switch/pd/data/pd.ntsc-final.z64',
+     'pick': 'file', 'exts': ['.z64', '.n64', '.v64'], 'plan': plan_pd,
+     'needs': "ta ROM américaine de Perfect Dark (Nintendo 64)",
+     'notes': "1080p, 120 Hz en portable. Une ROM .n64 ou .v64 est remise dans l'ordre .z64 ici."},
+    {'id': 'mzm', 'game': 'Metroid: Zero Mission', 'program': 'Metroid: Zero Mission NX', 'repo': 'JJTapiaXX/Metroid-Zero-Mission-NX',
+     'assets': [r'(?i).*\.zip', r'(?i)mzm[\w.-]*\.nro'], 'nro': '/switch/mzm/mzmnx.nro', 'data': '/switch/mzm/mzm.gba',
+     'pick': 'file', 'exts': ['.gba'], 'plan': plan_mzm, 'tested': True,
+     'needs': "ta ROM de Metroid: Zero Mission (Game Boy Advance, américaine de préférence)",
+     'notes': "Testé sur Switch 2 par l'auteur (version américaine). Écran large, succès RetroAchievements."},
+    {'id': 's3air', 'game': 'Sonic 3 & Knuckles', 'program': 'Sonic 3 A.I.R.', 'repo': 'NerdsMcGee/sonic3air-s2',
+     'assets': [r'(?i).*\.zip', r'(?i)sonic3air[\w.-]*\.nro'], 'nro': '/switch/sonic3air_switch/sonic3air.nro',
+     'data': '/switch/sonic3air_switch/savedata/Sonic_Knuckles_wSonic3.bin', 'pick': 'file', 'exts': ['.bin'], 'plan': plan_s3air,
+     'tested': True, 'needs': "ta ROM Sonic_Knuckles_wSonic3.bin (celle de Steam)",
+     'notes': "Le remaster fait par les fans. Testé sur Switch 2 : 1080p, jouable."},
+    {'id': 'soniccd', 'game': 'Sonic CD', 'program': 'Sonic CD (RSDKv3)', 'repo': 'oracleofseasons/RSDKv3-Decompilation-Switch2',
+     'assets': [r'(?i).*\.zip', r'(?i)soniccd[\w.-]*\.nro'], 'nro': '/switch/SonicCD/SonicCD.nro', 'data': '/switch/SonicCD/Data.rsdk',
+     'pick': 'folder', 'plan': plan_soniccd, 'tested': True,
+     'needs': "le dossier de ton Sonic CD de Steam (Data.rsdk, et videos)",
+     'notes': "Testé sur Switch 2 : menus, sauvegarde, vidéo d'intro, jeu."},
+    {'id': 'cavestory', 'game': 'Cave Story', 'program': 'NXEngine-evo', 'repo': 'ya-v-ia/ounce-nxengine-evo',
+     'assets': [r'(?i)nxengine[\w.-]*\.nro', r'(?i).*\.zip'], 'nro': '/switch/nxengine-evo/NXEngine-Evo.nro', 'data': '',
+     'pick': '', 'plan': None, 'needs': '',
+     'notes': "Le jeu (gratuit) est dans le programme : rien d'autre à ajouter."},
+    {'id': 'uzdoom', 'game': 'Doom', 'program': 'UZDoom NX2', 'repo': 'DidierSardine/UZDoom-NX2',
+     'assets': [r'(?i)uzdoom.*\.zip'], 'nro': '/switch/uzdoom-nx2/uzdoom-nx2.nro', 'data': '',
+     'pick': 'file', 'exts': ['.wad'], 'plan': plan_uzdoom, 'needs': '',
+     'notes': "Freedoom est fourni : il se joue tout de suite. Tes IWAD (Doom, Doom II…) vont dans iwads/, tes mods dans mods/."},
+    {'id': 'smw', 'game': 'Super Mario War', 'program': 'Super Mario War', 'repo': 'HunterMario/supermariowar-oz',
+     'assets': [r'(?i).*\.zip', r'(?i).*\.nro'], 'nro': '/switch/supermariowar/smw.nro', 'data': '', 'pick': '', 'plan': None, 'needs': '',
+     'notes': "Le jeu de fans, gratuit et complet : rien d'autre à ajouter. Le multijoueur en ligne est expérimental."},
+    {'id': 'hl', 'game': 'Half-Life', 'program': 'Half-Life (Xash3D)', 'repo': 'OverkillLabs3/halflife-switch2',
+     'assets': [r'(?i)halflife.*\.zip'], 'nro': '/switch/halflife.nro', 'data': '/switch/xash3d/valve/pak0.pak',
+     'pick': 'folder', 'plan': plan_hl,
+     'needs': "le dossier de ton Half-Life de Steam, version d'avant les 25 ans (steam_legacy)",
+     'notes': "1080p, 120 Hz en portable, visée à la souris des Joy-Con 2."},
+    {'id': 'vc', 'game': 'GTA Vice City', 'program': 'reVC', 'repo': 'OverkillLabs3/vicecity-switch2',
+     'assets': [r'(?i)vicecity.*\.zip'], 'nro': '/switch/vicecity.nro', 'data': '/switch/gtavc/models',
+     'pick': 'folder', 'plan': plan_vc, 'keep_release': True,
+     'needs': "le dossier de ton GTA Vice City de Steam",
+     'notes': "1080p, 120 Hz en portable. Les fichiers du portage dans data, models et TEXT gardent leur place (ils remplacent ceux du jeu)."},
+    {'id': 'diablo', 'game': 'Diablo', 'program': 'DevilutionX NX2', 'repo': 'cyberpunkych/DevilutionX-NX2',
+     'assets': [r'(?i)devilutionx.*\.nro'], 'nro': '/switch/devilutionx/DevilutionX-Switch2.nro', 'data': '/switch/devilutionx/diabdat.mpq',
+     'pick': 'folder', 'plan': plan_diablo,
+     'needs': "le dossier de ton Diablo (CD ou GOG), avec diabdat.mpq ; Hellfire en plus s'il y est",
+     'notes': "Diablo, et son extension Hellfire si ses fichiers sont là."},
+    {'id': 'hp1', 'game': "Harry Potter à l'école des sorciers", 'program': 'Flipendo', 'repo': 'cyberpunkych/hp1-nx2',
+     'assets': [r'(?i)flipendo.*\.nro'], 'nro': '/switch/flipendo/Flipendo-Switch2.nro', 'data': '/switch/flipendo/games/HP/System',
+     'pick': 'folder', 'plan': plan_hp1,
+     'needs': "le dossier de ton Harry Potter à l'école des sorciers sur PC (2001)",
+     'notes': "Le jeu PC de 2001, sur le moteur SurrealEngine."},
+    {'id': 'balatro', 'game': 'Balatro', 'program': 'Balatro (LÖVE)', 'repo': 'OverkillLabs3/balatro-switch2',
+     'assets': [r'(?i)balatro.*\.zip'], 'nro': '/switch/balatro.nro', 'data': '/switch/balatro/game/main.lua',
+     'pick': 'file', 'exts': ['.exe'], 'plan': plan_balatro,
+     'needs': "Balatro.exe, du dossier de ton Balatro de Steam",
+     'notes': "Le jeu est sorti de Balatro.exe ici, sur le PC. Écran tactile et souris des Joy-Con 2."},
+    {'id': 'brotato', 'game': 'Brotato', 'program': 'Ouncetato', 'repo': 'asuasu/ouncetato',
+     'assets': [r'(?i).*\.zip'], 'nro': '/switch/brotato/brotato.nro', 'data': '/switch/brotato/brotato.pck',
+     'pick': 'file', 'exts': ['.pck'], 'plan': plan_brotato,
+     'needs': "Brotato.pck, du dossier de ton Brotato de Steam (1.2.0.3)",
+     'notes': "Avec tous les DLC. Le coop à deux est testé."},
+    {'id': 'wc3', 'game': 'Warcraft III: Reforged', 'program': 'ReforgedNX2', 'repo': 'portyport/ReforgedNX2',
+     'assets': [r'(?i)reforged\.nro'], 'nro': '/switch/reforged-nx/reforged.nro', 'data': '/switch/reforged-nx/.build.info',
+     'pick': 'folder', 'plan': plan_wc3,
+     'needs': "le dossier de ton Warcraft III: Reforged sur PC (version 3.0.1.24371)",
+     'notes': "Reign of Chaos et The Frozen Throne. Bêta d'après son auteur : jouable, quelques bugs."},
+    {'id': 'gdash', 'game': 'Geometry Dash', 'program': 'gdash_ounce', 'repo': 'bigbigrat18/gdash_ounce',
+     'assets': [r'(?i)gdash_ounce\.nro'], 'nro': '/switch/gdash/gdash_ounce.nro', 'data': '/switch/gdash/libcocos2dcpp.so',
+     'pick': 'file', 'exts': ['.apk'], 'plan': plan_gdash,
+     'needs': "l'APK Android de ton Geometry Dash (2.2.14x, arm64)",
+     'notes': "Les bibliothèques et les assets sont sortis de l'APK ici, sur le PC."},
+]
+PORT = {p['id']: p for p in PORTS}
+
+
+def home(pid=''):
+    return os.path.join(core.HOME, 'ports', pid) if pid else os.path.join(core.HOME, 'ports')
+
+
+def record(pid):
+    try:
+        with open(os.path.join(home(pid), 'state.json'), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_record(pid, r):
+    os.makedirs(home(pid), exist_ok=True)
+    with open(os.path.join(home(pid), 'state.json'), 'w', encoding='utf-8') as f:
+        json.dump(r, f, ensure_ascii=False, indent=1)
+
+
+def view():
+    """the ports for the window: what each is, what it needs, what's done"""
+    out = []
+    for p in PORTS:
+        r = record(p['id'])
+        out.append({'id': p['id'], 'game': _L(p['game']), 'program': p['program'], 'repo': p['repo'], 'url': f"https://github.com/{p['repo']}",
+                    'needs': _L(p['needs']) if p['needs'] else '', 'notes': _L(p['notes']), 'pick': p['pick'],
+                    'exts': p.get('exts', []), 'tested': bool(p.get('tested')), 'installed': r.get('tag', ''),
+                    'data': r.get('data', ''), 'ready': bool(r.get('tag')) and (not p['data'] or bool(r.get('data')))})
+    return out
+
+
+# ---------------------------------------------------------------- the release
+def latest_release(repo):
+    head = {'User-Agent': f'retro-switch/{be.VERSION}', 'Accept': 'application/vnd.github+json'}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases/latest', headers=head), timeout=30) as r:
+            return [json.load(r)]
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=30) as r:
+        return [x for x in json.load(r) if not x.get('draft')]
+
+
+def pick_asset(p, rels):
+    """(the release, its file) of the newest release with a file the port's patterns name (the first pattern first)"""
+    for rel in rels:
+        for pat in p['assets']:
+            got = [a for a in rel.get('assets', []) if re.fullmatch(pat, a.get('name', ''))]
+            if got:
+                return rel, got[0]
+    raise RuntimeError(_L("{0} ({1}) n'a pas de version publiée sur GitHub avec son programme", p['program'], p['repo']))
+
+
+def lay_out(p, archive, out):
+    """the release's file laid out as the card in `out`: an .nro in its place; a .zip with a switch/ folder as it is, else the
+    folder that holds its .nro as /switch/<that folder> (at its top: the port's folder). Returns (the .nro on the card, every file
+    on the card as 'switch/…')"""
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    if archive.lower().endswith('.nro'):
+        dest = os.path.join(out, p['nro'].lstrip('/').replace('/', os.sep))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(archive, dest)
+        return p['nro'], [p['nro'].lstrip('/')]
+    _need(zipfile.is_zipfile(archive), _L("{0} : la version n'est ni un .nro ni un .zip", p['program']))
+    with zipfile.ZipFile(archive) as z:
+        names = [n for n in z.namelist() if not n.endswith('/')]
+        _safe(names)
+        top = sorted({n.split('/')[0] for n in names})
+        if len(top) == 1 and '/' in names[0] and top[0].lower() != 'switch' and any(n.split('/')[1].lower() == 'switch' for n in names if n.count('/') > 1):
+            strip = top[0] + '/'  # (one folder holding switch/: its inside)
+        else:
+            strip = ''
+        rel = {n: n[len(strip):] for n in names if n.startswith(strip)}
+        if any(r.split('/')[0].lower() == 'switch' for r in rel.values()):
+            place = dict(rel)
+        else:
+            nros = [r for r in rel.values() if r.lower().endswith('.nro')]
+            _need(nros, _L("{0} : pas de .nro dans la version", p['program']))
+            nro = next((r for r in nros if os.path.basename(r).lower() == os.path.basename(p['nro']).lower()), nros[0])
+            parent = os.path.dirname(nro)
+            if parent:
+                folder = '/switch/' + os.path.basename(parent)
+                place = {n: folder.lstrip('/') + '/' + r[len(parent) + 1:] for n, r in rel.items() if r.startswith(parent + '/')}
+            else:
+                folder = os.path.dirname(p['nro'])
+                place = {n: folder.lstrip('/') + '/' + r for n, r in rel.items()}
+        for n, r in place.items():
+            dest = os.path.join(out, r.replace('/', os.sep))
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with z.open(n) as i, open(dest, 'wb') as o:
+                shutil.copyfileobj(i, o)
+    files = sorted(place.values())
+    nros = [f for f in files if f.lower().endswith('.nro')]
+    _need(nros, _L("{0} : pas de .nro dans la version", p['program']))
+    nro = next((f for f in nros if '/' + f == p['nro']), None) or next(
+        (f for f in nros if os.path.basename(f).lower() == os.path.basename(p['nro']).lower()), nros[0])
+    return '/' + nro, files
+
+
+def card_list(text, p, nro, lang_title=None):
+    """ports.txt with the port's line (in place of an old one)"""
+    lines = [x for x in (text or '').splitlines() if x.strip() and not x.startswith(p['id'] + '|')]
+    needs = _L(p['needs']) if p['needs'] else ''
+    lines.append('|'.join([p['id'], lang_title or _L(p['game']), p['program'], nro, p['data'], needs.replace('|', '/')]))
+    return '\n'.join(lines) + '\n'
+
+
+def install(s, pid, job):
+    """the port's latest release onto the card, and its line in the menu's list"""
+    import randomizer as rando  # (its small helpers for a text file of the card)
+    p = PORT[pid]
+    if be.card_console(s) != 'switch2':
+        job.on_line(_L("⚠ Ce portage ne tourne que sur une Switch 2 avec kaiHEN, et la carte ne semble pas en être une\n"))
+    rel, asset = pick_asset(p, latest_release(p['repo']))
+    tag = rel.get('tag_name', 'latest')
+    folder = home(pid)
+    dl = os.path.join(folder, 'downloads', asset['name'])
+    want = str(asset.get('digest') or '').removeprefix('sha256:').lower()
+    if not (os.path.isfile(dl) and (not want or _sha256(dl) == want) and record(pid).get('asset') == f"{tag}/{asset['name']}"):
+        job.on_line(_L('Téléchargement de {0} ({1} {2}, {3})…\n', p['program'], p['repo'], tag, asset['name']))
+        download(asset['browser_download_url'], dl)
+        if want and _sha256(dl) != want:
+            os.remove(dl)
+            raise RuntimeError(_L("{0} {1} : le fichier téléchargé n'a pas la somme SHA-256 de la version (téléchargement abîmé ?)", p['program'], tag))
+    card = os.path.join(folder, 'card')
+    nro, files = lay_out(p, dl, card)
+    be.send_robust(s, card, job, '/', what=f"{p['program']} : ", sent_log=os.path.join(folder, 'card.sent.json'))
+    link = be.open_link(s)
+    try:
+        rando._write_card(link, CARD_LIST, card_list(rando._read_card(link, CARD_LIST), p, nro))
+    finally:
+        link.close()
+    r = record(pid)
+    r.update({'tag': tag, 'asset': f"{tag}/{asset['name']}", 'nro': nro, 'files': files})
+    _save_record(pid, r)
+    job.on_line(_L('{0} {1} sur la console ({2}). ', p['program'], tag, nro)
+                + (_L("Il te reste à ajouter {0} : « Ajouter ton jeu… »\n", _L(p['needs'])) if p['data'] and not r.get('data') else
+                   _L("Le menu Retro Switch le montre dans l'onglet Portages\n")))
+
+
+def add_game(s, pid, src, job):
+    """the player's files for the port, where it looks for them on the card"""
+    p = PORT[pid]
+    _need(p['plan'], _L("{0} n'a besoin d'aucun fichier", p['program']))
+    _need(os.path.exists(src), _L('introuvable : {0}', src))
+    stage = os.path.join(home(pid), 'stage')
+    os.makedirs(stage, exist_ok=True)
+    r = record(pid)
+    kw = {'keep': r.get('files', [])} if p.get('keep_release') else {}
+    sends = p['plan'](src, stage, job.on_line, **kw)
+    for i, (local, remote, skip) in enumerate(sends):
+        be.send_robust(s, local, job, remote, what=f"{p['game']} : ", skip=skip, sent_log=os.path.join(home(pid), f'data{i}.sent.json'))
+    r['data'] = os.path.basename(src.rstrip('/\\'))
+    _save_record(pid, r)
+    shutil.rmtree(stage, ignore_errors=True)
+    job.on_line(_L('{0} : ton jeu est sur la console. ', p['game']) +
+                (_L("Le menu Retro Switch le montre dans l'onglet Portages\n") if r.get('tag') else
+                 _L('Il manque encore le programme : « Installer {0} »\n', p['program'])))
+
+
+def download(url, dest):
+    """a file from the web, in pieces (a release of hundreds of MB isn't held whole)"""
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{be.VERSION}'})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest + '.part', 'wb') as f:
+        shutil.copyfileobj(r, f, 1 << 20)
+    os.replace(dest + '.part', dest)
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()

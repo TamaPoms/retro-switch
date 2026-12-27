@@ -3326,38 +3326,34 @@ class NoRoom(RuntimeError):
     """the card hasn't room for what's to send: said before anything goes"""
 
 
-def to_send(folder, skip=None):
-    """the bytes of a folder not on the card yet (its <folder>.sent.json says what arrived; skip(rel): left out)"""
+def to_send(folder, skip=None, sent_log=None):
+    """the bytes of a folder not on the card yet (its <folder>.sent.json, or sent_log, says what arrived; skip(rel): left out)"""
     try:
-        with open(folder.rstrip('/\\') + '.sent.json', encoding='utf-8') as f:
+        with open(sent_log or folder.rstrip('/\\') + '.sent.json', encoding='utf-8') as f:
             sent = json.load(f)
     except (OSError, ValueError):
         sent = {}
     need = 0
-    for base, _dirs, files in os.walk(folder):
-        for n in files:
-            p = os.path.join(base, n)
-            rel = os.path.relpath(p, folder).replace(os.sep, '/')
-            size = os.path.getsize(p)
-            if not (rel in sent and sent[rel][0] == size) and not (skip and skip(rel)):
-                need += size
+    for p, rel, size in core.folder_files(folder, skip):
+        if not (rel in sent and sent[rel][0] == size):
+            need += size
     return need
 
 
-def room_for(link, folder, skip=None):
+def room_for(link, folder, skip=None, sent_log=None):
     """NoRoom when the card's free space, if the link tells it, is less than what's left to send"""
     free = getattr(link, 'free', lambda: None)()
     if free is None:
         return
-    need = to_send(folder, skip)
+    need = to_send(folder, skip, sent_log)
     if need > free:
         raise NoRoom(_L('pas assez de place sur la carte : il faut {0}, il reste {1}. Retire des jeux de la bibliothèque (ou de la carte), ou envoie-les en plusieurs fois', core.size_text(need), core.size_text(free)))
 
 
-def send_robust(s, folder, job, remote_root='/', tries=4, what='', skip=None):
+def send_robust(s, folder, job, remote_root='/', tries=4, what='', skip=None, sent_log=None):
     """a folder onto the card (remote_root), surviving a lost link: USB and Wi-Fi (FTP) take turns, the link closed and opened again
-    between (which starts the console's side anew), what arrived already staying (<folder>.sent.json: the same for both). Returns
-    (files, bytes, the link's name)"""
+    between (which starts the console's side anew), what arrived already staying (<folder>.sent.json, or sent_log: the same for both).
+    Returns (files, bytes, the link's name)"""
     t0 = time.time()
     kinds = link_kinds(s, tries)
     errors = []
@@ -3371,11 +3367,11 @@ def send_robust(s, folder, job, remote_root='/', tries=4, what='', skip=None):
                 learn_address(s, link, job.on_line)
             check_menu(s, link, job.on_line)
             if attempt == 1:
-                room_for(link, folder, skip)
+                room_for(link, folder, skip, sent_log)
 
             def prog(rel, sent, total):
                 job.on_progress({'phase': 'send', 'fraction': sent / max(1, total), 'label': f'Envoi ({name}) : {rel}' if rel else f'Envoi ({name})'})
-            n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root, skip=skip)
+            n, total = core.send_folder(link, folder, prog, lambda: job.stopped, remote_root=remote_root, skip=skip, log_path=sent_log)
             job.on_line(f'{what}{n} fichiers ({core.size_text(total)}) par {name} en {core.clock(time.time() - t0)}\n')
             for rel, why in getattr(link, 'refused', []):
                 job.on_line(_L('⚠ La console a refusé {0} ({1}) : le reste est passé. Son nom peut gêner la carte de la console (un caractère spécial) : renomme le jeu sur le PC et renvoie ; launcher/usb-errors.txt sur la carte dit pourquoi\n', rel, why))
