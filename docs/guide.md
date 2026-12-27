@@ -223,7 +223,11 @@ version 1.1.1), ou celui que tu choisis. « Créer la seed et l'installer » fai
 `/switch/nx2-brerun/contents/0400486024DEC000/mods/OOTRR/romfs/`, un pack de mods de NX2 BreRun, et l'active dans sa sélection
 (`profiles/selection.txt`, tes autres packs gardés) : Y sur le jeu → Mods le montre sur On. La console n'a qu'une seed à la
 fois : la nouvelle prend la place de l'ancienne, et chaque seed reste sur le PC (`~/.retro-switch/randomizer/seeds/`, avec sa solution)
-pour être remise d'un clic. Commence une nouvelle partie pour chaque seed.
+pour être remise d'un clic. Chaque seed a ses sauvegardes : quand elle quitte la carte, l'emplacement de NX2 BreRun
+(`saves/direct/slot-N/`, celui que `/slot=N` désigne, sinon le 1) est copié sur le PC avec elle (`seeds/<seed>/saves/`, la copie
+d'avant dans `saves.prev/`) puis vidé ; il revient quand tu la réinstalles, et une nouvelle seed trouve l'emplacement vide. Les
+sauvegardes du jeu sans seed attendent dans `randomizer/saves-jeu/` et reviennent quand tu retires le randomizer. (Le mode LayeredFS
+de BreRun garde ses sauvegardes dans le jeu hôte : celles-là ne bougent pas.)
 « Apparence de Link » met dans le mod les couleurs des tuniques, de l'équipement, des cheveux, de Navi… (d'origine, tout au hasard,
 une teinte au hasard, ou partie par partie) et la ligne « Randomizer » sous le logo du titre, qui montre que le mod est chargé ;
 « Couleurs » sur une seed refait son mod avec l'apparence choisie, sans changer la seed. « Journaux de NX2 BreRun » copie sur le PC ce

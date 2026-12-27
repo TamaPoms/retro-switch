@@ -1367,7 +1367,20 @@ def main():
     os.makedirs(os.path.join(on_card, 'profiles'), exist_ok=True)
     with open(os.path.join(on_card, 'profiles', 'selection.txt'), 'w') as f:
         f.write('/slot=2\nHD Textures\n')  # (the player's own pack and slot binding: kept)
+    slot2 = os.path.join(on_card, 'saves', 'direct', 'slot-2')
+
+    def play(text):  # (the game saving in BreRun's slot 2, the one selection.txt binds)
+        os.makedirs(os.path.join(slot2, 'slot_00'), exist_ok=True)
+        open(os.path.join(slot2, 'slot_00', 'caption.sav'), 'w').write(text)
+        open(os.path.join(slot2, 'option.sav'), 'w').write('opt')
+
+    def on_slot():
+        p = os.path.join(slot2, 'slot_00', 'caption.sav')
+        return open(p).read() if os.path.isfile(p) else None
+    play('vanilla')
     rando.install(s, first, job)
+    sv1 = on_slot() is None and open(os.path.join(rando.saves_home(None), 'slot_00', 'caption.sav')).read() == 'vanilla'
+    play('first-progress')
     sel_on = open(os.path.join(on_card, 'profiles', 'selection.txt')).read()
     ok1 = (open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere' and
            open(os.path.join(on_card, 'retro-switch-rando.txt')).read().split()[0] == first and rando.current() == first)
@@ -1376,6 +1389,8 @@ def main():
     with open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'left-over.txt'), 'w') as f:
         f.write('old')
     rando.install(s, second, job)
+    sv2 = on_slot() is None and open(os.path.join(rando.saves_home(first), 'slot_00', 'caption.sav')).read() == 'first-progress'
+    play('second-progress')
     ok2 = (open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Deuxieme' and not os.path.exists(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'left-over.txt'))
            and [h['id'] for h in rando.history()] == [second, first] and rando.history()[0]['current'])
     try:
@@ -1385,6 +1400,8 @@ def main():
         kept = True
     shutil.rmtree(rando.card_folder(first))  # (an old seed whose mod was let go: built again from its file)
     rando.install(s, first, job)
+    sv3 = (on_slot() == 'first-progress' and open(os.path.join(rando.saves_home(second), 'slot_00', 'caption.sav')).read() == 'second-progress'
+           and {h['id']: h['saves'] for h in rando.history()} == {first: 2, second: 2})
     ok3 = open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere' and rando.current() == first and rando.built(first)
     # a mod an older Retro Switch left in the seed's build folder (OOTRR 0.9.1 puts it under the title id): found and sent, its .zip
     # let go; and one that came only as a .zip
@@ -1443,7 +1460,13 @@ def main():
     migrated = (not os.path.exists(os.path.join(on_card, 'romfs')) and
                 open(os.path.join(on_card, 'mods', 'OOTRR', 'romfs', 'seed.txt')).read() == 'Premiere')
     rando.forget(second)
+    play('first-again')
     rando.uninstall(s, job)
+    check(sv1 and sv2 and sv3 and on_slot() == 'vanilla' and
+          open(os.path.join(rando.saves_home(first), 'slot_00', 'caption.sav')).read() == 'first-again' and
+          open(os.path.join(rando.saves_home(first) + '.prev', 'slot_00', 'caption.sav')).read() == 'first-progress',
+          f"each seed's saves: kept on this PC when it leaves the card, back when it does, an empty slot for a new one, the game's own back "
+          f"once the randomizer is off ({sv1}, {sv2}, {sv3}, {on_slot()})")
     sel_off = open(os.path.join(on_card, 'profiles', 'selection.txt')).read()
     check(sel_on == '/slot=2\nHD Textures\nOOTRR\n' and sel_off == '/slot=2\nHD Textures\n' and migrated and
           not os.path.exists(os.path.join(on_card, 'mods', 'OOTRR')),

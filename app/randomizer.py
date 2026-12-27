@@ -38,6 +38,10 @@ CARD_ROMFS = CARD_PACK + '/romfs'
 OLD_ROMFS = CARD_DATA + '/romfs'
 CARD_SELECTION = CARD_DATA + '/profiles/selection.txt'
 CARD_MARK = CARD_DATA + '/retro-switch-rando.txt'  # (which seed the card holds: a send cut short goes on, a new seed clears first)
+# the game's saves under NX2 BreRun's Direct loader: saves/direct/slot-N/ (slot 1, or the one selection.txt's first line /slot=N binds).
+# Each seed has its own: they go to this PC with it when it leaves the card (seeds/<seed>/saves/), back when it comes back, and the slot
+# is empty for a seed that has none (a new game). The game's own saves, from before any seed, wait in randomizer/saves-jeu/
+CARD_SAVES = CARD_DATA + '/saves/direct'
 GAME_EXTS = ('.nup', '.nx')
 KEEP_BUILT = 5  # (the newest seeds keep their built mod; an older one is built again from its .ootrr when put back)
 FR = {}
@@ -860,6 +864,7 @@ def history():
         i['built'] = built(n)
         i['current'] = n == on
         i['look'] = cosmetics_text(i.get('cosmetics'))
+        i['saves'] = len(_local_files(saves_home(n)))
         i['spoiler_file'] = os.path.join(entry_dir(n), 'solution.txt') if os.path.isfile(os.path.join(entry_dir(n), 'solution.txt')) else ''
         out.append(i)
     return out
@@ -1101,6 +1106,84 @@ def clear_card(link, log, on=None):
         log(_L('Seed {0} retirée de la carte (elle reste sur ce PC)\n', on))
 
 
+def save_slot(link):
+    """the BreRun save slot the game uses: the one selection.txt binds (/slot=N), else 1"""
+    first = (_read_card(link, CARD_SELECTION) or '').split('\n')[0].strip()
+    m = re.fullmatch(r'/slot=([1-9])', first)
+    return int(m.group(1)) if m else 1
+
+
+def saves_home(eid):
+    """where this PC keeps a seed's saves (None: the game's own, without a seed)"""
+    return os.path.join(entry_dir(eid), 'saves') if eid else os.path.join(home(), 'saves-jeu')
+
+
+def _card_files(link, remote):
+    """{path under remote: size} of the files in a folder of the card and the folders in it"""
+    out = {}
+    for name, size in link.listdir(remote).items():
+        if size is None:
+            for rel, sz in _card_files(link, remote + '/' + name).items():
+                out[name + '/' + rel] = sz
+        else:
+            out[name] = size
+    return out
+
+
+def _local_files(folder):
+    return {os.path.relpath(os.path.join(b, f), folder).replace(os.sep, '/'): os.path.getsize(os.path.join(b, f))
+            for b, _d, fs in os.walk(folder) for f in fs} if os.path.isdir(folder) else {}
+
+
+def _whose(eid):
+    return _L('de la seed « {0} »', info(eid).get('seed', eid)) if eid and os.path.isdir(entry_dir(eid)) else _L('du jeu sans seed')
+
+
+def swap_saves(link, log, leaving, coming):
+    """the saves of the game in BreRun's slot taken to this PC for `leaving` (a seed, None: the game without one) and the slot emptied,
+    then `coming`'s put there (when it has some). An empty slot leaves `leaving`'s copy as it was; the copy is checked file by file
+    before anything goes from the card, and the one before it kept (saves.prev). leaving == coming: only put back, into an empty slot
+    (a send cut short before it did)"""
+    if not hasattr(link, 'listdir'):
+        log(_L('ⓘ Ce lien ne sait pas lister la carte : les sauvegardes du jeu restent où elles sont\n'))
+        return
+    slot = f'{CARD_SAVES}/slot-{save_slot(link)}'
+    first = not os.path.isdir(saves_home(None))  # (the first time: what the slot holds then is the game's as well)
+    os.makedirs(saves_home(None), exist_ok=True)
+    files = _card_files(link, slot)
+    if files and leaving != coming:
+        dest = saves_home(leaving)
+        new = dest + '.new'
+        shutil.rmtree(new, ignore_errors=True)
+        for rel in files:
+            out = os.path.join(new, rel.replace('/', os.sep))
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            link.get(slot + '/' + rel, out)
+        if _local_files(new) != files:
+            shutil.rmtree(new, ignore_errors=True)
+            raise RuntimeError(_L("les sauvegardes du jeu n'ont pas pu être copiées sur ce PC en entier : rien n'a été changé sur la carte"))
+        if os.path.isdir(dest):
+            shutil.rmtree(dest + '.prev', ignore_errors=True)
+            os.replace(dest, dest + '.prev')
+        if first and leaving:  # (saves made before Retro Switch kept them apart: the game's own may be among them)
+            shutil.copytree(new, saves_home(None), dirs_exist_ok=True)
+        os.replace(new, dest)
+        link.rmtree(slot)
+        log(_L('💾 Sauvegardes {0} gardées sur ce PC ({1} fichiers), retirées de la carte\n', _whose(leaving), len(files)))
+        files = {}
+    if files or link.exists(slot):  # (a slot there that listed empty: left alone, a listing that failed can't be told from it)
+        return
+    back = _local_files(saves_home(coming))
+    if not back:
+        if leaving != coming and coming:
+            log(_L('💾 Pas encore de sauvegarde pour cette seed : emplacement {0} vide, commence une nouvelle partie\n', save_slot(link)))
+        return
+    src = saves_home(coming)
+    for rel in sorted(back):
+        link.put(os.path.join(src, rel.replace('/', os.sep)), slot + '/' + rel)
+    log(_L('💾 Sauvegardes {0} remises sur la carte ({1} fichiers)\n', _whose(coming), len(back)))
+
+
 def install(s, eid, job):
     """the seed onto the card, in the old one's place (built first if it isn't any more)"""
     if not built(eid):
@@ -1111,6 +1194,7 @@ def install(s, eid, job):
     try:
         on = card_mark(link)
         stamp = f"{eid} {info(eid).get('built_at', '')}".strip()
+        swap_saves(link, job.on_line, on, eid)
         if on != eid:
             clear_card(link, job.on_line, on)
             _write_card(link, CARD_MARK, stamp + '\n')
@@ -1221,7 +1305,9 @@ def uninstall(s, job):
     """the card back to the game as it is"""
     link = be.open_link(s)
     try:
-        clear_card(link, job.on_line, card_mark(link) or current())
+        on = card_mark(link)
+        swap_saves(link, job.on_line, on, None)
+        clear_card(link, job.on_line, on or current())
     finally:
         link.close()
     try:

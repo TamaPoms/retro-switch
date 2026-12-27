@@ -1877,7 +1877,7 @@ ApplicationWindow {
                                             }
                                             Dim {
                                                 Layout.fillWidth: true; font.pixelSize: 11
-                                                text: sd.modelData.date + (sd.modelData.race ? app.tr(" · course", app.lang) : "") + (sd.modelData.look ? " · " + sd.modelData.look : "") + (sd.modelData.built ? "" : app.tr(" · mod refait à l'installation", app.lang))
+                                                text: sd.modelData.date + (sd.modelData.race ? app.tr(" · course", app.lang) : "") + (sd.modelData.look ? " · " + sd.modelData.look : "") + (sd.modelData.built ? "" : app.tr(" · mod refait à l'installation", app.lang)) + (sd.modelData.saves ? app.tr(" · 💾 sauvegarde gardée", app.lang) : "")
                                             }
                                             RowLayout {
                                                 spacing: 6
@@ -1901,7 +1901,7 @@ ApplicationWindow {
                                 }
                                 Dim {
                                     Layout.fillWidth: true; font.pixelSize: 12
-                                    text: app.tr("Sur la Switch 2 : dans NX2 BreRun, Y sur Ocarina of Time → Mods : le pack « OOTRR » doit être sur On. Au lancement, la ligne « Randomizer » sous le logo montre que le mod est chargé. Commence une nouvelle partie pour chaque seed. Il faut la version 1.1.1 du jeu.", app.lang)
+                                    text: app.tr("Sur la Switch 2 : dans NX2 BreRun, Y sur Ocarina of Time → Mods : le pack « OOTRR » doit être sur On. Au lancement, la ligne « Randomizer » sous le logo montre que le mod est chargé. Chaque seed a ses sauvegardes : en partant de la console elles restent sur ce PC avec elle, et reviennent quand tu la réinstalles ; une nouvelle seed trouve un emplacement vide. Il faut la version 1.1.1 du jeu.", app.lang)
                                 }
                             }
                         }

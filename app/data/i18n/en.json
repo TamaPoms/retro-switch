@@ -537,7 +537,6 @@
  "Supprimer de la console…": "Delete from the console…",
  "Supprimer « ": "Delete “",
  "Sur la Switch 1, JKSV range ses sauvegardes dans /JKSV/<le jeu>/<la sauvegarde>/ (un dossier, ou un .zip). Copie-la sur le PC (carte de la Switch 1 dans le PC, ou FTP de JKSV), puis choisis-la ici. Le même jeu, dans sa version Switch 1.": "On the Switch 1, JKSV keeps its saves in /JKSV/<the game>/<the save>/ (a folder, or a .zip). Copy it to the PC (the Switch 1's card in the PC, or JKSV's FTP), then choose it here. The same game, in its Switch 1 version.",
- "Sur la Switch 2 : dans NX2 BreRun, Y sur Ocarina of Time → Mods : le pack « OOTRR » doit être sur On. Au lancement, la ligne « Randomizer » sous le logo montre que le mod est chargé. Commence une nouvelle partie pour chaque seed. Il faut la version 1.1.1 du jeu.": "On the Switch 2: in NX2 BreRun, Y on Ocarina of Time → Mods: the “OOTRR” pack must be On. At start, the “Randomizer” line under the logo shows that the mod is loaded. Start a new game for each seed. The game's version 1.1.1 is needed.",
  "Sur la Switch, ouvre Retro Switch (en maintenant R au lancement d'un jeu, pour avoir toute la mémoire). Tant qu'il est à l'écran, la carte SD est joignable par câble USB et par Wi-Fi.": "On the Switch, open Retro Switch (holding R while starting a game, to get all the memory). While it's on screen, the SD card can be reached over a USB cable and over Wi-Fi.",
  "Sur la console": "On the console",
  "Sur le site, clic droit sur l'image → « Copier l'adresse de l'image », puis colle-la ici (Ctrl+V). L'image est téléchargée, réduite, renommée comme la ROM et rangée avec les jaquettes.\nSi le site refuse le téléchargement : clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée ».": "On the site, right-click the picture → “Copy image address”, then paste it here (Ctrl+V). The picture is downloaded, made smaller, named after the ROM and put with the box art.\nIf the site refuses the download: right-click the picture → “Copy image”, then “Paste the copied image”.",
@@ -856,5 +855,14 @@
  "⚠ à renvoyer · ": "⚠ to send again · ",
  "✓ sur la console · ": "✓ on the console · ",
  "✓ {0} : déjà sur la carte\n": "✓ {0}: already on the card\n",
- "✗ {0} : pas d'émulateur pour la {1}\n": "✗ {0}: no emulator for the {1}\n"
+ "✗ {0} : pas d'émulateur pour la {1}\n": "✗ {0}: no emulator for the {1}\n",
+ " · 💾 sauvegarde gardée": " · 💾 save kept",
+ "Sur la Switch 2 : dans NX2 BreRun, Y sur Ocarina of Time → Mods : le pack « OOTRR » doit être sur On. Au lancement, la ligne « Randomizer » sous le logo montre que le mod est chargé. Chaque seed a ses sauvegardes : en partant de la console elles restent sur ce PC avec elle, et reviennent quand tu la réinstalles ; une nouvelle seed trouve un emplacement vide. Il faut la version 1.1.1 du jeu.": "On the Switch 2: in NX2 BreRun, Y on Ocarina of Time → Mods: the « OOTRR » pack must be On. At launch, the « Randomizer » line under the logo shows the mod is loaded. Each seed has its own saves: when it leaves the console they stay on this PC with it, and come back when you install it again; a new seed finds an empty slot. The game must be version 1.1.1.",
+ "de la seed « {0} »": "of the seed « {0} »",
+ "du jeu sans seed": "of the game without a seed",
+ "les sauvegardes du jeu n'ont pas pu être copiées sur ce PC en entier : rien n'a été changé sur la carte": "the game's saves could not all be copied to this PC: nothing was changed on the card",
+ "ⓘ Ce lien ne sait pas lister la carte : les sauvegardes du jeu restent où elles sont\n": "ⓘ This link can't list the card: the game's saves stay where they are\n",
+ "💾 Pas encore de sauvegarde pour cette seed : emplacement {0} vide, commence une nouvelle partie\n": "💾 No save yet for this seed: slot {0} is empty, start a new game\n",
+ "💾 Sauvegardes {0} gardées sur ce PC ({1} fichiers), retirées de la carte\n": "💾 Saves {0} kept on this PC ({1} files), taken off the card\n",
+ "💾 Sauvegardes {0} remises sur la carte ({1} fichiers)\n": "💾 Saves {0} put back on the card ({1} files)\n"
 }
