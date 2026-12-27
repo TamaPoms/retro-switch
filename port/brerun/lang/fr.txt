@@ -1,0 +1,903 @@
+# NX2 BreRun en français (Retro Switch) : une ligne par texte de l'écran, l'anglais tel que BreRun l'écrit, une tabulation, puis le
+# français. apply.py en fait src/br_lang_ui.h (trié, cherché à chaque texte affiché quand la console est en français). Un texte qui
+# n'est pas ici reste en anglais ; ceux faits avec des nombres dedans aussi.
+Check game files	Vérifier les fichiers du jeu
+Last LayeredFS launch	Dernier lancement LayeredFS
+Game log	Journal du jeu
+Detailed startup report for next Direct launch	Rapport de démarrage détaillé au prochain lancement Direct
+Compatibility history	Historique de compatibilité
+Previous game log	Journal du jeu précédent
+LayeredFS log	Journal LayeredFS
+Local wireless play	Jeu local sans fil
+Loader crash report	Rapport de plantage du chargeur
+Previous loader crash report	Rapport de plantage précédent
+Launch errors for all games	Erreurs de lancement de tous les jeux
+kaiHEN LayeredFS status	État de LayeredFS (kaiHEN)
+LayeredFS restore log	Journal de restauration LayeredFS
+Donor recovery	Récupération du donneur
+LayeredFS preparation and launch	Préparation et lancement LayeredFS
+Active host and next-start settings	Hôte actif et réglages du prochain lancement
+Donor selection log	Journal du choix du donneur
+LayeredFS timing log	Journal des temps LayeredFS
+Library scan log	Journal de l'analyse de la bibliothèque
+SD card	Carte SD
+Delete slot	Supprimer l'emplacement
+Cancel	Annuler
+Back	Retour
+Back to library	Retour à la bibliothèque
+Keep originals	Garder les originaux
+Remove converted NSZ	Retirer les NSZ convertis
+Keep and play	Garder et jouer
+Delete both NSZ files and play	Supprimer les deux NSZ et jouer
+Delete update NSZ and play	Supprimer le NSZ de mise à jour et jouer
+Delete game NSZ and play	Supprimer le NSZ du jeu et jouer
+Create NSP	Créer un NSP
+Launch once	Lancer une fois
+Returning when ready	Retour dès que prêt
+Launcher	Lanceur
+Delete folder	Supprimer le dossier
+Cancel removal	Annuler la suppression
+Cancel launch	Annuler le lancement
+Cancel preparation	Annuler la préparation
+Cancel import	Annuler l'import
+Cancel copy	Annuler la copie
+Open	Ouvrir
+Server address	Adresse du serveur
+Allow once	Autoriser une fois
+Continue	Continuer
+Install on SD	Installer sur la SD
+Open folder	Ouvrir le dossier
+Install mod	Installer le mod
+Play from USB	Jouer depuis l'USB
+Keep and retry	Garder et réessayer
+Prepare on SD	Préparer sur la SD
+File info	Infos du fichier
+Remove unfinished	Retirer l'inachevé
+Copy to SD	Copier sur la SD
+Refresh	Actualiser
+Filter	Filtre
+Page	Page
+Play	Jouer
+Options	Options
+Play from PC	Jouer depuis le PC
+Browse files	Parcourir les fichiers
+Stop & import completed files	Arrêter et importer les fichiers finis
+Select	Choisir
+Open / toggle	Ouvrir / basculer
+Link mod	Lier un mod
+Previous file	Fichier précédent
+Next file	Fichier suivant
+Confirm deletion	Confirmer la suppression
+Review files	Revoir les fichiers
+Toggle	Basculer
+Use only	Utiliser seul
+Delete file…	Supprimer le fichier…
+Retry	Réessayer
+Check DLC	Vérifier les DLC
+Turn off	Désactiver
+Turn on	Activer
+Cancel check	Annuler la vérification
+Pause	Pause
+Restore prepared copy	Restaurer la copie préparée
+Confirm cleanup	Confirmer le nettoyage
+Duplicates	Doublons
+Restore parked copy	Restaurer la copie mise de côté
+Verify prepared copy	Vérifier la copie préparée
+Resume cleanup	Reprendre le nettoyage
+Free prepared space	Libérer l'espace préparé
+Try one file on exFAT	Essayer un seul fichier en exFAT
+Choose a new name	Choisir un nouveau nom
+Inspect unfinished work	Examiner le travail inachevé
+Start	Démarrer
+Part size	Taille des parties
+Change default	Changer le défaut
+Use global mode	Utiliser le mode global
+Keep old copy and rebuild	Garder l'ancienne copie et reconstruire
+Back when ready	Retour dès que prêt
+Prepare & Play	Préparer et jouer
+Prepare & Open Mods	Préparer et ouvrir les mods
+Prepare & Open Settings	Préparer et ouvrir les réglages
+Prepare files	Préparer les fichiers
+Rebuild prepared copy	Reconstruire la copie préparée
+Check again	Vérifier à nouveau
+Open LayeredFS settings	Ouvrir les réglages LayeredFS
+Start with LayeredFS	Démarrer avec LayeredFS
+Open mods	Ouvrir les mods
+Verify RomFS	Vérifier la RomFS
+Verify & finish	Vérifier et finir
+Keep & retry	Garder et réessayer
+Play once with Direct loader	Jouer une fois avec le chargeur Direct
+Inspect files	Examiner les fichiers
+Preserve and retry	Préserver et réessayer
+Copy to free slot	Copier vers un emplacement libre
+View slot	Voir l'emplacement
+LayeredFS slots	Emplacements LayeredFS
+Copy from HOME	Copier depuis le HOME
+Change slot	Changer d'emplacement
+Save policy	Règle des sauvegardes
+Confirm	Confirmer
+Restore	Restaurer
+Actions	Actions
+Details	Détails
+Refresh shortcut	Actualiser le raccourci
+Add shortcut	Ajouter un raccourci
+Mark as tested	Marquer comme testé
+Add as tested	Ajouter comme testé
+Remove shortcut	Retirer le raccourci
+Create backup	Créer une copie de sécurité
+Import or restore	Importer ou restaurer
+Try Direct once	Essayer Direct une fois
+Try LayeredFS once	Essayer LayeredFS une fois
+Use slot	Utiliser l'emplacement
+Duplicate to free slot	Dupliquer vers un emplacement libre
+Slot history	Historique de l'emplacement
+Direct slot	Emplacement Direct
+LayeredFS saves	Sauvegardes LayeredFS
+Keep editing	Continuer à modifier
+Save & back	Enregistrer et revenir
+Review pack	Revoir le pack
+Mod archives	Archives de mods
+Rescan	Réanalyser
+Package source	Source du pack
+Restore selection	Restaurer la sélection
+Pause patch	Mettre le patch en pause
+Confirm selection	Confirmer la sélection
+Confirm HOME change	Confirmer le changement HOME
+Inspect archive	Examiner l'archive
+Install resources	Installer les ressources
+Delete archive	Supprimer l'archive
+Add mods	Ajouter des mods
+Delete	Supprimer
+Save and prepare	Enregistrer et préparer
+Keep files and retry	Garder les fichiers et réessayer
+Apply	Appliquer
+Save new	Enregistrer comme nouveau
+Slot binding	Lien de l'emplacement
+Replace	Remplacer
+Read about.txt	Lire about.txt
+Review copy	Revoir la copie
+Change	Changer
+Direct saves	Sauvegardes Direct
+Browse save files	Parcourir les fichiers de sauvegarde
+Disable	Désactiver
+Enable	Activer
+Files	Fichiers
+More	Plus
+Priority	Priorité
+Choose donor	Choisir le donneur
+Open log	Ouvrir le journal
+Mark	Marquer
+Play with Direct	Jouer avec Direct
+Use donor	Utiliser le donneur
+Prepare game	Préparer le jeu
+Return game files	Rendre les fichiers du jeu
+Back up, enlarge and launch	Sauvegarder, agrandir et lancer
+Review launch	Revoir le lancement
+Use donor once	Utiliser le donneur une fois
+Library defaults	Défauts de la bibliothèque
+Check duplicates	Vérifier les doublons
+Review marked	Revoir les marqués
+Delete marked	Supprimer les marqués
+Stop & back	Arrêter et revenir
+Hide	Masquer
+Choose mods	Choisir les mods
+Pause transfer	Mettre le transfert en pause
+Cancel transfer	Annuler le transfert
+Next paused transfer	Transfert en pause suivant
+Stop receiver	Arrêter la réception
+Queue	File d'attente
+Discard partial data	Jeter les données partielles
+Retry recovery	Réessayer la récupération
+Quick check	Vérification rapide
+Export log	Exporter le journal
+Mode	Mode
+Result	Résultat
+Record	Enregistrement
+Back up this session	Sauvegarder cette session
+Retry with profile	Réessayer avec un profil
+Retry snapshot	Réessayer l'instantané
+Game closed, back up	Jeu fermé, sauvegarder
+Skip snapshot	Passer l'instantané
+Close	Fermer
+Try LayeredFS	Essayer LayeredFS
+Install	Installer
+Check	Vérifier
+Manage content	Gérer le contenu
+Source folder	Dossier source
+Prepared copy	Copie préparée
+Prepare	Préparer
+Join	Joindre
+Split	Découper
+Global default	Défaut global
+Reset performance	Réinitialiser les performances
+Reset this setting	Réinitialiser ce réglage
+HUD view	Vue du HUD
+Use global	Utiliser le global
+Reset	Réinitialiser
+Review changes	Revoir les changements
+Toggle learning	Basculer l'apprentissage
+Forget learned value	Oublier la valeur apprise
+Diagnostics	Diagnostics
+Transfers	Transferts
+L Stick	Stick L
+Game content	Contenu du jeu
+R Stick	Stick R
+Settings	Réglages
+Sources	Sources
+Games	Jeux
+Archive exceeds the filesystem's single-file limit	L'archive dépasse la taille maximale d'un fichier
+Checking and installing mod…	Vérification et installation du mod…
+Mod installed. Choose it in Mods to enable it.	Mod installé. Choisis-le dans Mods pour l'activer.
+Archive saved. Mod could not be installed.	Archive enregistrée. Le mod n'a pas pu être installé.
+Waiting for a NUP, NSP, NSZ or XCI file	En attente d'un fichier NUP, NSP, NSZ ou XCI
+Receiving file	Réception du fichier
+Saved to SD:/Games/	Enregistré dans SD:/Games/
+Saved in parts to SD:/Games/	Enregistré en parties dans SD:/Games/
+Paused. Select the same file or parts to resume.	En pause. Choisis le même fichier ou les mêmes parties pour reprendre.
+Transfer cancelled. Partial data removed.	Transfert annulé. Données partielles retirées.
+Invalid or incomplete game archive	Archive de jeu invalide ou incomplète
+A file or folder with that name already exists.	Un fichier ou dossier de ce nom existe déjà.
+The SD card is full.	La carte SD est pleine.
+Could not write the SD card.	Impossible d'écrire sur la carte SD.
+Could not verify saved data. Select the same file to retry.	Impossible de vérifier les données. Choisis le même fichier pour réessayer.
+Too many attempts. Stop the receiver to get a new code.	Trop d'essais. Arrête la réception pour avoir un nouveau code.
+Saved transfer could not be verified.	Le transfert enregistré n'a pas pu être vérifié.
+The network disconnected.	Le réseau s'est déconnecté.
+Mod transfers	Transferts de mods
+Game files	Fichiers de jeu
+Open in a web browser on the same network.	Ouvre-le dans un navigateur sur le même réseau.
+Waiting for a mod archive	En attente d'une archive de mod
+Archive saved. Open Mods to finish installation.	Archive enregistrée. Ouvre Mods pour finir l'installation.
+Invalid or incomplete mod archive	Archive de mod invalide ou incomplète
+Time left	Temps restant
+Measuring speed…	Mesure de la vitesse…
+Installing…	Installation…
+Completed	Terminé
+Paused	En pause
+Waiting	En attente
+Saved	Enregistré
+Failed	Échec
+Cancelled	Annulé
+Installed	Installé
+Archives install automatically. Choose which mods to enable.	Les archives s'installent seules. Choisis les mods à activer.
+Hide this screen to keep receiving in the background.	Masque cet écran pour continuer à recevoir en arrière-plan.
+Experimental	Expérimental
+On	Oui
+Off	Non
+Recommended	Recommandé
+Saved data	Données sauvegardées
+Launch settings	Réglages de lancement
+Mods	Mods
+Updates & DLC	Mises à jour et DLC
+Add-on content	Contenu additionnel
+IPS patches	Patchs IPS
+Game language	Langue du jeu
+Performance & display	Performances et affichage
+Show in IZ2S	Afficher dans IZ2S
+Advanced	Avancé
+SD card storage	Stockage de la carte SD
+Join archive parts	Joindre les parties de l'archive
+Split archive	Découper l'archive
+Source archives	Archives sources
+Launch with a fallback profile	Lancer avec un profil de secours
+Direct save backups	Copies de sécurité des sauvegardes Direct
+Compatibility mode	Mode de compatibilité
+Delete game image	Supprimer l'image du jeu
+Delete all saved data	Supprimer toutes les sauvegardes
+Slots, save files and history	Emplacements, fichiers de sauvegarde et historique
+Default mode, donor and prepared copy	Mode par défaut, donneur et copie préparée
+Launch mode, donor and compatibility	Mode de lancement, donneur et compatibilité
+Choose translations, textures and mod profiles	Traductions, textures et profils de mods
+Choose a game update and manage add-ons	Choisir une mise à jour et gérer les contenus additionnels
+Could not read the DLC setting. A to retry.	Impossible de lire le réglage des DLC. A pour réessayer.
+Could not save. Check the SD card and retry.	Impossible d'enregistrer. Vérifie la carte SD et réessaie.
+Use the global default or choose a translation	Le défaut global, ou une traduction au choix
+In-game menu, HUD, frame rate and memory	Menu en jeu, HUD, images par seconde et mémoire
+Import and switch code patches for Direct	Importer et basculer les patchs de code pour Direct
+Add a shortcut to the IZ2S library	Ajouter un raccourci dans la bibliothèque IZ2S
+View space used by this game, mods and recovery copies	Place prise par ce jeu, ses mods et ses copies de secours
+Combine verified parts into a new file	Réunir les parties vérifiées dans un nouveau fichier
+Create numbered parts in a separate folder	Créer des parties numérotées dans un dossier à part
+Inspect original files, updates and duplicate sources	Examiner les fichiers d'origine, mises à jour et doublons
+Check the image and read launch and crash logs	Vérifier l'image et lire les journaux de lancement et de plantage
+Choose a profile in case the system does not provide one	Choisir un profil si le système n'en donne pas
+Alternate runtime. Games may close unexpectedly.	Moteur alternatif. Les jeux peuvent se fermer sans prévenir.
+Remove this game's RomFS files	Retirer les fichiers RomFS de ce jeu
+Entire game image. For patches, open Updates & DLC	Toute l'image du jeu. Pour les patchs, ouvre Mises à jour et DLC
+Remove the selected dump and all its parts	Retirer le dump choisi et toutes ses parties
+Clear all of this game's active saves on microSD	Effacer toutes les sauvegardes actives de ce jeu sur la microSD
+Game options	Options du jeu
+REMOVE	SUPPRIMER
+TROUBLESHOOTING	DÉPANNAGE
+MANAGE	GÉRER
+PLAY	JOUER
+CONTENT	CONTENU
+LIBRARY	BIBLIOTHÈQUE
+Auto	Auto
+Auto  ·  Learning on	Auto  ·  Apprentissage actif
+Auto  ·  Based on game files	Auto  ·  D'après les fichiers du jeu
+In-game menu	Menu en jeu
+Performance HUD	Affichage des performances
+Direct performance	Performances Direct
+Loader room	Place du chargeur
+ExeFS budget	Budget ExeFS
+Game-reported memory	Mémoire annoncée au jeu
+Native NVN	NVN natif
+Reset performance & display	Réinitialiser performances et affichage
+Graphs	Graphiques
+Compact	Compacte
+Full	Complète
+Custom	Personnalisé
+Inactive with Native NVN	Inactif avec NVN natif
+Shortcut disabled	Raccourci désactivé
+Visible at launch	Visible au lancement
+Hidden at launch	Caché au lancement
+Frame rate, display, CPU and FSR	Images par seconde, affichage, CPU et FSR
+Frame rate and loading boost	Images par seconde et accélération du chargement
+Keep language, saves, mods and DLC	Garder la langue, les sauvegardes, les mods et les DLC
+ADVANCED	AVANCÉ
+The menu works even when the HUD is hidden.	Le menu marche même quand le HUD est caché.
+Unsaved changes	Changements non enregistrés
+Save changes?	Enregistrer les changements ?
+Save changes	Enregistrer les changements
+Apply the new settings on the next launch	Appliquer les nouveaux réglages au prochain lancement
+Discard changes	Abandonner les changements
+Keep the saved settings	Garder les réglages enregistrés
+Could not write the game settings to the SD card.	Impossible d'écrire les réglages du jeu sur la carte SD.
+Default game language	Langue des jeux par défaut
+Used by games set to Global default	Pour les jeux réglés sur Défaut global
+Available translations depend on the game.	Les traductions disponibles dépendent du jeu.
+Defaults for future launches	Défauts des prochains lancements
+Apply to future launches	Appliquer aux prochains lancements
+Could not write settings to the SD card.	Impossible d'écrire les réglages sur la carte SD.
+This session	Cette session
+Active host unavailable. LayeredFS required.	Hôte actif indisponible. LayeredFS nécessaire.
+Confirm only if the installed fork is active.	Ne confirme que si la version installée est active.
+Confirm only if the active host supports nx2.ini.	Ne confirme que si l'hôte actif gère nx2.ini.
+Default LayeredFS save slot	Emplacement de sauvegarde LayeredFS par défaut
+Installed game mods	Mods installés
+Choose a HOME game and revision	Choisir un jeu du HOME et sa version
+Switch 1 launch	Lancement Switch 1
+Check library.cfg on microSD	Vérifie library.cfg sur la microSD
+Switch 2 launch	Lancement Switch 2
+Direct  ·  Unless set per game	Direct  ·  Sauf réglage par jeu
+On  ·  Available during play	Oui  ·  Disponible en jeu
+Off  ·  Shortcut disabled	Non  ·  Raccourci désactivé
+Menu shortcut	Raccourci du menu
+On  ·  Show metrics at launch	Oui  ·  Mesures affichées au lancement
+Off  ·  Start without metrics	Non  ·  Démarrer sans les mesures
+Menu layout	Disposition du menu
+Left sidebar  ·  Direct games	Barre à gauche  ·  Jeux Direct
+Full screen  ·  Direct games	Plein écran  ·  Jeux Direct
+Remember HUD view	Retenir la vue du HUD
+On  ·  Last display mode and layout per game	Oui  ·  Dernière vue et disposition par jeu
+Off  ·  Use launch settings	Non  ·  Réglages de lancement
+Preparation progress	Avancement de la préparation
+Detailed	Détaillé
+Prepared copies	Copies préparées
+Ask before replacing a previous copy	Demander avant de remplacer une copie
+Keep all prepared copies	Garder toutes les copies préparées
+External RomFS paths	Chemins RomFS externes
+GAMES	JEUX
+Duplicate Direct slot	Dupliquer l'emplacement Direct
+Continue a LayeredFS save?	Continuer une sauvegarde LayeredFS ?
+Copy to Direct	Copier vers Direct
+Reading backups…	Lecture des copies…
+Verifying copy…	Vérification de la copie…
+No free slot. Existing saves and backups were kept.	Pas d'emplacement libre. Sauvegardes et copies gardées.
+Could not read the backup folders.	Impossible de lire les dossiers de copies.
+Source saves are kept. Existing slots are never replaced.	Les sauvegardes d'origine sont gardées. Aucun emplacement n'est remplacé.
+Save slot	Emplacement de sauvegarde
+Direct loader / Saved data	Chargeur Direct / Données sauvegardées
+Reserved by another save or backup	Réservé par une autre sauvegarde ou copie
+Direct loader  ·  Saved on microSD	Chargeur Direct  ·  Sur la microSD
+Direct loader  ·  New playthrough	Chargeur Direct  ·  Nouvelle partie
+Saving slot selection…	Enregistrement du choix d'emplacement…
+Switching slots keeps each playthrough separate.	Changer d'emplacement garde chaque partie à part.
+No free Direct slot	Pas d'emplacement Direct libre
+Reading…	Lecture…
+No saved data on the SD card yet.	Pas encore de sauvegarde sur la carte SD.
+Direct loader	Chargeur Direct
+Game could not start	Le jeu n'a pas pu démarrer
+No additional details were returned.	Aucun autre détail.
+ZL   Try LayeredFS	ZL   Essayer LayeredFS
+Switch 2 host required	Hôte Switch 2 nécessaire
+BreRun is running inside a Switch 1 game.	BreRun tourne dans un jeu Switch 1.
+This report shows a launch profile error.	Ce rapport montre une erreur de profil au lancement.
+Press A to retry the interrupted recovery.	Appuie sur A pour reprendre la récupération interrompue.
+Close the game, then reopen BreRun to restore the donor.	Ferme le jeu, puis rouvre BreRun pour restaurer le donneur.
+Graphics memory exhausted	Mémoire graphique épuisée
+Launch stopped	Lancement arrêté
+Press B to return. Your usual launch mode is unchanged.	Appuie sur B pour revenir. Ton mode de lancement habituel ne change pas.
+Choose a game to manage its content	Choisis un jeu pour gérer son contenu
+Prepare games, convert NSZ and manage archive parts	Préparer les jeux, convertir les NSZ et gérer les parties
+No games with manageable content found.	Aucun jeu au contenu gérable.
+No source files found. Press X to refresh the library.	Aucun fichier source. X pour actualiser la bibliothèque.
+Mods and game update	Mods et mise à jour du jeu
+RomFS mods and code patches	Mods RomFS et patchs de code
+Update file · browse only	Fichier de mise à jour · consultation seule
+DLC file · browse only	Fichier DLC · consultation seule
+Duplicate source · browse only	Source en double · consultation seule
+Incomplete	Incomplet
+Prepared	Préparé
+Not prepared	Pas préparé
+Ready	Prêt
+Experimental launch?	Lancement expérimental ?
+The alternate runtime may close the game unexpectedly.	Le moteur alternatif peut fermer le jeu sans prévenir.
+Back up saved data	Copier les sauvegardes
+Copying saved data to the SD card…	Copie des sauvegardes sur la carte SD…
+Backup complete	Copie terminée
+Backup written. SD commit failed.	Copie écrite. La validation sur la SD a échoué.
+This folder is next to the game's save folder.	Ce dossier est à côté de celui des sauvegardes du jeu.
+Reconnect the SD card and retry the backup.	Remets la carte SD et refais la copie.
+This game has no saved files.	Ce jeu n'a pas de fichiers de sauvegarde.
+Could not finish writing the backup to the SD card.	Impossible de finir d'écrire la copie sur la carte SD.
+Delete saved data?	Supprimer les sauvegardes ?
+This will delete the folder and everything in it.	Le dossier et tout son contenu seront supprimés.
+This will permanently delete the selected save file.	Le fichier de sauvegarde choisi sera supprimé pour de bon.
+Delete game image?	Supprimer l'image du jeu ?
+Delete all saved data?	Supprimer toutes les sauvegardes ?
+All active save slots for this game will be cleared.	Tous les emplacements actifs de ce jeu seront vidés.
+The RomFS files and their parts will be deleted.	Les fichiers RomFS et leurs parties seront supprimés.
+All parts of the selected dump will be deleted.	Toutes les parties du dump choisi seront supprimées.
+The selected game image will be deleted.	L'image du jeu choisie sera supprimée.
+Cancel transfer?	Annuler le transfert ?
+Send the file again to start from the beginning.	Renvoie le fichier pour recommencer depuis le début.
+Memory reported to the game in direct mode.	Mémoire annoncée au jeu en mode Direct.
+The host limits actual memory allocations.	L'hôte limite la mémoire réellement allouée.
+Paused by manual value	En pause (valeur manuelle)
+Learn at startup	Apprendre au démarrage
+A larger reserve leaves less memory for the game.	Une réserve plus grande laisse moins de mémoire au jeu.
+Folder	Dossier
+Incomplete NUP	NUP incomplet
+Split NUP	NUP découpé
+File	Fichier
+Status	État
+Unknown	Inconnu
+Import needed	Import nécessaire
+Switch 2 only	Switch 2 seulement
+Switch 1 preferred	Switch 1 de préférence
+Name	Nom
+Type	Type
+Size	Taille
+Unavailable	Indisponible
+Unconfirmed	Non confirmé
+Check the transfer and split parts	Vérifie le transfert et les parties
+First launch imports the game	Le premier lancement importe le jeu
+Original ExeFS is missing	L'ExeFS d'origine manque
+LayeredFS files need preparation	Les fichiers LayeredFS sont à préparer
+SAVED DATA	SAUVEGARDES
+FILES	FICHIERS
+SWITCH 1 HOST	HÔTE SWITCH 1
+SWITCH 2 HOST	HÔTE SWITCH 2
+GAME LIBRARY	BIBLIOTHÈQUE DE JEUX
+Donor recovery pending	Récupération du donneur en attente
+No complete game dumps found.	Aucun dump de jeu complet.
+No saved data here.	Pas de sauvegarde ici.
+No matching files.	Aucun fichier correspondant.
+Searching the SD card...	Recherche sur la carte SD...
+Reading save and mod settings…	Lecture des réglages des sauvegardes et des mods…
+Slot files updated	Fichiers de l'emplacement mis à jour
+No saved files	Pas de fichiers de sauvegarde
+Verified snapshot	Instantané vérifié
+None	Aucun
+Could not start SD scan.	Impossible de lancer l'analyse de la SD.
+Out of memory	Mémoire insuffisante
+Partial scan	Analyse partielle
+Complete with skipped images	Terminée, images ignorées
+Complete	Terminée
+Not enough memory to list the remaining SD entries.	Pas assez de mémoire pour lister le reste de la SD.
+Some SD entries could not be scanned.	Certains éléments de la SD n'ont pas pu être analysés.
+Some game images were skipped. See the Library scan log.	Des images de jeu ont été ignorées. Vois le journal de l'analyse.
+NUP header or index could not be read	L'en-tête ou l'index du NUP n'a pas pu être lu
+Switch archive is empty	L'archive Switch est vide
+Open directory	Ouvrir le dossier
+Read directory	Lire le dossier
+Direct save slot selected.	Emplacement de sauvegarde Direct choisi.
+Could not save the slot selection. Previous slot kept.	Choix non enregistré. L'emplacement précédent est gardé.
+Could not locate this game's saved data.	Sauvegardes de ce jeu introuvables.
+Could not start the save folder scan.	Impossible de lancer l'analyse des sauvegardes.
+The selected save entry is no longer available.	La sauvegarde choisie n'est plus disponible.
+Saved data deleted.	Sauvegardes supprimées.
+Could not finish deleting the selected entry.	Impossible de finir la suppression.
+Game image deleted.	Image du jeu supprimée.
+Some image parts could not be deleted.	Certaines parties de l'image n'ont pas pu être supprimées.
+Could not finish deleting this game's saved data.	Impossible de finir de supprimer les sauvegardes de ce jeu.
+This game has no saved data.	Ce jeu n'a pas de sauvegarde.
+Host changed or is unavailable. External paths are off.	L'hôte a changé ou est indisponible. Chemins externes coupés.
+The source path is unavailable.	Le chemin source est indisponible.
+An update is missing one or more parts.	Il manque une ou plusieurs parties à une mise à jour.
+Could not read the update preference.	Impossible de lire le choix de mise à jour.
+Switch 1 host	Hôte Switch 1
+Switch 2 host	Hôte Switch 2
+Process memory unavailable	Mémoire du processus indisponible
+Could not locate this log on the SD card.	Journal introuvable sur la carte SD.
+No previous game log saved yet.	Pas encore de journal précédent.
+No saved crash report yet.	Pas encore de rapport de plantage.
+Archive header and part numbering checked.	En-tête et numéros des parties vérifiés.
+Archive header, part numbering and title metadata checked.	En-tête, numéros des parties et infos du titre vérifiés.
+Saved. Reopen the history to refresh it.	Enregistré. Rouvre l'historique pour l'actualiser.
+The path to this game image is too long.	Le chemin de cette image de jeu est trop long.
+Detailed startup report disabled.	Rapport de démarrage détaillé désactivé.
+The mod destination for this game is unavailable.	La destination des mods de ce jeu est indisponible.
+Could not open this path.	Impossible d'ouvrir ce chemin.
+Profile selection canceled or unavailable.	Choix du profil annulé ou indisponible.
+The game path is too long.	Le chemin du jeu est trop long.
+Could not start Transfer. Check Wi-Fi and the SD card.	Impossible de lancer le transfert. Vérifie le Wi-Fi et la carte SD.
+Reserved by another save or backup. Choose a free slot.	Réservé par une autre sauvegarde ou copie. Choisis un emplacement libre.
+Wait for the library scan to finish.	Attends la fin de l'analyse de la bibliothèque.
+Copy saves in Advanced  /  Direct save backups	Copie les sauvegardes dans Avancé  /  Copies des sauvegardes Direct
+Open Switch archive	Ouvrir l'archive Switch
+This game needs its original files in the exefs folder.	Ce jeu a besoin de ses fichiers d'origine dans le dossier exefs.
+Open NUP	Ouvrir le NUP
+Select a complete game dump to launch.	Choisis un dump de jeu complet à lancer.
+Cannot read this view's collections. Check the SD card.	Impossible de lire les collections de cette vue. Vérifie la carte SD.
+This host has a higher limit. You can try again.	Cet hôte a une limite plus haute. Tu peux réessayer.
+Try a host game with more graphics memory.	Essaie un jeu hôte avec plus de mémoire graphique.
+RomFS ready on microSD.	RomFS prête sur la microSD.
+Frame rate limit	Limite d'images par seconde
+CPU boost	Accélération CPU
+Display mode	Mode d'affichage
+Variable refresh rate	Fréquence variable
+Docked speeds	Vitesses sur la station
+CPU cores	Cœurs CPU
+Compatibility memory	Mémoire de compatibilité
+Display refresh rate	Fréquence de l'écran
+3D resolution	Résolution 3D
+Game default	Défaut du jeu
+Unlocked	Débloqué
+System	Système
+Handheld	Portable
+Docked	Sur la station
+Sharper	Plus net
+Up to 6	Jusqu'à 6
+60 Hz request	Demande 60 Hz
+120 Hz request	Demande 120 Hz
+A sustained CPU boost can slow down the GPU.	Une accélération CPU prolongée peut ralentir le GPU.
+Docked rendering may need more graphics memory.	Le rendu sur la station peut demander plus de mémoire graphique.
+Requires a compatible display and game.	Demande un écran et un jeu compatibles.
+Only while connected to a charger. Watch battery and heat.	Seulement sur chargeur. Surveille la batterie et la chaleur.
+Requires extra memory. Turn off if loading fails.	Demande plus de mémoire. Désactive si le chargement échoue.
+Uses available cores only. Some games prefer their default.	Utilise les cœurs disponibles. Certains jeux préfèrent leur défaut.
+More memory here leaves less for the game. Use Auto first.	Plus de mémoire ici en laisse moins au jeu. Essaie Auto d'abord.
+Only while loading game modules	Seulement au chargement des modules du jeu
+Inactive while Native NVN is on	Inactif avec NVN natif
+Keep language, save slots, mods and DLC	Garder la langue, les emplacements, les mods et les DLC
+Applies to this game only.	Pour ce jeu seulement.
+Forcing FPS may change game speed and audio timing.	Forcer les images peut changer la vitesse du jeu et le son.
+Normal CPU and GPU settings return before gameplay.	CPU et GPU reviennent à la normale avant de jouer.
+Choose On or Sharper before launch to reserve FSR memory.	Choisis Oui ou Plus net avant le lancement pour réserver la mémoire du FSR.
+Check that a USB drive is connected.	Vérifie qu'une clé ou un disque USB est branché.
+Check the network and PC server address.	Vérifie le réseau et l'adresse du serveur PC.
+The SD card needs more free space.	La carte SD manque de place.
+Wired network	Réseau filaire
+Network connection type unknown	Type de connexion inconnu
+The active host confirmation expired. Select the game again.	La confirmation de l'hôte a expiré. Choisis le jeu à nouveau.
+Open game	Ouvrir le jeu
+Open options	Ouvrir les options
+Last scan failed  ·  Select to retry	Dernière analyse échouée  ·  Choisis pour réessayer
+Start scan	Lancer l'analyse
+Reading folder…	Lecture du dossier…
+Looking for USB games and archives…	Recherche des jeux et archives sur l'USB…
+Looking for PC games and archives…	Recherche des jeux et archives sur le PC…
+Press A for Direct with 64-bit games.	A pour Direct avec les jeux 64 bits.
+Open the NUP directly or install on microSD.	Ouvrir le NUP directement ou l'installer sur la microSD.
+A  Direct  ·  ZL  LayeredFS	A  Direct  ·  ZL  LayeredFS
+A  Direct  ·  ZL  Install on SD	A  Direct  ·  ZL  Installer sur la SD
+A  Install on SD	A  Installer sur la SD
+USB drive disconnected.	Clé ou disque USB débranché.
+Closing the previous connection…	Fermeture de la connexion précédente…
+Removal cancelled. You can retry.	Suppression annulée. Tu peux réessayer.
+Remove unfinished folder	Retirer le dossier inachevé
+Import cancelled. The copy is in Mod archives.	Import annulé. La copie est dans Archives de mods.
+Import cancelled.	Import annulé.
+This file is not a readable ZIP or 7z mod archive.	Ce fichier n'est pas une archive de mod ZIP ou 7z lisible.
+Import mod	Importer un mod
+Import to microSD	Importer sur la microSD
+Preparation cancelled.	Préparation annulée.
+Launch cancelled.	Lancement annulé.
+Could not read the NUP. Check the game and all of its parts.	Impossible de lire le NUP. Vérifie le jeu et toutes ses parties.
+Open external game	Ouvrir un jeu externe
+Copy cancelled.	Copie annulée.
+The game archive is damaged or missing parts.	L'archive du jeu est abîmée ou il manque des parties.
+The destination already exists on the SD card.	La destination existe déjà sur la carte SD.
+The active host changed. Select the game again.	L'hôte actif a changé. Choisis le jeu à nouveau.
+Read folder	Lire le dossier
+Scan	Analyser
+No games or archives found.	Aucun jeu ni archive.
+Could not open the address keyboard.	Impossible d'ouvrir le clavier de l'adresse.
+PC server address	Adresse du serveur PC
+IPv4 address and port, or empty for automatic discovery	Adresse IPv4 et port, ou vide pour la recherche automatique
+IMPORT MOD FROM USB	IMPORTER UN MOD DEPUIS L'USB
+USB FILES	FICHIERS USB
+Mod archive	Archive de mod
+Install for this game	Installer pour ce jeu
+All files	Tous les fichiers
+Remove unfinished preparation?	Retirer la préparation inachevée ?
+Removing unfinished folder	Suppression du dossier inachevé
+Cancelling…	Annulation…
+Removing files…	Suppression des fichiers…
+Import mod from USB	Importer un mod depuis l'USB
+Install RomFS on microSD	Installer la RomFS sur la microSD
+Copy to SD card	Copier sur la carte SD
+Checking and installing the mod…	Vérification et installation du mod…
+Reading the game index…	Lecture de l'index du jeu…
+Looking for a prepared copy…	Recherche d'une copie préparée…
+Checking the game archive…	Vérification de l'archive du jeu…
+Checking the archive…	Vérification de l'archive…
+Allow external game files?	Autoriser des fichiers de jeu externes ?
+External read performance	Vitesse de lecture externe
+This game may pause while loading below 25 MB/s.	Ce jeu peut se figer pendant les chargements sous 25 Mo/s.
+This game may pause while loading below 10 MB/s.	Ce jeu peut se figer pendant les chargements sous 10 Mo/s.
+Library sources	Sources de la bibliothèque
+Choose where to browse games	Où chercher les jeux
+SD card library	Bibliothèque de la carte SD
+PC server	Serveur PC
+Browse SD card files	Parcourir la carte SD
+Browse USB files	Parcourir l'USB
+Games on this console	Jeux de cette console
+Disconnected  ·  Select to reconnect	Déconnecté  ·  Choisis pour reconnecter
+NUP, NSP, XCI, NSZ and prepared games	NUP, NSP, XCI, NSZ et jeux préparés
+Find BreRun PC Server on the local network	Trouver BreRun PC Server sur le réseau local
+Open the SD card file browser	Ouvrir l'explorateur de la carte SD
+Open folders and view files on the USB drive	Ouvrir les dossiers et fichiers de l'USB
+Only external LayeredFS needs protocol 14.	Seul LayeredFS externe demande le protocole 14.
+Keep the USB drive connected until the game closes.	Garde l'USB branché jusqu'à la fermeture du jeu.
+Keep the PC game server running during play.	Garde le serveur PC allumé pendant le jeu.
+External games	Jeux externes
+Use NUP, NSP, XCI or a prepared folder	NUP, NSP, XCI ou un dossier préparé
+R opens the USB file browser to browse other folders.	R ouvre l'explorateur USB pour d'autres dossiers.
+A  Direct from PC	A  Direct depuis le PC
+A  Direct  ·  ZL  Prepare on SD	A  Direct  ·  ZL  Préparer sur la SD
+A  Direct from USB	A  Direct depuis l'USB
+Prepare RomFS on microSD	Préparer la RomFS sur la microSD
+Checking the host and preparing game files…	Vérification de l'hôte et préparation des fichiers…
+Reading game settings…	Lecture des réglages du jeu…
+Preparing game files on the SD card…	Préparation des fichiers sur la carte SD…
+Source	Source
+System save	Sauvegarde du système
+All user profiles and shared device data	Tous les profils et les données partagées de la console
+User profiles only. Shared data stays on the console.	Profils seulement. Les données partagées restent sur la console.
+Destination	Destination
+New LayeredFS slot	Nouvel emplacement LayeredFS
+First unused number on the microSD card	Premier numéro libre sur la microSD
+Copying to microSD	Copie sur la microSD
+Comparing files with HOME	Comparaison des fichiers avec le HOME
+Finishing the new slot	Finition du nouvel emplacement
+Checking saves and free space	Vérification des sauvegardes et de la place libre
+Canceling…	Annulation…
+Keep the microSD card inserted.	Laisse la microSD dans la console.
+No new slot	Pas de nouvel emplacement
+No supported HOME saves found for this game.	Aucune sauvegarde HOME gérée pour ce jeu.
+Import IPS via FTP	Importer des IPS par FTP
+Use an FTP client on your local network	Avec un client FTP sur ton réseau local
+Receiving a patch…	Réception d'un patch…
+Ready to import	Prêt à importer
+Waiting for files	En attente de fichiers
+Follow a RomFS mod	Suivre un mod RomFS
+Direct only   ·   Changes take effect next launch	Direct seulement   ·   Pris en compte au prochain lancement
+Unlink and turn patch off	Délier et couper le patch
+Keep independent	Garder indépendant
+Use only while this mod is on	Seulement quand ce mod est actif
+Toggle the mod in Mods to control its linked patches.	Bascule le mod dans Mods pour ses patchs liés.
+Import IPS from SD	Importer des IPS depuis la SD
+Direct   ·   Switches apply on the next launch	Direct   ·   Pris en compte au prochain lancement
+Import a disabled copy	Importer une copie désactivée
+Import from SD card	Importer depuis la carte SD
+IPS, IPS32 or IPSwitch (.pchtxt)	IPS, IPS32 ou IPSwitch (.pchtxt)
+Import via FTP	Importer par FTP
+Receive patches for this game from an FTP client	Recevoir des patchs pour ce jeu depuis un client FTP
+Run Direct to verify	Lance Direct pour vérifier
+Applied last run	Appliqué la dernière fois
+Already matched	Déjà en place
+Different build last run	Autre version la dernière fois
+Off last run	Coupé la dernière fois
+Follows	Suit
+Waiting for	En attente de
+Open a folder or choose a patch file.	Ouvre un dossier ou choisis un fichier de patch.
+No folders or compatible patches here.	Pas de dossier ni de patch compatible ici.
+Controlled by Mods. Press Y to change or remove the link.	Contrôlé par Mods. Y pour changer ou retirer le lien.
+The game already had these values. No changes were needed.	Le jeu avait déjà ces valeurs. Rien à changer.
+Open the parent view to change its order.	Ouvre la vue parente pour changer l'ordre.
+Select a game with a known title ID on a writable card.	Choisis un jeu à l'ID de titre connu, sur une carte inscriptible.
+Could not read this view. Check the SD card and try again.	Impossible de lire cette vue. Vérifie la carte SD et réessaie.
+The selected game changed. Go back and try again.	Le jeu choisi a changé. Reviens et réessaie.
+Library changed. Go back and try again.	La bibliothèque a changé. Reviens et réessaie.
+Order not saved. Check the SD card and reopen BreRun.	Ordre non enregistré. Vérifie la carte SD et rouvre BreRun.
+Use the order from All games?	Prendre l'ordre de Tous les jeux ?
+Restore automatic sorting for all games?	Remettre le tri automatique pour tous les jeux ?
+Press Y to keep editing.	Y pour continuer à modifier.
+Only this view changes. Copies of a game move together.	Seule cette vue change. Les copies d'un jeu bougent ensemble.
+Copies move together. New games appear after arranged cards.	Les copies bougent ensemble. Les nouveaux jeux viennent après les cartes rangées.
+Cannot open the keyboard.	Impossible d'ouvrir le clavier.
+Check the length and characters and try again.	Vérifie la longueur et les caractères, puis réessaie.
+Not saved. Check the SD card and reopen BreRun.	Non enregistré. Vérifie la carte SD et rouvre BreRun.
+Wait for the library scan or choose a smaller view.	Attends l'analyse de la bibliothèque ou choisis une vue plus petite.
+Not enough memory. Choose a smaller view.	Pas assez de mémoire. Choisis une vue plus petite.
+GameTDB code (five characters)	Code GameTDB (cinq caractères)
+Enter five letters or digits.	Entre cinq lettres ou chiffres.
+Enter the GameTDB code to find this cover.	Entre le code GameTDB pour trouver cette jaquette.
+Check your network connection.	Vérifie ta connexion réseau.
+Could not start the cover reader.	Impossible de lancer la lecture des jaquettes.
+Canceled.	Annulé.
+Done.	Fini.
+Name this card	Nommer cette carte
+Keep collection	Garder la collection
+Remove collection	Retirer la collection
+Restore order	Restaurer l'ordre
+Save order	Enregistrer l'ordre
+Follow All games	Suivre Tous les jeux
+Automatic order	Ordre automatique
+Save and back	Enregistrer et revenir
+Reset all	Tout réinitialiser
+Rename	Renommer
+Move card	Déplacer la carte
+Library settings	Réglages de la bibliothèque
+Remove collection?	Retirer la collection ?
+All games will stay in your library.	Tous les jeux restent dans ta bibliothèque.
+Saves, covers and favorites will stay in place.	Sauvegardes, jaquettes et favoris restent en place.
+Unavailable games will also leave this collection.	Les jeux indisponibles quittent aussi cette collection.
+New collection	Nouvelle collection
+Remove from collection	Retirer de la collection
+Create and assign	Créer et ajouter
+Keep the game in the library	Garder le jeu dans la bibliothèque
+United States	États-Unis
+United Kingdom	Royaume-Uni
+Japan	Japon
+France	France
+Germany	Allemagne
+Spain	Espagne
+Italy	Italie
+Korea	Corée
+Portugal	Portugal
+Russia	Russie
+China	Chine
+Standard	Standard
+Medium	Moyenne
+High	Haute
+Default layout	Disposition par défaut
+Favorites layout	Disposition des favoris
+Switch 1 layout	Disposition Switch 1
+Switch 2 layout	Disposition Switch 2
+Search results layout	Disposition des résultats
+Collections layout	Disposition des collections
+Search results	Résultats de recherche
+DISPLAY	AFFICHAGE
+COVER DOWNLOADS	TÉLÉCHARGEMENT DES JAQUETTES
+Default · List	Défaut · Liste
+List	Liste
+Default · Grid	Défaut · Grille
+Grid	Grille
+All games and views set to Default	Tous les jeux et vues sur Défaut
+Applies to all collections	Pour toutes les collections
+Applies to this view only	Pour cette vue seulement
+Remember view	Retenir la vue
+Reopen the last filter or collection  ·  Excludes searches	Rouvrir le dernier filtre ou la dernière collection  ·  Sauf recherches
+Theme	Thème
+Colors for the library and menus	Couleurs de la bibliothèque et des menus
+Low	Basse
+Move, select and go back	Se déplacer, choisir et revenir
+Audio unavailable. Switch off and on to retry.	Son indisponible. Éteins et rallume pour réessayer.
+Menu sounds	Sons du menu
+Preferred region	Région préférée
+Image quality	Qualité d'image
+Try this region first, then other regions	Cette région d'abord, puis les autres
+Try smaller images if needed  ·  Up to 1 MiB	Des images plus petites au besoin  ·  Jusqu'à 1 Mio
+Preview with Left or Right. Press B to keep this theme.	Aperçu avec Gauche ou Droite. B pour garder ce thème.
+Adjust with Left or Right. Existing covers stay in place.	Règle avec Gauche ou Droite. Les jaquettes déjà là restent.
+Library	Bibliothèque
+Check the cards folder on your SD card.	Vérifie le dossier cards de ta carte SD.
+Select a game with a known title ID.	Choisis un jeu à l'ID de titre connu.
+Show games	Afficher les jeux
+Favorite	Favori
+Collection	Collection
+Rename card	Renommer la carte
+Original name	Nom d'origine
+Look up cover	Chercher la jaquette
+Enter GameTDB code	Entrer le code GameTDB
+Import cover from SD	Importer une jaquette depuis la SD
+Original cover	Jaquette d'origine
+Download missing covers	Télécharger les jaquettes manquantes
+Use the game file name	Le nom du fichier du jeu
+GameTDB  ·  Match the original game title	GameTDB  ·  D'après le titre d'origine
+GameTDB  ·  Five letters or digits	GameTDB  ·  Cinq lettres ou chiffres
+Use the image supplied with the game	L'image fournie avec le jeu
+GameTDB  ·  Current view  ·  Keep existing covers	GameTDB  ·  Vue actuelle  ·  Garder les jaquettes déjà là
+COVER	JAQUETTE
+Show a gold bookmark on this card	Un marque-page doré sur cette carte
+Reading SD cover...	Lecture de la jaquette sur la SD...
+Contacting GameTDB...	Connexion à GameTDB...
+Only missing covers in this view. Press B to stop.	Seulement les jaquettes manquantes de cette vue. B pour arrêter.
+Saved.	Enregistré.
+Card saved. Could not update the startup view.	Carte enregistrée. La vue de démarrage n'a pas pu être mise à jour.
+Name this collection	Nommer cette collection
+That collection exists. Choose it from the list.	Cette collection existe. Choisis-la dans la liste.
+Collection not changed. Check the SD card.	Collection inchangée. Vérifie la carte SD.
+Rename collection	Renommer la collection
+That name is already in use.	Ce nom est déjà pris.
+Collection removed. Games and saves are unchanged.	Collection retirée. Jeux et sauvegardes inchangés.
+Collection renamed.	Collection renommée.
+Collection changed. Could not update the startup view.	Collection changée. La vue de démarrage n'a pas pu être mise à jour.
+32-bit game	Jeu 32 bits
+Requires a matching 32-bit donor	Demande un donneur 32 bits correspondant
+LayeredFS once	LayeredFS une fois
+Direct once	Direct une fois
+Switch 1 host recommended	Hôte Switch 1 conseillé
+Direct  ·  Recommended host in use	Direct  ·  Hôte conseillé utilisé
+Each mode uses its own save slot	Chaque mode a son propre emplacement de sauvegarde
+All games	Tous les jeux
+Favorites	Favoris
+Search	Recherche
+Clear the current filter	Retirer le filtre actuel
+Bookmarked games	Jeux marqués
+Original Switch games	Jeux Switch d'origine
+Includes Switch 2 Edition	Avec les Nintendo Switch 2 Edition
+Name, file or title ID	Nom, fichier ou ID de titre
+Choose a view or open a collection	Choisis une vue ou ouvre une collection
+Add games to a collection from Library  ·  Collection.	Ajoute des jeux à une collection depuis Bibliothèque  ·  Collection.
+Game name, file or title ID	Nom du jeu, fichier ou ID de titre
+No games in this view. You can still manage its collections.	Aucun jeu dans cette vue. Tu peux quand même gérer ses collections.
+No matching games. Your current view has been kept.	Aucun jeu correspondant. Ta vue actuelle est gardée.
+View not saved. Check the SD card.	Vue non enregistrée. Vérifie la carte SD.
+BreRun updates	Mises à jour de BreRun
+Update installed	Mise à jour installée
+Previous version saved in the application folder.	Version précédente gardée dans le dossier de l'application.
+Installing update	Installation de la mise à jour
+Canceling...	Annulation...
+Checking GitHub	Vérification sur GitHub
+Downloading BreRun	Téléchargement de BreRun
+Copying update	Copie de la mise à jour
+Checking the NRO	Vérification du NRO
+Keep the console on until verification finishes.	Laisse la console allumée jusqu'à la fin de la vérification.
+Looking up the latest stable version	Recherche de la dernière version stable
+Looking for preview builds	Recherche des versions d'essai
+Download and install	Télécharger et installer
+NRO and SHA-256 verified	NRO et SHA-256 vérifiés
+GitHub   ·   SHA-256 will be checked	GitHub   ·   SHA-256 vérifié
+The current NRO will be kept as a backup.	Le NRO actuel sera gardé en copie.
+Your games, settings and saves stay in place.	Tes jeux, réglages et sauvegardes restent en place.
+Preview build   ·   Some features may be unstable.	Version d'essai   ·   Certaines fonctions peuvent être instables.
+Stable release	Version stable
+Check for an official update on GitHub	Chercher une mise à jour officielle sur GitHub
+Install from microSD	Installer depuis la microSD
+Check a local package before installing	Vérifier un paquet local avant de l'installer
+Preview builds	Versions d'essai
+Check for early releases on GitHub	Chercher les versions en avance sur GitHub
+Use the NRO and SHA256SUMS from the same trusted release.	Prends le NRO et SHA256SUMS de la même version de confiance.
+Date unavailable	Date indisponible
+Save history	Historique des sauvegardes
+Could not read save history. Press A to retry.	Impossible de lire l'historique. A pour réessayer.
+Reading save history…	Lecture de l'historique…
+Keep every snapshot	Garder tous les instantanés
+Keep at least 5 automatic snapshots	Garder au moins 5 instantanés automatiques
+Keep at least 10 automatic snapshots	Garder au moins 10 instantanés automatiques
+Trim older exact duplicates after a verified automatic copy	Retirer les vieux doublons exacts après une copie automatique vérifiée
+Default / automatic cleanup disabled	Défaut / nettoyage automatique coupé
+Unique, pinned, named and manual snapshots are always kept.	Les instantanés uniques, épinglés, nommés et manuels sont toujours gardés.
+Confirm a restored copy	Confirmer une copie restaurée
+Duplicate to an unused slot	Dupliquer vers un emplacement libre
+Restore a copy to an unused slot	Restaurer une copie vers un emplacement libre
+Verify the current copy and confirm the card write.	Vérifier la copie actuelle et confirmer l'écriture sur la carte.
+Reading saved profiles…	Lecture des profils sauvegardés…
+No saved profiles in this slot.	Pas de profil sauvegardé dans cet emplacement.
+No usable snapshots in this slot.	Pas d'instantané utilisable dans cet emplacement.
+No saved data or snapshots in this slot.	Ni sauvegarde ni instantané dans cet emplacement.
+Device save (shared by all users)	Sauvegarde de la console (partagée par tous)
+Profile	Profil
+Current files	Fichiers actuels
+Snapshot write unconfirmed	Écriture de l'instantané non confirmée
+Selected game files	Fichiers du jeu choisis
+Import used for preparation	Import utilisé pour la préparation
+Mods and mod sets	Mods et ensembles de mods
+Current save files	Fichiers de sauvegarde actuels
+Save backups and snapshots	Copies et instantanés des sauvegardes
+Portable save exports	Exports de sauvegarde portables
+Game cache	Cache du jeu
+Measuring files on the SD card...	Mesure des fichiers sur la carte SD...
+Restore the intact prepared copy?	Restaurer la copie préparée intacte ?
+Resume removing the verified copy?	Reprendre la suppression de la copie vérifiée ?
+Free this prepared copy's space?	Libérer la place de cette copie préparée ?
+BreRun checks the parked files before returning them.	BreRun vérifie les fichiers mis de côté avant de les rendre.
+Checking prepared files	Vérification des fichiers préparés
+Restoring the parked copy	Restauration de la copie mise de côté
+Checking and freeing prepared files	Vérification et libération des fichiers préparés

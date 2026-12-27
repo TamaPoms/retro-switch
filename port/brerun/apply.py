@@ -167,4 +167,48 @@ change('src/layered/direct_view.inc', '        work.fail("Could not read the bas
        '                 (unsigned long long)br_tables_why[1], (unsigned long long)br_tables_why[2], (unsigned long long)br_tables_why[3]);\n'
        '        work.fail(why);\n')
 
+# ---------------------------------------------------------------- BreRun's own screens in French when the console is
+# (lang/fr.txt: the English as BreRun writes it, a tab, the French; made into a table sorted as strcmp sorts, looked up for each
+# text drawn: browser.c's text and text_width, which draw the launcher's library and menus)
+pairs = {}
+for line in (here / 'lang' / 'fr.txt').read_text(encoding='utf-8').splitlines():
+    if not line.strip() or line.startswith('#'):
+        continue
+    en, fr = line.split('\t')
+    if en in pairs:
+        sys.exit(f'apply.py: lang/fr.txt has « {en} » twice')
+    pairs[en] = fr
+
+
+def c_string(t):
+    return '"' + ''.join('\\' + ch if ch in '"\\' else ch for ch in t) + '"'
+
+
+rows = sorted(pairs.items(), key=lambda kv: kv[0].encode('utf-8'))
+(src / 'br_lang_ui.h').write_text(
+    "// Made by Retro Switch's port/brerun/apply.py from its lang/fr.txt: BreRun's screens in French (sorted as strcmp sorts)\n"
+    + "#pragma once\n#include <string.h>\n"
+    + "static const char *const br_ui_fr[][2] = {\n"
+    + ''.join(f'    {{{c_string(en)}, {c_string(fr)}}},\n' for en, fr in rows) + "};\n"
+    + (here / 'lang' / 'br_lang_ui.inc').read_text(encoding='utf-8'), encoding='utf-8')
+browser = 'src/browser.c'
+change(browser, 'static int text_width(const char *label, int scale) {\n    int width = 0;\n',
+       '#include "br_lang_ui.h"\n'
+       'static int text_width(const char *label, int scale) {\n    int width = 0;\n    label = br_ui_tr(label);\n')
+change(browser, 'static void text(int x, int y, const char *label, unsigned ink, unsigned background,\n'
+                '                 int scale, int width) {\n    (void)background;\n',
+       'static void text(int x, int y, const char *label, unsigned ink, unsigned background,\n'
+       '                 int scale, int width) {\n    (void)background;\n    label = br_ui_tr(label);\n')
+
+# ---------------------------------------------------------------- only Switch 2 games in the library (this build runs no other)
+# (a Switch 1 game stays hidden unless sdmc:/switch/nx2-brerun/show-switch1 is there: lang/br_switch2_only.inc)
+change('src/library_cache.c', 'size_t iz_library_filter_switch1(IzLibraryEntry *entries, size_t count) {\n'
+                              '    size_t kept = 0;\n    for (size_t i = 0; i < count; ++i) {\n'
+                              '        const IzLibraryEntry *entry = &entries[i];\n',
+       (here / 'lang' / 'br_switch2_only.inc').read_text(encoding='utf-8')
+       + 'size_t iz_library_filter_switch1(IzLibraryEntry *entries, size_t count) {\n'
+       '    size_t kept = 0;\n    for (size_t i = 0; i < count; ++i) {\n'
+       '        const IzLibraryEntry *entry = &entries[i];\n'
+       '        if (br_hide_switch1(entry)) continue;\n')
+
 print('apply.py: the cheats are in', brerun)
