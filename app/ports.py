@@ -365,7 +365,7 @@ def latest_release(repo):
         if e.code != 404:
             raise
     with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=30) as r:
-        return [x for x in json.load(r) if not x.get('draft')]
+        return be.newest_first(json.load(r))
 
 
 def pick_asset(p, rels):

@@ -1645,6 +1645,11 @@ def main():
           st_vc == 'update' and st2['dusklight']['state'] == 'ok' and st2['brerun']['state'] == 'update',
           f"the homebrews: one not on the card « missing », an older one « update » (by its size, or by the version put there), the other of a "
           f"pair left alone, one just installed up to date ({st_dolphin}, {st_dusk}, {st_nx2}, {st_vc}, {st2['dusklight']}, {st2['brerun']})")
+    # releases: the last published first, whatever GitHub's order (brerun-triches-…-10 listed after -9), drafts left out
+    order = [x['tag_name'] for x in be.newest_first([
+        {'tag_name': 't-9', 'published_at': '2026-12-27T12:49:10Z'}, {'tag_name': 't-8', 'published_at': '2026-12-27T12:36:35Z'},
+        {'tag_name': 't-11', 'published_at': '2026-12-27T14:00:00Z', 'draft': True}, {'tag_name': 't-10', 'published_at': '2026-12-27T13:06:50Z'}])]
+    check(order == ['t-10', 't-9', 't-8'], f'releases: the last published first ({order})')
     # the list of tasks: one runs, the others wait their turn
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))

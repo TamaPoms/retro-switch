@@ -2231,6 +2231,12 @@ def app_asset(app, target):
     a = APPS[app]['asset']
     return a.get(target) or next(iter(a.values())) if isinstance(a, dict) else a
 BRERUN = 'https://api.github.com/repos/byizmysh/nx2-brerun/releases/latest'
+
+
+def newest_first(rels):
+    """a repo's releases (drafts left out), the last published first: GitHub's own list has an order of its own
+    (brerun-triches-…-10 after -9)"""
+    return sorted((x for x in rels if not x.get('draft')), key=lambda x: x.get('published_at') or x.get('created_at') or '', reverse=True)
 BRERUN_NRO = APPS['brerun']['card']
 
 
@@ -2295,7 +2301,7 @@ def release_nro(app, target, log=print):
         # (no « latest »: only test versions, or none) the newest that has the .nro
         try:
             with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=30) as r:
-                rels = json.load(r)
+                rels = newest_first(json.load(r))
         except urllib.error.HTTPError:
             rels = []
         rel = next((x for x in rels if not x.get('draft') and any(re.fullmatch(app_asset(app, target), y.get('name', ''), re.I)

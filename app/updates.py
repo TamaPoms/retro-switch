@@ -79,7 +79,7 @@ def _release(repo):
         if e.code != 404:
             raise
         with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=20) as r:
-            rels = [x for x in json.load(r) if not x.get('draft')]
+            rels = be.newest_first(json.load(r))
         if not rels:
             return None
         rel = rels[0]
