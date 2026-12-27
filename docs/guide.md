@@ -314,7 +314,11 @@ mods, sauvegardes et réglages). Dans le menu, **−** sur l'onglet Switch 2 →
 `/switch/nx2-brerun/contents/<title id>/cheats/<build id>.txt` (celui de `/atmosphere/contents/…` est lu sinon), et **Search
 memory** : le type (8, 16, 32, 64 bits, ou flottant), la valeur (au D-pad), « New search », puis en jouant « Keep » (égal, a
 changé, n'a pas changé, a augmenté, a diminué) ; dans « Results », A sur une adresse en fait un code (la valeur choisie), activé
-et enregistré. Seulement pour les jeux Switch 2 (la version Switch 1 de BreRun ne se recompile pas : ses sources ne sont pas
+et enregistré. La recherche voit les données du module principal, le tas du jeu et la mémoire qu'il s'est donnée dans la région
+« alias » (là où un jeu Switch 2 garde l'essentiel de son état ; un code y est de la région 2, comme ceux d'Atmosphère). Un jeu
+garde souvent un nombre à plusieurs endroits : si un code ne le tient pas, c'était une copie (celle de l'affichage, par exemple) ;
+une autre adresse des résultats est la bonne. Le journal du jeu dit, à la première fois que les codes tournent, combien de valeurs
+ils ont écrites. Seulement pour les jeux Switch 2 (la version Switch 1 de BreRun ne se recompile pas : ses sources ne sont pas
 publiques).
 
 ### Codes de triche (jeux 3DS)
