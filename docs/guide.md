@@ -58,6 +58,13 @@ personnage seul). SW2NES n'est pas un programme .nro mais une appli CivHomebrew 
 confirmés) peut ouvrir les dumps Switch et Switch 2 à la place de NX2 BreRun : l'app l'installe (onglet Switch → « Installer N
 Launcher »), puis dans le menu **−** sur l'onglet Switch 2 (ou Switch) → **Lanceur** → N Launcher. Le menu lui donne SD:/Games comme
 bibliothèque et coupe sa recherche de mises à jour (la console reste hors ligne) ; le jeu se choisit dedans.
+**Direct** : avec **NX2 BreRun (triches)** comme lanceur de l'onglet Switch 2, **A** sur un .nup le lance tout de suite (BreRun reçoit
+le jeu comme sa bibliothèque le lui donne, avec la place du chargeur réglée pour ce jeu dans BreRun quand le nom du dump a son
+title id `[04…]`) ; avec **NX2 Flow (Direct 64 bits)** (github.com/Olmectron/nx2-flow, à installer toi-même dans
+`/switch/nx2-flow/` : `nx2-flow.nro` et `nx2-game.nro`) comme lanceur de l'onglet Switch, **A** donne le .nsp ou le .xci à son chargeur
+de jeu, puis revient au menu Retro Switch quand le jeu se ferme. Seulement pour les jeux Switch 64 bits : un jeu 32 bits, un XCI de
+plusieurs jeux, ou un jeu qui veut LayeredFS se lance depuis le menu de Flow. **A + X** ouvre le menu du lanceur au lieu de lancer le
+jeu, et un fichier vide `<le jeu>.menu` à côté du dump (`SD:/Games/Zelda.nup.menu`) fait toujours ouvrir le menu pour ce jeu-là.
 **Portages** : des jeux refaits pour tourner sur la console comme un programme à eux, depuis ta propre copie du jeu. L'app les montre
 dans « Consoles rétro » → **Portages**, le menu dans un onglet **Portages**. Pour l'instant : **Zelda : Twilight Princess** avec
 [Dusklight Ounce](https://github.com/Tenno6/dusklight-ounce) (Switch 2, kaiHEN) : « Installer Dusklight », puis « Ajouter ton

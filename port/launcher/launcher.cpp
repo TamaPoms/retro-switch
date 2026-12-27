@@ -73,6 +73,8 @@ struct Item {
     std::string key;    // what last_<console>.txt keeps: the 3DS game's name, the ROM's file name
     std::string title, detail;
     std::string nro, rom;  // what starts it: the .nro, and for a ROM the ROM given to it
+    std::string dump;      // a Switch dump's path (SD:/Games/...): the launcher chosen may be given it (direct_start)
+    bool direct = false;   // (and A starts it so, as the list was read)
     std::vector<uint32_t> icon;  // 48x48 (3DS), or empty
     std::string art;             // a cover picture's path, loaded when first shown
     bool art_tried = false;
@@ -199,6 +201,8 @@ const std::vector<Alt> &alts() {
         {"n-launcher", L("N Launcher"), {"/switch/n-launcher/n-launcher.nro"}, false, " switch switch2 "},
         // (NX2 BreRun with Retro Switch's cheats, port/brerun/: the Switch 2's games alone)
         {"brerun-triches", L("NX2 BreRun (triches)"), {"/switch/nx2-brerun/nx2-brerun-triches.nro"}, false, " switch2 "},
+        // (NX2 Flow, github.com/Olmectron/nx2-flow: its game loader starts a 64-bit Switch game of an .nsp or .xci by itself)
+        {"nx2-flow", L("NX2 Flow (Direct 64 bits)"), {"/switch/nx2-flow/nx2-flow.nro"}, false, " switch "},
     };
     return a;
 }
@@ -460,6 +464,62 @@ std::vector<std::string> in_playlists(const std::string &dir) {
     return out;
 }
 
+// « Direct » (after the player's Retro Switch Direct): a Switch dump started at once by the launcher chosen for its tab, its menu
+// skipped. A + X on the game, or a file named as the dump with .menu after it (SD:/Games/Zelda.nup.menu), opens the menu instead.
+//   Switch 2, NX2 BreRun (triches): the .nup as BreRun's own library starts it, "<BreRun>" --nup=<the path's bytes in hex>
+//     room=<MiB> (its boot.c): the game's loader room from its loader.cfg (contents/<title id>/, the title id of the dump's name),
+//     else BreRun's first, 384, from which BreRun starts itself again with more when the game needs it
+//   Switch, NX2 Flow: a 64-bit .nsp or .xci given to its game loader, "<nx2-game.nro>" "<the dump>" menu=<this launcher> (its
+//     docs/layout.md: started again when the game is closed); not a 32-bit game (LayeredFS: chosen in a menu), nor an XCI of several
+// Nothing else: the menu, as before. Returns the .nro and its arguments, or nothing
+struct DirectStart {
+    std::string nro, args;
+};
+DirectStart direct_start(const std::string &root, const char *sys, const std::string &front, const std::string &dump, const std::string &self,
+                         bool menu) {
+    auto plain = [](const std::string &p) {
+        if (p.empty() || p.size() >= 512 || p.find("/../") != std::string::npos || p.find("/./") != std::string::npos) return false;
+        for (unsigned char c : p)
+            if (c < 32 || c == 127 || c == '"' || c == '\\') return false;
+        return true;
+    };
+    const std::string games = root + "/Games/";
+    if (menu || dump.compare(0, games.size(), games) || !plain(dump) || !plain(front) || !is_file(dump) || is_file(dump + ".menu")) return {};
+    const std::string ext = lower(dump.substr(dump.rfind('.') == std::string::npos ? dump.size() : dump.rfind('.')));
+    DirectStart d;
+    if (!strcmp(sys, "switch2") && ends_with(front, "/switch/nx2-brerun/nx2-brerun-triches.nro") && ext == ".nup") {
+        unsigned room = 384;
+        const size_t o = dump.find("[04");
+        if (o != std::string::npos && o + 18 <= dump.size() && dump[o + 17] == ']') {
+            std::string tid = dump.substr(o + 1, 16);
+            for (char &c : tid) c = (char)toupper((unsigned char)c);
+            if (FILE *f = fopen((root + "/switch/nx2-brerun/contents/" + tid + "/loader.cfg").c_str(), "rb")) {
+                char buf[256];
+                while (fgets(buf, sizeof buf, f))
+                    if (!strncmp(buf, "room=", 5)) {
+                        const unsigned v = (unsigned)strtoul(buf + 5, nullptr, 10);
+                        if (v >= 384 && v <= 4096) room = v;
+                    }
+                fclose(f);
+            }
+        }
+        static const char hex[] = "0123456789abcdef";
+        d.nro = front;
+        d.args = "\"" + front + "\" --nup=";
+        for (unsigned char c : dump) d.args += hex[c >> 4], d.args += hex[c & 15];
+        d.args += " room=" + std::to_string(room);
+    } else if (!strcmp(sys, "switch") && ends_with(front, "/switch/nx2-flow/nx2-flow.nro") && (ext == ".nsp" || ext == ".xci") &&
+               dump.find('#') == std::string::npos) {
+        const std::string game = front.substr(0, front.size() - strlen("nx2-flow.nro")) + "nx2-game.nro";
+        if (!is_file(game)) return {};
+        d.nro = game;
+        d.args = "\"" + game + "\" \"" + dump + "\"";
+        if (plain(self) && self.find(' ') == std::string::npos && ends_with(lower(self), ".nro")) d.args += " menu=" + self;
+    }
+    if (d.args.size() >= 1024) return {};
+    return d;
+}
+
 void find_roms(const std::string &root, System &s) {
     const std::string dir = rom_dir(root, s);
     const std::string exts = std::string(" ") + s.exts + " ";
@@ -478,6 +538,7 @@ void find_roms(const std::string &root, System &s) {
             Item g;
             g.key = file;
             g.rom = dumps ? "" : dir + "/" + file;  // (BreRun is opened alone)
+            if (dumps) g.dump = dir + "/" + file;
             g.title = rom_title(name);
             if (dumps)  // (a dump's [title id][v0] tags: not in its name as shown)
                 for (size_t o; (o = g.title.find('[')) != std::string::npos;) {
@@ -501,7 +562,12 @@ void find_roms(const std::string &root, System &s) {
         const std::string chosen = core_override(root, s.id);
         if (const Alt *alt = alt_of(chosen); alt && is_file(chosen)) {
             s.core = chosen;
-            for (Item &g : s.items) g.nro = s.core, g.detail = std::string(L("s'ouvre dans ")) + alt->name + L(", où tu choisis le jeu");
+            for (Item &g : s.items) {
+                g.nro = s.core, g.detail = std::string(L("s'ouvre dans ")) + alt->name + L(", où tu choisis le jeu");
+                g.direct = !direct_start(root, s.id, g.nro, g.dump, "", false).nro.empty();
+                if (g.direct)
+                    g.detail = std::string(L("A : lancé directement par ")) + alt->name + L("  ·  A + X : son menu");
+            }
             return;
         }
     }
@@ -1744,7 +1810,8 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
             const Alt *chosen_alt = alt_of(chosen);
             Row emu{L("Lanceur"), L("Le programme qui ouvre les jeux ") + std::string(s.name) + " : " + app->name + L(", ou N Launcher (l'app PC l'installe ; "
                     "Super Mario Bros. Wonder et Mario Tennis Fever y marchent), ou pour la Switch 2 NX2 BreRun avec les triches (+ et − en jeu → Cheats). "
-                    "Le jeu se choisit dedans."),
+                    "Le jeu se choisit dedans.") + L(" Avec NX2 BreRun (triches), ou NX2 Flow pour un jeu Switch 64 bits en .nsp ou .xci, A lance le jeu directement ; "
+                    "A + X ouvre leur menu (et un fichier <jeu>.menu à côté du jeu l'ouvre toujours pour ce jeu-là)."),
                     root + "/retro-switch/cores.txt", s.id, "", chosen_alt ? std::string("app:") + chosen_alt->id : "", {}};
             emu.emulator = true;
             emu.choices.emplace_back("", app->name);
@@ -2628,7 +2695,7 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
         hints.push_back({"Y", L(style_name[(v.style + 1) % kStyles])});
         const Item &shown = s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)];
         const bool dump = shown.sys_id ? !strcmp(shown.sys_id, "switch") || !strcmp(shown.sys_id, "switch2") : is_switch_dumps(s);
-        hints.push_back({"A", dump ? "BreRun" : L("Lancer")});
+        hints.push_back({"A", dump && !shown.direct ? "BreRun" : L("Lancer")});
     }
     hints.push_back({"B", L("Collections")});
     hints.push_back({"LS", L("Chercher")});
@@ -2983,7 +3050,10 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        if ((in.down & ui::BTN_X) && !all[v.sys].items.empty()) {  // the game's page
+        bool menu_chord = false;  // (A + X on a dump: its launcher's menu, in place of Direct)
+        if ((in.down & ui::BTN_A) && ((in.down | in.held) & ui::BTN_X) && !all[v.sys].items.empty())
+            menu_chord = !all[v.sys].items[std::min<size_t>(v.sel[v.sys], all[v.sys].items.size() - 1)].dump.empty();
+        if (!menu_chord && (in.down & ui::BTN_X) && !all[v.sys].items.empty()) {  // the game's page
             const System &s = all[v.sys];
             if (s.items[std::min<size_t>(v.sel[v.sys], s.items.size() - 1)].key != "~install") gv = GameView{}, gv.open = true;
         }
@@ -3086,8 +3156,13 @@ int main(int argc, char **argv) {
                                    "{\"dir\":" + json_text(g.rom.substr(0, slash)) + ",\"name\":" + json_text(g.rom.substr(slash + 1)) + "}");
                         line = "\"" + g.nro + "\"";
                     }
+                    std::string start = g.nro;
+                    if (!g.dump.empty()) {  // (Direct: the dump given to the launcher chosen, its menu skipped)
+                        const DirectStart d = direct_start(root, g.sys_id ? g.sys_id : s.id, g.nro, g.dump, self, menu_chord);
+                        if (!d.nro.empty()) start = d.nro, line = d.args;
+                    }
                     music::stop();  // (silence before the game: its own sound comes)
-                    if (nxhost::set_next_load(g.nro.c_str(), line.c_str())) break;
+                    if (nxhost::set_next_load(start.c_str(), line.c_str())) break;
                     note = L("Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.");
                 }
             }

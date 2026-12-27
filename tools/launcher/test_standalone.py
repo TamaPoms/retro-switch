@@ -82,8 +82,10 @@ def main():
     open(os.path.join(card, 'switch', 'nx2-brerun', 'nx2-brerun-triches.nro'), 'w').write('x')
     run(card, 'switch2', ['20:minus', '30:right', '44:b'])
     got = run(card, 'switch2', ['20:a'])
-    check(got and got[0].endswith('("' + card + '/switch/nx2-brerun/nx2-brerun-triches.nro")'),
-          f'NX2 BreRun (triches) chosen as the Switch 2 launcher: opened alone ({got})')
+    check(got and '/switch/nx2-brerun/nx2-brerun-triches.nro" --nup=' in got[0] and got[0].endswith(' room=384)'),
+          f'NX2 BreRun (triches) chosen as the Switch 2 launcher: the .nup given to it, Direct ({got})')
+    got = run(card, 'switch2', ['20:a', '20:x'])
+    check(got and got[0].endswith('("' + card + '/switch/nx2-brerun/nx2-brerun-triches.nro")'), f'A + X: opened alone, its menu ({got})')
     os.makedirs(os.path.join(card, 'switch', 'dusklight'))
     open(os.path.join(card, 'switch', 'dusklight', 'dusklight.nro'), 'wb').write(b'NRO')
     got = run(card, 'ports', ['20:a'])

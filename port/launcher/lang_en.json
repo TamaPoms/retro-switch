@@ -358,5 +358,9 @@
  " : pas encore ton jeu, il faut ": ": not your game yet, it needs ",
  " (« Ajouter ton jeu… » dans l'app PC)": " (« Add your game… » in the PC app)",
  ", ou N Launcher (l'app PC l'installe ; Super Mario Bros. Wonder et Mario Tennis Fever y marchent), ou pour la Switch 2 NX2 BreRun avec les triches (+ et − en jeu → Cheats). Le jeu se choisit dedans.": ", or N Launcher (the PC app installs it; Super Mario Bros. Wonder and Mario Tennis Fever work in it), or for the Switch 2 NX2 BreRun with the cheats (+ and − in a game → Cheats). The game is chosen in it.",
- "NX2 BreRun (triches)": "NX2 BreRun (cheats)"
+ "NX2 BreRun (triches)": "NX2 BreRun (cheats)",
+ "NX2 Flow (Direct 64 bits)": "NX2 Flow (Direct 64-bit)",
+ "A : lancé directement par ": "A: started directly by ",
+ "  ·  A + X : son menu": "  ·  A + X: its menu",
+ " Avec NX2 BreRun (triches), ou NX2 Flow pour un jeu Switch 64 bits en .nsp ou .xci, A lance le jeu directement ; A + X ouvre leur menu (et un fichier <jeu>.menu à côté du jeu l'ouvre toujours pour ce jeu-là).": " With NX2 BreRun (cheats), or NX2 Flow for a 64-bit Switch game in .nsp or .xci, A starts the game directly; A + X opens their menu (and a file <game>.menu beside the game always opens it for that game)."
 }
