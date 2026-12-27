@@ -39,5 +39,7 @@ export IZ2S_UI_FONT=${IZ2S_UI_FONT:-/usr/share/fonts/truetype/noto/NotoSans-Bold
 export IZ2S_REGULAR_FONT=${IZ2S_REGULAR_FONT:-/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf}
 export IZ2S_CJK_FONT=${IZ2S_CJK_FONT:-/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc}
 cd brerun
+# (Debian 12's Python 3.11.2 has no tarfile filters: BreRun's pinned libarchive archive is checked by its SHA-256 before it's opened)
+python3 -c 'import tarfile; tarfile.data_filter' 2>/dev/null || sed -i "s/,filter='data'//" tools/build_mod_archive.py
 ./build.sh --release "$out"
 ls -la "$out"
