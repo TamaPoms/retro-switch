@@ -632,6 +632,40 @@ ApplicationWindow {
             RowLayout { Item { Layout.fillWidth: true } Btn { text: app.tr("Fermer", app.lang); onClicked: cheatPop.close() } }
         }
     }
+    // a newer Retro Switch on GitHub (self_update.py): asked for at start; yes closes the app, puts the new files and opens it again
+    Popup {
+        id: selfUpdatePop
+        objectName: "selfUpdatePop"
+        function openIt() { open() }
+        readonly property var u: app.selfUpdate
+        Connections { target: app; function onSelfUpdateChanged() { if (app.selfUpdate.available) selfUpdatePop.open() } }
+        anchors.centerIn: Overlay.overlay
+        width: 560
+        modal: true
+        padding: 24
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            width: parent.width
+            spacing: 12
+            Text { text: app.tr("Une mise à jour de Retro Switch est là", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+            Dim {
+                Layout.fillWidth: true; font.pixelSize: 13
+                text: (selfUpdatePop.u.date ? app.tr("Version du ", app.lang) + selfUpdatePop.u.date.substring(0, 10) + " " + selfUpdatePop.u.date.substring(11, 16) + " (UTC)" : "") +
+                      (selfUpdatePop.u.message ? " : « " + selfUpdatePop.u.message + " »" : "")
+            }
+            Dim {
+                Layout.fillWidth: true; font.pixelSize: 13
+                text: app.tr("Retro Switch se ferme, se met à jour, puis se rouvre tout seul. Tes jeux, tes réglages et ce qui est sur la console ne sont pas touchés.", app.lang)
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                Item { Layout.fillWidth: true }
+                Btn { text: app.tr("Plus tard", app.lang); onClicked: { app.skipSelfUpdate(); selfUpdatePop.close() } }
+                Btn { primary: true; text: app.tr("Mettre à jour et relancer", app.lang); onClicked: { app.applySelfUpdate(); selfUpdatePop.close(); logOpen = true } }
+            }
+        }
+    }
     // the list of tasks: the one running, then those waiting their turn (each starts by itself when the one before ends)
     // a Switch 1 save onto the Switch 2: into a BreRun slot of a dump's game, or beside JKSV-NS2's backups of an installed game
     FolderDialog { id: saveDirDlg; title: app.tr("La sauvegarde Switch 1 (son dossier, fait par JKSV)", app.lang); onAccepted: savePop.src = selectedFolder }
@@ -2465,6 +2499,13 @@ ApplicationWindow {
                             Text { text: "Langue / Language"; color: c.text; font.pixelSize: 14 }
                             Pill { label: "Français"; tone: c.accent; on: app.lang === "fr"; onClicked: app.setLang("fr") }
                             Pill { label: "English"; tone: c.accent; on: app.lang === "en"; onClicked: app.setLang("en") }
+                        }
+                        // Retro Switch's own updates (self_update.py)
+                        RowLayout {
+                            spacing: 12
+                            Toggle { label: app.tr("Chercher les mises à jour de Retro Switch au démarrage", app.lang); on: app.settings.a_self_update !== false; onClicked: app.set("a_self_update", !on) }
+                            Btn { text: app.tr("Chercher maintenant", app.lang); onClicked: app.checkSelfUpdate() }
+                            Dim { font.pixelSize: 12; text: app.selfUpdate.current_date ? app.tr("Cette version : ", app.lang) + app.selfUpdate.current_date.substring(0, 10) : "" }
                         }
                         Field { label: app.tr("Les jeux 3DS extraits (un dossier par jeu)", app.lang); key: "m_games" }
                         Field { label: app.tr("Dossier de compilation (court : Windows limite les chemins à 260 caractères)", app.lang); key: "work" }

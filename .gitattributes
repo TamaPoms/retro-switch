@@ -5,3 +5,6 @@
 *.h264 binary
 *.gpg binary
 *.bat text eol=crlf
+
+# (the version a zip of the repository is: its commit and date, written in by git archive and by GitHub's zips; app/self_update.py)
+app/data/version.txt export-subst

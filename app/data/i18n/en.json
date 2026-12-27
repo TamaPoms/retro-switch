@@ -1000,5 +1000,22 @@
  "{0} ne tient pas sur {1} octet(s)": "{0} doesn't fit in {1} byte(s)",
  "« {0} » : un autre code a déjà ce nom": "« {0} »: another code has this name already",
  "« {0} » n'est pas un nombre": "« {0} » isn't a number",
- "« {0} » n'est pas une ligne de code (8 chiffres hexadécimaux)": "« {0} » isn't a code line (8 hexadecimal digits)"
+ "« {0} » n'est pas une ligne de code (8 chiffres hexadécimaux)": "« {0} » isn't a code line (8 hexadecimal digits)",
+ "Une mise à jour de Retro Switch est là": "A Retro Switch update is here",
+ "Version du ": "Version of ",
+ "Retro Switch se ferme, se met à jour, puis se rouvre tout seul. Tes jeux, tes réglages et ce qui est sur la console ne sont pas touchés.": "Retro Switch closes, updates, then opens again by itself. Your games, your settings and what's on the console aren't touched.",
+ "Plus tard": "Later",
+ "Mettre à jour et relancer": "Update and restart",
+ "Chercher les mises à jour de Retro Switch au démarrage": "Look for Retro Switch updates at start",
+ "Chercher maintenant": "Look now",
+ "Cette version : ": "This version: ",
+ "Mise à jour de Retro Switch : {0}": "Retro Switch update: {0}",
+ "Ce dossier est un clone git : « git pull » le met à jour": "This folder is a git clone: « git pull » updates it",
+ "Retro Switch est à jour": "Retro Switch is up to date",
+ "Retro Switch se ferme, se met à jour et se rouvre…\n": "Retro Switch closes, updates and opens again…\n",
+ "Mise à jour prête : Retro Switch se rouvre dans un instant": "Update ready: Retro Switch opens again in a moment",
+ "Mettre à jour Retro Switch": "Update Retro Switch",
+ "« {0} » n'est pas une version": "« {0} » isn't a version",
+ "Téléchargement de Retro Switch ({0})…\n": "Downloading Retro Switch ({0})…\n",
+ "le zip de cette version n'est pas celui de Retro Switch": "this version's zip isn't Retro Switch's"
 }

@@ -28,6 +28,7 @@ import updates  # noqa: E402
 import saves  # noqa: E402
 import switch_mods  # noqa: E402
 import switch_cheats  # noqa: E402
+import self_update  # noqa: E402
 import gametdb  # noqa: E402
 import rs_i18n  # noqa: E402
 import music  # noqa: E402
@@ -50,12 +51,14 @@ class Bridge(QObject):
     jksvChanged = Signal()      # the games' folders JKSV-NS2 has on the card
     switchModsChanged = Signal()  # a Switch game's mods (switch_mods.py)
     cheatsChanged = Signal()      # the Switch 2 games' cheat codes (switch_cheats.py)
+    selfUpdateChanged = Signal()  # a newer Retro Switch on GitHub (self_update.py)
     musicChanged = Signal()       # the menu's music (music.py)
     collectionsChanged = Signal()  # the menu's collections, read from the card
     _line = Signal(str)
     _prog = Signal('QVariantMap')
     _done = Signal(bool, str)
     _refresh = Signal()
+    _quit = Signal()  # (from a job's thread: the app closed, on Qt's)
 
     langChanged = Signal()
 
@@ -84,12 +87,15 @@ class Bridge(QObject):
         except OSError:
             pass
         self._refresh.connect(self.refresh)
+        self._quit.connect(lambda: QTimer.singleShot(800, QGuiApplication.quit))  # (the update's last line read first)
         self.refresh()
         if not os.environ.get('RETRO_SWITCH_NO_SEARCH'):
             threading.Thread(target=self._find_system_files, daemon=True).start()
             # (GitHub's newest releases, at most every 6 hours; the card read only when it's in this PC: a cable or Wi-Fi waits for
             # « Vérifier »)
             threading.Thread(target=self._check_updates, daemon=True).start()
+        if self.s.get('a_self_update', True) and not os.environ.get('RETRO_SWITCH_SHOT_POPUP'):
+            threading.Thread(target=self._check_self, daemon=True).start()
 
     def _check_updates(self):
         try:
@@ -97,6 +103,54 @@ class Bridge(QObject):
         except Exception:
             pass
         self._refresh.emit()
+
+    # ---- Retro Switch's own updates (self_update.py): asked for at start, a window offers the newer version
+    def _check_self(self, said=False):
+        try:
+            self._self_update = self_update.check(self.s)
+        except Exception as e:
+            self._self_update = {'available': False, 'error': str(e)}
+        self.selfUpdateChanged.emit()
+        if said:
+            u = self._self_update
+            self.toast.emit(u.get('error') and _L('Mise à jour de Retro Switch : {0}', u['error']) or
+                            (u.get('clone') and _L('Ce dossier est un clone git : « git pull » le met à jour')) or
+                            (not u.get('newer') and _L('Retro Switch est à jour')) or '')
+
+    @Property('QVariantMap', notify=selfUpdateChanged)
+    def selfUpdate(self):
+        return getattr(self, '_self_update', {})
+
+    @Slot()
+    def checkSelfUpdate(self):
+        self.s.pop('a_update_skip', None)
+        be.save(self.s)
+        threading.Thread(target=self._check_self, args=(True,), daemon=True).start()
+
+    @Slot()
+    def skipSelfUpdate(self):
+        u = getattr(self, '_self_update', {})
+        if u.get('sha'):
+            self.s['a_update_skip'] = u['sha']
+            be.save(self.s)
+        self._self_update = dict(u, available=False)
+        self.selfUpdateChanged.emit()
+
+    @Slot()
+    def applySelfUpdate(self):
+        u = getattr(self, '_self_update', {})
+        if not u.get('sha') or u.get('clone'):
+            return
+        self._self_update = dict(u, available=False)
+        self.selfUpdateChanged.emit()
+
+        def go(log):
+            src = self_update.fetch_version(u['sha'], log)
+            log(_L('Retro Switch se ferme, se met à jour et se rouvre…\n'))
+            self_update.start_updater(src)
+            self._quit.emit()
+            return _L('Mise à jour prête : Retro Switch se rouvre dans un instant')
+        self._bg(_L('Mettre à jour Retro Switch'), go)
 
     # ---- the homebrews not on the card, or with a newer release (updates.py): shown in a colour of their own
     @Property('QVariantMap', notify=changed)

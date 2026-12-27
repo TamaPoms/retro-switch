@@ -5,6 +5,7 @@ import io
 import json
 import os
 import time
+import zipfile
 import urllib.parse
 import re
 import shutil
@@ -1680,6 +1681,45 @@ def main():
     toggles = open(os.path.join(cheat_dir, 'toggles.txt'), encoding='utf-8').read()
     check(sent == 2 and '[Rubis infinis]\n04200000 00000120 000000FA' in on_card and 'Master' not in on_card and '[Vie]\ntrue' in toggles
           and not sc.changed(tid), f'cheats: sent back to the card, as Atmosphère writes them ({on_card!r}, {toggles!r})')
+    # Retro Switch's own update (self_update.py): this copy's version, GitHub's newest, « Plus tard », the zip checked and unpacked,
+    # the updater waiting for the app to end, the new files put in, the app opened again
+    import self_update as su
+    su.work_dir = lambda: os.path.join(tmp, 'update')
+    old_root = os.path.join(tmp, 'install')
+    os.makedirs(os.path.join(old_root, 'app', 'data'))
+    open(os.path.join(old_root, 'app', 'data', 'version.txt'), 'w').write('a' * 40 + ' 2026-12-27T10:00:00+01:00\n')
+    open(os.path.join(old_root, 'app', 'backend.py'), 'w').write('old')
+    open(os.path.join(old_root, 'mine.txt'), 'w').write('the player\'s')
+    gh = {'sha': 'b' * 40, 'commit': {'committer': {'date': '2026-12-27T15:00:00Z'}, 'message': 'Menu : Direct\n\ndetails'}}
+    st = su.check({}, fetch=lambda url: gh, root=old_root)
+    skipped = su.check({'a_update_skip': 'b' * 40}, fetch=lambda url: gh, root=old_root)
+    same = su.check({}, fetch=lambda url: dict(gh, sha='a' * 40), root=old_root)
+    check(st['available'] and st['message'] == 'Menu : Direct' and st['current'] == 'a' * 40 and not skipped['available'] and not same['available'],
+          f'self update: a newer version on GitHub offered, not after « Plus tard », not when it is this one ({st}, {skipped["available"]}, {same["available"]})')
+
+    def zip_of(sha, dest):
+        with zipfile.ZipFile(dest, 'w') as z:
+            for n in su.NEEDED + ('app/data/version.txt',):
+                z.writestr(f'retro-switch-{sha}/{n}', 'new' if n != 'app/data/version.txt' else sha + ' 2026-12-27T15:00:00Z\n')
+    src = su.fetch_version('b' * 40, download=zip_of)
+    bad = ''
+    try:
+        su.fetch_version('b' * 40, download=lambda sha, dest: zipfile.ZipFile(dest, 'w').writestr('evil/../x', 'x'))
+    except RuntimeError as e:
+        bad = str(e)
+    src = su.fetch_version('b' * 40, download=zip_of)
+    waiting = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(1.5)'])
+    marker = os.path.join(tmp, 'opened-again')
+    su.start_updater(src, again=[sys.executable, '-c', f'open({marker!r}, "w").write("yes")'], root=old_root, pid=waiting.pid)
+    early = open(os.path.join(old_root, 'app', 'backend.py')).read()
+    waiting.wait()
+    for _ in range(100):
+        if os.path.exists(marker):
+            break
+        time.sleep(0.1)
+    check(early == 'old' and open(os.path.join(old_root, 'app', 'backend.py')).read() == 'new' and su.local(old_root)[0] == 'b' * 40
+          and open(os.path.join(old_root, 'mine.txt')).read() == "the player's" and os.path.exists(marker) and 'pas celui' in bad,
+          f'self update: the new files put in once the app ended, the player\'s left, the app opened again; a bad zip refused ({bad})')
     # releases: the last published first, whatever GitHub's order (brerun-triches-…-10 listed after -9), drafts left out
     order = [x['tag_name'] for x in be.newest_first([
         {'tag_name': 't-9', 'published_at': '2026-12-27T12:49:10Z'}, {'tag_name': 't-8', 'published_at': '2026-12-27T12:36:35Z'},

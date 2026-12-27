@@ -7,6 +7,12 @@ Tout ce que fait Retro Switch, page par page et console par console. Pour une pr
 
 Sur le PC (Windows) : double-clique **`retro-switch.bat`**. Il installe l'interface la première fois (PySide6), puis ouvre l'app.
 
+**Mises à jour de l'app** : au démarrage, l'app regarde sur GitHub (TamaPoms/retro-switch) s'il y a une version plus récente. Si oui,
+une fenêtre la propose : « Mettre à jour et relancer » ferme l'app, télécharge la nouvelle version, met ses fichiers à la place des
+anciens (tes jeux, réglages et fichiers à toi ne sont pas touchés), puis rouvre l'app ; « Plus tard » ne la redemande pas pour cette
+version-là. Réglages : la recherche au démarrage s'allume ou se coupe, et « Chercher maintenant » la refait. Ce qui s'est passé est
+dans `~/.retro-switch/update/update.log`. Un dossier qui est un clone git n'est pas mis à jour ainsi (`git pull`).
+
 L'app a six pages :
 
 | Page | Ce qu'on y fait |
