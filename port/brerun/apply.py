@@ -84,4 +84,31 @@ change(hud, '#include "direct_hud_draw.inc"\n', '#include "direct_hud_draw.inc"\
 change(hud, 'static void br_present(u64 queue, u64 window, unsigned index) {\n',
        'static void br_present(u64 queue, u64 window, unsigned index) {\n'
        '    { extern void br_cheats_tick(void); br_cheats_tick(); }  // (the codes that are on, and a search asked for)\n')
+# (a diagnosis, while the Direct mods don't open with this build: which step of reading the game's RomFS tables fails, said in the
+# log's « [mods] using unmodified RomFS » line)
+rom = 'src/layered/prepared_romfs.cpp'
+change(rom, 'struct Tables {\n', 'uint64_t br_tables_why[4];\n'
+       'static bool br_why(uint64_t step, uint64_t a = 0, uint64_t b = 0, uint64_t c = 0) {\n'
+       '    br_tables_why[0] = step, br_tables_why[1] = a, br_tables_why[2] = b, br_tables_why[3] = c;\n    return false;\n}\n'
+       'struct Tables {\n')
+change(rom, '        if (!image.read(0, header, sizeof header) || !romfs_image_fits(header, image.size)) return false;\n',
+       '        if (!image.read(0, header, sizeof header)) return br_why(1, image.size);\n'
+       '        if (!romfs_image_fits(header, image.size)) return br_why(2, iz_le64(header), iz_le64(header + 72), image.size);\n')
+change(rom, '            if (len > NUP_TOC_LIMIT - bytes) return false;\n',
+       '            if (len > NUP_TOC_LIMIT - bytes) return br_why(3, i, len, bytes);\n')
+change(rom, '            if (!w.running() || !image.read(off, table[i].data(), len)) return false;\n',
+       '            if (!w.running() || !image.read(off, table[i].data(), len)) return br_why(4, i, off, len);\n')
+change(rom, '        if (!records(dirs, table[1], true) || !records(files, table[3], false) || !buckets(table[0], dirs) ||\n'
+            '            !buckets(table[2], files))\n            return false;\n',
+       '        if (!records(dirs, table[1], true)) return br_why(5, dirs.size(), table[1].size());\n'
+       '        if (!records(files, table[3], false)) return br_why(6, files.size(), table[3].size(), total - data);\n'
+       '        if (!buckets(table[0], dirs)) return br_why(7);\n'
+       '        if (!buckets(table[2], files)) return br_why(8);\n')
+change(rom, '        if (!walk(tree, index, "", 0, 0, w)) return false;\n', '        if (!walk(tree, index, "", 0, 0, w)) return br_why(9);\n')
+change('src/layered/direct_view.inc', '        work.fail("Could not read the base RomFS tables.");\n',
+       '        static char why[160];\n'
+       '        snprintf(why, sizeof why, "Could not read the base RomFS tables (step %llu: %llx %llx %llx).", (unsigned long long)br_tables_why[0],\n'
+       '                 (unsigned long long)br_tables_why[1], (unsigned long long)br_tables_why[2], (unsigned long long)br_tables_why[3]);\n'
+       '        work.fail(why);\n')
+
 print('apply.py: the cheats are in', brerun)
