@@ -87,6 +87,10 @@ change(hud, 'static void br_present(u64 queue, u64 window, unsigned index) {\n',
 # (a diagnosis, while the Direct mods don't open with this build: which step of reading the game's RomFS tables fails, said in the
 # log's « [mods] using unmodified RomFS » line)
 rom = 'src/layered/prepared_romfs.cpp'
+# (the game's own RomFS has more than 150000 files: Zelda's Switch 2 one, 2026-12-27, « step 6 », the 150000th file record. The
+# limit is a bound against a damaged image, not a need of the view's: raised, and the room for the paths with it)
+change(rom, 'constexpr size_t MaxNodes = 150000, MaxNames = 24 * 1024 * 1024;',
+       'constexpr size_t MaxNodes = 600000, MaxNames = 96 * 1024 * 1024;')
 change(rom, 'struct Tables {\n', 'uint64_t br_tables_why[4];\n'
        'static bool br_why(uint64_t step, uint64_t a = 0, uint64_t b = 0, uint64_t c = 0) {\n'
        '    br_tables_why[0] = step, br_tables_why[1] = a, br_tables_why[2] = b, br_tables_why[3] = c;\n    return false;\n}\n'
