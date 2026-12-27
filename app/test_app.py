@@ -1618,6 +1618,33 @@ def main():
           "the game's files for Balatro (out of Balatro.exe), Geometry Dash (out of its APK), KaiKart (the .wbfs alone, RMCP01 read in it) and Diablo "
           "(its .mpq alone): each where its program looks, nothing written beside the player's folders")
     shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
+    # the homebrews not on the card, or with a newer release (updates.py): read on the card and on GitHub, known at once once installed
+    import updates
+    upd = updates.load()
+    rels = {'Tenno6/dusklight-ounce': {'tag': 'v0.6', 'sizes': {'dusklight.nro': 200}}, 'Pyro1992/Dusklight-NX2': {'tag': 'v3', 'sizes': {'dusklight-nx2.nro': 999}},
+            'MegaCadeDev/dolphin-nx2': {'tag': 'v2', 'sizes': {'dolphin.nro': 300}}, 'OverkillLabs3/vicecity-switch2': {'tag': 'v1.1.0', 'sizes': {'x.zip': 1}},
+            'byizmysh/nx2-brerun': {'tag': 'v1.3', 'sizes': {'nx2-brerun-v1.3.nro': 5}}}
+    updates.check_latest(upd, True, release=lambda repo: rels.get(repo))
+    asked = len(upd['latest'])
+    updates.check_latest(upd, False, release=lambda repo: 1 / 0)  # (asked again within 6 hours: not)
+    os.makedirs(os.path.join(pcard, 'switch', 'dusklight'), exist_ok=True)
+    open(os.path.join(pcard, 'switch', 'dusklight', 'dusklight.nro'), 'wb').write(b'x' * 100)
+    if os.path.exists(os.path.join(pcard, 'switch', 'dolphin', 'dolphin.nro')):
+        os.remove(os.path.join(pcard, 'switch', 'dolphin', 'dolphin.nro'))
+    import console_link as _cl2
+    updates.scan_card(upd, _cl2.CardLink(pcard), 'switch2')
+    updates.save(upd)
+    upd_ids = {p['id'] for p in updates.programs('switch2')}
+    st = updates.states('switch2')
+    st_dolphin, st_dusk, st_nx2, st_vc = st['dolphin']['state'], st['dusklight']['state'], st['dusklight-nx2']['state'], st['vc']['state']
+    open(os.path.join(pcard, 'switch', 'dusklight', 'dusklight.nro'), 'wb').write(b'x' * 200)
+    updates.installed('dusklight', '/switch/dusklight/dusklight.nro', 'v0.6', 200)
+    updates.installed('brerun', '/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro', 'v1.2', 7)
+    st2 = updates.states('switch2')
+    check(asked >= 4 and {'dusklight', 'vc', 'gdash'} <= upd_ids and st_dolphin == 'missing' and st_dusk == 'update' and st_nx2 == '' and
+          st_vc == 'update' and st2['dusklight']['state'] == 'ok' and st2['brerun']['state'] == 'update',
+          f"the homebrews: one not on the card « missing », an older one « update » (by its size, or by the version put there), the other of a "
+          f"pair left alone, one just installed up to date ({st_dolphin}, {st_dusk}, {st_nx2}, {st_vc}, {st2['dusklight']}, {st2['brerun']})")
     # the list of tasks: one runs, the others wait their turn
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))

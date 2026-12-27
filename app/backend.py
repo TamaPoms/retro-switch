@@ -2348,6 +2348,8 @@ def install_app_file(s, app, path, log=print):
         link.put(path, card)
     finally:
         link.close()
+    import updates
+    updates.installed(app, card, '', os.path.getsize(path))
     log(_L('{0} ({1}) mis sur la console : {2}\n', APPS[app]['name'], os.path.basename(path), card))
     return card
 
@@ -2366,6 +2368,8 @@ def install_app(s, app, log=print):
         link.put(nro, card)
     finally:
         link.close()
+    import updates  # (known at once: the window shows it installed, up to date)
+    updates.installed(app, card, tag, os.path.getsize(nro))
     a = APPS[app]
     log(_L('{0} {1} ({2}) installé pour la {3} : {4}. ', a['name'], tag, a['repos'][target], console_name(target), card)
         + (_L("Le menu Retro Switch a un onglet Switch qui l'ouvre, pour les jeux Switch 1. Les jeux Switch 2 (onglet Switch 2) s'ouvrent "

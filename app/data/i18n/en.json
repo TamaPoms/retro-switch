@@ -946,5 +946,14 @@
  "le dossier de ton Warcraft III: Reforged sur PC (version 3.0.1.24371)": "your Warcraft III: Reforged PC folder (version 3.0.1.24371)",
  "Reign of Chaos et The Frozen Throne. Bêta d'après son auteur : jouable, quelques bugs.": "Reign of Chaos and The Frozen Throne. A beta according to its author: playable, a few bugs.",
  "l'APK Android de ton Geometry Dash (2.2.14x, arm64)": "your Geometry Dash Android APK (2.2.14x, arm64)",
- "Les bibliothèques et les assets sont sortis de l'APK ici, sur le PC.": "The libraries and assets are taken out of the APK here, on the PC."
+ "Les bibliothèques et les assets sont sortis de l'APK ici, sur le PC.": "The libraries and assets are taken out of the APK here, on the PC.",
+ " à installer (en rose) · ": " to install (in pink) · ",
+ " à mettre à jour (en vert)": " to update (in green)",
+ "Homebrews vérifiés : {0} à installer, {1} à mettre à jour": "Homebrews checked: {0} to install, {1} to update",
+ "Les homebrews de la console sont à jour (ou pas encore vérifiés sur la console)": "The console's homebrews are up to date (or not checked on the console yet)",
+ "Lit la console (ce qui y est) et GitHub (les nouvelles versions) : en rose ce qui manque, en vert ce qui a une mise à jour": "Reads the console (what's there) and GitHub (the new versions): in pink what's missing, in green what has an update",
+ "Mise à jour disponible : {0}\n": "Update available: {0}\n",
+ "Pas sur la console : {0}\n": "Not on the console: {0}\n",
+ "Réinstaller ": "Reinstall ",
+ "Vérifier les homebrews": "Check the homebrews"
 }

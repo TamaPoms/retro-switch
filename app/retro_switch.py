@@ -24,6 +24,7 @@ sys.path.insert(0, HERE)
 import backend as be  # noqa: E402
 import randomizer as rando  # noqa: E402
 import ports  # noqa: E402
+import updates  # noqa: E402
 import saves  # noqa: E402
 import switch_mods  # noqa: E402
 import gametdb  # noqa: E402
@@ -84,6 +85,32 @@ class Bridge(QObject):
         self.refresh()
         if not os.environ.get('RETRO_SWITCH_NO_SEARCH'):
             threading.Thread(target=self._find_system_files, daemon=True).start()
+            # (GitHub's newest releases, at most every 6 hours; the card read only when it's in this PC: a cable or Wi-Fi waits for
+            # « Vérifier »)
+            threading.Thread(target=self._check_updates, daemon=True).start()
+
+    def _check_updates(self):
+        try:
+            updates.check(self.s, card=self.s.get('a_link') in ('sd', 'folder'))
+        except Exception:
+            pass
+        self._refresh.emit()
+
+    # ---- the homebrews not on the card, or with a newer release (updates.py): shown in a colour of their own
+    @Property('QVariantMap', notify=changed)
+    def progState(self):
+        return getattr(self, '_prog_state', {})
+
+    @Slot()
+    def checkPrograms(self):
+        def go(log):
+            st = updates.check(self.s, log, card=True, force=True)
+            miss = sorted(k for k, v in st.items() if v['state'] == 'missing')
+            upd = sorted(k for k, v in st.items() if v['state'] == 'update')
+            log(_L('Pas sur la console : {0}\n', ', '.join(miss) or '—') + _L('Mise à jour disponible : {0}\n', ', '.join(
+                f"{k} ({st[k]['have'] or '?'} → {st[k]['latest']})" for k in upd) or '—'))
+            return _L('Homebrews vérifiés : {0} à installer, {1} à mettre à jour', len(miss), len(upd))
+        self._bg(_L('Vérifier les homebrews'), go)
 
     def _find_system_files(self):
         """(a thread, at start) the 3DS's system files from where this PC has them, if none are imported yet (as 3Dii U's builder did)"""
@@ -101,6 +128,10 @@ class Bridge(QObject):
     # ---------------------------------------------------------------- what the pages show
     @Slot()
     def refresh(self):
+        try:
+            self._prog_state = updates.states()
+        except Exception:
+            self._prog_state = {}
         try:
             games = be.games(self.s)
         except Exception:

@@ -461,6 +461,8 @@ def install(s, pid, job):
     r = record(pid)
     r.update({'tag': tag, 'asset': f"{tag}/{asset['name']}", 'nro': nro, 'files': files})
     _save_record(pid, r)
+    import updates
+    updates.installed(pid, nro, tag, os.path.getsize(os.path.join(card, nro.lstrip('/').replace('/', os.sep))))
     job.on_line(_L('{0} {1} sur la console ({2}). ', p['program'], tag, nro)
                 + (_L("Il te reste à ajouter {0} : « Ajouter ton jeu… »\n", _L(p['needs'])) if p['data'] and not r.get('data') else
                    _L("Le menu Retro Switch le montre dans l'onglet Portages\n")))

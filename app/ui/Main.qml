@@ -25,6 +25,8 @@ ApplicationWindow {
         readonly property color text: "#F2F4F8"
         readonly property color dim: "#9AA3B2"
         readonly property color accent: "#00C3E3"
+        readonly property color missing: "#FF2BD6"   // (a homebrew not on the card: flashy pink)
+        readonly property color update: "#C6FF00"    // (a newer release on GitHub: flashy lime)
         readonly property color red: "#E60012"
         readonly property color ok: "#3DDC84"
         readonly property color warn: "#FFC400"
@@ -34,6 +36,19 @@ ApplicationWindow {
     property string retroSys: startSys || "gb"
     property var curSys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
     // a port besides Twilight Princess (ports.py): its own card in place of the library's sections
+    // a homebrew's state (updates.py): "missing", "update", or ""
+    function alertOf(id) { var st = app.progState[id]; return st ? st.state : "" }
+    function sysAlert(sys) {
+        if (!sys) return ""
+        var ids = (sys.app ? [sys.app] : []).concat((sys.alts || []).map(a => a.id))
+        var a = ids.map(alertOf)
+        return a.indexOf("missing") >= 0 && sys.app && alertOf(sys.app) === "missing" ? "missing" : a.indexOf("update") >= 0 ? "update" : ""
+    }
+    function verb(id, name) {
+        var st = app.progState[id]
+        return st && st.state === "update" ? app.tr("Mettre à jour ", app.lang) + name + (st.latest ? " (" + (st.have ? st.have + " → " : "") + st.latest + ")" : "")
+                                           : app.tr("Installer ", app.lang) + name
+    }
     property var curPort: { for (var i = 0; i < app.ports.length; i++) if (app.ports[i].id === retroSys) return app.ports[i]; return null }
     // the games ticked on the console page, to send only them (cleared with another console)
     property var picked: ({})
@@ -60,6 +75,9 @@ ApplicationWindow {
         id: b
         property color tone: c.card2
         property bool primary: false
+        property string alert: ""   // "missing" or "update": the homebrew it installs isn't on the card, or has a newer release
+        readonly property bool flashy: alert === "missing" || alert === "update"
+        font.weight: flashy ? Font.DemiBold : Font.Normal
         implicitHeight: 40
         leftPadding: 18
         rightPadding: 18
@@ -67,15 +85,27 @@ ApplicationWindow {
         contentItem: Text {
             text: b.text
             font: b.font
-            color: b.enabled ? (b.primary ? "#0B0D10" : c.text) : c.dim
+            color: b.enabled ? (b.primary || b.flashy ? "#0B0D10" : c.text) : c.dim
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
             radius: 20
-            color: !b.enabled ? c.card : b.primary ? (b.down ? Qt.darker(c.accent, 1.2) : b.hovered ? Qt.lighter(c.accent, 1.1) : c.accent)
-                                       : (b.down ? Qt.darker(b.tone, 1.2) : b.hovered ? Qt.lighter(b.tone, 1.25) : b.tone)
-            border.color: b.primary ? "transparent" : c.line
+            readonly property color flash: b.alert === "missing" ? c.missing : c.update
+            color: !b.enabled ? c.card : b.flashy ? (b.down ? Qt.darker(flash, 1.2) : b.hovered ? Qt.lighter(flash, 1.15) : flash)
+                   : b.primary ? (b.down ? Qt.darker(c.accent, 1.2) : b.hovered ? Qt.lighter(c.accent, 1.1) : c.accent)
+                               : (b.down ? Qt.darker(b.tone, 1.2) : b.hovered ? Qt.lighter(b.tone, 1.25) : b.tone)
+            border.color: b.primary || b.flashy ? "transparent" : c.line
+            Rectangle {  // (its glow, breathing)
+                visible: b.flashy && b.enabled
+                anchors.fill: parent; anchors.margins: -4
+                radius: 24; color: "transparent"; border.width: 3; border.color: parent.flash
+                SequentialAnimation on opacity {
+                    running: b.flashy && b.enabled; loops: Animation.Infinite
+                    NumberAnimation { from: 0.85; to: 0.1; duration: 700; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.1; to: 0.85; duration: 700; easing.type: Easing.InOutSine }
+                }
+            }
         }
     }
 
@@ -119,6 +149,7 @@ ApplicationWindow {
         id: p
         property string label
         property bool on: false
+        property string alert: ""   // (its homebrew isn't on the card, or has a newer release: a flashy dot)
         property color tone: c.accent
         readonly property bool hovered: ma.containsMouse
         signal clicked
@@ -134,6 +165,13 @@ ApplicationWindow {
             color: c.text
             font.pixelSize: 14
             font.weight: p.on ? Font.DemiBold : Font.Normal
+        }
+        Rectangle {
+            visible: p.alert === "missing" || p.alert === "update"
+            width: 12; height: 12; radius: 6
+            anchors.right: parent.right; anchors.top: parent.top; anchors.rightMargin: -2; anchors.topMargin: -2
+            color: p.alert === "missing" ? c.missing : c.update
+            border.color: c.bg; border.width: 2
         }
         MouseArea {
             id: ma
@@ -1150,7 +1188,22 @@ ApplicationWindow {
                             spacing: 10
                             Repeater {
                                 model: app.systems.filter(x => !x.port)
-                                delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
+                                delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; alert: sysAlert(modelData); onClicked: retroSys = modelData.id }
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+                            Btn {
+                                text: app.tr("Vérifier les homebrews", app.lang); implicitHeight: 34; onClicked: { app.checkPrograms(); logOpen = true }
+                                ToolTip.text: app.tr("Lit la console (ce qui y est) et GitHub (les nouvelles versions) : en rose ce qui manque, en vert ce qui a une mise à jour", app.lang)
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Dim {
+                                Layout.fillWidth: true; font.pixelSize: 12; wrapMode: Text.WordWrap
+                                property var counts: { var st = app.progState || {}, m = 0, u = 0; for (var k in st) { var v = st[k]; if (!v) continue; if (v.state === "missing") m++; else if (v.state === "update") u++ } return [m, u] }
+                                text: (counts[0] || counts[1]) ? counts[0] + app.tr(" à installer (en rose) · ", app.lang) + counts[1] + app.tr(" à mettre à jour (en vert)", app.lang)
+                                                               : app.tr("Les homebrews de la console sont à jour (ou pas encore vérifiés sur la console)", app.lang)
                             }
                         }
                     }
@@ -1167,11 +1220,11 @@ ApplicationWindow {
                             spacing: 10
                             Repeater {
                                 model: app.systems.filter(x => x.port)
-                                delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
+                                delegate: Pill { required property var modelData; label: modelData.name; tone: modelData.color; on: retroSys === modelData.id; alert: sysAlert(modelData); onClicked: retroSys = modelData.id }
                             }
                             Repeater {
                                 model: app.ports
-                                delegate: Pill { required property var modelData; label: modelData.game; tone: "#F5A524"; on: retroSys === modelData.id; onClicked: retroSys = modelData.id }
+                                delegate: Pill { required property var modelData; label: modelData.game; tone: "#F5A524"; on: retroSys === modelData.id; alert: alertOf(modelData.id); onClicked: retroSys = modelData.id }
                             }
                         }
                     }
@@ -1190,7 +1243,9 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             spacing: 10
                             Btn {
-                                text: curPort && curPort.installed ? app.tr("Mettre à jour ", app.lang) + (curPort ? curPort.program : "") : app.tr("Installer ", app.lang) + (curPort ? curPort.program : "")
+                                text: !curPort ? "" : alertOf(curPort.id) === "update" ? verb(curPort.id, curPort.program)
+                                      : curPort.installed ? app.tr("Réinstaller ", app.lang) + curPort.program : app.tr("Installer ", app.lang) + curPort.program
+                                alert: curPort ? alertOf(curPort.id) : ""
                                 primary: !!curPort && !curPort.installed
                                 onClicked: { app.installPort(retroSys); logOpen = true }
                                 ToolTip.text: app.tr("Télécharge sa dernière version sur GitHub et la met sur la console", app.lang)
@@ -1241,13 +1296,15 @@ ApplicationWindow {
                             }
                             Btn {
                                 property var sys: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i]; return null }
-                                text: sys && sys.appName ? app.tr("Installer ", app.lang) + sys.appName : app.tr("Installer l'émulateur", app.lang); onClicked: app.installCore(retroSys)
+                                text: sys && sys.appName ? verb(sys.app, sys.appName) : app.tr("Installer l'émulateur", app.lang); onClicked: app.installCore(retroSys)
+                                alert: sys && sys.app ? alertOf(sys.app) : ""
                             }
                             Repeater {  // (the emulators of their own that can take this console's games: chosen in the menu's Réglages)
                                 model: { for (var i = 0; i < app.systems.length; i++) if (app.systems[i].id === retroSys) return app.systems[i].alts; return [] }
                                 delegate: Btn {
                                     required property var modelData
-                                    text: app.tr("Installer ", app.lang) + modelData.name; onClicked: { app.installApp(modelData.id); logOpen = true }
+                                    text: verb(modelData.id, modelData.name); onClicked: { app.installApp(modelData.id); logOpen = true }
+                                    alert: alertOf(modelData.id) === "update" ? "update" : ""   // (an emulator in place of another: only its updates stand out)
                                     ToolTip.text: modelData.id === "dusklight-nx2" ? app.tr("L'autre portage Switch 2 de Twilight Princess (Pyro1992) : mods, 120 Hz. Même place que Dusklight : il le remplace", app.lang)
                                               : modelData.id === "n-launcher" ? app.tr("N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur", app.lang)
                                                   : modelData.name + app.tr(" (Switch 2, kaiHEN), à la place de RetroArch : dans le menu, − sur l'onglet de la console → Émulateur", app.lang)
