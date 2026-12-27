@@ -463,6 +463,175 @@ ApplicationWindow {
             RowLayout { Item { Layout.fillWidth: true } Btn { text: app.tr("Fermer", app.lang); onClicked: swModPop.close() } }
         }
     }
+    // the Switch 2 games' cheat codes (switch_cheats.py): read from the console, changed here, put back; made on the console by NX2
+    // BreRun (triches), in its in-game menu
+    Popup {
+        id: cheatPop
+        objectName: "cheatPop"
+        property var games: []
+        property int gi: 0
+        property int bi: 0
+        property var codes: []
+        property string err: ""
+        property int openLines: -1
+        readonly property var game: games.length > gi ? games[gi] : null
+        readonly property string tid: game ? game.tid : ""
+        readonly property string build: game && game.builds.length > bi ? game.builds[bi] : ""
+        function openIt() { err = ""; openLines = -1; reload(); open() }
+        function reload() {
+            games = app.cheatGames()
+            if (gi >= games.length) gi = 0
+            if (!game || bi >= game.builds.length) bi = 0
+            codes = tid && build ? app.cheatCodes(tid, build) : []
+        }
+        function said(e) { err = e; if (!e) openLines = -1 }
+        Connections { target: app; function onCheatsChanged() { if (cheatPop.visible) cheatPop.reload() } }
+        anchors.centerIn: Overlay.overlay
+        width: 880; height: 680
+        modal: true
+        padding: 22
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 10
+            Text { text: app.tr("Codes de triche des jeux Switch 2", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
+            Dim {
+                Layout.fillWidth: true; font.pixelSize: 12
+                text: app.tr("Ceux de NX2 BreRun (triches) : faits en jeu (+ et − ensemble → Triches → Chercher en mémoire), gardés sur la console dans /switch/nx2-brerun/contents/(title id du jeu)/cheats/. Lis-les, renomme-les, change leur valeur ou leurs lignes, supprime-les, puis « Mettre à jour sur la Switch 2 » : pris au prochain lancement du jeu.", app.lang)
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Btn { primary: cheatPop.games.length === 0; text: app.tr("Lire depuis la console", app.lang); onClicked: { cheatPop.err = ""; app.readCheats(); logOpen = true } }
+                ComboBox {
+                    Layout.fillWidth: true
+                    visible: cheatPop.games.length > 0
+                    model: cheatPop.games.map(function(g) { return (g.title ? g.title + "  ·  " : "") + g.tid + (g.changed ? app.tr("  ·  changé, pas encore sur la console", app.lang) : "") })
+                    currentIndex: cheatPop.gi
+                    onActivated: { cheatPop.gi = currentIndex; cheatPop.bi = 0; cheatPop.openLines = -1; cheatPop.reload() }
+                }
+                ComboBox {
+                    Layout.preferredWidth: 220
+                    visible: !!cheatPop.game && cheatPop.game.builds.length > 1
+                    model: cheatPop.game ? cheatPop.game.builds.map(function(b) { return app.tr("Version ", app.lang) + b }) : []
+                    currentIndex: cheatPop.bi
+                    onActivated: { cheatPop.bi = currentIndex; cheatPop.openLines = -1; cheatPop.reload() }
+                }
+                Btn {
+                    visible: !!cheatPop.game
+                    primary: !!cheatPop.game && cheatPop.game.changed
+                    text: app.tr("Mettre à jour sur la Switch 2", app.lang)
+                    onClicked: { app.sendCheats(cheatPop.tid); logOpen = true }
+                }
+            }
+            Dim {
+                visible: !!cheatPop.game
+                Layout.fillWidth: true; font.pixelSize: 12
+                text: cheatPop.game ? app.tr("Title id ", app.lang) + cheatPop.tid + app.tr(" · version du jeu (build id) ", app.lang) + cheatPop.build + " · " + cheatPop.codes.length + app.tr(" code(s)", app.lang) : ""
+            }
+            Dim { visible: !!cheatPop.err; color: c.warn; font.pixelSize: 13; Layout.fillWidth: true; text: cheatPop.err }
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 6
+                model: cheatPop.codes
+                ScrollBar.vertical: ScrollBar {}
+                delegate: Rectangle {
+                    id: cr
+                    required property var modelData
+                    width: ListView.view.width
+                    height: cl.implicitHeight + 20
+                    radius: 10
+                    color: c.card; border.color: c.line
+                    ColumnLayout {
+                        id: cl
+                        x: 14; y: 10; width: parent.width - 24
+                        spacing: 8
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Pill {
+                                label: cr.modelData.master ? app.tr("Principal", app.lang) : cr.modelData.on ? app.tr("Activé", app.lang) : app.tr("Coupé", app.lang)
+                                on: cr.modelData.on
+                                onClicked: if (!cr.modelData.master) app.setCheatOn(cheatPop.tid, cheatPop.build, cr.modelData.index, !cr.modelData.on)
+                            }
+                            TextField {
+                                id: nameField
+                                Layout.fillWidth: true
+                                text: cr.modelData.name
+                                enabled: !cr.modelData.master
+                                color: c.text; font.pixelSize: 14
+                                background: Rectangle { radius: 8; color: c.bg; border.color: nameField.activeFocus ? c.accent : c.line }
+                                onEditingFinished: if (text !== cr.modelData.name) cheatPop.said(app.renameCheat(cheatPop.tid, cheatPop.build, cr.modelData.index, text))
+                            }
+                            Dim { visible: cr.modelData.simple; text: app.tr("Valeur", app.lang); font.pixelSize: 13 }
+                            TextField {
+                                id: valueField
+                                visible: cr.modelData.simple
+                                Layout.preferredWidth: 130
+                                text: cr.modelData.value
+                                color: c.text; font.pixelSize: 14; font.family: "monospace"
+                                background: Rectangle { radius: 8; color: c.bg; border.color: valueField.activeFocus ? c.accent : c.line }
+                                onEditingFinished: if (text !== cr.modelData.value) cheatPop.said(app.setCheatValue(cheatPop.tid, cheatPop.build, cr.modelData.index, text))
+                            }
+                            Btn {
+                                text: cheatPop.openLines === cr.modelData.index ? app.tr("Fermer les lignes", app.lang) : app.tr("Lignes…", app.lang); implicitHeight: 34
+                                onClicked: cheatPop.openLines = cheatPop.openLines === cr.modelData.index ? -1 : cr.modelData.index
+                            }
+                            Btn { text: app.tr("Supprimer", app.lang); implicitHeight: 34; onClicked: { app.removeCheat(cheatPop.tid, cheatPop.build, cr.modelData.index); cheatPop.openLines = -1 } }
+                        }
+                        RowLayout {
+                            visible: cheatPop.openLines === cr.modelData.index
+                            Layout.fillWidth: true
+                            spacing: 8
+                            TextArea {
+                                id: linesField
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Math.max(60, contentHeight + 16)
+                                text: cr.modelData.lines
+                                color: c.text; font.pixelSize: 13; font.family: "monospace"
+                                wrapMode: TextArea.WordWrap
+                                background: Rectangle { radius: 8; color: c.bg; border.color: linesField.activeFocus ? c.accent : c.line }
+                            }
+                            Btn { text: app.tr("Garder ces lignes", app.lang); onClicked: cheatPop.said(app.setCheatLines(cheatPop.tid, cheatPop.build, cr.modelData.index, linesField.text)) }
+                        }
+                    }
+                }
+                Dim {
+                    anchors.centerIn: parent; width: parent.width - 40; horizontalAlignment: Text.AlignHCenter
+                    visible: cheatPop.codes.length === 0
+                    text: cheatPop.games.length === 0
+                          ? app.tr("Rien de lu pour l'instant : « Lire depuis la console » (par la connexion choisie : USB, FTP ou la carte dans le PC).", app.lang)
+                          : app.tr("Pas de code pour cette version du jeu : ajoute-en un ci-dessous.", app.lang)
+                }
+            }
+            RowLayout {
+                visible: !!cheatPop.game
+                Layout.fillWidth: true
+                spacing: 8
+                TextField {
+                    id: newName
+                    Layout.preferredWidth: 260
+                    placeholderText: app.tr("Nom du nouveau code", app.lang); placeholderTextColor: c.dim
+                    color: c.text; font.pixelSize: 14
+                    background: Rectangle { radius: 8; color: c.bg; border.color: newName.activeFocus ? c.accent : c.line }
+                }
+                TextField {
+                    id: newLines
+                    Layout.fillWidth: true
+                    placeholderText: app.tr("Ses lignes : 04100000 00000010 00000063…", app.lang); placeholderTextColor: c.dim
+                    color: c.text; font.pixelSize: 14; font.family: "monospace"
+                    background: Rectangle { radius: 8; color: c.bg; border.color: newLines.activeFocus ? c.accent : c.line }
+                }
+                Btn {
+                    text: app.tr("Ajouter", app.lang)
+                    onClicked: { var e = app.addCheat(cheatPop.tid, cheatPop.build, newName.text, newLines.text); cheatPop.said(e); if (!e) { newName.text = ""; newLines.text = "" } }
+                }
+            }
+            RowLayout { Item { Layout.fillWidth: true } Btn { text: app.tr("Fermer", app.lang); onClicked: cheatPop.close() } }
+        }
+    }
     // the list of tasks: the one running, then those waiting their turn (each starts by itself when the one before ends)
     // a Switch 1 save onto the Switch 2: into a BreRun slot of a dump's game, or beside JKSV-NS2's backups of an installed game
     FolderDialog { id: saveDirDlg; title: app.tr("La sauvegarde Switch 1 (son dossier, fait par JKSV)", app.lang); onAccepted: savePop.src = selectedFolder }
@@ -1336,6 +1505,11 @@ ApplicationWindow {
                                 text: retroSys === "ps2" ? app.tr("BIOS PS2…", app.lang) : retroSys === "wiiu" ? app.tr("Clés Wii U (keys.txt)…", app.lang) : app.tr("BIOS (facultatif)…", app.lang); onClicked: biosDlg.open()
                             }
                             Btn { visible: retroSys === "switch"; text: app.tr("Sauvegarde Switch 1…", app.lang); onClicked: savePop.openIt() }
+                            Btn {
+                                visible: retroSys === "switch"; text: app.tr("Triches Switch 2…", app.lang); onClicked: cheatPop.openIt()
+                                ToolTip.text: app.tr("Les codes de triche faits dans NX2 BreRun (triches) : lus sur la console, renommés, changés ou supprimés ici, puis remis sur la Switch 2", app.lang)
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
                             Btn {
                                 visible: retroSys === "switch"; text: app.tr("Base GameTDB…", app.lang); onClicked: gametdbDlg.open()
                                 ToolTip.visible: hovered; ToolTip.delay: 400

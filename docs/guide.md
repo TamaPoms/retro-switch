@@ -321,7 +321,13 @@ une autre adresse des résultats est la bonne. Le journal du jeu dit, à la prem
 ils ont écrites. **Y** sur un code ouvre sa page : son **nom** (Haut/Bas change la lettre, Gauche/Droite se déplace, Y efface,
 A valide), la **valeur** qu'il garde (pour un code qui n'en garde qu'une, comme ceux de la recherche) et **Supprimer** (A deux
 fois) ; le fichier de codes et `toggles.txt` sont réécrits. Le menu en jeu (celui de BreRun et les triches) est en français
-quand la console l'est. Seulement pour les jeux Switch 2 (la version Switch 1 de BreRun ne se recompile pas : ses sources ne sont pas
+quand la console l'est, comme l'écran de lancement de BreRun (sa bibliothèque, ses menus ; les textes faits avec des nombres
+restent en anglais). Cette version ne montre que les jeux Switch 2 (les autres ne s'y lancent pas) ; un fichier vide
+`/switch/nx2-brerun/show-switch1` les fait revenir. Sur le PC, **Triches Switch 2…** (page Consoles rétro → Switch) lit les codes de
+la console (« Lire depuis la console »), les montre jeu par jeu, et permet de les activer ou couper, de les renommer, de changer
+leur valeur ou leurs lignes, d'en ajouter et d'en supprimer ; « Mettre à jour sur la Switch 2 » les remet sur la carte (pris au
+prochain lancement du jeu). N'utilise pas « Mises à jour de BreRun » dans cette version : elle mettrait la version officielle, sans
+les triches, à sa place (« Installer NX2 BreRun (triches) » de l'app la met à jour). Seulement pour les jeux Switch 2 (la version Switch 1 de BreRun ne se recompile pas : ses sources ne sont pas
 publiques).
 
 ### Codes de triche (jeux 3DS)

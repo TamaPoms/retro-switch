@@ -27,6 +27,7 @@ import ports  # noqa: E402
 import updates  # noqa: E402
 import saves  # noqa: E402
 import switch_mods  # noqa: E402
+import switch_cheats  # noqa: E402
 import gametdb  # noqa: E402
 import rs_i18n  # noqa: E402
 import music  # noqa: E402
@@ -48,6 +49,7 @@ class Bridge(QObject):
     randoChanged = Signal()     # the randomizer's page: its options, its seeds
     jksvChanged = Signal()      # the games' folders JKSV-NS2 has on the card
     switchModsChanged = Signal()  # a Switch game's mods (switch_mods.py)
+    cheatsChanged = Signal()      # the Switch 2 games' cheat codes (switch_cheats.py)
     musicChanged = Signal()       # the menu's music (music.py)
     collectionsChanged = Signal()  # the menu's collections, read from the card
     _line = Signal(str)
@@ -975,6 +977,82 @@ class Bridge(QObject):
             os.makedirs(d, exist_ok=True)
             core.open_folder(d)
 
+    # ---------------------------------------------------------------- the Switch 2 games' cheat codes (switch_cheats.py), NX2 BreRun (triches)
+    @Slot(result='QVariantList')
+    def cheatGames(self):
+        """the games read from the console, named as the library names them when it has their dump"""
+        names = {}
+        for g in saves.switch_games(self.s):
+            if g.get('tid'):
+                names.setdefault(g['tid'].upper(), g['title'])
+        return [dict(g, title=names.get(g['tid'], ''), changed=switch_cheats.changed(g['tid'])) for g in switch_cheats.games()]
+
+    @Slot(str, str, result='QVariantList')
+    def cheatCodes(self, tid, build):
+        try:
+            return switch_cheats.view(tid, build)
+        except Exception as e:
+            self.toast.emit(str(e))
+            return []
+
+    @Slot()
+    def readCheats(self):
+        def go(log):
+            try:
+                n = switch_cheats.read_console(self.s, log)
+            finally:
+                self.cheatsChanged.emit()
+            return _L('Codes de triche : {0} jeu(x) Switch 2 lu(s) sur la console', n) if n else \
+                _L("Pas encore de codes sur la console (ils sont faits dans NX2 BreRun (triches), en jeu : + et − ensemble → Triches)")
+        self._bg(_L('Lire les codes de triche'), go)
+
+    def _cheat(self, fn):
+        try:
+            fn()
+        except switch_cheats.CheatError as e:
+            return str(e)
+        finally:
+            self.cheatsChanged.emit()
+        return ''
+
+    @Slot(str, str, int, str, result=str)
+    def renameCheat(self, tid, build, index, name):
+        return self._cheat(lambda: switch_cheats.change(tid, build, index, name=name))
+
+    @Slot(str, str, int, str, result=str)
+    def setCheatValue(self, tid, build, index, value):
+        return self._cheat(lambda: switch_cheats.change(tid, build, index, value=value))
+
+    @Slot(str, str, int, str, result=str)
+    def setCheatLines(self, tid, build, index, lines):
+        return self._cheat(lambda: switch_cheats.change(tid, build, index, lines=lines))
+
+    @Slot(str, str, int, bool)
+    def setCheatOn(self, tid, build, index, on):
+        err = self._cheat(lambda: switch_cheats.change(tid, build, index, on=on))
+        if err:
+            self.toast.emit(err)
+
+    @Slot(str, str, int)
+    def removeCheat(self, tid, build, index):
+        self._cheat(lambda: switch_cheats.remove(tid, build, index))
+
+    @Slot(str, str, str, str, result=str)
+    def addCheat(self, tid, build, name, lines):
+        return self._cheat(lambda: switch_cheats.add(tid, build, name, lines))
+
+    @Slot(str)
+    def sendCheats(self, tid):
+        def go(log):
+            class J:  # (the lines said as a job's are)
+                on_line = staticmethod(log)
+            try:
+                n = switch_cheats.send(self.s, tid, J)
+            finally:
+                self.cheatsChanged.emit()
+            return _L('Codes de triche de {0} mis sur la console ({1} fichier(s)) : ils sont pris au prochain lancement du jeu', tid, n)
+        self._bg(_L('Codes de triche sur la console'), go)
+
     # ---------------------------------------------------------------- a Switch 1 save onto the Switch 2 (saves.py)
     @Slot(result='QVariantList')
     def saveDumps(self):
@@ -1406,6 +1484,11 @@ def main():
         win = engine.rootObjects()[0]
         if os.environ.get('RETRO_SWITCH_SHOT_HEIGHT'):  # (a long page seen whole)
             win.setHeight(int(os.environ['RETRO_SWITCH_SHOT_HEIGHT']))
+        if os.environ.get('RETRO_SWITCH_SHOT_POPUP'):  # (a window of its own open: its objectName)
+            from PySide6.QtCore import QMetaObject
+            pop = win.findChild(QObject, os.environ['RETRO_SWITCH_SHOT_POPUP'])
+            if pop:
+                QMetaObject.invokeMethod(pop, 'openIt')
 
         def grab():
             try:

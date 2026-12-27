@@ -1645,6 +1645,41 @@ def main():
           st_vc == 'update' and st2['dusklight']['state'] == 'ok' and st2['brerun']['state'] == 'update',
           f"the homebrews: one not on the card « missing », an older one « update » (by its size, or by the version put there), the other of a "
           f"pair left alone, one just installed up to date ({st_dolphin}, {st_dusk}, {st_nx2}, {st_vc}, {st2['dusklight']}, {st2['brerun']})")
+    # the Switch 2 games' cheat codes (switch_cheats.py): read from the card, renamed, a value changed, lines, on/off, added, deleted, sent
+    import switch_cheats as sc
+    sc.home = lambda: os.path.join(tmp, 'switch-cheats')
+    tid, build = '0400486024DEC000', 'E0F3CCFAF50065AE'
+    cheat_dir = os.path.join(tmp, 'card', 'switch', 'nx2-brerun', 'contents', tid, 'cheats')
+    os.makedirs(cheat_dir)
+    with open(os.path.join(cheat_dir, build + '.txt'), 'w', encoding='utf-8') as f:
+        f.write('{Master}\n580F0000 00001000\n\n[Retro Switch: alias+120 = 99]\n04200000 00000120 00000063\n\n[Big]\n08100000 00000200 00000001 00000002\n')
+    with open(os.path.join(cheat_dir, 'toggles.txt'), 'w', encoding='utf-8') as f:
+        f.write('[Retro Switch: alias+120 = 99]\ntrue\n\n[Big]\nfalse\n')
+    n = sc.read_console(s)
+    codes = sc.view(tid, build)
+    check(n == 1 and sc.games() == [{'tid': tid, 'builds': [build]}] and [c['name'] for c in codes] == ['Master', 'Retro Switch: alias+120 = 99', 'Big']
+          and codes[0]['master'] and codes[1]['on'] and not codes[2]['on'] and codes[1]['value'] == '99' and codes[2]['value'] == str(1 << 32 | 2),
+          f'cheats: read from the console, the master code, which are on, the values kept ({[(c["name"], c["on"], c["value"]) for c in codes]})')
+    sc.change(tid, build, 1, value='250')
+    sc.change(tid, build, 1, name='Rubis infinis')
+    sc.change(tid, build, 2, on=True)
+    sc.change(tid, build, 2, lines='04100000 00000300 0000000A')
+    errs = []
+    for kw in ({'name': 'Big'}, {'value': '-1'}, {'lines': 'XYZ'}, {'name': '[a]'}):
+        try:
+            sc.change(tid, build, 1, **kw)
+        except sc.CheatError as e:
+            errs.append(str(e))
+    sc.add(tid, build, 'Vie', '04100000 00000010 00000014')
+    sc.remove(tid, build, 0)
+    codes = sc.view(tid, build)
+    check([(c['name'], c['value'], c['on']) for c in codes] == [('Rubis infinis', '250', True), ('Big', '10', True), ('Vie', '20', True)] and len(errs) == 4
+          and sc.changed(tid), f'cheats: renamed, a value and lines changed, on, one added, one deleted; wrong ones refused ({codes}, {errs})')
+    sent = sc.send(s, tid)
+    on_card = open(os.path.join(cheat_dir, build + '.txt'), encoding='utf-8').read()
+    toggles = open(os.path.join(cheat_dir, 'toggles.txt'), encoding='utf-8').read()
+    check(sent == 2 and '[Rubis infinis]\n04200000 00000120 000000FA' in on_card and 'Master' not in on_card and '[Vie]\ntrue' in toggles
+          and not sc.changed(tid), f'cheats: sent back to the card, as Atmosphère writes them ({on_card!r}, {toggles!r})')
     # releases: the last published first, whatever GitHub's order (brerun-triches-…-10 listed after -9), drafts left out
     order = [x['tag_name'] for x in be.newest_first([
         {'tag_name': 't-9', 'published_at': '2026-12-27T12:49:10Z'}, {'tag_name': 't-8', 'published_at': '2026-12-27T12:36:35Z'},
