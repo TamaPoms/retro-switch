@@ -197,6 +197,8 @@ const std::vector<Alt> &alts() {
         {"mgba-nx2", L("mGBA NX2"), {"/switch/mgba/mgba.nro", "/switch/mgba.nro"}, true, " gba gb gbc "},
         {"sw2snes", "SW2SNES", {"/switch/sw2snes/sw2snes.nro"}, false, " snes "},
         {"n-launcher", L("N Launcher"), {"/switch/n-launcher/n-launcher.nro"}, false, " switch switch2 "},
+        // (NX2 BreRun with Retro Switch's cheats, port/brerun/: the Switch 2's games alone)
+        {"brerun-triches", L("NX2 BreRun (triches)"), {"/switch/nx2-brerun/nx2-brerun-triches.nro"}, false, " switch2 "},
     };
     return a;
 }
@@ -1741,7 +1743,8 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
             const std::string chosen = core_override(root, s.id);
             const Alt *chosen_alt = alt_of(chosen);
             Row emu{L("Lanceur"), L("Le programme qui ouvre les jeux ") + std::string(s.name) + " : " + app->name + L(", ou N Launcher (l'app PC l'installe ; "
-                    "Super Mario Bros. Wonder et Mario Tennis Fever y marchent). Le jeu se choisit dedans."),
+                    "Super Mario Bros. Wonder et Mario Tennis Fever y marchent), ou pour la Switch 2 NX2 BreRun avec les triches (+ et − en jeu → Cheats). "
+                    "Le jeu se choisit dedans."),
                     root + "/retro-switch/cores.txt", s.id, "", chosen_alt ? std::string("app:") + chosen_alt->id : "", {}};
             emu.emulator = true;
             emu.choices.emplace_back("", app->name);

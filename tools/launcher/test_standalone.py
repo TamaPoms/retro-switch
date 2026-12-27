@@ -78,6 +78,12 @@ def main():
     cfg = open(os.path.join(card, 'switch', 'n-launcher', 'menu.cfg')).read()
     check(got and got[0].endswith('("' + card + '/switch/n-launcher/n-launcher.nro")') and
           cfg == 'language=en\ngames=/Games\ncheck_updates=0\n', f'N Launcher chosen: opened alone, on SD:/Games, offline ({got}, {cfg!r})')
+    # NX2 BreRun with the cheats (port/brerun/), beside the player's own: the Switch 2 tab's « Lanceur », after N Launcher
+    open(os.path.join(card, 'switch', 'nx2-brerun', 'nx2-brerun-triches.nro'), 'w').write('x')
+    run(card, 'switch2', ['20:minus', '30:right', '44:b'])
+    got = run(card, 'switch2', ['20:a'])
+    check(got and got[0].endswith('("' + card + '/switch/nx2-brerun/nx2-brerun-triches.nro")'),
+          f'NX2 BreRun (triches) chosen as the Switch 2 launcher: opened alone ({got})')
     os.makedirs(os.path.join(card, 'switch', 'dusklight'))
     open(os.path.join(card, 'switch', 'dusklight', 'dusklight.nro'), 'wb').write(b'NRO')
     got = run(card, 'ports', ['20:a'])

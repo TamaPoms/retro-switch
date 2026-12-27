@@ -154,6 +154,7 @@ Retro Switch tient sur le travail de beaucoup d'autres. Merci à eux. La licence
 | [gdash_ounce](https://github.com/bigbigrat18/gdash_ounce) | bigbigrat18 | *Geometry Dash* |
 | [JKSV-NS2](https://github.com/Aster145/JKSV-NS2) | Aster145 | les sauvegardes |
 | [OoT Randomizer (OOTRR)](https://github.com/ootrando/ootrr) | ootrando | le randomizer d'*Ocarina of Time* |
+| [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) | Atmosphère-NX | le moteur de triches de NX2 BreRun (triches) |
 
 **Les données et les idées**
 

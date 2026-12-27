@@ -158,7 +158,7 @@ SYSTEMS = [
      'disc_name': 'Twilight Princess, GameCube ou Wii, européen, américain ou japonais'},
 ]
 # the emulators of their own that can take a console's games in place of RetroArch's core (the menu's « Réglages » → Émulateur)
-ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes'], 'switch': ['n-launcher'],
+ALT_APPS = {'nds': ['melonds'], 'gba': ['mgba'], 'gb': ['mgba'], 'gbc': ['mgba'], 'snes': ['sw2snes'], 'switch': ['n-launcher', 'brerun-triches'],
             'tp': ['dusklight-nx2']}
 MUGEN_DIRS = ('chars', 'stages', 'sound', 'data', 'font')
 SYSTEM = {s['id']: s for s in SYSTEMS}
@@ -2207,6 +2207,11 @@ APPS = {
                       'card': '/switch/dusklight/dusklight.nro'},
     'n-launcher': {'name': 'N Launcher', 'repos': {'switch2': 'davidkalil10/n-launcher'}, 'asset': r'n-launcher\.nro',
                    'card': '/switch/n-launcher/n-launcher.nro'},
+    # NX2 BreRun with Retro Switch's cheats (port/brerun/: Atmosphère's codes and a memory search in its in-game menu), built for the
+    # Switch 2 by this repository's GitHub Actions; beside the player's own NX2 BreRun, in its folder (the same mods, saves and
+    # settings), chosen in the menu's « Lanceur »
+    'brerun-triches': {'name': 'NX2 BreRun (triches)', 'repos': {'switch2': 'TamaPoms/retro-switch'}, 'asset': r'nx2-brerun-triches\.nro',
+                       'card': '/switch/nx2-brerun/nx2-brerun-triches.nro'},
     # the Wii U: Cemu NX2, its games in its own folder (/switch/cemu/games), started on the one chosen
     'cemu': {'name': 'Cemu NX2', 'repos': {'switch2': 'TheAJLive/Cemu-NX2'}, 'asset': r'cemu[\w.-]*\.nro', 'card': '/switch/cemu/cemu.nro'},
     # M.U.G.E.N: Mugen-NX2, its characters and stages beside it (the player's packs, « Ajouter un pack… »)
@@ -2382,6 +2387,9 @@ def install_app(s, app, log=print):
            _L("Le menu a un onglet M.U.G.E.N qui l'ouvre ; tes personnages et décors : « Ajouter un pack… », puis « Envoyer »\n") if app == 'mugen' else
            _L("Le menu a un onglet Wii U (ses jeux dans /switch/cemu/games) ; un .wud ou .wux a besoin de keys.txt (« BIOS… »), pas un .wua\n")
            if app == 'cemu' else
+           _L("Pour tes jeux Switch 2 avec les triches : dans le menu, − sur l'onglet Switch 2 → Lanceur → NX2 BreRun (triches). En jeu, "
+              "+ et − ensemble → Cheats : les codes (au format d'Atmosphère, dans /switch/nx2-brerun/contents/<title id>/cheats/) et "
+              "« Search memory », qui cherche une valeur et en fait un code. Il n'ouvre que les jeux Switch 2\n") if app == 'brerun-triches' else
            _L("Pour ouvrir tes dumps Switch et Switch 2 avec lui à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 (ou Switch) → "
            "Lanceur → N Launcher. Le menu met sa bibliothèque sur SD:/Games et coupe sa recherche de mises à jour (la console reste hors ligne) ; "
            "le jeu se choisit dedans (Y sur un jeu : mémoire, mods)\n") if app == 'n-launcher' else

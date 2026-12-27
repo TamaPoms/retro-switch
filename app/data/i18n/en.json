@@ -955,5 +955,6 @@
  "Mise à jour disponible : {0}\n": "Update available: {0}\n",
  "Pas sur la console : {0}\n": "Not on the console: {0}\n",
  "Réinstaller ": "Reinstall ",
- "Vérifier les homebrews": "Check the homebrews"
+ "Vérifier les homebrews": "Check the homebrews",
+ "Pour tes jeux Switch 2 avec les triches : dans le menu, − sur l'onglet Switch 2 → Lanceur → NX2 BreRun (triches). En jeu, + et − ensemble → Cheats : les codes (au format d'Atmosphère, dans /switch/nx2-brerun/contents/<title id>/cheats/) et « Search memory », qui cherche une valeur et en fait un code. Il n'ouvre que les jeux Switch 2\n": "For your Switch 2 games with the cheats: in the menu, − on the Switch 2 tab → Launcher → NX2 BreRun (cheats). In a game, + and − together → Cheats: the codes (Atmosphère's format, in /switch/nx2-brerun/contents/<title id>/cheats/) and « Search memory », which looks for a value and makes it a code. It opens Switch 2 games only\n"
 }

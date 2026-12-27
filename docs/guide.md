@@ -305,6 +305,18 @@ autre, mets un fichier `cover.jpg` ou `cover.png` dans le dossier du jeu (`games
 Un jeu 3DS démarre **en français** s'il a le français (la version européenne ou américaine), sinon dans la langue de la console.
 Le menu en jeu (**+** et **−** ensemble) en propose une autre : « Langue du jeu », au prochain lancement. Ce menu est en français.
 
+### Codes de triche (jeux Switch 2, NX2 BreRun)
+
+« Installer NX2 BreRun (triches) » (page Switch / Switch 2) met sur la carte une version de NX2 BreRun avec des codes de triche,
+compilée depuis [port/brerun/](../port/brerun/README.md) : `/switch/nx2-brerun/nx2-brerun-triches.nro`, à côté du tien (mêmes
+mods, sauvegardes et réglages). Dans le menu, **−** sur l'onglet Switch 2 → **Lanceur** → NX2 BreRun (triches). En jeu, **+** et
+**−** ensemble → **Cheats** : les codes du jeu (A les active ou les coupe), au format d'Atmosphère, dans
+`/switch/nx2-brerun/contents/<title id>/cheats/<build id>.txt` (celui de `/atmosphere/contents/…` est lu sinon), et **Search
+memory** : le type (8, 16, 32, 64 bits, ou flottant), la valeur (au D-pad), « New search », puis en jouant « Keep » (égal, a
+changé, n'a pas changé, a augmenté, a diminué) ; dans « Results », A sur une adresse en fait un code (la valeur choisie), activé
+et enregistré. Seulement pour les jeux Switch 2 (la version Switch 1 de BreRun ne se recompile pas : ses sources ne sont pas
+publiques).
+
 ### Codes de triche (jeux 3DS)
 
 Dans le menu en jeu (**+** et **−** ensemble), **Codes de triche** liste les codes du jeu : **A** les active ou les coupe, **X** les
