@@ -31,7 +31,7 @@ const char *br_cheats_build(void);  // the build id as the file is named (16 hex
 const char *br_cheats_message(void);  // what happened last: the file read, a code made, an error
 
 // The search: a known value, then filters as the game goes on. The candidates kept are at most BR_SEARCH_MAX.
-enum { BR_SEARCH_MAX = 1u << 19 };
+enum { BR_SEARCH_MAX = 1u << 20 };
 typedef enum { BR_T_U8, BR_T_U16, BR_T_U32, BR_T_U64, BR_T_F32, BR_T_COUNT } BrSearchType;
 typedef enum { BR_F_EQUAL, BR_F_CHANGED, BR_F_UNCHANGED, BR_F_INCREASED, BR_F_DECREASED, BR_F_COUNT } BrSearchFilter;
 const char *br_search_type_name(BrSearchType t);

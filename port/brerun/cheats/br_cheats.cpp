@@ -230,8 +230,8 @@ bool equals(BrSearchType t, uint64_t now, uint64_t want) {
 }
 
 void search_new(BrSearchType t, uint64_t value) {
-    BrRange ranges[64];
-    const unsigned n = br_plat_ranges(ranges, 64);
+    static BrRange ranges[1024];
+    const unsigned n = br_plat_ranges(ranges, 1024);
     const unsigned w = width_of(t);
     hit_count = 0;
     hit_more = false;
@@ -289,10 +289,17 @@ extern "C" bool br_cheat_read(uint64_t address, void *out, size_t size) {
     return true;
 }
 
+// (what the codes wrote at their first run as they are now: said in the log, a code that reaches nothing is seen so)
+static unsigned written, refused;
+static uint64_t refused_at;
 extern "C" bool br_cheat_write(uint64_t address, const void *in, size_t size) {
     const uint64_t a = br_plat_translate(address);
-    if (!br_plat_access(a, size, true)) return false;
+    if (!br_plat_access(a, size, true)) {
+        if (!refused++) refused_at = address;
+        return false;
+    }
     memcpy((void *)(uintptr_t)a, in, size);
+    written++;
     return true;
 }
 
@@ -358,13 +365,24 @@ extern "C" void br_cheats_frame(uint64_t now_ns) {
         else search_filter(request_filter, request_value);
         request = 0;
     }
+    static bool tell;
     if (reload) {
         reload = false;
         load_program();
+        tell = true;
     }
     if (!any_on || now_ns - last_run < 1000000000ull / 12) return;
     last_run = now_ns;
+    written = refused = 0;
     vm.Execute(&meta);
+    if (tell) {
+        tell = false;
+        char line[96];
+        Out o(line, sizeof line);
+        o.s("the codes on wrote ").u(written).s(" value(s)");
+        if (refused) o.s(", ").u(refused).s(" refused (the first at ").x(refused_at).s(": not mapped, or not writable)");
+        br_plat_log(line);
+    }
 }
 
 extern "C" void br_cheats_keys(uint64_t buttons) { keys = buttons; }
@@ -452,13 +470,17 @@ static unsigned region_of(uint64_t a, uint64_t *offset) {
         *offset = a - r.heap.base;
         return 1;
     }
+    if (a >= r.alias.base && a < r.alias.base + r.alias.size) {
+        *offset = a - r.alias.base;
+        return 2;
+    }
     *offset = a;
     return 4;  // (an address of its own: Atmosphère's "non-relative")
 }
 
 extern "C" const char *br_search_where(unsigned i, uint64_t *offset) {
     const unsigned region = region_of(br_search_address(i), offset);
-    return region == 0 ? "main" : region == 1 ? "heap" : "addr";
+    return region == 0 ? "main" : region == 1 ? "heap" : region == 2 ? "alias" : "addr";
 }
 
 extern "C" bool br_search_make_code(unsigned i, uint64_t value) {
@@ -476,7 +498,7 @@ extern "C" bool br_search_make_code(unsigned i, uint64_t value) {
         say("No room for another code (127 at most)");
         return false;
     }
-    const char *where = region == 0 ? "main" : region == 1 ? "heap" : "addr";
+    const char *where = region == 0 ? "main" : region == 1 ? "heap" : region == 2 ? "alias" : "addr";
     char shown[32];
     br_search_format(hit_type, value, shown, sizeof shown);
     Out(e->definition.readable_name, sizeof e->definition.readable_name).s("Retro Switch: ").s(where).c('+').x(off).s(" = ").s(shown);

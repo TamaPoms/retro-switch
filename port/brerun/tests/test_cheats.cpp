@@ -9,7 +9,7 @@
 #include <map>
 #include <string>
 
-static uint8_t text_seg[0x4000], data_seg[0x4000], heap[0x10000];
+static uint8_t text_seg[0x4000], data_seg[0x4000], heap[0x10000], alias[0x2000];
 static const uint64_t MAIN = 0x8000000;  // (the main module as the game counts it: code 0..0x4000, data 0x4000..0x8000)
 static std::map<std::string, std::string> files;
 static int fails;
@@ -22,6 +22,7 @@ extern "C" void br_plat_regions(BrRegions *r) {
     *r = {};
     r->main = {MAIN, 0x8000};
     r->heap = {(uint64_t)(uintptr_t)heap, sizeof heap};
+    r->alias = {(uint64_t)(uintptr_t)alias, sizeof alias};
 }
 extern "C" uint64_t br_plat_translate(uint64_t a) {
     if (a >= MAIN && a < MAIN + 0x4000) return (uint64_t)(uintptr_t)text_seg + (a - MAIN);
@@ -33,12 +34,13 @@ static bool in(uint64_t a, size_t n, const void *p, size_t size) {
     return a >= b && a + n <= b + size;
 }
 extern "C" bool br_plat_access(uint64_t a, size_t n, bool write) {
-    return in(a, n, data_seg, sizeof data_seg) || in(a, n, heap, sizeof heap) || (!write && in(a, n, text_seg, sizeof text_seg));
+    return in(a, n, data_seg, sizeof data_seg) || in(a, n, heap, sizeof heap) || in(a, n, alias, sizeof alias) || (!write && in(a, n, text_seg, sizeof text_seg));
 }
 extern "C" unsigned br_plat_ranges(BrRange *out, unsigned) {
     out[0] = {(uint64_t)(uintptr_t)data_seg, sizeof data_seg};
     out[1] = {(uint64_t)(uintptr_t)heap, sizeof heap};
-    return 2;
+    out[2] = {(uint64_t)(uintptr_t)alias, sizeof alias};
+    return 3;
 }
 extern "C" bool br_plat_load(const char *path, char *buf, size_t room, size_t *got) {
     auto f = files.find(path);
@@ -114,6 +116,16 @@ int main() {
     br_search_now(0, &now);
     br_search_format(BR_T_F32, now, shown, sizeof shown);
     check(br_search_count() == 1 && !strcmp(shown, "250.000"), "a float found by the whole number typed");
+    // in the memory the game mapped in the alias region: a code of region 2, as Atmosphère's
+    uint32_t hp = 77777;
+    memcpy(alias + 0x120, &hp, 4);
+    br_search_request_new(BR_T_U32, 77777);
+    br_cheats_frame(8000000000ull);
+    const bool in_alias = br_search_count() == 1 && !strcmp(br_search_where(0, &off), "alias") && off == 0x120;
+    check(in_alias && br_search_make_code(0, 99), "a value in the alias region: alias+120, a code made from it");
+    br_cheats_frame(9000000000ull);
+    check(u32_at(alias + 0x120) == 99 && files[std::string(dir) + "/cheats/" + "123456789ABCDEF0.txt"].find("04200000 00000120 00000063") != std::string::npos,
+          "the alias code: written as 04200000 (region 2), and the game's value held");
     // no file: said
     br_cheats_open("sdmc:/x", 1, bid);
     check(br_cheats_count() == 0 && strstr(br_cheats_message(), "No codes for build 123456789ABCDEF0"), "no codes file: said, with the build id");

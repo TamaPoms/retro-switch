@@ -104,7 +104,29 @@ bool br_plat_access(uint64_t a, size_t n, bool write) {
     return true;
 }
 
-// The game's memory to search: the main module's data and bss, the heap's pages that are there and writable
+// The pages of [base, base + size) that are there and writable, of the kinds a game keeps its state in, added to out (adjacent ones
+// joined). `normal_only`: in the alias region, only what the game mapped there itself with MapPhysicalMemory (its stacks, transfer
+// and shared memory, I/O are left alone)
+static unsigned add_pages(BrRange *out, unsigned n, unsigned room, u64 base, u64 size, bool normal_only) {
+    for (u64 a = base; base && a < base + size && n < room;) {
+        MemoryInfo info;
+        u32 page = 0;
+        if (R_FAILED(svcQueryMemory(&info, &page, a)) || !info.size) break;
+        const u64 end = info.addr + info.size;
+        const bool kind = normal_only ? info.type == MemType_Normal : info.type != MemType_Unmapped && info.type != MemType_Io;
+        if (kind && (info.perm & (Perm_R | Perm_W)) == (Perm_R | Perm_W) && !(info.attr & MemAttr_IsBorrowed)) {
+            const u64 from = info.addr < a ? a : info.addr, to = end > base + size ? base + size : end;
+            if (n && out[n - 1].base + out[n - 1].size == from) out[n - 1].size += to - from;
+            else out[n++] = (BrRange){from, to - from};
+        }
+        if (end <= a) break;
+        a = end;
+    }
+    return n;
+}
+
+// The game's memory to search: the main module's data and bss, the heap's pages that are there and writable, and the memory the
+// game mapped in the alias region (a Switch 2 game's allocator takes most of its memory so: 860 MB of Zelda's, 2026-12-27)
 unsigned br_plat_ranges(BrRange *out, unsigned room) {
     unsigned n = 0;
     const Nx2Module *m = main_module();
@@ -114,20 +136,11 @@ unsigned br_plat_ranges(BrRange *out, unsigned room) {
     }
     u64 base = 0, most = 0;
     br_heap_extent(&base, &most);
-    for (u64 a = base; base && a < base + most && n < room;) {
-        MemoryInfo info;
-        u32 page = 0;
-        if (R_FAILED(svcQueryMemory(&info, &page, a)) || !info.size) break;
-        const u64 end = info.addr + info.size;
-        if (info.type != MemType_Unmapped && (info.perm & (Perm_R | Perm_W)) == (Perm_R | Perm_W)) {
-            const u64 from = info.addr < a ? a : info.addr, to = end > base + most ? base + most : end;
-            if (n && out[n - 1].base + out[n - 1].size == from) out[n - 1].size += to - from;
-            else out[n++] = (BrRange){from, to - from};
-        }
-        if (end <= a) break;
-        a = end;
-    }
-    return n;
+    n = add_pages(out, n, room, base, most, false);
+    u64 alias = 0, alias_size = 0;
+    svcGetInfo(&alias, InfoType_AliasRegionAddress, CUR_PROCESS_HANDLE, 0);
+    svcGetInfo(&alias_size, InfoType_AliasRegionSize, CUR_PROCESS_HANDLE, 0);
+    return add_pages(out, n, room, alias, alias_size, true);
 }
 
 static const char *fs_path(const char *path) {

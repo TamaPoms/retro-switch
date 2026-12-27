@@ -23,7 +23,7 @@ typedef struct {
 void br_plat_regions(BrRegions *out);                         // where the main module, the heap, the alias and ASLR regions are
 uint64_t br_plat_translate(uint64_t address);                 // an address of the main module as the game counts it, in this process
 bool br_plat_access(uint64_t address, size_t size, bool write);  // mapped (and writable)
-unsigned br_plat_ranges(BrRange *out, unsigned room);         // the game's writable memory to search: the main module's data, the heap
+unsigned br_plat_ranges(BrRange *out, unsigned room);         // the game's writable memory to search: the main module's data, the heap, the alias region's
 bool br_plat_load(const char *path, char *buf, size_t room, size_t *got);  // a text file of the card ("sdmc:/...")
 bool br_plat_save(const char *path, const char *data, size_t size);       // written whole (made if missing)
 void br_plat_log(const char *line);  // a line of the log ([cheats] before it)
