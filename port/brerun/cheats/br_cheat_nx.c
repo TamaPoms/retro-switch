@@ -27,8 +27,27 @@ static const Nx2Module *main_module(void) {
     return NULL;
 }
 
+// The menu in French when the console is (its system language, as the settings service says it; the language BreRun gives the game
+// when the service can't be asked)
+static void choose_language(void) {
+    u64 code = 0;
+    bool asked = false;
+    if (R_SUCCEEDED(setInitialize())) {
+        asked = R_SUCCEEDED(setGetSystemLanguage(&code));
+        setExit();
+    }
+    if (!asked) {
+        extern uint64_t iz_game_language_override;  // (boot.c: "fr", "en-US"... as text, or 0)
+        code = iz_game_language_override;
+    }
+    const char *tag = (const char *)&code;
+    br_lang_fr = tag[0] == 'f' && tag[1] == 'r';
+    nx2_log("[cheats] the menu's language: %s (%s)\n", br_lang_fr ? "French" : "English", asked ? "the console's" : "the game's");
+}
+
 // (main.c, before the game starts: the host's thread, its C library)
 void br_cheats_start(void) {
+    choose_language();
     if (!have_build || !main_module()) {
         nx2_log("[cheats] no main module: no codes\n");
         return;

@@ -318,7 +318,10 @@ et enregistré. La recherche voit les données du module principal, le tas du je
 « alias » (là où un jeu Switch 2 garde l'essentiel de son état ; un code y est de la région 2, comme ceux d'Atmosphère). Un jeu
 garde souvent un nombre à plusieurs endroits : si un code ne le tient pas, c'était une copie (celle de l'affichage, par exemple) ;
 une autre adresse des résultats est la bonne. Le journal du jeu dit, à la première fois que les codes tournent, combien de valeurs
-ils ont écrites. Seulement pour les jeux Switch 2 (la version Switch 1 de BreRun ne se recompile pas : ses sources ne sont pas
+ils ont écrites. **Y** sur un code ouvre sa page : son **nom** (Haut/Bas change la lettre, Gauche/Droite se déplace, Y efface,
+A valide), la **valeur** qu'il garde (pour un code qui n'en garde qu'une, comme ceux de la recherche) et **Supprimer** (A deux
+fois) ; le fichier de codes et `toggles.txt` sont réécrits. Le menu en jeu (celui de BreRun et les triches) est en français
+quand la console l'est. Seulement pour les jeux Switch 2 (la version Switch 1 de BreRun ne se recompile pas : ses sources ne sont pas
 publiques).
 
 ### Codes de triche (jeux 3DS)

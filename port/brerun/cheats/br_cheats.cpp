@@ -14,7 +14,13 @@ using br::cheat::CheatEntry;
 using br::cheat::CheatProcessMetadata;
 using br::cheat::CheatVirtualMachine;
 
+extern "C" {
+int br_lang_fr;  // (the menu and its messages in French: br_cheat_nx.c sets it, from the console's language)
+}
+
 namespace {
+const char *T(const char *en, const char *fr) { return br_lang_fr ? fr : en; }
+
 // Text made without the C library: the game's threads (where the VM, the search and the menu run) have the console's own
 // thread-local storage, not the C library's, so snprintf and the like aren't for them (nx2.h). These only write into `out`.
 struct Out {
@@ -165,7 +171,7 @@ void save_toggles() {
     for (unsigned i = 1; i < entry_count; i++)
         if (entries[i].definition.num_opcodes)
             o.c('[').s(entries[i].definition.readable_name).s("]\n").s(entries[i].enabled ? "true" : "false").s("\n\n");
-    if (!br_plat_save(toggles_path, text, o.at)) say("toggles.txt could not be written");
+    if (!br_plat_save(toggles_path, text, o.at)) say(T("toggles.txt could not be written", "toggles.txt n'a pas pu être écrit"));
 }
 
 // The codes as text, as Atmosphère's files have them (to add one to the file)
@@ -184,7 +190,7 @@ size_t write_codes(char *out, size_t room) {
 void load_program() {
     bool on = false;
     for (unsigned i = 0; i < entry_count; i++) on |= entries[i].enabled && entries[i].definition.num_opcodes;
-    if (!vm.LoadProgram(entries, entry_count)) say("Too many code lines are on at once (more than 1024)");
+    if (!vm.LoadProgram(entries, entry_count)) say(T("Too many code lines are on at once (more than 1024)", "Trop de lignes de code actives à la fois (plus de 1024)"));
     any_on = on;
 }
 
@@ -250,8 +256,8 @@ void search_new(BrSearchType t, uint64_t value) {
         }
     }
     char what[64];
-    Out(what, sizeof what).u(hit_count).s(" found in ").u(scanned >> 20).s(" MiB");
-    say(what, hit_more ? " (more were left out: narrow it down)" : "");
+    Out(what, sizeof what).u(hit_count).s(T(" found in ", " trouvés dans ")).u(scanned >> 20).s(T(" MiB", " Mio"));
+    say(what, hit_more ? T(" (more were left out: narrow it down)", " (d'autres laissés de côté : affine)") : "");
 }
 
 void search_filter(BrSearchFilter f, uint64_t value) {
@@ -276,7 +282,7 @@ void search_filter(BrSearchFilter f, uint64_t value) {
     hit_count = kept;
     hit_more = false;
     char what[32];
-    Out(what, sizeof what).u(kept).s(" left");
+    Out(what, sizeof what).u(kept).s(T(" left", " restants"));
     say(what);
 }
 }  // namespace
@@ -341,14 +347,15 @@ extern "C" void br_cheats_open(const char *data_dir, uint64_t title_id, const ui
     }
     if (!from) {
         char why[80];
-        Out(why, sizeof why).s(build).s(" yet (cheats/").s(build).s(".txt)");
-        say("No codes for build ", why);
+        Out(why, sizeof why).s(build).s(T(" yet (cheats/", " pour l'instant (cheats/")).s(build).s(".txt)");
+        say(T("No codes for build ", "Pas de codes pour la version "), why);
     } else if (!parse_cheats(text, got)) {
         memset(entries, 0, sizeof entries);
         entry_count = 0;
-        say("The codes file can't be read as Atmosphere's: ", from);
+        say(T("The codes file can't be read as Atmosphere's: ", "Le fichier de codes ne se lit pas comme ceux d'Atmosphère : "), from);
     } else {
         say(from);
+        message[0] = 0;  // (in the log only: the menu's own help is said instead)
         if (br_plat_load(toggles_path, text, sizeof text - 1, &got)) parse_toggles(text, got);
     }
     load_program();
@@ -358,6 +365,11 @@ extern "C" void br_cheats_open(const char *data_dir, uint64_t title_id, const ui
     br_plat_log(line);
 }
 
+namespace {
+extern volatile int edit_op;
+void do_edit();
+}  // namespace
+
 extern "C" void br_cheats_frame(uint64_t now_ns) {
     const int req = request;
     if (req) {
@@ -366,6 +378,10 @@ extern "C" void br_cheats_frame(uint64_t now_ns) {
         request = 0;
     }
     static bool tell;
+    if (edit_op) {
+        do_edit();
+        edit_op = 0;
+    }
     if (reload) {
         reload = false;
         load_program();
@@ -418,16 +434,125 @@ extern "C" void br_cheats_toggle(unsigned i) {
     reload = true;
     save_toggles();
 }
+// ---------------------------------------------------------------- a code changed from the menu: its name, its value, or gone
+// (asked from the menu, done at the next frame as the search is: the VM isn't running then)
+namespace {
+volatile int edit_op;  // 0 none, 1 name, 2 value, 3 delete
+unsigned edit_index;
+uint64_t edit_value;
+char edit_name[sizeof entries[0].definition.readable_name];
+
+// One value kept, as a code made by the search is: a type 0 code alone (0TMR00AA AAAAAAAA VVVVVVVV, or VVVVVVVV VVVVVVVV for 8 bytes)
+bool one_value(const CheatEntry *e, unsigned *width) {
+    const auto &d = e->definition;
+    if (!d.num_opcodes || d.opcodes[0] >> 28) return false;
+    const unsigned w = d.opcodes[0] >> 24 & 0xF;
+    if ((w == 8 && d.num_opcodes != 4) || ((w == 1 || w == 2 || w == 4) && d.num_opcodes != 3)) return false;
+    *width = w;
+    return true;
+}
+// (a float's code, as the search makes one: its name says the value in decimals)
+bool float_named(const char *name) {
+    const char *eq = strstr(name, " = ");
+    return eq && strchr(eq, '.');
+}
+
+bool save_codes() {
+    const size_t n = write_codes(text, sizeof text);
+    if (!br_plat_save(codes_path, text, n)) {
+        say(T("This couldn't be written: ", "Ceci n'a pas pu être écrit : "), codes_path);
+        return false;
+    }
+    save_toggles();
+    return true;
+}
+
+void do_edit() {
+    const int op = edit_op;
+    CheatEntry *e = nth(edit_index);
+    if (!e || e == &entries[0]) return;
+    auto &d = e->definition;
+    if (op == 1) {
+        if (!edit_name[0]) return;
+        Out(d.readable_name, sizeof d.readable_name).s(edit_name);
+        if (save_codes()) say(T("Renamed: ", "Renommé : "), d.readable_name);
+    } else if (op == 2) {
+        unsigned w = 0;
+        if (!one_value(e, &w)) return;
+        uint64_t v = edit_value;
+        if (float_named(d.readable_name)) {
+            const float f = (float)v;
+            uint32_t b;
+            memcpy(&b, &f, 4);
+            v = b;
+        }
+        if (w == 8) d.opcodes[2] = (uint32_t)(v >> 32), d.opcodes[3] = (uint32_t)v;
+        else d.opcodes[2] = (uint32_t)(w == 1 ? v & 0xFF : w == 2 ? v & 0xFFFF : v);
+        // (a name the search made says the value: said again)
+        if (!strncmp(d.readable_name, "Retro Switch: ", 14))
+            if (char *eq = strstr(d.readable_name, " = ")) {
+                const size_t at = (size_t)(eq - d.readable_name) + 3;
+                char shown[32];
+                br_search_format(float_named(d.readable_name) ? BR_T_F32 : BR_T_U64, v, shown, sizeof shown);
+                Out o(d.readable_name + at, sizeof d.readable_name - at);
+                o.s(shown);
+            }
+        reload = true;
+        if (save_codes()) say(T("Value changed: ", "Valeur changée : "), d.readable_name);
+    } else if (op == 3) {
+        char gone[sizeof d.readable_name];
+        Out(gone, sizeof gone).s(d.readable_name);
+        const unsigned at = (unsigned)(e - entries);
+        for (unsigned k = at; k + 1 < entry_count; k++) entries[k] = entries[k + 1];
+        entries[--entry_count] = CheatEntry{};
+        reload = true;
+        if (save_codes()) say(T("Deleted: ", "Supprimé : "), gone);
+    }
+}
+}  // namespace
+
+extern "C" bool br_cheats_value(unsigned i, uint64_t *value) {
+    CheatEntry *e = nth(i);
+    unsigned w = 0;
+    if (!e || e == &entries[0] || !one_value(e, &w)) return false;
+    const auto &d = e->definition;
+    uint64_t v = w == 8 ? (uint64_t)d.opcodes[2] << 32 | d.opcodes[3] : d.opcodes[2];
+    if (float_named(d.readable_name)) {
+        float f;
+        uint32_t b = (uint32_t)v;
+        memcpy(&f, &b, 4);
+        v = f > 0 && f < 1e10f ? (uint64_t)(f + 0.5f) : 0;
+    }
+    *value = v;
+    return true;
+}
+extern "C" void br_cheats_rename(unsigned i, const char *name) {
+    Out(edit_name, sizeof edit_name).s(name);
+    edit_index = i;
+    edit_op = 1;
+}
+extern "C" void br_cheats_set_value(unsigned i, uint64_t value) {
+    edit_value = value, edit_index = i;
+    edit_op = 2;
+}
+extern "C" void br_cheats_delete(unsigned i) {
+    edit_index = i;
+    edit_op = 3;
+}
+extern "C" bool br_cheats_editing(void) { return edit_op != 0; }
+
 extern "C" const char *br_cheats_build(void) { return build; }
 extern "C" const char *br_cheats_message(void) { return message; }
 
 extern "C" const char *br_search_type_name(BrSearchType t) {
     static const char *const names[] = {"8-bit", "16-bit", "32-bit", "64-bit", "Float"};
-    return t < BR_T_COUNT ? names[t] : "?";
+    static const char *const fr[] = {"8 bits", "16 bits", "32 bits", "64 bits", "Flottant"};
+    return t < BR_T_COUNT ? (br_lang_fr ? fr : names)[t] : "?";
 }
 extern "C" const char *br_search_filter_name(BrSearchFilter f) {
     static const char *const names[] = {"Equal to the value", "Changed", "Unchanged", "Increased", "Decreased"};
-    return f < BR_F_COUNT ? names[f] : "?";
+    static const char *const fr[] = {"Égal à la valeur", "A changé", "N'a pas changé", "A augmenté", "A diminué"};
+    return f < BR_F_COUNT ? (br_lang_fr ? fr : names)[f] : "?";
 }
 extern "C" void br_search_request_new(BrSearchType t, uint64_t value) {
     request_type = t, request_value = value;
@@ -495,7 +620,7 @@ extern "C" bool br_search_make_code(unsigned i, uint64_t value) {
     }
     CheatEntry *e = free_entry();
     if (!e) {
-        say("No room for another code (127 at most)");
+        say(T("No room for another code (127 at most)", "Plus de place pour un code (127 au plus)"));
         return false;
     }
     const char *where = region == 0 ? "main" : region == 1 ? "heap" : region == 2 ? "alias" : "addr";
@@ -513,11 +638,11 @@ extern "C" bool br_search_make_code(unsigned i, uint64_t value) {
     reload = true;
     const size_t n = write_codes(text, sizeof text);
     if (!br_plat_save(codes_path, text, n)) {
-        say("The code is on, but this couldn't be written: ", codes_path);
+        say(T("The code is on, but this couldn't be written: ", "Le code est actif, mais ceci n'a pas pu être écrit : "), codes_path);
         return false;
     }
     save_toggles();
-    say("Code made and saved: ", d.readable_name);
+    say(T("Code made and saved: ", "Code créé et enregistré : "), d.readable_name);
     return true;
 }
 

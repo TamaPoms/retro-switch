@@ -79,6 +79,58 @@ change(draw, '    br_fill(p,0,0,p.width,p.height,BR_BG);\n    if(m->page==BR_PAT
        '    if(m->page==BR_CHEAT_PAGE) { br_cheat_screen(&paint,&s,m->sidebar); return; }\n'
        '    if(m->page==BR_PATCH_PAGE) {')
 
+# The menu in French when the console is (br_lang.h): each caption looked up whole as it's printed; and the letters past ASCII
+# (é, à, ç...) printed, as the font has them (font.py puts Latin and more in each of its tables, sorted: found by their code)
+change(draw, '#include "font.h"\n', '#include "font.h"\n#include "br_lang.h"\n')
+change(draw, '// All captions are ASCII. The common glyphs start at space in each table.\n',
+       '// (Retro Switch: a letter of UTF-8, and its glyph in a table: ASCII where it is, the others by their code)\n'
+       'static unsigned br_utf8(const char **s) {\n'
+       '    const unsigned char *p=(const unsigned char *)*s;\n'
+       '    unsigned c=*p++, n=c>=0xF0?3:c>=0xE0?2:c>=0xC0?1:0;\n'
+       '    if (n) c&=0x3F>>n;\n'
+       '    while (n-- && (*p&0xC0)==0x80) c=c<<6|(*p++&0x3F);\n'
+       '    *s=(const char *)p;\n'
+       '    return c;\n'
+       '}\n'
+       'static const unsigned char *br_glyph(const unsigned char *table,unsigned count,unsigned ch) {\n'
+       '    uint32_t point;\n'
+       '    if (ch>=32 && ch<=126 && ch-32<count) {\n'
+       '        memcpy(&point,table+(ch-32)*FONT_RECORD,4);\n'
+       '        if (point==ch) return table+(ch-32)*FONT_RECORD;\n'
+       '    }\n'
+       '    unsigned lo=0, hi=count;\n'
+       '    while (lo<hi) {\n'
+       '        const unsigned mid=(lo+hi)/2;\n'
+       '        memcpy(&point,table+mid*FONT_RECORD,4);\n'
+       '        if (point==ch) return table+mid*FONT_RECORD;\n'
+       '        if (point<ch) lo=mid+1; else hi=mid;\n'
+       '    }\n'
+       '    return 0;\n'
+       '}\n'
+       '// All captions are ASCII. The common glyphs start at space in each table.\n')
+change(draw, '    int base=y+(size*17+10)/20, advance=0;\n'
+             '    for (;*label;++label) {\n'
+             '        unsigned ch=(unsigned char)*label;\n'
+             '        if (ch<32 || ch>126) continue;\n'
+             '        const unsigned char *entry=table+(ch-32)*FONT_RECORD;\n'
+             '        if (*entry!=ch) continue;\n',
+       '    int base=y+(size*17+10)/20, advance=0;\n'
+       '    const unsigned count=face==46?FONT_BIG_COUNT:face==25?FONT_FOOTER_COUNT:FONT_DETAIL_COUNT;\n'
+       '    label=br_tr(label);\n'
+       '    for (;*label;) {\n'
+       '        const unsigned ch=br_utf8(&label);\n'
+       '        if (ch<32) continue;\n'
+       '        const unsigned char *entry=br_glyph(table,count,ch);\n'
+       '        if (!entry) continue;\n')
+# (the Y key's label in the footer: « Edit » on the cheats' pages, set there)
+design = 'src/overlay_design.h'
+change(design, 'static inline void bv_footer(BrPaint *p,int side,const char *hint,int warn) {\n'
+               '    static const char *const keys[]={"A","B","Y"}, *const labels[]={"Select","Back","Defaults"};\n',
+       'static const char *bv_y_label;\n'
+       'static inline void bv_footer(BrPaint *p,int side,const char *hint,int warn) {\n'
+       '    static const char *const keys[]={"A","B","Y"};\n'
+       '    const char *const labels[]={"Select","Back",bv_y_label?bv_y_label:"Defaults"};\n')
+
 hud = 'src/direct_hud.inc'
 change(hud, '#include "direct_hud_draw.inc"\n', '#include "direct_hud_draw.inc"\n#include "br_cheats_menu.inc"\n')
 change(hud, 'static void br_present(u64 queue, u64 window, unsigned index) {\n',

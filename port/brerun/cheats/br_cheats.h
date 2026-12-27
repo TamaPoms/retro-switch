@@ -27,6 +27,13 @@ const char *br_cheats_name(unsigned i);
 bool br_cheats_on(unsigned i);
 bool br_cheats_master(unsigned i);  // (the master code: always on)
 void br_cheats_toggle(unsigned i);  // (and toggles.txt written)
+// A code changed from the menu (done at the next frame; its file and toggles.txt written again). The master code isn't changed.
+bool br_cheats_value(unsigned i, uint64_t *value);  // the value a code keeps, when it keeps one (a type 0 code alone)
+void br_cheats_rename(unsigned i, const char *name);
+void br_cheats_set_value(unsigned i, uint64_t value);
+void br_cheats_delete(unsigned i);
+bool br_cheats_editing(void);  // (asked, not done yet)
+extern int br_lang_fr;  // (1: the menu and its messages in French)
 const char *br_cheats_build(void);  // the build id as the file is named (16 hex digits)
 const char *br_cheats_message(void);  // what happened last: the file read, a code made, an error
 

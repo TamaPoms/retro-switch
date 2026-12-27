@@ -126,6 +126,30 @@ int main() {
     br_cheats_frame(9000000000ull);
     check(u32_at(alias + 0x120) == 99 && files[std::string(dir) + "/cheats/" + "123456789ABCDEF0.txt"].find("04200000 00000120 00000063") != std::string::npos,
           "the alias code: written as 04200000 (region 2), and the game's value held");
+    // a code renamed, its value changed, then deleted (from the menu: done at the next frame)
+    const std::string codes = std::string(dir) + "/cheats/123456789ABCDEF0.txt";
+    unsigned alias_code = br_cheats_count();
+    for (unsigned i = 0; i < br_cheats_count(); i++)
+        if (strstr(br_cheats_name(i), "alias+120")) alias_code = i;
+    uint64_t kept = 0;
+    check(br_cheats_value(alias_code, &kept) && kept == 99, "the value a code keeps, read back");
+    br_cheats_rename(alias_code, "Cœurs infinis");
+    br_cheats_frame(9100000000ull);
+    check(!strcmp(br_cheats_name(alias_code), "Cœurs infinis") && files[codes].find("[Cœurs infinis]\n04200000 00000120 00000063") != std::string::npos &&
+              files[std::string(dir) + "/cheats/toggles.txt"].find("[Cœurs infinis]\ntrue") != std::string::npos,
+          "renamed: the file and toggles.txt say the new name");
+    br_cheats_set_value(alias_code, 20);
+    br_cheats_frame(9200000000ull);
+    br_cheats_frame(9300000000ull);
+    check(u32_at(alias + 0x120) == 20 && files[codes].find("04200000 00000120 00000014") != std::string::npos, "its value changed: written, and held");
+    const unsigned before = br_cheats_count();
+    br_cheats_delete(alias_code);
+    br_cheats_frame(9400000000ull);
+    check(br_cheats_count() == before - 1 && files[codes].find("Cœurs") == std::string::npos, "deleted: gone from the list and the file");
+    // in French
+    br_lang_fr = 1;
+    check(!strcmp(br_search_filter_name(BR_F_CHANGED), "A changé"), "the menu's words in French when the console is");
+    br_lang_fr = 0;
     // no file: said
     br_cheats_open("sdmc:/x", 1, bid);
     check(br_cheats_count() == 0 && strstr(br_cheats_message(), "No codes for build 123456789ABCDEF0"), "no codes file: said, with the build id");
