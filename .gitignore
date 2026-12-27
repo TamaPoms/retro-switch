@@ -4,6 +4,7 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/.github/
 !/README.md
 !/README.fr.md
 !/ARCHITECTURE.md

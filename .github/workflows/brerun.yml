@@ -1,0 +1,51 @@
+# NX2 BreRun with Retro Switch's cheats (port/brerun/): built for the Switch 2 in devkitPro's image with ounce-devkit, the .nro
+# published as a release « brerun-triches-… » that the PC app installs beside the player's own NX2 BreRun.
+name: NX2 BreRun (triches)
+on:
+  workflow_dispatch:
+    inputs:
+      plain:
+        description: "BreRun as it is, without the cheats (1)"
+        default: "0"
+  push:
+    branches: [main]
+    paths: ['port/brerun/**', '.github/workflows/brerun.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools and fonts
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq python3 python3-pil cmake make patch git xz-utils fonts-noto-core fonts-noto-cjk > /dev/null
+      - name: ounce-devkit
+        run: |
+          git clone -q --depth 1 https://github.com/ouncebrew/ounce-devkit /tmp/ounce-devkit
+          cd /tmp/ounce-devkit && sh install.sh
+      - name: Build
+        env:
+          PLAIN: ${{ github.event.inputs.plain || '0' }}
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          WORK=/tmp/work OUT=$GITHUB_WORKSPACE/dist bash port/brerun/build_ci.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nx2-brerun-triches
+          path: dist/*.nro
+      - name: Release
+        if: github.event.inputs.plain != '1' && hashFiles('port/brerun/cheats/**') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nro=$(ls dist/*.nro | head -1)
+          cp "$nro" dist/nx2-brerun-triches.nro
+          tag="brerun-triches-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          apt-get install -y -qq gh > /dev/null 2>&1 || true
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh release create "$tag" dist/nx2-brerun-triches.nro --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "NX2 BreRun avec les triches ($tag)" \
+            --notes "NX2 BreRun (byizmysh/nx2-brerun, GPL-2.0), version Switch 2, avec les codes de triche et la recherche en mémoire de Retro Switch. Sources : port/brerun/ de ce dépôt, sur BreRun ${BRERUN_REF:-v1.2}."
