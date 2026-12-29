@@ -66,6 +66,13 @@ def fr(text):
 
 
 # ---------------------------------------------------------------- OOTRR itself
+NIGHTLY = 'nightly-build'  # (OOTRR's nightly release: its tag never changes, its files are remade)
+
+
+def _version_key(name):
+    return [int(x) if x.isdigit() else x for x in re.split(r'[.\-]', name.lstrip('v'))]
+
+
 def asset_name(tag):
     """OOTRR's release for this PC"""
     v = tag.lstrip('v')
@@ -90,20 +97,24 @@ def _sha256(p):
 
 def ootrr_exe(s, log=print):
     """OOTRR's program: the one chosen in the settings (a_ootrr), else its latest release kept in ~/.retro-switch/ootrr/<version>/
-    (downloaded the first time, its SHA-256 checked against the release's SHA256SUMS.txt). Without the internet: the newest one here"""
+    (downloaded the first time, its SHA-256 checked against the release's SHA256SUMS.txt). Without the internet: the newest one here.
+    a_ootrr_nightly: its nightly build instead (the release « nightly-build », remade from its nightly branch: what comes next, the
+    keyrings for one, less tested), in ~/.retro-switch/ootrr/<its version, 1.0.0-nightly.…>/"""
     mine = (s.get('a_ootrr') or '').strip()
     if mine:
         if not os.path.isfile(mine):
             raise RuntimeError(_L('OOTRR choisi dans les réglages introuvable : {0}', mine))
         return mine
     root = os.path.join(core.HOME, 'ootrr')
+    nightly = bool(s.get('a_ootrr_nightly'))
     try:
-        req = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases/latest',
+        req = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases/' + ('tags/' + NIGHTLY if nightly else 'latest'),
                                      headers={'User-Agent': f'retro-switch/{be.VERSION}', 'Accept': 'application/vnd.github+json'})
         with urllib.request.urlopen(req, timeout=30) as r:
             rel = json.load(r)
     except Exception as e:
-        here = sorted((d for d in os.listdir(root) if _find_exe(os.path.join(root, d))), reverse=True) if os.path.isdir(root) else []
+        here = sorted((d for d in os.listdir(root) if ('nightly' in d) == nightly and _find_exe(os.path.join(root, d))),
+                      key=_version_key, reverse=True) if os.path.isdir(root) else []
         if here:
             log(_L('GitHub injoignable ({0}) : OOTRR {1} déjà sur ce PC\n', e, here[0]))
             return _find_exe(os.path.join(root, here[0]))
@@ -112,6 +123,11 @@ def ootrr_exe(s, log=print):
             return found
         raise RuntimeError(_L("OOTRR n'est pas encore sur ce PC et GitHub ne répond pas ({0}) : il faut Internet sur le PC la première fois", e))
     tag = rel.get('tag_name') or 'latest'
+    if nightly:  # (one release, always the same tag: the version in its files' names)
+        got = [re.fullmatch(r'OOTRR-(.+)-windows-x64-portable\.zip', a.get('name', '')) for a in rel.get('assets', [])]
+        tag = next((m.group(1) for m in got if m), '')
+        if not tag:
+            raise RuntimeError(_L("OOTRR nightly : pas de version dans la release {0} (github.com/{1}/releases)", NIGHTLY, REPO))
     folder = os.path.join(root, tag)
     exe = _find_exe(folder)
     if exe:

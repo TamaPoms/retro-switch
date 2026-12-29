@@ -274,7 +274,10 @@ de BreRun garde ses sauvegardes dans le jeu hôte : celles-là ne bougent pas.)
 une teinte au hasard, ou partie par partie) et la ligne « Randomizer » sous le logo du titre, qui montre que le mod est chargé ;
 « Couleurs » sur une seed refait son mod avec l'apparence choisie, sans changer la seed. « Journaux de NX2 BreRun » copie sur le PC ce
 que BreRun a noté au lancement du jeu (`contents/0400486024DEC000/log.txt`, plantages, erreurs de lancement). Les trousseaux de clés
-viendront avec la version d'OOTRR qui les a (la 0.9.1 ne les a pas) : l'app prend la nouvelle version toute seule.
+(Clés → « Trousseaux de clés ») ne sont pas dans la 0.9.1 : « Version d'OOTRR : Nightly », en haut de la page, prend sa version de
+développement (la release `nightly-build` d'OOTRR, refaite chaque jour), qui les a, comme ses autres nouveautés, moins testées ; son
+auteur note les trousseaux « non testés en jeu ». « Stable » revient à la dernière version publiée. Une seed se refait avec la
+version qui l'a faite.
 
 **Tout envoyer (images et manuels)** : un seul bouton pour toutes les consoles qui ont des jeux : ce que Skraper a fait (et GameTDB
 pour la Switch) est repris, envoyé à la console, puis les manuels ; une console qui échoue est dite, les autres continuent. Les ROM

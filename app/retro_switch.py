@@ -1159,7 +1159,9 @@ class Bridge(QObject):
 
     def _rando_compute(self):
         r = self._rando
-        out = {'ready': r['schema'] is not None, 'loading': r['loading'], 'error': r['error'], 'groups': [], 'presets': []}
+        out = {'ready': r['schema'] is not None, 'loading': r['loading'], 'error': r['error'], 'groups': [], 'presets': [],
+               'nightly': bool(self.s.get('a_ootrr_nightly')),
+               'version': os.path.basename(os.path.dirname((r['schema'] or {}).get('_exe') or '')) if r['schema'] else ''}
         try:
             game, update = rando.find_game(self.s)
             out['game'], out['gameError'] = game, ''
@@ -1199,6 +1201,16 @@ class Bridge(QObject):
             self._rando['loading'] = False
             self._refresh.emit()
         threading.Thread(target=go, daemon=True).start()
+
+    @Slot(bool)
+    def randoNightly(self, on):
+        """OOTRR's nightly build (on) or its release: the other program, its options asked again"""
+        if self._rando['loading'] or bool(self.s.get('a_ootrr_nightly')) == on:
+            return
+        self.set('a_ootrr_nightly', on)
+        rando.stop_server()
+        self._rando['schema'] = None
+        self.randoLoad(True)
 
     def _rando_state(self):
         return rando.load_state(self._rando['schema'])

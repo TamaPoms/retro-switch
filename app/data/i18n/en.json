@@ -1017,5 +1017,11 @@
  "Téléchargement de Retro Switch ({0})…\n": "Downloading Retro Switch ({0})…\n",
  "le zip de cette version n'est pas celui de Retro Switch": "this version's zip isn't Retro Switch's",
  "NX2 BreRun {0} : les octets à {1:#x} ne sont pas ceux attendus": "NX2 BreRun {0}: the bytes at {1:#x} aren't the ones expected",
- "⚠ NX2 BreRun : ce n'est pas une version que Retro Switch sait corriger (1.2, 1.3 : 187 000 fichiers d'Ocarina, cache de Layton) ; elle est installée telle quelle\n": "⚠ NX2 BreRun: this isn't a version Retro Switch knows how to fix (1.2, 1.3: Ocarina's 187,000 files, Layton's cache); it's installed as it is\n"
+ "⚠ NX2 BreRun : ce n'est pas une version que Retro Switch sait corriger (1.2, 1.3 : 187 000 fichiers d'Ocarina, cache de Layton) ; elle est installée telle quelle\n": "⚠ NX2 BreRun: this isn't a version Retro Switch knows how to fix (1.2, 1.3: Ocarina's 187,000 files, Layton's cache); it's installed as it is\n",
+ "Version d'OOTRR": "OOTRR version",
+ "Stable": "Stable",
+ "Nightly": "Nightly",
+ "la version de développement : les nouveautés (trousseaux de clés…), moins testées. Une seed se refait avec la même version.": "the development version: what's new (keyrings…), less tested. A seed is remade with the same version.",
+ "la dernière version publiée d'OOTRR.": "OOTRR's latest published version.",
+ "OOTRR nightly : pas de version dans la release {0} (github.com/{1}/releases)": "OOTRR nightly: no version in the release {0} (github.com/{1}/releases)"
 }

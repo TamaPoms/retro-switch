@@ -1832,6 +1832,20 @@ ApplicationWindow {
                                     Btn { visible: !randoPage.rv.loading; text: app.tr("Charger les options", app.lang); primary: true; onClicked: app.randoLoad(true) }
                                 }
                             }
+                            // OOTRR's release, or its nightly build (what comes next, keyrings for one: less tested)
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+                                Text { text: app.tr("Version d'OOTRR", app.lang); color: c.text; font.pixelSize: 14 }
+                                Pill { label: app.tr("Stable", app.lang); on: !randoPage.rv.nightly; enabled: !randoPage.rv.loading; onClicked: app.randoNightly(false) }
+                                Pill { label: app.tr("Nightly", app.lang); on: !!randoPage.rv.nightly; enabled: !randoPage.rv.loading; onClicked: app.randoNightly(true) }
+                                Dim {
+                                    Layout.fillWidth: true
+                                    text: (randoPage.rv.version ? randoPage.rv.version + " · " : "") + (randoPage.rv.nightly
+                                          ? app.tr("la version de développement : les nouveautés (trousseaux de clés…), moins testées. Une seed se refait avec la même version.", app.lang)
+                                          : app.tr("la dernière version publiée d'OOTRR.", app.lang))
+                                }
+                            }
                             Text { visible: randoPage.rv.ready; text: app.tr("Préréglages", app.lang); color: c.text; font.pixelSize: 18; font.weight: Font.DemiBold }
                             Flow {
                                 visible: randoPage.rv.ready

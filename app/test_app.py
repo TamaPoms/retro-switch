@@ -1508,6 +1508,25 @@ def main():
     finally:
         be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
     check(got and spoiled, 'OOTRR downloaded from its release and checked, a download that fails its SHA256SUMS.txt refused')
+    # its nightly build (a_ootrr_nightly): the release « nightly-build », the version read from its files' names, a folder of its own
+    nv = '1.0.0-nightly.20261223.85'
+    with tarfile.open(pack, 'w:gz') as z:
+        z.add(exe_src, arcname=f'OOTRR-{nv}-linux-x86_64/ootrr')
+    blob = open(pack, 'rb').read()
+    sums = f'{hashlib.sha256(blob).hexdigest()}  {rando.asset_name(nv)}\n'.encode()
+    nrel = {'tag_name': 'nightly-build', 'assets': [{'name': rando.asset_name(nv), 'browser_download_url': 'a'},
+                                                     {'name': f'OOTRR-{nv}-windows-x64-portable.zip', 'browser_download_url': 'w'},
+                                                     {'name': 'SHA256SUMS.txt', 'browser_download_url': 's'}]}
+    asked = []
+    be.urllib.request.urlopen = lambda req, timeout=0: (asked.append(req.full_url), Resp(json.dumps(nrel).encode()))[1]
+    be.fetch = lambda url, dest, timeout=0: open(dest, 'wb').write(blob if url == 'a' else sums)
+    be.core.HOME = os.path.join(tmp, 'home-ootrr')
+    try:
+        exe = rando.ootrr_exe(dict(s, a_ootrr='', a_ootrr_nightly=True), lines.append) if os.name != 'nt' else ''
+        got = os.name == 'nt' or (asked and asked[0].endswith('/releases/tags/nightly-build') and os.path.join(nv, f'OOTRR-{nv}-linux-x86_64', 'ootrr') in exe)
+    finally:
+        be.urllib.request.urlopen, be.fetch, be.core.HOME = real_open, real_fetch, home0
+    check(got, "OOTRR's nightly build: its release « nightly-build », its version from its files, a folder of its own")
     # the ports (ports.py): a release laid out as the card whatever its shape, sent, listed for the menu (ports.txt); the player's
     # files checked, made ready (a ROM's byte order, Balatro.exe's .zip, an APK's libraries) and sent where each program looks
     import hashlib as _h
