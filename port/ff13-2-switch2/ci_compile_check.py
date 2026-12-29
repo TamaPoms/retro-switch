@@ -41,6 +41,19 @@ jobs = str(os.cpu_count() or 4)
 r = subprocess.run(['ninja', '-C', build, '-k', '0', '-j', jobs], env=env, capture_output=True, text=True)
 log = r.stdout + r.stderr
 (build / 'check.log').write_text(log)
+# the objects of the hand-written code that were not built (ninja leaves out what waits for a failed step): built one by one
+objs = [l.split(':')[0] for l in subprocess.run(['ninja', '-C', build, '-t', 'targets', 'all'], capture_output=True, text=True,
+        env=env).stdout.splitlines() if re.search(r'\.(c|cc|cpp|cxx|S|s)\.o: ', l) and 'generated/' not in l]
+missing = [o for o in objs if not (build / o).exists()]
+print(f'ci_compile_check: {len(objs)} objects of hand-written code, {len(missing)} not built by the first pass')
+if missing:
+    r2 = subprocess.run(['ninja', '-C', build, '-k', '0', '-j', jobs] + missing, env=env, capture_output=True, text=True)
+    log += '\n----- second pass -----\n' + r2.stdout + r2.stderr
+    (build / 'check.log').write_text(log)
+    still = [o for o in missing if not (build / o).exists()]
+    print(f'ci_compile_check: second pass, {len(still)} still not built:')
+    for o in still[:40]:
+        print('   ', o)
 failed = re.findall(r'^FAILED: (.+)$', log, re.M)
 # (what needs the game's code: main.cpp includes generated/default/fnxf_xiii_2_init.h; the executable's link)
 expected = re.compile(r'src/main\.cpp|fnxf_xiii_2\.elf|fnxf_xiii_2\.nro|generated/')
