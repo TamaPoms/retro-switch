@@ -256,7 +256,7 @@ PORTS = [
      'needs': "ta ROM américaine de Perfect Dark (Nintendo 64)",
      'notes': "1080p, 120 Hz en portable. Une ROM .n64 ou .v64 est remise dans l'ordre .z64 ici."},
     {'id': 'mzm', 'game': 'Metroid: Zero Mission', 'program': 'Metroid: Zero Mission NX', 'repo': 'JJTapiaXX/Metroid-Zero-Mission-NX',
-     'assets': [r'(?i).*\.zip', r'(?i)mzm[\w.-]*\.nro'], 'nro': '/switch/mzm/mzmnx.nro', 'data': '/switch/mzm/mzm.gba',
+     'assets': [r'(?i)metroid-zero-mission-nx-[\d.]+\.zip', r'(?i).*\.zip', r'(?i)mzm[\w.-]*\.nro'], 'nro': '/switch/mzm/mzmnx.nro', 'data': '/switch/mzm/mzm.gba',
      'pick': 'file', 'exts': ['.gba'], 'plan': plan_mzm, 'tested': True,
      'needs': "ta ROM de Metroid: Zero Mission (Game Boy Advance, américaine de préférence)",
      'notes': "Testé sur Switch 2 par l'auteur (version américaine). Écran large, succès RetroAchievements."},
@@ -271,7 +271,7 @@ PORTS = [
      'needs': "le dossier de ton Sonic CD de Steam (Data.rsdk, et videos)",
      'notes': "Testé sur Switch 2 : menus, sauvegarde, vidéo d'intro, jeu."},
     {'id': 'cavestory', 'game': 'Cave Story', 'program': 'NXEngine-evo', 'repo': 'ya-v-ia/ounce-nxengine-evo',
-     'assets': [r'(?i)nxengine[\w.-]*\.nro', r'(?i).*\.zip'], 'nro': '/switch/nxengine-evo/NXEngine-Evo.nro', 'data': '',
+     'assets': [r'(?i)(ounce-)?nxengine[\w.-]*\.nro', r'(?i).*\.zip'], 'nro': '/switch/nxengine-evo/NXEngine-Evo.nro', 'data': '',
      'pick': '', 'plan': None, 'needs': '',
      'notes': "Le jeu (gratuit) est dans le programme : rien d'autre à ajouter."},
     {'id': 'uzdoom', 'game': 'Doom', 'program': 'UZDoom NX2', 'repo': 'DidierSardine/UZDoom-NX2',
@@ -372,7 +372,8 @@ def pick_asset(p, rels):
     """(the release, its file) of the newest release with a file the port's patterns name (the first pattern first)"""
     for rel in rels:
         for pat in p['assets']:
-            got = [a for a in rel.get('assets', []) if re.fullmatch(pat, a.get('name', ''))]
+            # (a release's sources, « …-source.zip », never the program: 1.4 of Metroid: Zero Mission NX lists its first)
+            got = [a for a in rel.get('assets', []) if re.fullmatch(pat, a.get('name', '')) and not re.search(r'(?i)[-_.]src\b|source', a.get('name', ''))]
             if got:
                 return rel, got[0]
     raise RuntimeError(_L("{0} ({1}) n'a pas de version publiée sur GitHub avec son programme", p['program'], p['repo']))
