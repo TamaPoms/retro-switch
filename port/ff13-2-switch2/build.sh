@@ -11,7 +11,7 @@
 #   bash build.sh source                         fnxf_xiii-2 at 447c959, with the patch
 #   bash build.sh check ISO=<disc.iso> TU=<folder>  only checks your files (Title ID, Media ID, version): see game_files.py
 #   bash build.sh codegen GAME=<folder>          the game's code generated from your xex/xexp files (about 20-40 minutes)
-#                 (or ISO=<disc.iso> TU=<the title update's extracted files>: the xex taken out of the image, checked)
+#                 (or ISO=<disc.iso> TU=<the title update's package, tu0000000b_00000000, or its files>: taken out, checked)
 #   bash build.sh build                          the Switch 2 build (an hour or more the first time)
 #   bash build.sh pack                           out/sd/switch/fnxf_xiii-2/: what goes on the SD card (fnxf_xiii-2.nro ...)
 #

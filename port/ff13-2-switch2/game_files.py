@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """FF XIII-2's files for build.sh, from the player's own disc image and title update, checked.
 
-    python3 -I game_files.py <out folder> <disc.iso> [<title update folder>]
+    python3 -I game_files.py <out folder> <disc.iso> [<title update: its package or its folder>]
 
 Takes default.xex, z0070.xex, z0130.xex, z0160.xex and z0161.xex out of the disc image (XDVDFS, as Gungnir's xiso_extract.py reads
-it), and the five .xexp from the title update's folder (its extracted files) if one is given; then says what each file is: the
+it), and the five .xexp from the title update if one is given: its package (tu0000000b_00000000, extracted into <out>/update by
+stfs_extract.py, from FFXIII-2-NX) or a folder of its extracted files; then says what each file is: the
 Title ID, Media ID and version written in its XEX2 header. fnxf_xiii-2 is made for Title ID 53510806, Media ID 02E81F15, and Title
 Update 6 (version 0.0.6.11): another Media ID is another edition of the disc, which the recompiled code does not match.
 Only reads the image; writes only under the out folder."""
 import os
 import shutil
+import hashlib
 import struct
+import subprocess
 import sys
 
 XEX = ('default', 'z0070', 'z0130', 'z0160', 'z0161')
@@ -96,6 +99,11 @@ def main():
     from_iso(sys.argv[2], out)
     if len(sys.argv) > 3:
         tu = sys.argv[3]
+        if os.path.isfile(tu):  # the title update's package itself (tu0000000b_00000000, STFS): its files into <out>/update
+            dst = os.path.join(out, 'update')
+            here = os.path.dirname(os.path.abspath(__file__))
+            subprocess.run([sys.executable, '-I', os.path.join(here, 'stfs_extract.py'), tu, dst], check=True)
+            tu = next((d for d, _, fs in os.walk(dst) if any(f.lower() == 'default.xexp' for f in fs)), dst)
         have = {n.lower(): n for n in os.listdir(tu)}
         for name in XEX:
             if name + '.xexp' not in have:
@@ -120,6 +128,12 @@ def main():
                 bad.append(f'{name}{ext}: Title ID {title:08X} / Media ID {media:08X}, the port wants {TITLE_ID:08X} / {MEDIA_ID:08X}')
             elif ext == '.xexp' and ver != TU_VERSION:
                 bad.append(f'{name}{ext}: version {ver}, the port wants Title Update 6 ({TU_VERSION})')
+    for name, ref in (('default.xex', '645745df61ea4466157dda317e0191424ccd47db46ee10f54c79db340dcdfe3b'),
+                      ('default.xexp', '8d48ccf8aabff2da2a1da3e4e4315fcb765007ac0c4d293880874f7464224029')):
+        p = os.path.join(out, name)
+        if os.path.exists(p):
+            sha = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+            print(f'{name:13} SHA-256 {sha}' + ('  (= FFXIII-2-NX\'s Europe + TU6)' if sha == ref else ''))
     if bad:
         sys.exit('game_files: not the files the port is made for:\n  ' + '\n  '.join(bad))
     print('game_files: OK, the files the port is made for')

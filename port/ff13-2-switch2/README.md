@@ -26,7 +26,7 @@ cd /mnt/d/retro-switch/retro-switch/port/ff13-2-switch2
 bash build.sh all GAME=/mnt/e/ff13-2
 ```
 
-Avec l'image du disque plutôt que les xex : `ISO=/mnt/d/Games/<image>.iso TU=<dossier des fichiers de la mise à jour>` à la
+Avec l'image du disque plutôt que les xex : `ISO=/mnt/d/Games/<image>.iso TU=/mnt/d/Games/tu0000000b_00000000` à la
 place de `GAME=`. Le script sort les cinq xex de l'image et vérifie que c'est la bonne édition (Title ID, Media ID, version).
 `bash build.sh check ISO=... TU=...` ne fait que cette vérification ; sous Windows, sans WSL :
 `py game_files.py C:\temp\ff13-2 "D:\Games\<image>.iso"`. Le SHA-256 de l'image ne dit pas grand-chose : deux copies du même
@@ -63,6 +63,9 @@ Ne lance jamais le NRO Switch 1 de fnxf_xiii-2 sur la Switch 2. Après un planta
 Compilé avec drako3d 0.5.1 et uam2 (ouncebrew) corrigés par les deux patchs de Gungnir, et glslang pour la console compilé par
 le `switch2/shaderkit` de [Murasama](https://github.com/RAM-1EL/murasama).
 
+`stfs_extract.py` (le paquet de la mise à jour) vient de [FFXIII-2-NX](https://github.com/BlackDes1/FFXIII-2-NX) (BlackDes1,
+GPL-3.0).
+
 Licence : GPL-3.0, comme fnxf_xiii-2 et Gungnir. Final Fantasy XIII-2 est © SQUARE ENIX ; projet de fans, sans lien avec SQUARE
 ENIX, Microsoft ou Nintendo.
 
@@ -94,7 +97,7 @@ cd /mnt/d/retro-switch/retro-switch/port/ff13-2-switch2
 bash build.sh all GAME=/mnt/e/ff13-2
 ```
 
-With the disc image rather than the xex files: `ISO=/mnt/d/Games/<image>.iso TU=<folder of the update's files>` instead of
+With the disc image rather than the xex files: `ISO=/mnt/d/Games/<image>.iso TU=/mnt/d/Games/tu0000000b_00000000` instead of
 `GAME=`. The script takes the five xex out of the image and checks it is the right edition (Title ID, Media ID, version).
 `bash build.sh check ISO=... TU=...` does only that check; on Windows, without WSL:
 `py game_files.py C:\temp\ff13-2 "D:\Games\<image>.iso"`. The image's SHA-256 says little: two copies of the same disc differ
@@ -129,6 +132,9 @@ starting again.
 
 Built with drako3d 0.5.1 and uam2 (ouncebrew) fixed by Gungnir's two patches, and glslang for the console built by
 [Murasama](https://github.com/RAM-1EL/murasama)'s `switch2/shaderkit`.
+
+`stfs_extract.py` (the update's package) comes from [FFXIII-2-NX](https://github.com/BlackDes1/FFXIII-2-NX) (BlackDes1,
+GPL-3.0).
 
 License: GPL-3.0, as fnxf_xiii-2 and Gungnir. Final Fantasy XIII-2 is © SQUARE ENIX; a fan project, not affiliated with SQUARE
 ENIX, Microsoft or Nintendo.
