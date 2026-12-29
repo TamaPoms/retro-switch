@@ -51,7 +51,7 @@ def when(rel):
     return dt.datetime.fromisoformat(s.replace('Z', '+00:00')) if s else None
 
 
-rows, problems = [], []
+rows, problems, files = [], [], {}
 now = dt.datetime.now(dt.timezone.utc)
 
 
@@ -66,6 +66,7 @@ def check(kind, name, repo, patterns, days, first_of=None):
         rows.append((kind, name, repo, '—', '—', 'aucune version publiée'))
         return
     names = [a.get('name', '') for a in rel.get('assets', [])]
+    files[repo] = (rel.get('tag_name', ''), names)
     if first_of:
         found = first_of(rel, names)
     else:
@@ -142,6 +143,8 @@ def main():
     out += [f'| {n} | {h} | {u}{"" if h[:7] in u or u.startswith(h) or u.endswith("(=)") else " ⬆"} |' for n, h, u in pins]
     if problems:
         out += ['', '## À regarder', ''] + [f'- {p}' for p in problems]
+    out += ['', '## Fichiers des dernières versions', '']
+    out += [f'- {r} {t} : ' + ', '.join(n) for r, (t, n) in files.items()]
     text = '\n'.join(out) + '\n'
     print(text)
     if a.out:
