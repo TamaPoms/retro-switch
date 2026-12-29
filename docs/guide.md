@@ -363,6 +363,15 @@ diminué ; une adresse restante reçoit une valeur et devient un code si on la n
 Le reste du fonctionnement des jeux 3DS (écran de démarrage, menu en jeu, dispositions, packs de textures, mods, multijoueur local)
 est décrit dans [docs/3ds-games.md](3ds-games.md) et les autres pages de [docs/](.).
 
+### Final Fantasy XIII-2 sur Switch 2 (à compiler sur ton PC)
+
+Le jeu Xbox 360, recompilé : [fnxf_xiii-2](https://github.com/recomp-nx/fnxf_xiii-2) (Switch 1) avec la couche Switch 2 que
+[Gungnir](https://github.com/RAM-1EL/gungnir) a faite pour FF XIII, appliquée par `port/ff13-2-switch2/ff13-2-switch2.patch`. Le
+code du jeu vient de tes propres fichiers (les cinq `.xex` du disque et les cinq `.xexp` de la mise à jour 6) : il se compile chez
+toi, sous WSL, avec `bash port/ff13-2-switch2/build.sh all GAME=/mnt/e/<dossier>` ; le détail est dans
+[port/ff13-2-switch2/README.md](../port/ff13-2-switch2/README.md). Le résultat va dans `/switch/fnxf_xiii-2/` de la carte, avec
+le contenu du disque dans `assets/`. Expérimental, pas encore essayé sur console.
+
 ## Le dépôt
 
 | Dossier | Contenu |
