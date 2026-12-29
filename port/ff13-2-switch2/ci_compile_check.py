@@ -42,8 +42,17 @@ r = subprocess.run(['ninja', '-C', build, '-k', '0', '-j', jobs], env=env, captu
 log = r.stdout + r.stderr
 (build / 'check.log').write_text(log)
 # the objects of the hand-written code that were not built (ninja leaves out what waits for a failed step): built one by one
-objs = [l.split(':')[0] for l in subprocess.run(['ninja', '-C', build, '-t', 'targets', 'all'], capture_output=True, text=True,
-        env=env).stdout.splitlines() if re.search(r'\.(c|cc|cpp|cxx|S|s)\.o: ', l) and 'generated/' not in l]
+listing = subprocess.run(['ninja', '-C', build, '-t', 'targets', 'all'], capture_output=True, text=True, env=env).stdout
+objs = [l.split(': ')[0] for l in listing.splitlines()
+        if re.search(r'\.(c|cc|cpp|cxx|S|s)\.(o|obj): ', l) and 'generated/' not in l]
+if not objs:
+    print('ci_compile_check: no objects in the listing; its first lines:\n' + '\n'.join(listing.splitlines()[:15]))
+dirs = {}
+for o in objs:
+    d = o.split('.dir/')[0]
+    dirs[d] = dirs.get(d, 0) + 1
+for d, n in sorted(dirs.items(), key=lambda kv: -kv[1])[:25]:
+    print(f'   {n:5} objects  {d}')
 missing = [o for o in objs if not (build / o).exists()]
 print(f'ci_compile_check: {len(objs)} objects of hand-written code, {len(missing)} not built by the first pass')
 if missing:
@@ -56,7 +65,7 @@ if missing:
         print('   ', o)
 failed = re.findall(r'^FAILED: (.+)$', log, re.M)
 # (what needs the game's code: main.cpp includes generated/default/fnxf_xiii_2_init.h; the executable's link)
-expected = re.compile(r'src/main\.cpp|fnxf_xiii_2\.elf|fnxf_xiii_2\.nro|generated/')
+expected = re.compile(r'src/main\.cpp|fnxf_xiii_2\.elf|fnxf_xiii_2\.nro|generated/|fnxf_xiii_2_recomp\.dir/cmake_pch')
 bad = [f for f in failed if not expected.search(f)]
 compiled = len(re.findall(r'Building (?:C|CXX) object', log))
 print(f'ci_compile_check: {compiled} files compiled, {len(failed)} failed, {len(bad)} of them not expected')
