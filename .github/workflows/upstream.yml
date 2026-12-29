@@ -1,0 +1,29 @@
+# The newest release of every project the app takes from GitHub (tools/upstream_check.py): new versions, and the ones where the app
+# would no longer find its file. Read only. By hand (Actions → « Versions en amont » → Run workflow) and every Monday.
+name: Versions en amont
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'nouvelles versions de ces N derniers jours'
+        default: '14'
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: upstream_check.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/upstream_check.py --days "${{ inputs.days || '14' }}" --out upstream.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versions-en-amont
+          path: upstream.md
