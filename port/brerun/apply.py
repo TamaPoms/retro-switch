@@ -1,4 +1,4 @@
-"""Retro Switch's cheats put into a checkout of NX2 BreRun (its tag v1.2): the files of port/brerun/cheats/ copied into its src/ (the
+"""Retro Switch's cheats put into a checkout of NX2 BreRun (its tag v1.3): the files of port/brerun/cheats/ copied into its src/ (the
 C++ ones into src/layered/, where its build.sh compiles C++), and the few places of BreRun's own sources that reach them changed,
 each where it is now: a change that no longer matches stops the build (BreRun changed there).
 
@@ -20,8 +20,12 @@ def change(name, old, new):
     path = brerun / name
     text = path.read_text()
     if text.count(old) != 1:
-        sys.exit(f'apply.py: {name} no longer has, once, what the cheats change there:\n{old}')
+        failed.append(f'apply.py: {name} no longer has, once ({text.count(old)} times), what the cheats change there:\n{old}')
+        return
     path.write_text(text.replace(old, new))
+
+
+failed = []
 
 
 # nx2-relink's runtime, as BreRun adapts it (its adapt_runtime.py runs at build time): the heap's place for the codes (the game's
@@ -44,18 +48,19 @@ change('src/nso.c', '    if (applied) nx2_log("[mods] %s: %u Direct patches appl
 
 # the in-game menu: a « Cheats » row on its first page, before « IPS patches », opening the cheats' pages (br_cheats_menu.inc)
 pad = 'src/direct_hud_pad.inc'
-change(pad, 'enum { BR_VISIBILITY, BR_VIDEO, BR_SETTINGS, BR_PATCHES, BR_RESUME, BR_ROWS,',
-       'enum { BR_VISIBILITY, BR_VIDEO, BR_SETTINGS, BR_CHEATS, BR_PATCHES, BR_RESUME, BR_ROWS,')
-change(pad, 'enum BrMenuPage { BR_HOME_PAGE, BR_GRAPHICS_PAGE, BR_VIEW_PAGE, BR_PATCH_PAGE };',
-       'enum BrMenuPage { BR_HOME_PAGE, BR_GRAPHICS_PAGE, BR_VIEW_PAGE, BR_PATCH_PAGE, BR_CHEAT_PAGE };\n'
+change(pad, 'enum { BR_VISIBILITY, BR_VIDEO, BR_SETTINGS, BR_MEASURE, BR_PATCHES, BR_RESUME, BR_ROWS,',
+       'enum { BR_VISIBILITY, BR_VIDEO, BR_SETTINGS, BR_MEASURE, BR_CHEATS, BR_PATCHES, BR_RESUME, BR_ROWS,')
+change(pad, 'enum BrMenuPage { BR_HOME_PAGE, BR_GRAPHICS_PAGE, BR_VIEW_PAGE, BR_TEST_PAGE, BR_PATCH_PAGE };',
+       'enum BrMenuPage { BR_HOME_PAGE, BR_GRAPHICS_PAGE, BR_VIEW_PAGE, BR_TEST_PAGE, BR_PATCH_PAGE, BR_CHEAT_PAGE };\n'
        'static bool br_cheat_key(uint64_t down);  // (br_cheats_menu.inc)\n'
        'static void bc_enter(void);\n'
        'static void br_cheat_screen(BrPaint *paint, const BrStats *s, int side);\n'
        'void br_cheats_keys(uint64_t buttons);')
 change(pad, 'static unsigned br_count(const BrMenu *m) {\n',
        'static unsigned br_count(const BrMenu *m) {\n    if(m->page==BR_CHEAT_PAGE) return 1;\n')
-change(pad, '        m->row=m->page==BR_GRAPHICS_PAGE?BR_VIDEO:m->page==BR_PATCH_PAGE?BR_PATCHES:BR_SETTINGS;',
-       '        m->row=m->page==BR_GRAPHICS_PAGE?BR_VIDEO:m->page==BR_PATCH_PAGE?BR_PATCHES:m->page==BR_CHEAT_PAGE?BR_CHEATS:BR_SETTINGS;')
+change(pad, '        m->row=m->page==BR_TEST_PAGE?BR_MEASURE:m->page==BR_GRAPHICS_PAGE?BR_VIDEO:m->page==BR_PATCH_PAGE?BR_PATCHES:BR_SETTINGS;',
+       '        m->row=m->page==BR_TEST_PAGE?BR_MEASURE:m->page==BR_GRAPHICS_PAGE?BR_VIDEO:m->page==BR_PATCH_PAGE?BR_PATCHES:'
+       'm->page==BR_CHEAT_PAGE?BR_CHEATS:BR_SETTINGS;')
 change(pad, 'static void br_action(BrMenu *m,bool back) {\n',
        'static void br_action(BrMenu *m,bool back) {\n    if(m->page==BR_CHEAT_PAGE) return;\n')
 change(pad, '    case BR_RESUME: m->open=false; break;',
@@ -69,15 +74,17 @@ change(pad, '            if (id==br_keys.owner) {\n                if (combo ||'
        '                } else if (combo ||')
 
 draw = 'src/direct_hud_draw.inc'
-change(draw, '"Performance HUD","Graphics","Overlay settings","IPS patches","Resume game",',
-       '"Performance HUD","Graphics","Overlay settings","Cheats","IPS patches","Resume game",')
-change(draw, '"Change the view, position and layout.","Changes apply at the next launch.","Return to the game.",',
-       '"Change the view, position and layout.","Codes, and a search of the game\'s memory.","Changes apply at the next launch.","Return to the game.",')
-change(draw, 'const char *values[BR_END]={"",">",">",">","",', 'const char *values[BR_END]={"",">",">",">",">","",')
-change(draw, '    br_fill(p,0,0,p.width,p.height,BR_BG);\n    if(m->page==BR_PATCH_PAGE) {',
+change(draw, '"Performance HUD","Graphics","Overlay settings","Measure 30 s","IPS patches","Resume game",',
+       '"Performance HUD","Graphics","Overlay settings","Measure 30 s","Cheats","IPS patches","Resume game",')
+change(draw, '"Compare two gameplay samples.","Changes apply at the next launch.","Return to the game.",',
+       '"Compare two gameplay samples.","Codes, and a search of the game\'s memory.","Changes apply at the next launch.",'
+       '"Return to the game.",')
+change(draw, 'const char *values[BR_END]={"",">",">",bv_measure_status(measure_status,0),">","",',
+       'const char *values[BR_END]={"",">",">",bv_measure_status(measure_status,0),">",">","",')
+change(draw, '    br_fill(p,0,0,p.width,p.height,BR_BG);\n    if (m->page==BR_TEST_PAGE) {',
        '    br_fill(p,0,0,p.width,p.height,BR_BG);\n'
        '    if(m->page==BR_CHEAT_PAGE) { br_cheat_screen(&paint,&s,m->sidebar); return; }\n'
-       '    if(m->page==BR_PATCH_PAGE) {')
+       '    if (m->page==BR_TEST_PAGE) {')
 
 # The menu in French when the console is (br_lang.h): each caption looked up whole as it's printed; and the letters past ASCII
 # (é, à, ç...) printed, as the font has them (font.py puts Latin and more in each of its tables, sorted: found by their code)
@@ -192,9 +199,14 @@ rows = sorted(pairs.items(), key=lambda kv: kv[0].encode('utf-8'))
     + ''.join(f'    {{{c_string(en)}, {c_string(fr)}}},\n' for en, fr in rows) + "};\n"
     + (here / 'lang' / 'br_lang_ui.inc').read_text(encoding='utf-8'), encoding='utf-8')
 browser = 'src/browser.c'
-change(browser, 'static int text_width(const char *label, int scale) {\n    int width = 0;\n',
+change(browser, 'static int text_width(const char *label, int scale) {\n    return measure_text(label, scale',
        '#include "br_lang_ui.h"\n'
-       'static int text_width(const char *label, int scale) {\n    int width = 0;\n    label = br_ui_tr(label);\n')
+       'const char *br_ui_label(const char *label) { return br_ui_tr(label); }  // (ui_labels.h\'s ui_label)\n'
+       'static int text_width(const char *label, int scale) {\n    label = br_ui_tr(label);\n    return measure_text(label, scale')
+# (BreRun 1.3's own hook for its labels, English only there: the labels it builds with a number, "Transfers 40%", go through it)
+change('src/ui_labels.h', 'static inline const char *ui_label(const char *label) {\n    return label;\n}\n',
+       'const char *br_ui_label(const char *label);  // (Retro Switch: browser.c, lang/fr.txt)\n'
+       'static inline const char *ui_label(const char *label) {\n    return br_ui_label(label);\n}\n')
 change(browser, 'static void text(int x, int y, const char *label, unsigned ink, unsigned background,\n'
                 '                 int scale, int width) {\n    (void)background;\n',
        'static void text(int x, int y, const char *label, unsigned ink, unsigned background,\n'
@@ -211,4 +223,6 @@ change('src/library_cache.c', 'size_t iz_library_filter_switch1(IzLibraryEntry *
        '        const IzLibraryEntry *entry = &entries[i];\n'
        '        if (br_hide_switch1(entry)) continue;\n')
 
+if failed:
+    sys.exit('\n\n'.join(failed))
 print('apply.py: the cheats are in', brerun)

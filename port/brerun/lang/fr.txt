@@ -901,3 +901,747 @@ BreRun checks the parked files before returning them.	BreRun vérifie les fichie
 Checking prepared files	Vérification des fichiers préparés
 Restoring the parked copy	Restauration de la copie mise de côté
 Checking and freeing prepared files	Vérification et libération des fichiers préparés
+# BreRun 1.3 (2026-12-29)
+A  Direct slots     R  LayeredFS slots	A  Emplacements Direct     R  Emplacements LayeredFS
+A  LayeredFS	A  LayeredFS
+A  LayeredFS slots     R  Direct slots	A  Emplacements LayeredFS     R  Emplacements Direct
+A required library is missing. Restore the matching SD package.	Une bibliothèque requise manque. Remettez le paquet SD correspondant.
+Accelerate module loading only. Normal clocks during gameplay.	Accélère seulement le chargement des modules. Fréquences normales en jeu.
+Active limiter	Limiteur actif
+Activity unavailable	Activité indisponible
+Add user= and password= on separate lines. Use a dedicated app password. The file stores it as plain text.	Ajoutez user= et password= sur des lignes séparées. Utilisez un mot de passe d'application dédié. Le fichier le garde en clair.
+Additional games folder	Dossier de jeux supplémentaire
+Adjust library for	Ajuster la bibliothèque pour
+After a graphics memory failure, Auto tries handheld mode if this host's limit is no higher. Select Custom to override.	Après un manque de mémoire graphique, Auto essaie le mode portable si la limite de cet hôte n'est pas plus haute. Choisissez Personnalisé pour passer outre.
+All profiles	Tous les profils
+All profiles will be copied and verified. The original export and active slot will stay unchanged.	Tous les profils seront copiés et vérifiés. L'export d'origine et l'emplacement actif ne changeront pas.
+Already exists	Existe déjà
+Always hide	Toujours masquer
+Always pin	Toujours épingler
+Another launcher has a pending recovery. Close the game and reopen that launcher.	Un autre lanceur a une récupération en attente. Fermez le jeu et rouvrez ce lanceur.
+Any status	Tout état
+Any status  ·  Press Y to filter by readiness, then A to open.	Tout état  ·  Y pour filtrer par disponibilité, puis A pour ouvrir.
+Applies in docked mode. Check Last run before raising the limit.	S'applique en mode TV. Voyez Dernière partie avant de monter la limite.
+Applies in handheld mode. Check Last run before raising the limit.	S'applique en mode portable. Voyez Dernière partie avant de monter la limite.
+Apply as a cover or a Focus background.	Appliquer comme jaquette ou fond Focus.
+Apply cover	Appliquer la jaquette
+Artwork	Images
+At launch this replaces Custom except for FPS limits. Restart to switch presets.	Au lancement, remplace Personnalisé sauf les limites d'IPS. Redémarrez pour changer de préréglage.
+Auto (experimental)	Auto (expérimental)
+Auto can try handheld mode on this build. A host with more graphics memory may help.	Auto peut essayer le mode portable avec cette version. Un hôte avec plus de mémoire graphique peut aider.
+Auto uses spare GPU time for FSR 1. Without GPU timing the original picture is used.	Auto utilise le temps GPU libre pour FSR 1. Sans mesure du GPU, l'image d'origine est gardée.
+Auto-start off	Démarrage auto désactivé
+Auto-start on	Démarrage auto activé
+Auto-start unspecified	Démarrage auto non défini
+Automatic discovery enabled.	Détection automatique activée.
+Available during play	Disponible en jeu
+Average FPS	IPS moyen
+Back up all saves	Sauvegarder toutes les sauvegardes
+Back up local export	Sauvegarder l'export local
+Back up slots	Sauvegarder les emplacements
+Backup	Copie de sécurité
+Backup complete. Use Direct backups to restore Direct saves. For LayeredFS, highlight Saved data and press ZR.	Copie terminée. Utilisez Copies Direct pour restaurer les sauvegardes Direct. Pour LayeredFS, sélectionnez Données sauvegardées et appuyez sur ZR.
+Backup data sent.	Données de la copie envoyées.
+Backup data sent. Finish copying before closing USB.	Données de la copie envoyées. Finissez la copie avant de fermer l'USB.
+Backup sent.	Copie envoyée.
+Backup sent. Press B to close USB.	Copie envoyée. B pour fermer l'USB.
+Backup verified on the server. The local export was kept.	Copie vérifiée sur le serveur. L'export local est gardé.
+Backup verified. Press B to review the import.	Copie vérifiée. B pour revoir l'import.
+Backups for this game	Copies de ce jeu
+Base game	Jeu de base
+Base present	Base présente
+Battery	Batterie
+Battery use	Consommation de la batterie
+Both files matched byte for byte. To remove an eligible copy, go back to SD card storage and open Duplicates.	Les deux fichiers sont identiques octet par octet. Pour supprimer une copie possible, revenez au stockage de la carte SD et ouvrez Doublons.
+BreRun Backup	Copie BreRun
+BreRun backup ZIP   ·   Review before copying to a free slot	ZIP de copie BreRun   ·   À revoir avant de copier vers un emplacement libre
+BreRun export	Export BreRun
+Browse	Parcourir
+Browse server	Parcourir le serveur
+Cancel and back	Annuler et revenir
+Cannot open USB-C. Check recovery and the SD card.	Impossible d'ouvrir l'USB-C. Vérifiez la récupération et la carte SD.
+Cannot open plugins folder	Impossible d'ouvrir le dossier des plugins
+Cannot open the backup ZIP. Check the SD card or try Wi-Fi.	Impossible d'ouvrir le ZIP de copie. Vérifiez la carte SD ou essayez le Wi-Fi.
+Cannot open the cards folder.	Impossible d'ouvrir le dossier des cartes.
+Cannot prepare the ZIP. Check free space and the SD card.	Impossible de préparer le ZIP. Vérifiez l'espace libre et la carte SD.
+Cannot read this folder. Check microSD.	Impossible de lire ce dossier. Vérifiez la microSD.
+Cannot read this folder. Check the SD card.	Impossible de lire ce dossier. Vérifiez la carte SD.
+Cannot save the background. Check free space.	Impossible d'enregistrer le fond. Vérifiez l'espace libre.
+Cannot save this cover. Check free space.	Impossible d'enregistrer cette jaquette. Vérifiez l'espace libre.
+Cannot start USB-C. Check microSD.	Impossible de démarrer l'USB-C. Vérifiez la microSD.
+Cannot start the check. Press Y to retry.	Impossible de lancer la vérification. Y pour réessayer.
+Cannot start the folder reader. Go back and retry.	Impossible de lancer la lecture du dossier. Revenez et réessayez.
+Cannot verify the export. Check free space or a conflicting local export.	Impossible de vérifier l'export. Vérifiez l'espace libre ou un export local en conflit.
+Case temp	Temp. du boîtier
+Change status	Changer l'état
+Changed Direct slots are backed up after play. Press ZR to retry the queue.	Les emplacements Direct modifiés sont copiés après la partie. ZR pour relancer la file.
+Charging	En charge
+Charging limit	Limite de charge
+Charging resolution	Résolution en charge
+Check HEN, SD libraries, plugin files and launch error codes.	Vérifiez HEN, les bibliothèques SD, les fichiers des plugins et les codes d'erreur de lancement.
+Check PC Link on your computer. Press B, then Y to set the PC address.	Vérifiez PC Link sur votre ordinateur. B, puis Y pour régler l'adresse du PC.
+Check SD saves	Vérifier les sauvegardes SD
+Check both BreRun installations and the SD card. A recovery record is unavailable or in conflict.	Vérifiez les deux installations de BreRun et la carte SD. Un relevé de récupération est indisponible ou en conflit.
+Check donor files	Vérifier les fichiers du donneur
+Check donor saves	Vérifier les sauvegardes du donneur
+Check files	Vérifier les fichiers
+Check host	Vérifier l'hôte
+Check kaiHEN in Diagnostics	Vérifiez kaiHEN dans Diagnostics
+Check microSD	Vérifiez la microSD
+Check patches	Vérifier les patchs
+Check the game ID, backup manifest and free space.	Vérifiez l'ID du jeu, le manifeste de la copie et l'espace libre.
+Check the game and source. Only the folder name identifies this game. The original and the active slot will stay unchanged.	Vérifiez le jeu et la source. Seul le nom du dossier identifie ce jeu. L'original et l'emplacement actif ne changeront pas.
+Check the image and try again.	Vérifiez l'image et réessayez.
+Check the package on microSD and refresh.	Vérifiez le paquet sur la microSD et actualisez.
+Check toolbox.json	Vérifiez toolbox.json
+Checking NUP contents. Press B to cancel the check.	Vérification du contenu du NUP. B pour l'annuler.
+Checking donor recovery	Vérification de la récupération du donneur
+Checking files…	Vérification des fichiers…
+Checking launch services	Vérification des services de lancement
+Checking local Direct backups…	Vérification des copies Direct locales…
+Checking recovery records on microSD	Vérification des relevés de récupération sur la microSD
+Checking remote backups…	Vérification des copies distantes…
+Checking the ZIP and export…	Vérification du ZIP et de l'export…
+Checking the original donor	Vérification du donneur d'origine
+Checking the recovery record	Vérification du relevé de récupération
+Checking the recovery record on microSD.	Vérification du relevé de récupération sur la microSD.
+Checking the uploaded file…	Vérification du fichier envoyé…
+Choose On, Sharper or Auto before launch to reserve FSR memory.	Choisissez Activé, Plus net ou Auto avant le lancement pour réserver la mémoire de FSR.
+Choose a JPEG or PNG with a valid file name.	Choisissez un JPEG ou PNG au nom de fichier valide.
+Choose a folder outside system and application data.	Choisissez un dossier hors des données du système et des applications.
+Choose a game library outside saves, backups, mods and prepared files.	Choisissez une bibliothèque de jeux hors des sauvegardes, copies, mods et fichiers préparés.
+Choose a version and manage individual add-ons	Choisir une version et gérer chaque contenu additionnel
+Choose with X, then save in Global settings. Applies on restart.	Choisissez avec X, puis enregistrez dans Réglages globaux. S'applique au redémarrage.
+Classic  ·  Grid or List as set in Library settings	Classique  ·  Grille ou liste selon les réglages de la bibliothèque
+Classic only  ·  Choose Classic in R3 Settings	Classique seulement  ·  Choisissez Classique dans les réglages R3
+Clear folder	Vider le dossier
+Clear on next start	Effacer au prochain démarrage
+Clear pair	Effacer l'association
+Close USB	Fermer l'USB
+Close link	Fermer le lien
+Close the donor and reopen BreRun. X shows the task error code.	Fermez le donneur et rouvrez BreRun. X montre le code d'erreur de la tâche.
+Close the donor and reopen the launcher that started the game. Keep both records.	Fermez le donneur et rouvrez le lanceur qui a démarré le jeu. Gardez les deux relevés.
+Close the donor, then press A to retry. Y opens the last restore log.	Fermez le donneur, puis A pour réessayer. Y ouvre le dernier journal de restauration.
+Close the donor. Open BreRun with a host that supports LayeredFS.	Fermez le donneur. Ouvrez BreRun avec un hôte qui gère LayeredFS.
+Close the donor. Press X to review the new records before retrying.	Fermez le donneur. X pour revoir les nouveaux relevés avant de réessayer.
+Close the donor. Reopen the launcher that last used it, then return to BreRun.	Fermez le donneur. Rouvrez le dernier lanceur qui l'a utilisé, puis revenez à BreRun.
+Close the game. Press B, then A to resume the pending work.	Fermez le jeu. B, puis A pour reprendre le travail en attente.
+Close the previous game from HOME with X. Reopen BreRun to resume.	Fermez le jeu précédent depuis HOME avec X. Rouvrez BreRun pour reprendre.
+Closing USB…	Fermeture de l'USB…
+Closing link…	Fermeture du lien…
+Compare	Comparer
+Compare the same scene twice. Read times include decompression. Native graphics may bypass the translation pack.	Comparez deux fois la même scène. Les temps de lecture comprennent la décompression. Les graphismes natifs peuvent contourner le pack de traduction.
+Compare two gameplay samples.	Comparer deux extraits de jeu.
+Comparing the server copy with the ZIP…	Comparaison de la copie du serveur avec le ZIP…
+Comparison	Comparaison
+Computer cancelled MTP. Reopen USB to reconnect.	L'ordinateur a annulé le MTP. Rouvrez l'USB pour vous reconnecter.
+Confirm USB-C to start	Confirmez l'USB-C pour démarrer
+Connect a USB data cable to the computer.	Branchez un câble USB de données à l'ordinateur.
+Connect a USB-C data cable and open the MTP device. Only this export is shared. Press B after copying to close USB and remove the temporary ZIP.	Branchez un câble USB-C de données et ouvrez l'appareil MTP. Seul cet export est partagé. B après la copie pour fermer l'USB et supprimer le ZIP temporaire.
+Connect to Wi-Fi and try again.	Connectez-vous au Wi-Fi et réessayez.
+Connect to a trusted Wi-Fi network and try again.	Connectez-vous à un réseau Wi-Fi de confiance et réessayez.
+Connecting to PC Link and checking games…	Connexion à PC Link et vérification des jeux…
+Control request	Requête de contrôle
+Cooldown	Refroidissement
+Copy files into the inbox. Keep this screen open.	Copiez les fichiers dans la boîte de réception. Gardez cet écran ouvert.
+Copy the ZIP to your computer	Copiez le ZIP sur votre ordinateur
+Copying and verifying saves	Copie et vérification des sauvegardes
+Could not check Direct slots.	Impossible de vérifier les emplacements Direct.
+Could not clear the recovery journal.	Impossible d'effacer le journal de récupération.
+Could not complete the copy.	Impossible de terminer la copie.
+Could not finish reading the folder.	Impossible de finir la lecture du dossier.
+Could not finish sharing the ZIP. Check the SD card and reconnect USB.	Impossible de finir le partage du ZIP. Vérifiez la carte SD et rebranchez l'USB.
+Could not finish the backup.	Impossible de terminer la copie.
+Could not flush the completed return to microSD.	Impossible d'écrire le retour terminé sur la microSD.
+Could not open the recovery details.	Impossible d'ouvrir le détail de la récupération.
+Could not read IZ2S shortcut settings.	Impossible de lire les réglages des raccourcis IZ2S.
+Could not read IZ2S shortcut settings. Check the SD card.	Impossible de lire les réglages des raccourcis IZ2S. Vérifiez la carte SD.
+Could not read activity. Check the microSD card. Your saved games are unchanged.	Impossible de lire l'activité. Vérifiez la carte microSD. Vos parties sauvegardées n'ont pas changé.
+Could not read add-on settings. Check loader.cfg and the microSD card.	Impossible de lire les réglages des contenus additionnels. Vérifiez loader.cfg et la carte microSD.
+Could not read game settings. Check loader.cfg and the microSD card.	Impossible de lire les réglages du jeu. Vérifiez loader.cfg et la carte microSD.
+Could not save IZ2S pin settings. Check the SD card.	Impossible d'enregistrer les épingles IZ2S. Vérifiez la carte SD.
+Could not save PC Link settings. This change lasts until exit.	Impossible d'enregistrer les réglages de PC Link. Ce changement dure jusqu'à la sortie.
+Could not save the IZ2S icon. Check the SD card.	Impossible d'enregistrer l'icône IZ2S. Vérifiez la carte SD.
+Could not save the file.	Impossible d'enregistrer le fichier.
+Could not save the image. Check free space on microSD.	Impossible d'enregistrer l'image. Vérifiez l'espace libre sur la microSD.
+Could not save the library folder. Check microSD and try again.	Impossible d'enregistrer le dossier de la bibliothèque. Vérifiez la microSD et réessayez.
+Could not start File review. Press L to retry.	Impossible de lancer la revue des fichiers. L pour réessayer.
+Could not start Transfers. Check Wi-Fi and the SD card.	Impossible de lancer Transferts. Vérifiez le Wi-Fi et la carte SD.
+Could not start USB. Check the SD card.	Impossible de démarrer l'USB. Vérifiez la carte SD.
+Could not start WebDAV.	Impossible de démarrer WebDAV.
+Could not start check	Impossible de lancer la vérification
+Could not start hbmenu sync. Reopen the library.	Impossible de lancer la synchro hbmenu. Rouvrez la bibliothèque.
+Could not start the receiver. Check Wi-Fi and the SD card.	Impossible de lancer la réception. Vérifiez le Wi-Fi et la carte SD.
+Could not verify all save files. Nothing was deleted.	Impossible de vérifier tous les fichiers de sauvegarde. Rien n'a été supprimé.
+Could not verify all slots. Check the card and retry. Previous exports are safe.	Impossible de vérifier tous les emplacements. Vérifiez la carte et réessayez. Les exports précédents sont intacts.
+Could not verify the copy. Check the SD card and try again.	Impossible de vérifier la copie. Vérifiez la carte SD et réessayez.
+Cover spacing	Espacement des jaquettes
+Covers and backgrounds	Jaquettes et fonds
+Create or check the settings file	Créer ou vérifier le fichier de réglages
+DLC  ·  Check files	DLC  ·  Vérifier les fichiers
+DLC and mods	DLC et mods
+DLC archives	Archives de DLC
+DLC requires an active update	Les DLC demandent une mise à jour active
+Dates show file changes in UTC. Equal names or sizes do not prove a match. Choose two single files to compare.	Les dates montrent les changements des fichiers en UTC. Des noms ou tailles égaux ne prouvent pas qu'ils sont identiques. Choisissez deux fichiers à comparer.
+Depth: 1	Profondeur : 1
+Device status	État de l'appareil
+Direct WebDAV paused. Check the settings and recovery status.	WebDAV Direct en pause. Vérifiez les réglages et l'état de la récupération.
+Direct WebDAV paused. Local backup kept.	WebDAV Direct en pause. Copie locale gardée.
+Direct backup kept on SD	Copie Direct gardée sur la SD
+Direct backup paused. Retry after recovery.	Copie Direct en pause. Réessayez après la récupération.
+Direct backup queue	File des copies Direct
+Direct backups and LayeredFS exports	Copies Direct et exports LayeredFS
+Direct backups pending. Reopen WebDAV to retry.	Copies Direct en attente. Rouvrez WebDAV pour réessayer.
+Direct loader DLC  ·  Off	DLC du chargeur Direct  ·  Désactivés
+Direct loader DLC  ·  On	DLC du chargeur Direct  ·  Activés
+Direct patches   ·   IPS, IPS32 or PCHTXT   ·   Imported disabled	Patchs Direct   ·   IPS, IPS32 ou PCHTXT   ·   Importés désactivés
+Direct queue complete. Local backups kept.	File Direct terminée. Copies locales gardées.
+Direct queue paused. Local backups kept.	File Direct en pause. Copies locales gardées.
+Direct save	Sauvegarde Direct
+Direct save folder	Dossier de sauvegarde Direct
+Direct session time and frame activity by launch profile	Temps des sessions Direct et activité des images par profil de lancement
+Direct sessions	Sessions Direct
+Direct slot unavailable	Emplacement Direct indisponible
+Direct slots	Emplacements Direct
+Direct-save hooks failed	Échec des points d'accroche des sauvegardes Direct
+Disconnected	Déconnecté
+Display handoff	Passage d'affichage
+Display unknown	Affichage inconnu
+Docked library	Bibliothèque en mode TV
+Docked limit	Limite en mode TV
+Docked preset	Préréglage en mode TV
+Done  	Terminé  
+Donor folder pending	Dossier du donneur en attente
+Donor pending · ZL Diagnostics	Donneur en attente · ZL Diagnostics
+Donor save exchange	Échange de sauvegardes du donneur
+Donor still open	Donneur encore ouvert
+Download canceled. The saved data is unchanged.	Téléchargement annulé. Les données sauvegardées n'ont pas changé.
+Download stopped or timed out. Press X to get a new link.	Téléchargement arrêté ou expiré. X pour un nouveau lien.
+Download to SD	Télécharger sur la SD
+Download to SD for review. Copying to a free slot needs a separate confirmation.	Télécharger sur la SD pour revue. La copie vers un emplacement libre demande une confirmation à part.
+Downloading to microSD…	Téléchargement sur la microSD…
+During reads	Pendant les lectures
+Edit either display while using the other	Modifier un affichage en utilisant l'autre
+Edit individual settings below. Presets keep your custom values.	Modifiez chaque réglage ci-dessous. Les préréglages gardent vos valeurs.
+Enable USB	Activer l'USB
+Enable interface	Activer l'interface
+Enter a local IPv4 address, optionally with a port. Clear it for auto discovery.	Saisissez une adresse IPv4 locale, avec un port si besoin. Videz-la pour la détection automatique.
+Estimated session time	Temps de session estimé
+Excluded	Exclu
+Executable	Exécutable
+Exit observed	Sortie constatée
+Experimental  ·  Unsaved changes	Expérimental  ·  Changements non enregistrés
+Export on SD. Reopen Import save to check the destination.	Export sur la SD. Rouvrez Importer une sauvegarde pour vérifier la destination.
+External LayeredFS unavailable. Check kaiHEN or use microSD.	LayeredFS externe indisponible. Vérifiez kaiHEN ou utilisez la microSD.
+External RomFS paths confirmed	Chemins RomFS externes confirmés
+External host unknown · Check kaiHEN	Hôte externe inconnu · Vérifiez kaiHEN
+External paths unavailable · Use microSD	Chemins externes indisponibles · Utilisez la microSD
+External paths unconfirmed. Standard staging.	Chemins externes non confirmés. Préparation standard.
+External paths · A to check	Chemins externes · A pour vérifier
+External save	Sauvegarde externe
+File already exists. Choose another name.	Le fichier existe déjà. Choisissez un autre nom.
+File changed. Preview it again.	Fichier modifié. Prévisualisez-le à nouveau.
+File listing only. Running state unknown.	Liste des fichiers seulement. État de fonctionnement inconnu.
+File recovery paused	Récupération des fichiers en pause
+File return and a launch record are both pending. Keep the donor closed and review the restore log.	Le retour des fichiers et un relevé de lancement sont en attente. Gardez le donneur fermé et revoyez le journal de restauration.
+File return paused	Retour des fichiers en pause
+File review	Revue des fichiers
+File size missing. Use a 64-bit MTP client or Wi-Fi.	Taille du fichier absente. Utilisez un client MTP 64 bits ou le Wi-Fi.
+File too large	Fichier trop gros
+Files returned. Final recovery still pending.	Fichiers rendus. Récupération finale encore en attente.
+Find a computer on the local network	Trouver un ordinateur sur le réseau local
+Finish donor recovery first.	Terminez d'abord la récupération du donneur.
+Finish now	Terminer maintenant
+Finish recovery or other transfers before using USB-C.	Terminez la récupération ou les autres transferts avant d'utiliser l'USB-C.
+Finishing the previous check. Try again in a moment.	Fin de la vérification précédente. Réessayez dans un instant.
+First 64 plugins shown	64 premiers plugins affichés
+Fixed size private pin rule	Règle d'épingle privée à taille fixe
+Focus  ·  Large preview and a single row	Focus  ·  Grand aperçu et une seule rangée
+Focus background	Fond Focus
+Focus background saved.	Fond Focus enregistré.
+Folder read failed. Check microSD.	Échec de lecture du dossier. Vérifiez la microSD.
+Follows cable changes after a short delay. Needs the menu or HUD. Docked limit takes priority.	Suit les changements de câble après un court délai. Demande le menu ou le HUD. La limite en mode TV passe avant.
+Follows cable changes after a short delay. The docked limit takes priority.	Suit les changements de câble après un court délai. La limite en mode TV passe avant.
+Frame interval P95	Intervalle d'image P95
+Free RAM	RAM libre
+Free graphics	Graphique libre
+Frequent slow frames. Open Last run to try Stable at 30 FPS.	Images lentes fréquentes. Ouvrez Dernière partie pour essayer Stable à 30 IPS.
+Frequent slow frames. Try Stable at 30 FPS. Press A to preview the setting, then X to save.	Images lentes fréquentes. Essayez Stable à 30 IPS. A pour prévisualiser le réglage, puis X pour l'enregistrer.
+Gallery  ·  Up to 16 covers per page	Galerie  ·  Jusqu'à 16 jaquettes par page
+Gallery, Focus and List  ·  Press B to keep these settings.	Galerie, Focus et Liste  ·  B pour garder ces réglages.
+Game activity	Activité du jeu
+Game defaults	Réglages du jeu par défaut
+Game defaults. Select Custom to edit individual settings.	Réglages du jeu par défaut. Choisissez Personnalisé pour modifier chaque réglage.
+Game details text	Texte des détails du jeu
+Game files restored	Fichiers du jeu restaurés
+Game files returned. Keep the donor audit files. Press X for the last result.	Fichiers du jeu rendus. Gardez les fichiers de contrôle du donneur. X pour le dernier résultat.
+Game files returned. Keep the save backup and press X for the last result.	Fichiers du jeu rendus. Gardez la copie de sauvegarde et appuyez sur X pour le dernier résultat.
+Game image	Image du jeu
+Game library	Bibliothèque de jeux
+Game revision changed or could not be checked. Compare the same update before tuning.	La révision du jeu a changé ou n'a pas pu être vérifiée. Comparez avec la même mise à jour avant de régler.
+Global	Global
+Graphics limit	Limite graphique
+HEN   ·   No response	HEN   ·   Pas de réponse
+HTTPS folder	Dossier HTTPS
+Handheld library	Bibliothèque en mode portable
+Handheld limit	Limite en mode portable
+Handheld preset	Préréglage en mode portable
+Hidden	Masqué
+Horizon reports native game crashes after launch.	Horizon signale les plantages natifs du jeu après le lancement.
+Host	Hôte
+Host unknown	Hôte inconnu
+IZ2S already has 64 individual pins. Remove one first.	IZ2S a déjà 64 épingles. Retirez-en une d'abord.
+IZ2S shows up to 64 games. Individual pins take priority.	IZ2S affiche jusqu'à 64 jeux. Les épingles passent avant.
+IZ2S sync failed. Check the SD card and reopen the library.	Échec de la synchro IZ2S. Vérifiez la carte SD et rouvrez la bibliothèque.
+Identify this game first	Identifiez d'abord ce jeu
+Image saved. Press B to preview it.	Image enregistrée. B pour la prévisualiser.
+Import	Importer
+Import SD folder	Importer un dossier de la SD
+Import failed. Check the file and try again.	Échec de l'import. Vérifiez le fichier et réessayez.
+Import save	Importer une sauvegarde
+In-game menu and HUD unavailable	Menu en jeu et HUD indisponibles
+Inactive	Inactif
+Include new games unless hidden individually	Inclure les nouveaux jeux sauf ceux masqués un par un
+Incomplete files, missing ExeFS or a Switch 2 host requirement.	Fichiers incomplets, ExeFS manquant ou hôte Switch 2 exigé.
+Incomplete folder listing	Liste du dossier incomplète
+Incomplete or invalid MTP transfer. Reopen USB to reconnect.	Transfert MTP incomplet ou invalide. Rouvrez l'USB pour vous reconnecter.
+Install BreRun in its standard switch folder to use hbmenu shortcuts.	Installez BreRun dans son dossier switch habituel pour utiliser les raccourcis hbmenu.
+Install failed	Échec de l'installation
+Installation failed. Open Mods to retry.	Échec de l'installation. Ouvrez Mods pour réessayer.
+Installed game	Jeu installé
+Interface name	Nom de l'interface
+Internal resolution unconfirmed. The output surface shows the presentation buffer only.	Résolution interne non confirmée. La surface de sortie montre seulement le tampon de présentation.
+Invalid file	Fichier invalide
+Invalid folder name.	Nom de dossier invalide.
+Invalid image. Use a JPEG or PNG up to 1 MiB and 2048 pixels per side.	Image invalide. Utilisez un JPEG ou PNG de 1 Mio au plus et 2048 pixels par côté.
+Invalid library list in system.json	Liste de bibliothèques invalide dans system.json
+Keep PC Link open on the computer during play.	Gardez PC Link ouvert sur l'ordinateur pendant la partie.
+Keep all copies. Check the microSD and press X to review the recovery record.	Gardez toutes les copies. Vérifiez la microSD et appuyez sur X pour revoir le relevé de récupération.
+Keep all copies. Check the microSD, then reopen BreRun.	Gardez toutes les copies. Vérifiez la microSD, puis rouvrez BreRun.
+Keep all save backups. Close the donor and press Y to review the restore log.	Gardez toutes les copies de sauvegarde. Fermez le donneur et appuyez sur Y pour revoir le journal de restauration.
+Keep both copies. Press X to check the affected game folder.	Gardez les deux copies. X pour vérifier le dossier du jeu concerné.
+Keep both folders. Close the donor and press Y to check the restore log.	Gardez les deux dossiers. Fermez le donneur et appuyez sur Y pour vérifier le journal de restauration.
+Keep both folders. Close the donor and press Y to review the restore log.	Gardez les deux dossiers. Fermez le donneur et appuyez sur Y pour revoir le journal de restauration.
+Keep both records. Close the donor and check both launchers before retrying.	Gardez les deux relevés. Fermez le donneur et vérifiez les deux lanceurs avant de réessayer.
+Keep individually pinned games	Garder les jeux épinglés un par un
+Keep the donor closed. Press B, then A to retry recovery in BreRun.	Gardez le donneur fermé. B, puis A pour relancer la récupération dans BreRun.
+Keep the donor closed. Press Y to review the files in the restore log.	Gardez le donneur fermé. Y pour revoir les fichiers dans le journal de restauration.
+Keep the microSD card inserted. No active slot is changed.	Laissez la carte microSD insérée. Aucun emplacement actif n'est changé.
+Keep the original language files. Check the microSD and press X for details.	Gardez les fichiers de langue d'origine. Vérifiez la microSD et appuyez sur X pour le détail.
+Keep the original parts together. Check the microSD before retrying.	Gardez les parties d'origine ensemble. Vérifiez la microSD avant de réessayer.
+Keep the storage and USB cable connected until this screen closes.	Laissez le stockage et le câble USB branchés jusqu'à la fermeture de cet écran.
+Keep the system save and SD copy. Press Y to review the restore log.	Gardez la sauvegarde système et la copie SD. Y pour revoir le journal de restauration.
+Language	Langue
+Language pending	Langue en attente
+Large	Grand
+Large files supported · Auto-split on FAT32	Gros fichiers acceptés · Découpés en FAT32
+Largest first	Plus gros d'abord
+Last 10 s of presentation calls. Slow intervals exceed twice the median. Output size may differ from internal resolution.	Les 10 dernières secondes d'affichage. Un intervalle lent dépasse deux fois la médiane. La taille de sortie peut différer de la résolution interne.
+Last Direct run	Dernière partie Direct
+Last Direct video stalled	La dernière vidéo Direct s'est bloquée
+Last checkpoint	Dernier point de contrôle
+Last display mode and layout per game	Dernier mode d'affichage et disposition par jeu
+Last restore log	Dernier journal de restauration
+Last run	Dernière partie
+Latest	Plus récent
+Latest launch attempts	Derniers essais de lancement
+Launch error guide	Guide des erreurs de lancement
+Launch mode	Mode de lancement
+Layer	Couche
+LayeredFS  ·  Donor and prepared copy	LayeredFS  ·  Donneur et copie préparée
+LayeredFS available	LayeredFS disponible
+LayeredFS requires a matching 32-bit donor	LayeredFS demande un donneur 32 bits correspondant
+LayeredFS status unavailable	État de LayeredFS indisponible
+LayeredFS unavailable · Check host	LayeredFS indisponible · Vérifiez l'hôte
+Legacy NSO outside a plugin folder	Ancien NSO hors d'un dossier de plugin
+Library layout	Disposition de la bibliothèque
+Library order	Ordre de la bibliothèque
+Library versions do not match this app. Check the package and app versions.	Les versions des bibliothèques ne correspondent pas à cette appli. Vérifiez les versions du paquet et de l'appli.
+Little graphics memory left at peak. Avoid increasing resolution or enabling extra filters.	Peu de mémoire graphique restante au pic. Évitez d'augmenter la résolution ou d'ajouter des filtres.
+Local artwork	Images locales
+Local covers   ·   JPG or PNG up to 1 MiB   ·   Preview before applying	Jaquettes locales   ·   JPG ou PNG jusqu'à 1 Mio   ·   Aperçu avant d'appliquer
+Longest read	Lecture la plus longue
+MTP connected.	MTP connecté.
+Manifest unavailable	Manifeste indisponible
+Manufacturer	Fabricant
+Matches	Correspond
+Matches this Title ID	Correspond à ce Title ID
+Mean read	Lecture moyenne
+Measure 30 s	Mesurer 30 s
+Measuring	Mesure en cours
+Measuring files on the SD card…	Mesure des fichiers de la carte SD…
+Memory unknown. X to retry the check.	Mémoire inconnue. X pour refaire la vérification.
+Missing	Manquant
+Mod settings unavailable	Réglages des mods indisponibles
+Mods and code patches	Mods et patchs de code
+Mods unavailable	Mods indisponibles
+More than 128 distinct add-ons. Turn off add-ons to start this game.	Plus de 128 contenus additionnels distincts. Désactivez-en pour lancer ce jeu.
+Moving game files on microSD	Déplacement des fichiers du jeu sur la microSD
+Multiple launch records. Review the restore log before retrying.	Plusieurs relevés de lancement. Revoyez le journal de restauration avant de réessayer.
+Multiple program indices in this NUP. Cannot safely select one game.	Plusieurs index de programme dans ce NUP. Impossible de choisir un jeu sans risque.
+NACP language layout	Disposition des langues du NACP
+Name A–Z	Nom A–Z
+Native	Natif
+Native NVN controls presentation	NVN natif gère l'affichage
+Needs attention	À vérifier
+Needs the in-game menu or HUD. Follows the display mode reported by the game.	Demande le menu en jeu ou le HUD. Suit le mode d'affichage signalé par le jeu.
+New or changed saves	Sauvegardes nouvelles ou modifiées
+Newest first	Plus récents d'abord
+Next profile	Profil suivant
+No Direct data available.	Aucune donnée Direct disponible.
+No Direct queue for this WebDAV account.	Aucune file Direct pour ce compte WebDAV.
+No Direct sessions recorded	Aucune session Direct enregistrée
+No GPU timer	Pas de minuteur GPU
+No WebDAV backups for this game.	Aucune copie WebDAV pour ce jeu.
+No add-ons found	Aucun contenu additionnel trouvé
+No base	Pas de base
+No bundled add-ons	Aucun contenu additionnel inclus
+No change suggested from this sample.	Aucun changement suggéré d'après cet extrait.
+No fixed limit	Pas de limite fixe
+No free destination	Aucune destination libre
+No game ID found in this NUP.	Aucun ID de jeu trouvé dans ce NUP.
+No games in this view	Aucun jeu dans cette vue
+No images here. Press X to transfer artwork by USB-C.	Aucune image ici. X pour transférer des images par USB-C.
+No launch profile	Aucun profil de lancement
+No lines available. Reopen the report.	Aucune ligne disponible. Rouvrez le rapport.
+No match confirmed. The files differ or could not be read. Neither was changed.	Aucune correspondance confirmée. Les fichiers diffèrent ou n'ont pas pu être lus. Aucun n'a été changé.
+No matching sample	Aucun extrait correspondant
+No missing files or known host mismatch. Launch is not guaranteed.	Aucun fichier manquant ni hôte incompatible connu. Le lancement n'est pas garanti.
+No mods selected	Aucun mod choisi
+No more libraries on this page.	Plus de bibliothèques sur cette page.
+No more plugins on this page.	Plus de plugins sur cette page.
+No new or changed saves found.	Aucune sauvegarde nouvelle ou modifiée trouvée.
+No pack lookups observed	Aucune recherche dans le pack constatée
+No program in this NUP. Choose the base game.	Aucun programme dans ce NUP. Choisissez le jeu de base.
+No recent launch attempts in this library.	Aucun essai de lancement récent dans cette bibliothèque.
+No recent samples	Aucun extrait récent
+No record found. Press B, then A to check again.	Aucun relevé trouvé. B, puis A pour vérifier à nouveau.
+No save exchange recorded	Aucun échange de sauvegardes enregistré
+No saved files in this slot	Aucun fichier sauvegardé dans cet emplacement
+No subfolders	Aucun sous-dossier
+No supported games with a known Title ID in this library.	Aucun jeu pris en charge avec un Title ID connu dans cette bibliothèque.
+No toolbox.json	Pas de toolbox.json
+No user profiles	Aucun profil d'utilisateur
+No verified match	Aucune correspondance vérifiée
+Not available	Non disponible
+Not checked	Non vérifié
+Not enough free space on microSD. No backups started.	Pas assez d'espace libre sur la microSD. Aucune copie lancée.
+Not enough free space.	Pas assez d'espace libre.
+Not enough memory for the WebDAV list.	Pas assez de mémoire pour la liste WebDAV.
+Not enough memory for the image list.	Pas assez de mémoire pour la liste des images.
+Not enough memory to list this folder.	Pas assez de mémoire pour lister ce dossier.
+Not enough memory to review the library.	Pas assez de mémoire pour revoir la bibliothèque.
+Not enough memory to start USB transfers.	Pas assez de mémoire pour lancer les transferts USB.
+Not enough space for this export on the SD card.	Pas assez de place pour cet export sur la carte SD.
+Not observed	Non constaté
+Not pinned	Non épinglé
+Off or not observed	Désactivé ou non constaté
+Off removes only BreRun shortcuts from hbmenu	Désactivé retire seulement les raccourcis BreRun de hbmenu
+One shared save folder	Un seul dossier de sauvegarde partagé
+Only 	Seulement 
+Only new Direct sessions appear here. LayeredFS runs outside BreRun, so its time cannot be measured.	Seules les nouvelles sessions Direct sont ici. LayeredFS tourne hors de BreRun : son temps ne peut pas être mesuré.
+Open BreRun Inbox on your computer. Only the selected inbox is visible.	Ouvrez BreRun Inbox sur votre ordinateur. Seule la boîte choisie est visible.
+Open Transfers with ZR at any time	Ouvrez Transferts avec ZR à tout moment
+Open on the same trusted Wi-Fi network	Ouvrez sur le même réseau Wi-Fi de confiance
+Open the web address on your computer or phone	Ouvrez l'adresse web sur votre ordinateur ou téléphone
+Opening library	Ouverture de la bibliothèque
+Opening link…	Ouverture du lien…
+Optional sign-in	Connexion facultative
+Other launcher	Autre lanceur
+Output surface	Surface de sortie
+P95 frame	Image P95
+PC Link address	Adresse de PC Link
+PC address	Adresse du PC
+PC address saved.	Adresse du PC enregistrée.
+Panel full (64)	Panneau plein (64)
+Partial size	Taille partielle
+Patch imported. Press B to review it.	Patch importé. B pour le revoir.
+Paused  	En pause  
+Pending	En attente
+Pending files may belong to any game. Open Transfers to resume an upload.	Les fichiers en attente peuvent être de n'importe quel jeu. Ouvrez Transferts pour reprendre un envoi.
+Pending in Games	En attente dans Jeux
+Performance  ·  720p	Performances  ·  720p
+Performance  ·  Faster loading	Performances  ·  Chargement plus rapide
+Pick another single archive of the same type to compare. B clears your selection.	Choisissez une autre archive du même type à comparer. B efface votre choix.
+Pick file	Choisir un fichier
+Pin all games in IZ2S	Épingler tous les jeux dans IZ2S
+Pin as tested	Épingler comme testé
+Pinned · Unverified	Épinglé · Non vérifié
+Pinned · User confirmed	Épinglé · Confirmé par l'utilisateur
+Played	Joué
+Plug in	Brancher
+Plugged in	Branché
+Possible copy	Copie possible
+Power	Alimentation
+Preparing the verified export…	Préparation de l'export vérifié…
+Preparing verified ZIP on microSD…	Préparation du ZIP vérifié sur la microSD…
+Preview	Aperçu
+Preview image	Aperçu de l'image
+Previous	Précédent
+Previous copy	Copie précédente
+Profiles reflect the Direct launch selection. In-game user changes and LayeredFS play time are not observable.	Les profils suivent le choix fait au lancement Direct. Les changements d'utilisateur en jeu et le temps de jeu LayeredFS ne sont pas visibles.
+Program lookups	Recherches de programme
+Read and shader stats	Statistiques de lecture et de shaders
+Read errors	Erreurs de lecture
+Read failed	Échec de lecture
+Read speed	Vitesse de lecture
+Reading Direct sessions…	Lecture des sessions Direct…
+Reading HEN status and microSD…	Lecture de l'état de HEN et de la microSD…
+Reading SD card…	Lecture de la carte SD…
+Reading folders…  B to go back	Lecture des dossiers…  B pour revenir
+Reading game and donor metadata	Lecture des métadonnées du jeu et du donneur
+Reading samples...	Lecture des extraits...
+Reads >=50 ms	Lectures >= 50 ms
+Reads of 50 ms or more	Lectures de 50 ms ou plus
+Ready to play	Prêt à jouer
+Receive a BreRun backup ZIP from a computer	Recevoir un ZIP de copie BreRun depuis un ordinateur
+Receive archives from a computer	Recevoir des archives depuis un ordinateur
+Receive patches for this game from a computer	Recevoir des patchs pour ce jeu depuis un ordinateur
+Receiving	Réception
+Recent	Récents
+Recent includes launch attempts, even if a game did not start.	Récents compte les essais de lancement, même si le jeu n'a pas démarré.
+Recent launch attempts	Essais de lancement récents
+Recent layout	Disposition récente
+Record changed	Relevé modifié
+Record still pending	Relevé encore en attente
+Recovery	Récupération
+Recovery conflict	Conflit de récupération
+Recovery details	Détail de la récupération
+Refresh failed. Showing the previous backup list.	Échec de l'actualisation. Liste des copies précédente affichée.
+Refresh pin	Actualiser l'épingle
+Refresh status	Actualiser l'état
+Refresh the library and check library.cfg on microSD.	Actualisez la bibliothèque et vérifiez library.cfg sur la microSD.
+Refreshing…	Actualisation…
+Reloaded	Rechargé
+Reopen USB-C and send unfinished files again from the start.	Rouvrez l'USB-C et renvoyez depuis le début les fichiers non terminés.
+Reopen the launcher that last used	Rouvrez le dernier lanceur qui a utilisé
+Replaces Custom at launch. FPS limits still apply. Stable needs the menu or HUD.	Remplace Personnalisé au lancement. Les limites d'IPS s'appliquent toujours. Stable demande le menu ou le HUD.
+Reports and recovery	Rapports et récupération
+Request 720p on supported games. This may change image quality.	Demander le 720p aux jeux compatibles. La qualité d'image peut changer.
+Requested	Demandé
+Requests 720p where supported. Select Custom to keep in-game graphics changes.	Demande le 720p quand c'est possible. Choisissez Personnalisé pour garder les réglages graphiques du jeu.
+Requires	Demande
+Reserve	Réserve
+Reset this game to Auto and clear its custom settings.	Remettre ce jeu sur Auto et effacer ses réglages personnalisés.
+Restart after a cable change. Higher resolutions can reduce FPS and use more memory.	Redémarrez après un changement de câble. Une résolution plus haute peut baisser les IPS et prendre plus de mémoire.
+Restart required	Redémarrage nécessaire
+Restoring the original donor folder	Restauration du dossier d'origine du donneur
+Results	Résultats
+Resume failed	Échec de la reprise
+Resume play for 30 seconds.	Reprendre la partie pendant 30 secondes.
+Retry Direct	Réessayer Direct
+Return not confirmed	Retour non confirmé
+Return recorded	Retour enregistré
+Returning files from an earlier launcher.	Retour des fichiers d'un lanceur précédent.
+Returning the donor saves	Retour des sauvegardes du donneur
+Returning the game files	Retour des fichiers du jeu
+Returning the original donor	Retour du donneur d'origine
+Review local exports and imported folders	Revoir les exports locaux et les dossiers importés
+Review new and changed Direct and LayeredFS slots	Revoir les emplacements Direct et LayeredFS nouveaux ou modifiés
+Review the queue in your browser. Retry only unfinished files.	Revoyez la file dans votre navigateur. Ne relancez que les fichiers non terminés.
+RomFS mods	Mods RomFS
+RomFS mods   ·   ZIP or 7z   ·   Installs after verification	Mods RomFS   ·   ZIP ou 7z   ·   Installés après vérification
+RomFS read errors. Check game files and the connection before tuning FPS.	Erreurs de lecture du RomFS. Vérifiez les fichiers du jeu et la connexion avant de régler les IPS.
+Run again with this host before comparing performance.	Relancez avec cet hôte avant de comparer les performances.
+Runtime fault	Erreur d'exécution
+S2 Edition	Édition S2
+SD card full	Carte SD pleine
+SD folder	Dossier SD
+SD write failed. The original slot was restored.	Échec d'écriture sur la SD. L'emplacement d'origine a été restauré.
+SD write failed. Verify the original slot before playing.	Échec d'écriture sur la SD. Vérifiez l'emplacement d'origine avant de jouer.
+SHA-256 differs	SHA-256 différent
+Safe settings ready. Select the same game and launch it in Direct.	Réglages sûrs prêts. Choisissez le même jeu et lancez-le en Direct.
+Same name	Même nom
+Save actions	Actions de sauvegarde
+Save backups	Copies de sauvegarde
+Save changed	Sauvegarde modifiée
+Save exchange started. Keep both copies.	Échange de sauvegardes lancé. Gardez les deux copies.
+Save files changed. Reopen Saved data and review the slot again.	Fichiers de sauvegarde modifiés. Rouvrez Données sauvegardées et revoyez l'emplacement.
+Save hooks failed. Keep the save backup and press X for the last result.	Échec des points d'accroche de sauvegarde. Gardez la copie et appuyez sur X pour le dernier résultat.
+Save return paused	Retour des sauvegardes en pause
+Save slots	Emplacements de sauvegarde
+Save the file, then reopen WebDAV.	Enregistrez le fichier, puis rouvrez WebDAV.
+Saved in parts	Enregistré en parties
+Saved profiles	Profils enregistrés
+Saving background…	Enregistrement du fond…
+Saving cover…	Enregistrement de la jaquette…
+Scan another folder on microSD	Parcourir un autre dossier de la microSD
+Searching the SD card…	Recherche sur la carte SD…
+Select Stable	Choisir Stable
+Select a folder below the microSD root.	Choisissez un dossier sous la racine de la microSD.
+Select a folder on microSD.	Choisissez un dossier de la microSD.
+Select a shorter folder path on microSD.	Choisissez un chemin de dossier plus court sur la microSD.
+Selected	Choisi
+Sending ZIP…	Envoi du ZIP…
+Sending the backup…	Envoi de la copie…
+Serial	Numéro de série
+Session recorded. File return not confirmed.	Session enregistrée. Retour des fichiers non confirmé.
+Set the HTTPS folder	Régler le dossier HTTPS
+Setup on microSD	Réglage sur la microSD
+Shader hit rate	Taux de shaders trouvés
+Shader hits	Shaders trouvés
+Share save over Wi-Fi	Partager la sauvegarde en Wi-Fi
+Share save via USB-C	Partager la sauvegarde par USB-C
+Shared device data	Données d'appareil partagées
+Shared image	Image partagée
+Shared libraries	Bibliothèques partagées
+Sharpening	Netteté
+Show a ZR hint when a USB host connects	Afficher une aide ZR quand un hôte USB se connecte
+Show all games in kaiHEN	Afficher tous les jeux dans kaiHEN
+Show metrics at launch	Afficher les mesures au lancement
+Showing a recovered checkpoint. Some activity may be missing.	Point de contrôle récupéré affiché. Une partie de l'activité peut manquer.
+Size and SHA-256 not checked	Taille et SHA-256 non vérifiés
+Size differs	Taille différente
+Skip existing copies	Passer les copies existantes
+Skipped after read errors	Passé après des erreurs de lecture
+Some files could not be checked. Refresh to retry.	Certains fichiers n'ont pas pu être vérifiés. Actualisez pour réessayer.
+Some items could not be read. Check microSD.	Certains éléments n'ont pas pu être lus. Vérifiez la microSD.
+Some names skipped	Certains noms passés
+Some paths are too long for the library.	Certains chemins sont trop longs pour la bibliothèque.
+Some plugin folders incomplete	Certains dossiers de plugins incomplets
+Sort	Trier
+Space used	Espace utilisé
+Split files pending	Fichiers découpés en attente
+Split image	Image découpée
+Stable  ·  30 FPS	Stable  ·  30 IPS
+Stack	Pile
+Stack and reserve fit. Launch checks still apply.	La pile et la réserve tiennent. Les vérifications de lancement s'appliquent toujours.
+Start without metrics	Démarrer sans mesures
+Starting	Démarrage
+Stop USB & back	Arrêter l'USB et revenir
+Stop Wi-Fi in Transfers before starting USB-C.	Arrêtez le Wi-Fi dans Transferts avant de démarrer l'USB-C.
+Stop early and keep the readings.	Arrêter plus tôt et garder les mesures.
+Stop the Wi-Fi receiver in Transfers before using USB-C.	Arrêtez la réception Wi-Fi dans Transferts avant d'utiliser l'USB-C.
+Stopped. Run the backup again to continue.	Arrêté. Relancez la copie pour continuer.
+Stopping WebDAV…	Arrêt de WebDAV…
+Stopping after the current slot…	Arrêt après l'emplacement en cours…
+Stopping transfers…	Arrêt des transferts…
+Successful reads	Lectures réussies
+Summary	Résumé
+Switch 1 NUP uses a prepared copy on microSD.	Un NUP Switch 1 utilise une copie préparée sur la microSD.
+Sync microSD games to the main hbmenu list	Synchroniser les jeux de la microSD avec la liste principale de hbmenu
+Syncing hbmenu shortcuts…	Synchro des raccourcis hbmenu…
+Task unavailable	Tâche indisponible
+Temporary ZIP cleanup failed. Check the SD card.	Échec du nettoyage du ZIP temporaire. Vérifiez la carte SD.
+Test  	Test  
+Test done	Test terminé
+The BreRun record is unreadable or changed. Keep all copies and check the SD card.	Le relevé de BreRun est illisible ou modifié. Gardez toutes les copies et vérifiez la carte SD.
+The DLC list did not fit in memory.	La liste des DLC ne tenait pas en mémoire.
+The display can decline a request. Check Last run for the reported rate.	L'écran peut refuser une demande. Voyez Dernière partie pour la fréquence signalée.
+The display reported 120 Hz. Try 40 FPS for more even frame intervals.	L'écran signale 120 Hz. Essayez 40 IPS pour des intervalles d'image plus réguliers.
+The donor is still open. Close it from HOME before retrying.	Le donneur est encore ouvert. Fermez-le depuis HOME avant de réessayer.
+The estimate includes frame activity. Frame returns do not prove a visible picture or active play. Long gaps are skipped.	L'estimation compte l'activité des images. Des images rendues ne prouvent pas une image visible ni une partie active. Les longues pauses sont ignorées.
+The last export is visible but the card did not confirm the write. Recheck before continuing.	Le dernier export est visible mais la carte n'a pas confirmé l'écriture. Revérifiez avant de continuer.
+The last run reported a fault. Check Diagnostics before changing settings.	La dernière partie a signalé une erreur. Voyez Diagnostics avant de changer les réglages.
+The last write could not be confirmed. Keep all copies and check the microSD.	La dernière écriture n'a pas pu être confirmée. Gardez toutes les copies et vérifiez la microSD.
+The libraries need a newer HEN. Update kaiHEN and restart.	Les bibliothèques demandent un HEN plus récent. Mettez kaiHEN à jour et redémarrez.
+The link works once and expires after two minutes. Only this verified export is shared. Keep this screen open until the download finishes.	Le lien sert une fois et expire après deux minutes. Seul cet export vérifié est partagé. Gardez cet écran ouvert jusqu'à la fin du téléchargement.
+The original NUP is kept after preparation.	Le NUP d'origine est gardé après la préparation.
+The power profile changed. Restart in this mode to apply startup settings before comparing performance.	Le profil d'alimentation a changé. Redémarrez dans ce mode pour appliquer les réglages de démarrage avant de comparer les performances.
+The program list did not fit in memory.	La liste des programmes ne tenait pas en mémoire.
+The recovery record could not be cleared. Keep all copies and check the microSD.	Le relevé de récupération n'a pas pu être effacé. Gardez toutes les copies et vérifiez la microSD.
+The running HEN may differ from the package on your microSD card.	Le HEN en cours peut différer du paquet sur votre carte microSD.
+The selected folder is not available on microSD.	Le dossier choisi n'est pas disponible sur la microSD.
+The selected game changed. Choose it again.	Le jeu choisi a changé. Choisissez-le à nouveau.
+The selected limit does not match this display. Try 30 or 60 FPS.	La limite choisie ne convient pas à cet écran. Essayez 30 ou 60 IPS.
+The selected profile has changed. Run again to compare results.	Le profil choisi a changé. Relancez pour comparer les résultats.
+The source changed or has an unsupported layout. Check the original save folder.	La source a changé ou a une organisation non prise en charge. Vérifiez le dossier de sauvegarde d'origine.
+This NUP has more than 128 distinct add-ons.	Ce NUP a plus de 128 contenus additionnels distincts.
+This display rate supports even spacing at 40 FPS. The limiter does not measure actual FPS.	Cette fréquence d'écran permet des intervalles réguliers à 40 IPS. Le limiteur ne mesure pas les IPS réels.
+This export changed, is incomplete or belongs to a different game. Check the original files.	Cet export a changé, est incomplet ou appartient à un autre jeu. Vérifiez les fichiers d'origine.
+This folder overlaps a built-in library location.	Ce dossier chevauche un emplacement de bibliothèque intégré.
+This game	Ce jeu
+This image already exists. Choose a different file name.	Cette image existe déjà. Choisissez un autre nom de fichier.
+This image has a sparse ExeFS. LayeredFS needs a complete, non-sparse image. The original was kept.	Cette image a un ExeFS creux. LayeredFS demande une image complète, non creuse. L'original est gardé.
+This image has a sparse RomFS. LayeredFS needs a complete, non-sparse image. The original was kept.	Cette image a un RomFS creux. LayeredFS demande une image complète, non creuse. L'original est gardé.
+This shortcut is unavailable. Open the library to refresh it.	Ce raccourci est indisponible. Ouvrez la bibliothèque pour l'actualiser.
+Time with frame activity	Temps avec activité des images
+Too few recent frames. Try again during gameplay.	Trop peu d'images récentes. Réessayez pendant la partie.
+Too many files. Use smaller folders (up to 512 items).	Trop de fichiers. Utilisez des dossiers plus petits (512 éléments au plus).
+Too many individual rules. Select Use global for another game.	Trop de règles individuelles. Choisissez Utiliser le global pour un autre jeu.
+Transfer in Games	Transfert dans Jeux
+Transfer interrupted. Send the file again from the start.	Transfert interrompu. Renvoyez le fichier depuis le début.
+Try another host.	Essayez un autre hôte.
+Try lower 3D resolution.	Essayez une résolution 3D plus basse.
+Try safe settings once	Essayer une fois les réglages sûrs
+Turn off Native NVN to edit this setting.	Désactivez NVN natif pour modifier ce réglage.
+Two records are pending. Keep both copies and press X to review the records.	Deux relevés sont en attente. Gardez les deux copies et appuyez sur X pour les revoir.
+Two recovery records	Deux relevés de récupération
+USB closed. Check the ZIP on your computer.	USB fermé. Vérifiez le ZIP sur votre ordinateur.
+USB connection ended. Reopen USB-C to try again.	Connexion USB terminée. Rouvrez l'USB-C pour réessayer.
+USB did not confirm shutdown. Reopen BreRun before using USB.	L'USB n'a pas confirmé l'arrêt. Rouvrez BreRun avant d'utiliser l'USB.
+USB disconnected or timed out.	USB déconnecté ou expiré.
+USB drive  ·  Disconnected	Clé USB  ·  Déconnectée
+USB drive  ·  Reading…	Clé USB  ·  Lecture…
+USB host connected	Hôte USB connecté
+USB is busy. Reopen BreRun if a previous transfer was interrupted.	L'USB est occupé. Rouvrez BreRun si un transfert précédent a été interrompu.
+USB report	Rapport USB
+USB result	Résultat USB
+USB session ended	Session USB terminée
+USB session full. Reopen USB to continue.	Session USB pleine. Rouvrez l'USB pour continuer.
+USB sharing canceled before the ZIP was available.	Partage USB annulé avant que le ZIP soit disponible.
+USB speed	Vitesse USB
+USB transfer hint	Aide au transfert USB
+Unavailable for this game format	Indisponible pour ce format de jeu
+Unavailable while Native NVN is on.	Indisponible tant que NVN natif est activé.
+Unavailable. Check the folder on microSD.	Indisponible. Vérifiez le dossier sur la microSD.
+Uneven frame pacing. Stable needs the in-game menu or HUD with Native NVN off.	Rythme d'images irrégulier. Stable demande le menu en jeu ou le HUD avec NVN natif désactivé.
+Unknown (check microSD)	Inconnu (vérifiez la microSD)
+Unknown platform	Plateforme inconnue
+Unmark	Retirer la marque
+Unsupported control request	Requête de contrôle non prise en charge
+Unsupported file for this inbox.	Fichier non pris en charge pour cette boîte.
+Unsupported or invalid game shortcut. Open the game from the library.	Raccourci de jeu invalide ou non pris en charge. Ouvrez le jeu depuis la bibliothèque.
+Unused slot on microSD	Emplacement inutilisé sur la microSD
+Update archives	Archives de mise à jour
+Update off	Mise à jour désactivée
+Update only	Mise à jour seule
+Updates and DLC inside the game image count toward the image size.	Les mises à jour et DLC dans l'image du jeu comptent dans sa taille.
+Updates in this NUP belong to different games. Check the base game.	Les mises à jour de ce NUP appartiennent à des jeux différents. Vérifiez le jeu de base.
+Updates, DLC and mods	Mises à jour, DLC et mods
+Updates, add-on content, RomFS mods and IPS patches	Mises à jour, contenus additionnels, mods RomFS et patchs IPS
+Upload	Envoyer
+Upscaling	Mise à l'échelle
+Use Custom	Utiliser Personnalisé
+Use a wide image for a Focus background.	Utilisez une image large pour un fond Focus.
+Use frame rate limit	Utiliser la limite d'IPS
+Use handheld limit	Utiliser la limite portable
+Use handheld settings	Utiliser les réglages portables
+Use launch settings	Utiliser les réglages de lancement
+Use the same scene for both tests.	Utilisez la même scène pour les deux tests.
+Use this folder	Utiliser ce dossier
+VP9 output failed (FA66F). Retry Direct for software decoding.	Échec de la sortie VP9 (FA66F). Réessayez Direct pour le décodage logiciel.
+VP9 retry stalled. Try a Switch 1 host or use LayeredFS.	Nouvel essai VP9 bloqué. Essayez un hôte Switch 1 ou utilisez LayeredFS.
+VP9 software retry failed. Try a Switch 1 host or LayeredFS.	Échec de l'essai VP9 logiciel. Essayez un hôte Switch 1 ou LayeredFS.
+Variable refresh reported. Frame spacing at 40 FPS depends on the game and display.	Fréquence variable signalée. L'intervalle à 40 IPS dépend du jeu et de l'écran.
+Verified copy	Copie vérifiée
+Verify size and SHA-256	Vérifier la taille et le SHA-256
+Verifying and restoring saves	Vérification et restauration des sauvegardes
+Verifying backups	Vérification des copies
+Verifying the copy	Vérification de la copie
+Version unavailable	Version indisponible
+Video stalled. Try a higher graphics limit	Vidéo bloquée. Essayez une limite graphique plus haute
+Wait for the copy to finish on your computer.	Attendez la fin de la copie sur votre ordinateur.
+Wait until the game library has finished loading.	Attendez que la bibliothèque de jeux ait fini de charger.
+Waiting for the computer to open MTP.	En attente de l'ouverture du MTP sur l'ordinateur.
+WebDAV backups	Copies WebDAV
+WebDAV canceled. Existing saves kept.	WebDAV annulé. Sauvegardes existantes gardées.
+WebDAV export verified and kept on SD. No free destination.	Export WebDAV vérifié et gardé sur la SD. Aucune destination libre.
+WebDAV export verified. Press A to copy to the free slot or B to leave it on SD.	Export WebDAV vérifié. A pour copier vers l'emplacement libre ou B pour le laisser sur la SD.
+WebDAV failed. Check HTTPS, credentials and the folder. Local saves kept.	Échec de WebDAV. Vérifiez HTTPS, les identifiants et le dossier. Sauvegardes locales gardées.
+Wi-Fi ZIP	ZIP en Wi-Fi
+Wide	Large
+Write failed	Échec d'écriture
+X arms the next Direct launch of this game in this session. It skips graphics overrides and the HUD without changing saved settings.	X prépare le prochain lancement Direct de ce jeu dans cette session. Il passe les réglages graphiques forcés et le HUD sans changer les réglages enregistrés.
+X to check stack and system reserve.	X pour vérifier la pile et la réserve système.
+Y checks NUP files without writing to disk. B cancels.	Y vérifie les fichiers du NUP sans rien écrire. B annule.
+Yes	Oui
+Yes  ·  Startup settings	Oui  ·  Réglages de démarrage
+Your active slot is unchanged. Open the new slot to review it or make it active.	Votre emplacement actif n'a pas changé. Ouvrez le nouvel emplacement pour le revoir ou l'activer.
+ZIP download is still available	Le téléchargement du ZIP est encore disponible
+ZIP or 7z   ·   USB drive, Wi-Fi or USB-C	ZIP ou 7z   ·   Clé USB, Wi-Fi ou USB-C
+ZIP sent. Check the file on your computer.	ZIP envoyé. Vérifiez le fichier sur votre ordinateur.
+ZIP sent. The link is now closed.	ZIP envoyé. Le lien est maintenant fermé.
+ZIP verification failed. Original exports and slots were kept.	Échec de la vérification du ZIP. Les exports et emplacements d'origine sont gardés.
+ZL   Speed limit   ·   Off	ZL   Limite de vitesse   ·   Désactivée
+ZR   Receive games via MTP	ZR   Recevoir des jeux par MTP

@@ -15,7 +15,7 @@ and the menu opens it when it's chosen as the Switch 2 tab's « Lanceur ».
 - `cheats/br_cheat_nx.c`: the console's side (the main module where the loader mapped it, the game's heap after the host's part,
   the card through the file system service: the game's threads can't use the C library).
 - `cheats/br_cheats_menu.inc`: the menu's pages.
-- `apply.py`: puts them into BreRun's sources (tag `v1.2`), changing the few lines that reach them.
+- `apply.py`: puts them into BreRun's sources (tag `v1.3`), changing the few lines that reach them.
 - `tests/test_cheats.cpp`: the codes and the search on a PC
   (`g++ -std=gnu++20 -Icheats tests/test_cheats.cpp cheats/br_cheats.cpp cheats/br_cheat_vm.cpp`).
 

@@ -3,13 +3,13 @@
 # Retro Switch's cheats added (port/brerun/apply.py). Run by .github/workflows/brerun.yml in devkitPro's devkitA64 image with
 # ouncebrew's ounce-devkit; writes the .nro to $OUT (default: dist/).
 #
-#   BRERUN_REF   the BreRun tag built (v1.2)
+#   BRERUN_REF   the BreRun tag built (v1.3)
 #   PLAIN=1      BreRun as it is, without the cheats (to check the build itself)
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 work=${WORK:-$PWD/work}
 out=${OUT:-$PWD/dist}
-ref=${BRERUN_REF:-v1.2}
+ref=${BRERUN_REF:-v1.3}
 mkdir -p "$work" "$out"
 cd "$work"
 

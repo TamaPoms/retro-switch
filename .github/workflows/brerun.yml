@@ -60,7 +60,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           gh release create "$tag" dist/nx2-brerun-triches.nro --repo "$GITHUB_REPOSITORY" --prerelease \
             --title "NX2 BreRun avec les triches ($tag)" \
-            --notes "NX2 BreRun (byizmysh/nx2-brerun, GPL-2.0), version Switch 2, avec les codes de triche et la recherche en mémoire de Retro Switch. Sources : port/brerun/ de ce dépôt, sur BreRun ${BRERUN_REF:-v1.2}."
+            --notes "NX2 BreRun (byizmysh/nx2-brerun, GPL-2.0), version Switch 2, avec les codes de triche et la recherche en mémoire de Retro Switch. Sources : port/brerun/ de ce dépôt, sur BreRun ${BRERUN_REF:-v1.3}."
           # (the earlier builds made drafts: GitHub lists releases in an order of its own, -10 after -9, and the app takes the
           # first one published; a draft is kept, and can be published again)
           for id in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
