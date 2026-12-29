@@ -174,6 +174,29 @@ change('src/layered/direct_view.inc', '        work.fail("Could not read the bas
        '                 (unsigned long long)br_tables_why[1], (unsigned long long)br_tables_why[2], (unsigned long long)br_tables_why[3]);\n'
        '        work.fail(why);\n')
 
+# ---------------------------------------------------------------- BreRun 1.3's Switch 2 build alone (no IZ_HAS_SWITCH1) doesn't compile
+# as it is: session.c's guest_language is inside its Switch 1 part, and its Switch 2 LayeredFS launch calls it too. The same function
+# for that build (a copy of BreRun's, unchanged)
+session = 'src/layered/session.c'
+change(session, '    l->nsz_importing = false;\n}\n#endif\n\nbool iz_layered_switch_kit_location(',
+       '    l->nsz_importing = false;\n}\n#else\n'
+       '// (Retro Switch, apply.py: BreRun\'s guest_language above, for the build without Switch 1)\n'
+       'static uint64_t guest_language(const char *folder, IzGameLanguage selected) {\n'
+       '    const uint64_t original = iz_game_language_code(selected);\n'
+       '    char path[544];\n'
+       '    struct stat st;\n'
+       '    if (!original || !folder || !*folder ||\n'
+       '        snprintf(path, sizeof path, "%s/control.nacp", folder) >= (int)sizeof path ||\n'
+       '        lstat(path, &st) || !S_ISREG(st.st_mode) || st.st_size != 0x4000) return original;\n'
+       '    FILE *f = fopen(path, "rb");\n'
+       '    if (!f) return original;\n'
+       '    unsigned char bytes[4];\n'
+       '    bool ok = !fseek(f, 0x302c, SEEK_SET) && fread(bytes, 1, sizeof bytes, f) == sizeof bytes && !ferror(f);\n'
+       '    if (fclose(f) || !ok) return original;\n'
+       '    return iz_game_language_code(iz_supported_language(selected, 0, iz_le32(bytes)));\n'
+       '}\n'
+       '#endif\n\nbool iz_layered_switch_kit_location(')
+
 # ---------------------------------------------------------------- BreRun's own screens in French when the console is
 # (lang/fr.txt: the English as BreRun writes it, a tab, the French; made into a table sorted as strcmp sorts, looked up for each
 # text drawn: browser.c's text and text_width, which draw the launcher's library and menus)
