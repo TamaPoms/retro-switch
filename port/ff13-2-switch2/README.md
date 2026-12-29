@@ -26,6 +26,12 @@ cd /mnt/d/retro-switch/retro-switch/port/ff13-2-switch2
 bash build.sh all GAME=/mnt/e/ff13-2
 ```
 
+Avec l'image du disque plutôt que les xex : `ISO=/mnt/d/Games/<image>.iso TU=<dossier des fichiers de la mise à jour>` à la
+place de `GAME=`. Le script sort les cinq xex de l'image et vérifie que c'est la bonne édition (Title ID, Media ID, version).
+`bash build.sh check ISO=... TU=...` ne fait que cette vérification ; sous Windows, sans WSL :
+`py game_files.py C:\temp\ff13-2 "D:\Games\<image>.iso"`. Le SHA-256 de l'image ne dit pas grand-chose : deux copies du même
+disque n'ont pas le même selon l'outil qui les a faites. C'est le Media ID des xex qui compte.
+
 `GAME` est le dossier où sont tes xex et xexp (`E:\ff13-2` sous Windows devient `/mnt/e/ff13-2`). Le script demande ton mot de
 passe Ubuntu au début (sudo, pour installer les outils). Chaque étape saute ce qui est déjà fait : si ça s'arrête, relance la même
 commande. On peut aussi lancer les étapes une à une : `setup`, `deps`, `source`, `codegen`, `build`, `pack`.
@@ -87,6 +93,12 @@ In Ubuntu (WSL), from the Retro Switch folder:
 cd /mnt/d/retro-switch/retro-switch/port/ff13-2-switch2
 bash build.sh all GAME=/mnt/e/ff13-2
 ```
+
+With the disc image rather than the xex files: `ISO=/mnt/d/Games/<image>.iso TU=<folder of the update's files>` instead of
+`GAME=`. The script takes the five xex out of the image and checks it is the right edition (Title ID, Media ID, version).
+`bash build.sh check ISO=... TU=...` does only that check; on Windows, without WSL:
+`py game_files.py C:\temp\ff13-2 "D:\Games\<image>.iso"`. The image's SHA-256 says little: two copies of the same disc differ
+depending on the tool that made them. What counts is the xex files' Media ID.
 
 `GAME` is the folder with your xex and xexp files (Windows' `E:\ff13-2` is `/mnt/e/ff13-2`). The script asks for your Ubuntu
 password at the start (sudo, to install the tools). Each stage skips what is already done: if it stops, run the same command

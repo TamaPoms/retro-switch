@@ -9,7 +9,9 @@
 #   bash build.sh setup                          the tools (apt, devkitPro + ounce-devkit, Rust): asks for your password (sudo)
 #   bash build.sh deps                           drakotools, drako3d 0.5.1 and uam2rt (patched as Gungnir does), glslang for the console
 #   bash build.sh source                         fnxf_xiii-2 at 447c959, with the patch
+#   bash build.sh check ISO=<disc.iso> TU=<folder>  only checks your files (Title ID, Media ID, version): see game_files.py
 #   bash build.sh codegen GAME=<folder>          the game's code generated from your xex/xexp files (about 20-40 minutes)
+#                 (or ISO=<disc.iso> TU=<the title update's extracted files>: the xex taken out of the image, checked)
 #   bash build.sh build                          the Switch 2 build (an hour or more the first time)
 #   bash build.sh pack                           out/sd/switch/fnxf_xiii-2/: what goes on the SD card (fnxf_xiii-2.nro ...)
 #
@@ -143,8 +145,17 @@ source_() {
     say "sources ready: $SRC"
 }
 
+check_() {
+    [[ -n ${ISO:-} ]] || die "check: give ISO=<your disc image> (and TU=<the title update's folder>)"
+    [[ -f $ISO ]] || die "ISO=$ISO is not a file (Windows' D:\\Games\\x.iso is /mnt/d/Games/x.iso)"
+    say "your files: out of $ISO${TU:+ and $TU}, checked"
+    python3 -I "$here/game_files.py" "$WORK/game" "$ISO" ${TU:+"$TU"}
+    GAME=$WORK/game
+}
+
 codegen() {
     [[ -f $SRC/.retro-switch-patched ]] || source_
+    if [[ -n ${ISO:-} ]]; then check_; fi
     local need=(default.xex z0070.xex z0130.xex z0160.xex z0161.xex default.xexp z0070.xexp z0130.xexp z0160.xexp z0161.xexp)
     if [[ -n ${GAME:-} ]]; then
         [[ -d $GAME ]] || die "GAME=$GAME is not a folder (Windows' E:\\ff13-2 is /mnt/e/ff13-2)"
@@ -198,6 +209,7 @@ case $stage in
     setup) setup ;;
     deps) deps ;;
     source) source_ ;;
+    check) check_ ;;
     codegen) codegen ;;
     build) build ;;
     pack) pack ;;
