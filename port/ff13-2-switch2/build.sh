@@ -40,8 +40,9 @@ export PATH="$WORK/venv/bin:$HOME/.cargo/bin:$DEVKITPRO/tools/bin:$PATH"
 
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 die() { printf '\033[31mbuild.sh: %s\033[0m\n' "$*" >&2; exit 1; }
-clone() {  # url folder commit-or-tag
+clone() {  # url folder commit-or-tag ("-": the repository's default branch, as cloned)
     if [[ ! -d $2/.git ]]; then git clone -q "$1" "$2"; fi
+    [[ $3 == - ]] && return
     git -C "$2" fetch -q --tags origin 2>/dev/null || true
     git -C "$2" -c advice.detachedHead=false checkout -q "$3"
 }
@@ -72,7 +73,7 @@ setup() {
     fi
     if [[ ! -f $DEVKITPRO/libounce/switch.specs ]]; then
         say "ounce-devkit (libounce, for kaiHEN)"
-        clone https://github.com/ouncebrew/ounce-devkit.git "$WORK/ounce-devkit" main
+        clone https://github.com/ouncebrew/ounce-devkit.git "$WORK/ounce-devkit" -
         (cd "$WORK/ounce-devkit" && sh install.sh)
     fi
     if ! command -v rustup >/dev/null; then
@@ -90,7 +91,7 @@ deps() {
     clone https://github.com/RAM-1EL/gungnir.git "$WORK/gungnir" "$GUNGNIR_COMMIT"
     if [[ ! -x $WORK/drakotools/build/source/drakodef && ! -x $WORK/drakotools/build/drakodef ]]; then
         say "drakotools (drakodef, drakomme: drako3d's build needs them)"
-        clone https://github.com/ouncebrew/drakotools.git "$WORK/drakotools" main
+        clone https://github.com/ouncebrew/drakotools.git "$WORK/drakotools" -
         (cd "$WORK/drakotools" && meson setup build --wipe >/dev/null 2>&1 || meson setup build >/dev/null && ninja -C build)
     fi
     local tools; tools=$(dirname "$(find "$WORK/drakotools/build" -name drakodef -type f -perm -u+x | head -1)")
