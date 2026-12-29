@@ -412,7 +412,6 @@
  "Musique « {0} » pour {1}\n": "Music “{0}” for {1}\n",
  "Musiques (*.mp3 *.ogg *.wav)": "Music (*.mp3 *.ogg *.wav)",
  "N Launcher (Switch 2, kaiHEN), à la place de NX2 BreRun : dans le menu, − sur l'onglet Switch 2 → Lanceur": "N Launcher (Switch 2, kaiHEN), in place of NX2 BreRun: in the menu, − on the Switch 2 tab → Launcher",
- "NX2 BreRun 1.2 : les octets à {0:#x} ne sont pas ceux attendus": "NX2 BreRun 1.2: the bytes at {0:#x} aren't the ones expected",
  "No encontré prod.keys en la consola: corre Lockpick_RCM en ella (las deja en sdmc:/switch/prod.keys).\n": "I didn't find prod.keys on the console: run Lockpick_RCM on it (it leaves them in sdmc:/switch/prod.keys).\n",
  "Nom de mon préréglage": "My preset's name",
  "Nom du jeu (en anglais souvent : libretro suit No-Intro)": "The game's name (often in English: libretro follows No-Intro)",
@@ -846,7 +845,6 @@
  "⚠ Le menu Retro Switch sur la carte est celui de la {0}, et cette carte est pour la {1} : page Console → « Installer le menu »\n": "⚠ The Retro Switch menu on the card is the {0}'s, and this card is for the {1}: Console page → “Install the menu”\n",
  "⚠ Les émulateurs de RetroArch pour Switch 2 sont sur la carte, mais pas toutes les icônes de son menu ({0}). Les jeux se lancent ; pour les icônes, renvoie plus tard (ce qui est arrivé reste) ou passe par la carte dans le PC\n": "⚠ RetroArch for Switch 2's emulators are on the card, but not all of its menu's icons ({0}). The games start; for the icons, send again later (what arrived stays) or use the card in the PC\n",
  "⚠ Musique du menu : {0}\n": "⚠ Menu music: {0}\n",
- "⚠ NX2 BreRun : ce n'est pas la version 1.2, que Retro Switch sait corriger (187 000 fichiers d'Ocarina, cache de Layton) ; elle est installée telle quelle\n": "⚠ NX2 BreRun: this isn't version 1.2, which Retro Switch knows how to fix (Ocarina's 187,000 files, Layton's cache); it's installed as it is\n",
  "⚠ Sans effet pour l'instant : les trousseaux ne marchent que si « Petites clés » (plus bas) n'est pas sur « Place d'origine ».": "⚠ No effect for now: keyrings only work if “Small keys” (further down) isn't on “Original place”.",
  "⚠ Thèmes du menu pas envoyés : {0}\n": "⚠ Menu themes not sent: {0}\n",
  "⚠ {0} : sa version {1} part sur une carte de {2}, qui ne la lancera pas : compile-le pour la {3} (« Pour quelle console ? »)\n": "⚠ {0}: its {1} version goes to a {2} card, which won't start it: build it for the {3} (“For which console?”)\n",
@@ -1017,5 +1015,7 @@
  "Mettre à jour Retro Switch": "Update Retro Switch",
  "« {0} » n'est pas une version": "« {0} » isn't a version",
  "Téléchargement de Retro Switch ({0})…\n": "Downloading Retro Switch ({0})…\n",
- "le zip de cette version n'est pas celui de Retro Switch": "this version's zip isn't Retro Switch's"
+ "le zip de cette version n'est pas celui de Retro Switch": "this version's zip isn't Retro Switch's",
+ "NX2 BreRun {0} : les octets à {1:#x} ne sont pas ceux attendus": "NX2 BreRun {0}: the bytes at {1:#x} aren't the ones expected",
+ "⚠ NX2 BreRun : ce n'est pas une version que Retro Switch sait corriger (1.2, 1.3 : 187 000 fichiers d'Ocarina, cache de Layton) ; elle est installée telle quelle\n": "⚠ NX2 BreRun: this isn't a version Retro Switch knows how to fix (1.2, 1.3: Ocarina's 187,000 files, Layton's cache); it's installed as it is\n"
 }

@@ -2245,35 +2245,48 @@ def brerun(log=print):
     return release_nro('brerun', 'switch2', log)
 
 
-# NX2 BreRun 1.2's release, as Retro Switch puts it on the card (each word checked before it's changed):
+# NX2 BreRun's release (1.2 and 1.3), as Retro Switch puts it on the card (each word checked before it's changed):
 #  - a game of more than 150 000 files (Ocarina of Time 2026: 187 000) gets its mods: the file tables' limit, 400 000;
 #  - Switch 1 Direct answers itself a game's request for its cache storage through the applet service (command 27, Epic's online
 #    services in Professor Layton): sent to the system, it was refused for the title BreRun was started over and the game ended. The
-#    cache is then the one BreRun keeps on the card. Its Direct loader's name follows its new content (.runtime/switch1-<sha>.nro);
+#    cache is then the one BreRun keeps on the card. Its Direct loader's name follows its new content (.runtime/switch1-<sha>.nro:
+#    the SHA-256 of the loader NRO embedded in BreRun's, with its assets);
 #  - its name in the homebrew menu: « NX2 BreRun SW1 ».
-BRERUN_RELEASE_SHA = '82e6fa676515c6c83ea8d934745431b6ab4c2adf75d97859fb26e4140edd74da'
-BRERUN_PATCH = [
-    (0x21fc7c, 'e23d89d2', 'e24f83d2'), (0x21fc80, '4200a0f2', 'c200a0f2'),  # mov x2, #399999 (was 149999)
-    (0x224980, '003e89d2', '005083d2'), (0x224984, '4000a0f2', 'c000a0f2'),  # mov x0, #400000 (was 150000)
-    (0x1ecdd38, '7f020071', 'ff5a0071'), (0x1ecdd3c, 'e01a567a', 'e41a5b7a'),  # cmd == 22 || cmd == 27 (was q && cmd == 22)
-    (0xf534f0, b'2b60623c7587994e550a2d705d23392f15b285183ed76e4498314970428cef32'.hex(),
-     b'1e61f6bca228dd7c86102a51463a74f28e206646442f2b693b0d2f71384f2724'.hex()),  # the Direct loader's SHA-256
-] + [(0x2795fb6 + 0x300 * k, '00000000', b' SW1'.hex()) for k in range(12)]  # « NX2 BreRun » → « NX2 BreRun SW1 », 12 languages
+# (1.3, 2026-12-29: the same instructions at other places, the loader at 0x1981860, its 0x35a038 bytes)
+def _brerun_patch(limit_a, limit_b, cache, old_sha, new_sha, nacp):
+    return [
+        (limit_a, 'e23d89d2', 'e24f83d2'), (limit_a + 4, '4200a0f2', 'c200a0f2'),  # mov x2, #399999 (was 149999)
+        (limit_b, '003e89d2', '005083d2'), (limit_b + 4, '4000a0f2', 'c000a0f2'),  # mov x0, #400000 (was 150000)
+        (cache, '7f020071', 'ff5a0071'), (cache + 4, 'e01a567a', 'e41a5b7a'),  # cmd == 22 || cmd == 27 (was q && cmd == 22)
+        (old_sha[0], old_sha[1].encode().hex(), new_sha.encode().hex()),  # the Direct loader's SHA-256
+    ] + [(nacp + 0x300 * k, '00000000', b' SW1'.hex()) for k in range(12)]  # « NX2 BreRun » → « NX2 BreRun SW1 », 12 languages
+
+
+BRERUN_PATCHES = {
+    '82e6fa676515c6c83ea8d934745431b6ab4c2adf75d97859fb26e4140edd74da': ('1.2', _brerun_patch(
+        0x21fc7c, 0x224980, 0x1ecdd38, (0xf534f0, '2b60623c7587994e550a2d705d23392f15b285183ed76e4498314970428cef32'),
+        '1e61f6bca228dd7c86102a51463a74f28e206646442f2b693b0d2f71384f2724', 0x2795fb6)),
+    '674404e41a9d0a0956811d5a8c181803848c3c5962b1ce50bf041b95cae1946c': ('1.3', _brerun_patch(
+        0x2582ec, 0x25cff0, 0x1a120cc, (0xfacc68, '40ac350cdcb5e311a9cbe1b0e9cb94c50bdb9161adfc1d18ba1dd2a80e97f8b8'),
+        'ed2daacac45f6bc936767dc4bbbe86c51f4e2f19be4872c59693cdf3d1fa86db', 0x2408fb6)),
+}
 
 
 def brerun_patched(nro, log=print):
-    """the release's NRO as Retro Switch puts it on the card (BRERUN_PATCH), beside it: its path. Another version than 1.2: sent as it
-    is, said"""
+    """the release's NRO as Retro Switch puts it on the card (BRERUN_PATCHES), beside it: its path. A version it doesn't know: sent
+    as it is, said"""
     import hashlib
     data = bytearray(open(nro, 'rb').read())
-    if hashlib.sha256(data).hexdigest() != BRERUN_RELEASE_SHA:
-        log(_L("⚠ NX2 BreRun : ce n'est pas la version 1.2, que Retro Switch sait corriger (187 000 fichiers d'Ocarina, cache de Layton) ; "
-            "elle est installée telle quelle\n"))
+    known = BRERUN_PATCHES.get(hashlib.sha256(data).hexdigest())
+    if not known:
+        log(_L("⚠ NX2 BreRun : ce n'est pas une version que Retro Switch sait corriger (1.2, 1.3 : 187 000 fichiers d'Ocarina, cache "
+            "de Layton) ; elle est installée telle quelle\n"))
         return nro
-    for at, old, new in BRERUN_PATCH:
+    version, patch = known
+    for at, old, new in patch:
         old, new = bytes.fromhex(old), bytes.fromhex(new)
         if data[at:at + len(old)] != old:
-            raise RuntimeError(_L('NX2 BreRun 1.2 : les octets à {0:#x} ne sont pas ceux attendus', at))
+            raise RuntimeError(_L('NX2 BreRun {0} : les octets à {1:#x} ne sont pas ceux attendus', version, at))
         data[at:at + len(new)] = new
     out = nro[:-4] + '-retro-switch.nro'
     with open(out + '.part', 'wb') as f:

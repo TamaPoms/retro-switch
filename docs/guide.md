@@ -186,7 +186,7 @@ BreRun », vérifié par sa somme SHA-256). Deux BreRun se partagent les jeux, e
 le bon BreRun, où l'on choisit le jeu (sous kaiHEN, BreRun ne se laisse pas dire quel jeu lancer) :
 
 - onglet **Switch** (les .nsp, .xci, .nsz Switch 1) : **NX2 BreRun SW1**, `/switch/nx2-brerun-sw1/nx2-brerun-sw1.nro`, la version
-  officielle 1.2 que l'app installe, corrigée à l'envoi (limite de 150 000 fichiers relevée, cache des services en ligne d'Epic que
+  officielle (1.3, ou 1.2) que l'app installe, corrigée à l'envoi (limite de 150 000 fichiers relevée, cache des services en ligne d'Epic que
   demande Professor Layton, nom « NX2 BreRun SW1 ») ; ses réglages et sauvegardes sont dans son dossier ;
 - onglet **Switch 2** (les .nup, et les dumps dont le title id commence par 04) : **NX2 BreRun SW2**, `/switch/nx2-brerun/nx2-brerun.nro`,
   la version Switch 2 seule compilée avec le kit BreRun de Retro Switch, plus légère : elle laisse assez de mémoire à Ocarina of Time et à
