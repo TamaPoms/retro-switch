@@ -41,3 +41,11 @@ jobs:
         run: |
           if WORK=/tmp/ff13 bash port/ff13-2-switch2/build.sh codegen 2> /tmp/err; then exit 1; fi
           grep -q "default.xex" /tmp/err
+      - name: every hand-written source compiled for the Switch 2 (no game code)
+        run: python3 port/ff13-2-switch2/ci_compile_check.py /tmp/ff13/fnxf_xiii-2 /tmp/ff13/drako-prefix/dk/opt/devkitpro /tmp/ff13/murasama/out/shaderkit-switch2/prefix
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compile-check-log
+          path: /tmp/ff13/fnxf_xiii-2/out/check/check.log
+          if-no-files-found: ignore
