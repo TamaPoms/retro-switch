@@ -26,6 +26,10 @@ if (gen / 'default').exists():
     sys.exit('ci_compile_check: app/generated/default exists: this check is for a tree without the game')
 gen.mkdir(exist_ok=True)
 (gen / 'rexglue.cmake').write_text(out)
+# (a cross build wants generated sources: one empty file stands for them, under generated/, its result not counted)
+(gen / 'default').mkdir()
+(gen / 'default/ci_stub.cpp').write_text('// ci_compile_check.py: no game code here\n')
+(gen / 'default/sources.cmake').write_text('set(GENERATED_SOURCES ${CMAKE_CURRENT_LIST_DIR}/ci_stub.cpp)\n')
 
 env = {k: v for k, v in os.environ.items() if k not in ('CFLAGS', 'CXXFLAGS', 'LDFLAGS', 'CPPFLAGS')}
 build = src / 'out/check'
