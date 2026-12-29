@@ -34,7 +34,13 @@ def api(path):
 
 
 def releases(repo):
-    """(newest « latest » release or None, every release newest first); an error: its text"""
+    """(newest « latest » release or None, every release newest first); an error: its text. repo@tag: that release alone"""
+    if '@' in repo:
+        repo, tag = repo.split('@', 1)
+        try:
+            return api(f'repos/{repo}/releases/tags/{tag}'), [], ''
+        except urllib.error.HTTPError as e:
+            return None, [], f'HTTP {e.code}'
     try:
         rels = be.newest_first([r for r in api(f'repos/{repo}/releases?per_page=30') if not r.get('draft')])
     except urllib.error.HTTPError as e:
@@ -110,6 +116,7 @@ def main():
     check('outil', 'OOTRR (randomizer)', randomizer.REPO, [], a.days,
           first_of=lambda rel, names: next((n for n in names if n == randomizer.asset_name(rel.get('tag_name', ''))
                                             or n == f"OOTRR-{rel.get('tag_name', '').lstrip('v')}-windows-x64-portable.zip"), ''))
+    check('outil', 'OOTRR nightly (randomizer)', randomizer.REPO + '@nightly-build', [r'OOTRR-.*-windows-x64-portable\.zip'], a.days)
     check('outil', 'RetroArch Switch 2', 'NerdsMcGee/retroarch-s2', [r'.*\.zip'], a.days)
 
     # the versions this repository pins
