@@ -1,0 +1,43 @@
+# FF XIII-2 for the Switch 2 (port/ff13-2-switch2/): what can be checked without the game. The player's own PC builds the game (the
+# code is generated from their xex files); here build.sh's stages that need no game file run as they will run there: the tools, the
+# patched drako3d, uam2rt and the console's glslang, and fnxf_xiii-2 with the Switch 2 patch applied.
+name: FF XIII-2 Switch 2 (vérification)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['port/ff13-2-switch2/**', '.github/workflows/ff13-2-switch2.yml']
+permissions:
+  contents: read
+jobs:
+  deps:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: ounce-devkit
+        run: |
+          apt-get update -qq && apt-get install -y -qq git curl > /dev/null
+          git clone -q --depth 1 https://github.com/ouncebrew/ounce-devkit /tmp/ounce-devkit
+          cd /tmp/ounce-devkit
+          conf=/opt/devkitpro/pacman/etc/pacman.conf
+          if ! grep -q '^\[ounce\]' $conf; then
+            curl -fsSL -o /tmp/ounce.gpg https://pkg.ouncebrew.org/ounce.gpg
+            dkp-pacman-key --add /tmp/ounce.gpg && dkp-pacman-key --lsign-key DFEAE7FA965D1E6C0D41D4D75DB9FDBFA4A4DE29
+          fi
+          awk '/^\[/{keep=($0=="[options]")} keep' $conf > /tmp/ounce.conf
+          printf '\n[ounce]\nServer = https://pkg.ouncebrew.org\n' >> /tmp/ounce.conf
+          if dkp-pacman --config /tmp/ounce.conf -Sy --needed --noconfirm libounce ouncevk libkaihen; then exit 0; fi
+          for i in 1 2 3 4 5 6; do sh install.sh && exit 0; echo "retry $i"; sleep $((i * 30)); done
+          exit 1
+      - name: build.sh setup
+        run: WORK=/tmp/ff13 bash port/ff13-2-switch2/build.sh setup
+      - name: build.sh deps
+        run: WORK=/tmp/ff13 bash port/ff13-2-switch2/build.sh deps
+      - name: build.sh source
+        run: WORK=/tmp/ff13 bash port/ff13-2-switch2/build.sh source
+      - name: codegen without game files says so
+        run: |
+          if WORK=/tmp/ff13 bash port/ff13-2-switch2/build.sh codegen 2> /tmp/err; then exit 1; fi
+          grep -q "default.xex" /tmp/err
