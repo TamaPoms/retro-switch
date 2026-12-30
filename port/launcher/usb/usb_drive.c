@@ -298,11 +298,13 @@ static void stop_watching(void) {
     watching = false;
 }
 
+// (one session kept open while no drive is mounted, looked at cheaply: never opened and closed again and again, which upsets the
+// console's USB, and the PC's cable on it)
 int rs_usb_watch(bool first) {
     mutexLock(&volume_lock);
     int rc = -1;
-    if (!mounted && first && !watching) {
-        if (!usbms_open(open_service, NULL, 0)) watching = true;
+    if (!mounted && !watching) {
+        if (!usbms_open(open_service, NULL, 0)) watching = true, first = true;
         else usbms_close();
     }
     if (watching) {

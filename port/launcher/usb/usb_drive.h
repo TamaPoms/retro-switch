@@ -11,7 +11,8 @@
 extern "C" {
 #endif
 
-// Without waiting: 1 a drive came, 2 it went, 0 unchanged, -1 the service can't be watched (first: the first look).
+// Without waiting: 1 a drive came, 2 it went, 0 unchanged, -1 the service can't be watched. The first look (first, or the watch just
+// opened): 1 a drive is there, 0 none.
 int rs_usb_watch(bool first);
 // The drive mounted as usb: (0), or why not (an errno: ENODEV no drive, ENOTSUP no USB service, EIO not FAT32 or exFAT,
 // ENOTRECOVERABLE the service needs the program started again).

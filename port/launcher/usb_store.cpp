@@ -232,28 +232,40 @@ void job_thread() {
 
 #if defined(__SWITCH2__)
 void watch_thread() {
-    bool first = true, broken = false;
+    bool started = false, broken = false, unusable = false;  // (unusable: a drive there that can't be mounted, left until it goes)
     for (;;) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(first ? 300 : 1500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(started ? 1000 : 300));
+        started = true;
         {
             std::lock_guard<std::mutex> g(lock);
             if (state.running) continue;  // (not while a move uses it)
         }
         if (broken) continue;
-        if (rs_usb_mounted()) {  // (still there? one sector read)
+        if (rs_usb_mounted()) {  // (still there? TEST UNIT READY)
             if (rs_usb_alive()) continue;
             rs_usb_unmount();
             {
                 std::lock_guard<std::mutex> g(lock);
                 drive_root.clear(), drive_text = L("disque USB débranché");
             }
-            gen++, first = true;
+            gen++;
             continue;
         }
-        const int w = rs_usb_watch(first);
-        const bool look = first || w == 1 || w < 0;
-        first = false;
-        if (!look) continue;
+        const int w = rs_usb_watch(false);  // (a session kept open: cheap)
+        if (w == 2) unusable = false;
+        if (w < 0) {
+            {
+                std::lock_guard<std::mutex> g(lock);
+                drive_text = L("pas d'accès à l'USB");
+            }
+            std::this_thread::sleep_for(std::chrono::seconds(5));
+            continue;
+        }
+        if (w != 1 || unusable) {
+            std::lock_guard<std::mutex> g(lock);
+            if (w == 2 || (w == 0 && drive_text.empty())) drive_text = L("pas de disque USB");
+            continue;
+        }
         const int rc = rs_usb_mount();
         std::lock_guard<std::mutex> g(lock);
         if (!rc) {
@@ -271,7 +283,7 @@ void watch_thread() {
                           : rc == ENOTRECOVERABLE ? L("le service USB demande de relancer le menu")
                                                   : L("pas d'accès à l'USB");
             if (rc == ENOTRECOVERABLE) broken = true;
-            if (w < 0 && rc == ENODEV) std::this_thread::sleep_for(std::chrono::seconds(3));  // (no way to be told: looked at again later)
+            else if (rc != ENODEV) unusable = true;  // (not FAT32 or exFAT, or not a drive: not tried again before it's taken out)
         }
     }
 }
