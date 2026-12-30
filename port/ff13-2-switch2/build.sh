@@ -38,6 +38,7 @@ SRC=$WORK/fnxf_xiii-2                       # (the patch's switch2/drako links p
 PREFIX=$WORK/drako-prefix/dk/opt/devkitpro  # drako3d and uam2rt, installed here rather than into devkitPro
 GLSLANG=$WORK/murasama/out/shaderkit-switch2/prefix
 mkdir -p "$WORK"
+export DEBIAN_FRONTEND=noninteractive
 export PATH="$WORK/venv/bin:$HOME/.cargo/bin:$DEVKITPRO/tools/bin:$PATH"
 
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -69,7 +70,8 @@ setup() {
         if ! command -v dkp-pacman >/dev/null; then
             wget -qO /tmp/install-devkitpro-pacman https://apt.devkitpro.org/install-devkitpro-pacman
             chmod +x /tmp/install-devkitpro-pacman
-            sudo_ /tmp/install-devkitpro-pacman
+            # (its apt-get install asks « Do you want to continue? [Y/n] »: answered here, an app's build has no keyboard)
+            printf 'y\ny\ny\ny\n' | sudo_ /tmp/install-devkitpro-pacman
         fi
         sudo_ dkp-pacman -Sy --needed --noconfirm switch-dev switch-zlib switch-zstd
     fi

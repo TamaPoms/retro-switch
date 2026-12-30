@@ -10,6 +10,20 @@ on:
 permissions:
   contents: read
 jobs:
+  # build.sh setup as it runs on the player's PC (WSL, Ubuntu 24.04): from nothing, no keyboard (stdin empty)
+  setup-ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: build.sh setup (no devkitPro yet)
+        run: WORK=$HOME/ff13 bash port/ff13-2-switch2/build.sh setup < /dev/null
+      - name: what it installed
+        run: |
+          test -x /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc
+          test -f /opt/devkitpro/libounce/switch.specs
+          command -v clang-20 && command -v cbindgen && command -v bindgen
+          $HOME/ff13/venv/bin/meson --version
   deps:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest

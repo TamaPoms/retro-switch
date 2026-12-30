@@ -299,7 +299,8 @@ def build_install(s, p, job):
                    "les fois suivantes, ce qui a changé seulement. Le PC peut servir à autre chose pendant ce temps.\n"))
     tail = []
     # (wsl.exe writes its own messages in UTF-16 unless WSL_UTF8 is set: « w », a NUL, « s »… cut the line short in the log)
-    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, WSL_UTF8='1'))
+    proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            env=dict(os.environ, WSL_UTF8='1'))  # (no keyboard: a question ends, never waits)
     for raw in proc.stdout:
         if b'\x00' in raw:
             raw = raw.replace(b'\x00', b'')
