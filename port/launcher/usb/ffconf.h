@@ -9,7 +9,7 @@
 #define FF_USE_FASTSEEK	1
 #define FF_USE_EXPAND	0
 #define FF_USE_CHMOD	0
-#define FF_USE_LABEL	0
+#define FF_USE_LABEL	1	/* (Retro Switch: the drive told apart by its label and serial number) */
 #define FF_USE_FORWARD	0
 #define FF_USE_STRFUNC	0
 #define FF_PRINT_LLI	0

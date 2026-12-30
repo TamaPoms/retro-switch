@@ -11,12 +11,17 @@ namespace usbstore {
 
 // A thread that watches for the drive and mounts it (the card's root: where the state goes).
 void start(const std::string &sd_root);
+// The drive let go (the console's USB service closed: before another program, BreRun, opens it).
+void stop();
 // The drive's root ("usb:", or the test folder) while it's there, else "".
 std::string root();
 // Bumped when the drive comes or goes, and after a move: the lists are made again.
 uint64_t generation();
 // What the drive is ("exFAT · 931 Go"), or why there is none.
 std::string label();
+// The drive there: its id (its volume's serial number, 8 hex digits) and its own label (the volume's name, "" when none); "" without one.
+std::string drive_id();
+std::string drive_label();
 
 // A move of a game's files (paths from the root, "/Games/x.nup"; a folder with all it holds) onto the drive or back to the card.
 struct Job {

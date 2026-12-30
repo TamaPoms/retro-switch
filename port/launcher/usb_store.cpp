@@ -30,7 +30,7 @@ namespace {
 // (never destroyed: the job's thread waits on them for the program's life, and a condition destroyed with a thread waiting hangs)
 std::mutex &lock = *new std::mutex;
 std::condition_variable &wake = *new std::condition_variable;
-std::string drive_root, drive_label;
+std::string drive_root, drive_text, drive_serial, drive_name;
 std::atomic<uint64_t> gen{1};
 Job state;
 bool want_cancel = false;
@@ -227,7 +227,7 @@ void watch_thread() {
             rs_usb_unmount();
             {
                 std::lock_guard<std::mutex> g(lock);
-                drive_root.clear(), drive_label = L("disque USB débranché");
+                drive_root.clear(), drive_text = L("disque USB débranché");
             }
             gen++, first = true;
             continue;
@@ -243,10 +243,13 @@ void watch_thread() {
             const char *f = rs_usb_format(&bytes);
             char t[64];
             snprintf(t, sizeof t, "%s · %.0f Go", f ? f : "FAT", bytes / 1e9);
-            drive_root = RS_USB_DEVICE ":", drive_label = t;
+            char name[40];
+            char id[12];
+            snprintf(id, sizeof id, "%08X", (unsigned)rs_usb_serial(name, sizeof name));
+            drive_root = RS_USB_DEVICE ":", drive_text = t, drive_serial = id, drive_name = name;
             gen++;
         } else {
-            drive_label = rc == ENODEV ? L("pas de disque USB") : rc == EIO ? L("disque USB illisible : il le faut en FAT32 ou exFAT")
+            drive_text = rc == ENODEV ? L("pas de disque USB") : rc == EIO ? L("disque USB illisible : il le faut en FAT32 ou exFAT")
                           : rc == ENOTRECOVERABLE ? L("le service USB demande de relancer le menu")
                                                   : L("pas d'accès à l'USB");
             if (rc == ENOTRECOVERABLE) broken = true;
@@ -268,10 +271,20 @@ void start(const std::string &sd_root) {
     spawn(job_thread);
 #elif !defined(__aarch64__)  // (the PC test build: a folder as the drive)
     if (const char *d = getenv("RS_USB_DIR"); d && is_dir(d)) {
-        drive_root = d, drive_label = "test";
+        drive_root = d, drive_text = "test";
+        drive_serial = getenv("RS_USB_ID") ? getenv("RS_USB_ID") : "TEST0001";
+        drive_name = getenv("RS_USB_LABEL") ? getenv("RS_USB_LABEL") : "";
         spawn(job_thread);
     }
 #endif
+}
+
+void stop() {
+#if defined(__SWITCH2__)
+    rs_usb_unmount();
+#endif
+    std::lock_guard<std::mutex> g(lock);
+    drive_root.clear();
 }
 
 std::string root() {
@@ -281,7 +294,15 @@ std::string root() {
 uint64_t generation() { return gen.load(); }
 std::string label() {
     std::lock_guard<std::mutex> g(lock);
-    return drive_label;
+    return drive_text;
+}
+std::string drive_id() {
+    std::lock_guard<std::mutex> g(lock);
+    return drive_root.empty() ? "" : drive_serial;
+}
+std::string drive_label() {
+    std::lock_guard<std::mutex> g(lock);
+    return drive_root.empty() ? "" : drive_name;
 }
 
 uint64_t size_of(const std::string &root_, const std::vector<std::string> &files) {

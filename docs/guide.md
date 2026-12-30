@@ -414,8 +414,11 @@ sur la console : le lecteur USB de [NX2 BreRun](https://github.com/byizmysh/nx2-
 est donc sous GPL). Sur la fiche d'un jeu (X), **R** l'envoie sur le disque ou le remet sur la carte : copié, relu et comparé, puis
 enlevé de là où il était ; la place libre est vérifiée avant. Le disque a le même rangement que la carte (`SD:/Games/x.nup` va dans
 `usb:/Games/x.nup`, une ROM GameCube dans `usb:/retro-switch/roms/gc/`). Les jeux du disque restent dans les listes avec une marque
-USB dans le coin de leur jaquette (la jaquette et les sauvegardes restent sur la carte) ; pour y jouer, R les remet d'abord sur la
-carte. Vont sur le disque : les jeux Switch et Switch 2, les ROM (une `.m3u` avec ses disques et leurs pistes), les données des
+USB dans le coin de leur jaquette (la jaquette et les sauvegardes restent sur la carte), même disque débranché (marque grisée :
+le menu garde la liste de chaque disque dans `/retro-switch/launcher/usb/`). Chaque disque est reconnu à son numéro de série : son
+nom, la couleur et le chiffre ou la lettre de sa marque se règlent dans Réglages → Toutes les consoles (« Disque USB : … »). Un
+jeu Switch 2 en `.nup` dont le nom porte son Title ID (`[04…]`) se lance depuis le disque : NX2 BreRun le lit lui-même (son chemin
+`usb:/<title id>/…`) ; les autres, R les remet d'abord sur la carte. Vont sur le disque : les jeux Switch et Switch 2, les ROM (une `.m3u` avec ses disques et leurs pistes), les données des
 portages. Le menu note ce qui est sur le disque dans `/retro-switch/launcher/usb.txt` ; l'app PC le lit (« Voir ce qui est sur la
 console ») et montre ces jeux « sur l'USB de la console ». Avec le disque en bas, le câble du PC ne peut pas être branché en même
 temps. Pas encore essayé sur console.

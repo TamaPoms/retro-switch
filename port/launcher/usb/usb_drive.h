@@ -2,6 +2,7 @@
 // The player's USB drive as the device "usb:" (usb_drive.c, Switch 2 only): mounted writable, its files through stdio and dirent.
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #define RS_USB_DEVICE "usb"
@@ -21,6 +22,8 @@ bool rs_usb_mounted(void);
 bool rs_usb_alive(void);
 // Everything written on the drive (FatFs's cache and the drive's).
 bool rs_usb_sync(void);
+// The volume's serial number (what tells one drive from another), and its label ("" when it has none); 0 when not mounted.
+uint32_t rs_usb_serial(char *label, size_t size);
 // "FAT32" or "exFAT", and the volume's size; NULL when not mounted.
 const char *rs_usb_format(uint64_t *bytes);
 

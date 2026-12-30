@@ -1840,7 +1840,8 @@ def usb_games(link, sid):
     import randomizer as rando  # (its reader of a small text file of the card)
     text = rando._read_card(link, CARD_USB_LIST) or ''
     root = card_rom_dir(sid).rstrip('/') + '/'
-    return [line.strip()[len(root):] for line in text.splitlines() if line.strip().startswith(root) and '/' not in line.strip()[len(root):]]
+    paths = [line.split('\t')[0].strip() for line in text.splitlines()]  # (a line: the path, a tab, the drive's name)
+    return [p[len(root):] for p in paths if p.startswith(root) and '/' not in p[len(root):]]
 
 
 def card_game_paths(sid, file, have):

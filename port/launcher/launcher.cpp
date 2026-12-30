@@ -96,6 +96,8 @@ struct Item {
     // l'USB » moves; on_usb: they are on the USB drive (usb_store.h), at the same place, not on the card
     std::vector<std::string> files;
     bool on_usb = false;
+    std::string usb_id;       // which drive (its serial number, usb_store.h)
+    bool usb_absent = false;  // that drive isn't there: the game as it was last seen on it
 };
 
 struct System {
@@ -359,6 +361,10 @@ std::string lower(std::string s) {
     for (char &c : s) c = (char)std::tolower((unsigned char)c);
     return s;
 }
+std::string upper(std::string s) {
+    for (char &c : s) c = (char)toupper((unsigned char)c);
+    return s;
+}
 
 // a dump of a Switch 2 game: a NUP (a Switch 2 game's own form), or a name with a Switch 2 title id ([04…]); the rest are Switch 1's
 bool switch2_dump(const std::string &file, const std::string &name) {
@@ -480,6 +486,7 @@ std::vector<std::string> in_playlists(const std::string &dir) {
 struct DirectStart {
     std::string nro, args;
 };
+DirectStart usb_start(const std::string &root, const Item &g);  // (a dump on the USB drive started by BreRun from it: below)
 DirectStart direct_start(const std::string &root, const char *sys, const std::string &front, const std::string &dump, const std::string &self,
                          bool menu) {
     auto plain = [](const std::string &p) {
@@ -525,8 +532,80 @@ DirectStart direct_start(const std::string &root, const char *sys, const std::st
     return d;
 }
 
-// the USB drive's root while the lists are made ("": none, or not on this console); the card's
-std::string g_usb, g_sd_root;
+// the USB drive's root while the lists are made ("": none, or not on this console), its id; the card's
+std::string g_usb, g_usb_id, g_sd_root;
+
+// The USB drives seen: each told apart by its serial number, its name, colour and mark (Réglages), its games as last seen on it.
+// Kept on the card in /retro-switch/launcher/usb/: <id>.name, <id>.color, <id>.mark, <id>.list (a game a line: its files, tab between)
+struct UsbColour {
+    const char *id, *name;
+    uint32_t rgb;
+};
+const UsbColour kUsbColours[] = {{"blue", "Bleu", ui::rgb(0, 112, 210)},    {"red", "Rouge", ui::rgb(214, 48, 49)},
+                                 {"green", "Vert", ui::rgb(32, 160, 80)},   {"orange", "Orange", ui::rgb(235, 130, 20)},
+                                 {"purple", "Violet", ui::rgb(130, 70, 200)}, {"pink", "Rose", ui::rgb(225, 80, 160)},
+                                 {"yellow", "Jaune", ui::rgb(215, 175, 10)}, {"grey", "Gris", ui::rgb(110, 115, 125)}};
+struct UsbDrive {
+    std::string id, name, colour, mark;
+    std::vector<std::vector<std::string>> games;
+    uint32_t rgb() const {
+        for (const UsbColour &c : kUsbColours)
+            if (colour == c.id) return c.rgb;
+        return kUsbColours[0].rgb;
+    }
+};
+std::vector<UsbDrive> g_drives;
+
+std::vector<UsbDrive> usb_drives(const std::string &state) {
+    std::vector<UsbDrive> out;
+    const std::string dir = state + "/usb";
+    std::vector<std::string> ids;
+    if (DIR *d = opendir(dir.c_str())) {
+        while (dirent *e = readdir(d)) {
+            const std::string n = e->d_name;
+            if (n.size() > 5 && n.compare(n.size() - 5, 5, ".name") == 0) ids.push_back(n.substr(0, n.size() - 5));
+        }
+        closedir(d);
+    }
+    std::sort(ids.begin(), ids.end());
+    for (const std::string &id : ids) {
+        UsbDrive u;
+        u.id = id, u.name = read_line(dir + "/" + id + ".name"), u.colour = read_line(dir + "/" + id + ".color");
+        u.mark = read_line(dir + "/" + id + ".mark");
+        if (FILE *f = fopen((dir + "/" + id + ".list").c_str(), "rb")) {
+            char buf[4096];
+            while (fgets(buf, sizeof buf, f)) {
+                std::string l = buf;
+                while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) l.pop_back();
+                std::vector<std::string> files;
+                for (size_t a = 0; a <= l.size();) {
+                    const size_t b = std::min(l.find('\t', a), l.size());
+                    if (b > a) files.push_back(l.substr(a, b - a));
+                    a = b + 1;
+                }
+                if (!files.empty() && files[0][0] == '/') u.games.push_back(files);
+            }
+            fclose(f);
+        }
+        out.push_back(std::move(u));
+    }
+    return out;
+}
+const UsbDrive *usb_drive(const std::string &id) {
+    for (const UsbDrive &u : g_drives)
+        if (u.id == id) return &u;
+    return nullptr;
+}
+// the drive there seen for the first time: named after its label (or « Disque 2 »), the next colour, its number as its mark
+void usb_register(const std::string &state, const std::string &id, const std::string &label) {
+    const std::string dir = state + "/usb";
+    if (is_file(dir + "/" + id + ".name")) return;
+    mkdir(dir.c_str(), 0777);
+    const size_t n = usb_drives(state).size();
+    write_line(dir + "/" + id + ".name", label.empty() ? std::string(L("Disque ")) + std::to_string(n + 1) : label);
+    write_line(dir + "/" + id + ".color", kUsbColours[n % (sizeof kUsbColours / sizeof *kUsbColours)].id);
+    write_line(dir + "/" + id + ".mark", n < 9 ? std::to_string(n + 1) : "");
+}
 
 // a game's files in its folder, the file first: a .m3u's discs (and their .cue's tracks), a .cue's tracks, a dump's 7-Zip parts
 std::vector<std::string> game_files(const std::string &dir, const std::string &file) {
@@ -580,48 +659,59 @@ void find_roms(const std::string &root, System &s) {
     const std::string exts = std::string(" ") + s.exts + " ";
     const bool dumps = is_switch_dumps(s);
     const std::string rel = dir.substr(root.size());  // (its folder from the root: the same on the USB drive)
-    for (int on_usb = 0; on_usb < 2; on_usb++) {
-    const std::string here = on_usb ? g_usb + rel : dir;  // (where the files are; the covers stay on the card)
-    if (on_usb && g_usb.empty()) break;
-    const std::vector<std::string> discs = in_playlists(here);
-    const size_t before = s.items.size();
-    if (DIR *d = opendir(here.c_str())) {
-        while (dirent *e = readdir(d)) {
-            const std::string file = e->d_name;
-            size_t dot = file.rfind('.');
-            if (file.empty() || file[0] == '.' || dot == std::string::npos) continue;
-            std::string name = file;  // (a dump in 7-Zip's parts, game.nup.001, .002...: its first part stands for it)
-            if ((dumps || !strcmp(s.id, "ps2")) && lower(file.substr(dot)) == ".001") name = file.substr(0, dot), dot = name.rfind('.');
-            if (dot == std::string::npos || exts.find(" " + lower(name.substr(dot)) + " ") == std::string::npos) continue;
-            if (std::find(discs.begin(), discs.end(), lower(file)) != discs.end()) continue;  // (one disc of a game listed by its .m3u)
-            if (dumps && switch2_dump(file, name) != !strcmp(s.id, "switch2")) continue;  // (each to its tab, and its BreRun)
-            if (on_usb && std::any_of(s.items.begin(), s.items.begin() + before, [&](const Item &o) { return o.key == file; })) continue;
-            Item g;
-            g.key = file;
-            g.rom = dumps ? "" : here + "/" + file;  // (BreRun is opened alone)
-            if (dumps) g.dump = here + "/" + file;
-            g.on_usb = on_usb;
+    // a game's file in a folder: the card's, the USB drive's there (usb_id), or a drive not there, as it was seen (its files given)
+    auto add = [&](const std::string &file, const std::string &here, const std::string &usb_id, const std::vector<std::string> *seen,
+                   const std::vector<std::string> &discs) {
+        size_t dot = file.rfind('.');
+        if (file.empty() || file[0] == '.' || dot == std::string::npos) return;
+        std::string name = file;  // (a dump in 7-Zip's parts, game.nup.001, .002...: its first part stands for it)
+        if ((dumps || !strcmp(s.id, "ps2")) && lower(file.substr(dot)) == ".001") name = file.substr(0, dot), dot = name.rfind('.');
+        if (dot == std::string::npos || exts.find(" " + lower(name.substr(dot)) + " ") == std::string::npos) return;
+        if (std::find(discs.begin(), discs.end(), lower(file)) != discs.end()) return;  // (one disc of a game listed by its .m3u)
+        if (dumps && switch2_dump(file, name) != !strcmp(s.id, "switch2")) return;  // (each to its tab, and its BreRun)
+        if (!usb_id.empty() && std::any_of(s.items.begin(), s.items.end(), [&](const Item &o) { return o.key == file; })) return;
+        Item g;
+        g.key = file;
+        g.rom = dumps ? "" : here + "/" + file;  // (BreRun is opened alone)
+        if (dumps) g.dump = here + "/" + file;
+        g.on_usb = !usb_id.empty(), g.usb_id = usb_id, g.usb_absent = seen != nullptr;
+        if (seen) g.files = *seen;
+        else
             for (const std::string &f : game_files(here, file)) g.files.push_back(rel + "/" + f);
-            g.title = rom_title(name);
-            if (dumps)  // (a dump's [title id][v0] tags: not in its name as shown)
-                for (size_t o; (o = g.title.find('[')) != std::string::npos;) {
-                    const size_t c = g.title.find(']', o);
-                    if (c == std::string::npos) break;
-                    g.title.erase(o > 0 && g.title[o - 1] == ' ' ? o - 1 : o, c + 1 - (o > 0 && g.title[o - 1] == ' ' ? o - 1 : o));
-                }
-            const std::string base = file.substr(0, file.rfind('.'));
-            g.dir = dir, g.base = base;
-            for (const std::string &c : {dir + "/covers/" + base + ".png", dir + "/covers/" + base + ".jpg", dir + "/" + file + ".png",
-                                         dir + "/" + file + ".jpg"})  // (the app's covers, or BreRun's own beside the dump: game.nsp.jpg)
-                if (is_file(c)) {
-                    g.art = c;
-                    break;
-                }
-            s.items.push_back(std::move(g));
+        g.title = rom_title(name);
+        if (dumps)  // (a dump's [title id][v0] tags: not in its name as shown)
+            for (size_t o; (o = g.title.find('[')) != std::string::npos;) {
+                const size_t c = g.title.find(']', o);
+                if (c == std::string::npos) break;
+                g.title.erase(o > 0 && g.title[o - 1] == ' ' ? o - 1 : o, c + 1 - (o > 0 && g.title[o - 1] == ' ' ? o - 1 : o));
+            }
+        const std::string base = file.substr(0, file.rfind('.'));
+        g.dir = dir, g.base = base;
+        for (const std::string &c : {dir + "/covers/" + base + ".png", dir + "/covers/" + base + ".jpg", dir + "/" + file + ".png",
+                                     dir + "/" + file + ".jpg"})  // (the app's covers, or BreRun's own beside the dump: game.nsp.jpg)
+            if (is_file(c)) {
+                g.art = c;
+                break;
+            }
+        s.items.push_back(std::move(g));
+    };
+    auto scan = [&](const std::string &here, const std::string &usb_id) {
+        const std::vector<std::string> discs = in_playlists(here);
+        if (DIR *d = opendir(here.c_str())) {
+            std::vector<std::string> names;
+            while (dirent *e = readdir(d)) names.push_back(e->d_name);
+            closedir(d);
+            for (const std::string &n : names) add(n, here, usb_id, nullptr, discs);
         }
-        closedir(d);
-    }
-    }
+    };
+    scan(dir, "");
+    if (!g_usb.empty()) scan(g_usb + rel, g_usb_id);  // (the drive there)
+    for (const UsbDrive &u : g_drives)  // (the drives not there: their games as they were seen, still shown)
+        if (u.id != g_usb_id || g_usb.empty())
+            for (const std::vector<std::string> &files : u.games)
+                if (!files.empty() && files[0].size() > rel.size() + 1 && !files[0].compare(0, rel.size() + 1, rel + "/") &&
+                    files[0].find('/', rel.size() + 1) == std::string::npos)
+                    add(files[0].substr(rel.size() + 1), "usb:" + rel, u.id, &files, {});
     if (dumps) {  // (the dumps in N Launcher if Réglages chose it: cores.txt's line)
         const std::string chosen = core_override(root, s.id);
         if (const Alt *alt = alt_of(chosen); alt && is_file(chosen)) {
@@ -944,11 +1034,18 @@ void find_ports(const std::string &root, System &s) {
             if (!up.empty() && up != p.nro.substr(0, p.nro.rfind('/')) && std::count(up.begin(), up.end(), '/') >= 3) moved = up;
         }
         const bool on_card = p.data.empty() || stat((root + p.data).c_str(), &st) == 0;
-        const bool on_usb = !on_card && !g_usb.empty() && stat((g_usb + p.data).c_str(), &st) == 0;
+        bool on_usb = !on_card && !g_usb.empty() && stat((g_usb + p.data).c_str(), &st) == 0;
+        std::string usb_id = on_usb ? g_usb_id : "";
+        bool absent = false;
+        if (!on_card && !on_usb && !p.data.empty())  // (on a drive not there, as it was seen)
+            for (const UsbDrive &u : g_drives)
+                if (u.id != g_usb_id || g_usb.empty())
+                    for (const auto &files : u.games)
+                        if (!files.empty() && files[0] == moved && !on_usb) on_usb = absent = true, usb_id = u.id;
         const bool ready = on_card || on_usb;
         Item g;
         g.key = p.id;
-        g.on_usb = on_usb;
+        g.on_usb = on_usb, g.usb_id = usb_id, g.usb_absent = absent;
         if (!p.data.empty() && ready) g.files.push_back(moved);
         g.title = p.title;
         g.detail = ready ? p.program : p.program + L(" : pas encore ton jeu, il faut ") + p.needs + L(" (« Ajouter ton jeu… » dans l'app PC)");
@@ -972,7 +1069,13 @@ void find_consoles(const std::string &root, std::vector<System> &all, const std:
         else if (!strcmp(s.id, "ports")) find_ports(root, s);
         else find_roms(root, s);
         for (Item &g : s.items)
-            if (g.on_usb) g.detail = L("sur le disque USB  ·  X puis R : le remettre sur la SD");
+            if (g.on_usb) {
+                const UsbDrive *u = usb_drive(g.usb_id);
+                const std::string drive = std::string(L("sur le disque USB « ")) + (u ? u->name : g.usb_id) + " »";
+                g.detail = g.usb_absent ? drive + L(" (pas branché)")
+                           : !usb_start(root, g).nro.empty() ? drive + L("  ·  A : lancé depuis le disque  ·  X puis R : le remettre sur la SD")
+                                                              : drive + L("  ·  X puis R : le remettre sur la SD");
+            }
         const std::string last = read_line(state + "/last_" + s.id + ".txt");
         std::sort(s.items.begin(), s.items.end(), [&](const Item &a, const Item &b) {
             if ((a.key == "~install") != (b.key == "~install")) return b.key == "~install";  // (the Vita's packages to install: last)
@@ -1199,19 +1302,35 @@ void add_search(std::vector<System> &all, const std::string &q) {
 
 // The consoles with games on the card (the 3DS always), their games found, then the player's collections
 void find_all(const std::string &root, std::vector<System> &all, const std::string &state) {
-    g_usb = usbstore::root();
+    g_usb = usbstore::root(), g_usb_id = usbstore::drive_id();
+    if (!g_usb.empty() && !g_usb_id.empty()) usb_register(state, g_usb_id, usbstore::drive_label());
+    g_drives = usb_drives(state);
     find_consoles(root, all, state);
-    if (!g_usb.empty()) {  // (the games on the drive, for the PC app: their first file's path from the root, one a line)
+    auto put = [](const std::string &file, const std::string &text) {
+        if (FILE *f = fopen((file + ".part").c_str(), "wb")) {
+            fwrite(text.data(), 1, text.size(), f);
+            fclose(f);
+            remove(file.c_str());
+            rename((file + ".part").c_str(), file.c_str());
+        }
+    };
+    if (!g_usb.empty() && !g_usb_id.empty()) {  // (the drive there: its games as seen now, for when it's gone)
         std::string list;
         for (const System &s : all)
             for (const Item &g : s.items)
-                if (g.on_usb && !g.files.empty()) list += g.files[0] + "\n";
-        if (FILE *f = fopen((state + "/usb.txt.part").c_str(), "wb")) {
-            fwrite(list.data(), 1, list.size(), f);
-            fclose(f);
-            remove((state + "/usb.txt").c_str());
-            rename((state + "/usb.txt.part").c_str(), (state + "/usb.txt").c_str());
-        }
+                if (g.on_usb && g.usb_id == g_usb_id && !g.usb_absent && !g.files.empty()) {
+                    for (size_t i = 0; i < g.files.size(); i++) list += (i ? "\t" : "") + g.files[i];
+                    list += "\n";
+                }
+        put(state + "/usb/" + g_usb_id + ".list", list);
+        for (UsbDrive &u : g_drives)
+            if (u.id == g_usb_id) u.games.clear();  // (the lists show it as scanned)
+    }
+    if (!g_drives.empty()) {  // (the games on the drives, for the PC app: the first file's path from the root, a tab, the drive's name)
+        std::string list;
+        for (const UsbDrive &u : usb_drives(state))
+            for (const auto &files : u.games) list += files[0] + "\t" + u.name + "\n";
+        put(state + "/usb.txt", list);
     }
     add_collections(all, load_collections(state + "/collections.txt"), state);
 }
@@ -1285,13 +1404,26 @@ void side_set(int w) { side_w = w, main_cx = w + (layout::OUT_W - w) / 2, main_w
 constexpr int kFlowY = 350, kFlowH = 300, kFlowStep = 110, kFlowSide = 240;
 
 // A cover picture into g.cover, at most kFlowH tall (cover.rgba: "CVR1", width and height, R G B A; else a PNG or JPEG)
-// The USB mark: the USB trident, white on blue, in a square of side n at (x, y) (a game on the USB drive, in its picture's corner)
+// The USB mark: the USB trident, white on the drive's colour, in a square of side n at (x, y) (a game on a USB drive, in its picture's
+// corner), its mark (a digit or a letter, Réglages) in the bottom right; dim: the drive isn't there
 constexpr uint32_t kUsbBlue = ui::rgb(0, 112, 210);
-void usb_mark(const ui::Canvas &c, int x, int y, int n) {
+// (5 x 7 dots: 0-9 then A-Z, a row a byte, its 5 low bits from the left)
+const uint8_t kMarkFont[36][7] = {
+    {14, 17, 19, 21, 25, 17, 14}, {4, 12, 4, 4, 4, 4, 14},     {14, 17, 1, 2, 4, 8, 31},    {31, 2, 4, 2, 1, 17, 14},
+    {2, 6, 10, 18, 31, 2, 2},     {31, 16, 30, 1, 1, 17, 14},  {6, 8, 16, 30, 17, 17, 14},  {31, 1, 2, 4, 8, 8, 8},
+    {14, 17, 17, 14, 17, 17, 14}, {14, 17, 17, 15, 1, 2, 12},  {14, 17, 17, 31, 17, 17, 17}, {30, 17, 17, 30, 17, 17, 30},
+    {14, 17, 16, 16, 16, 17, 14}, {28, 18, 17, 17, 17, 18, 28}, {31, 16, 16, 30, 16, 16, 31}, {31, 16, 16, 30, 16, 16, 16},
+    {14, 17, 16, 23, 17, 17, 15}, {17, 17, 17, 31, 17, 17, 17}, {14, 4, 4, 4, 4, 4, 14},     {7, 2, 2, 2, 2, 18, 12},
+    {17, 18, 20, 24, 20, 18, 17}, {16, 16, 16, 16, 16, 16, 31}, {17, 27, 21, 21, 17, 17, 17}, {17, 17, 25, 21, 19, 17, 17},
+    {14, 17, 17, 17, 17, 17, 14}, {30, 17, 17, 30, 16, 16, 16}, {14, 17, 17, 17, 21, 18, 13}, {30, 17, 17, 30, 20, 18, 17},
+    {15, 16, 16, 14, 1, 1, 30},   {31, 4, 4, 4, 4, 4, 4},      {17, 17, 17, 17, 17, 17, 14}, {17, 17, 17, 17, 17, 10, 4},
+    {17, 17, 17, 21, 21, 21, 10}, {17, 17, 10, 4, 10, 17, 17}, {17, 17, 10, 4, 4, 4, 4},    {31, 1, 2, 4, 8, 16, 31}};
+void usb_mark(const ui::Canvas &c, int x, int y, int n, uint32_t colour = kUsbBlue, char mark = 0, bool dim = false) {
     if (n < 12 || x < 0 || y < 0 || x + n > c.w || y + n > c.h) return;
-    const uint32_t w = ui::rgb(255, 255, 255);
-    ui::round_rect(c, x, y, n, n, n / 5, ui::rgb(255, 255, 255));
-    ui::round_rect(c, x + n / 16 + 1, y + n / 16 + 1, n - 2 * (n / 16 + 1), n - 2 * (n / 16 + 1), n / 6, kUsbBlue);
+    const uint32_t w = dim ? ui::rgb(190, 190, 195) : ui::rgb(255, 255, 255);
+    if (dim) colour = ui::rgb(((colour & 255) + 2 * 90) / 3, ((colour >> 8 & 255) + 2 * 90) / 3, ((colour >> 16 & 255) + 2 * 96) / 3);
+    ui::round_rect(c, x, y, n, n, n / 5, w);
+    ui::round_rect(c, x + n / 16 + 1, y + n / 16 + 1, n - 2 * (n / 16 + 1), n - 2 * (n / 16 + 1), n / 6, colour);
     const int t = std::max(2, n / 12), cy = y + n / 2;  // (the stem, across)
     const int x0 = x + n * 22 / 100, x1 = x + n * 74 / 100;
     ui::fill(c, x0, cy - t / 2, x1 - x0, t, w);
@@ -1307,11 +1439,27 @@ void usb_mark(const ui::Canvas &c, int x, int y, int n) {
     ui::fill(c, a2, cy, t, down - cy, w);
     ui::fill(c, a2, down - t, b2 - a2, t, w);
     ui::fill(c, b2, down - t / 2 - dot / 2, dot, dot, w);
+    const int g = mark >= '0' && mark <= '9' ? mark - '0' : mark >= 'A' && mark <= 'Z' ? mark - 'A' + 10 : -1;
+    if (g >= 0) {  // (its mark: a white tile in the corner, the sign in the drive's colour)
+        const int d = std::max(1, n / 18), tw = 5 * d + 2 * d, th = 7 * d + 2 * d, tx = x + n - tw - n / 14, ty = y + n - th - n / 14;
+        ui::round_rect(c, tx, ty, tw, th, d, w);
+        for (int row = 0; row < 7; row++)
+            for (int col = 0; col < 5; col++)
+                if (kMarkFont[g][row] >> (4 - col) & 1) ui::fill(c, tx + d + col * d, ty + d + row * d, d, d, colour);
+    }
 }
-// the mark in the top right corner of a picture (w x h pixels)
-void stamp_usb(uint32_t *px, int w, int h) {
+// a game's drive: its colour and mark
+void drive_look(const std::string &id, uint32_t &colour, char &mark) {
+    colour = kUsbBlue, mark = 0;
+    if (const UsbDrive *u = usb_drive(id)) colour = u->rgb(), mark = u->mark.empty() ? 0 : u->mark[0];
+}
+// the mark of a game's drive in the top right corner of a picture (w x h pixels)
+void stamp_usb(uint32_t *px, int w, int h, const Item &g) {
     const int n = std::clamp(std::min(w, h) / 4, 14, 64), m = std::max(3, n / 6);
-    usb_mark({px, w, h, w}, w - n - m, m, n);
+    uint32_t colour;
+    char mark;
+    drive_look(g.usb_id, colour, mark);
+    usb_mark({px, w, h, w}, w - n - m, m, n, colour, mark, g.usb_absent);
 }
 
 void load_art(Item &g) {
@@ -1356,7 +1504,7 @@ void load_art(Item &g) {
             g.cover[(size_t)y * tw + x] = s[0] / n | (s[1] / n) << 8 | (s[2] / n) << 16 | 0xFF000000u;
         }
     g.cw = tw, g.ch = th;
-    if (g.on_usb) stamp_usb(g.cover.data(), tw, th);
+    if (g.on_usb) stamp_usb(g.cover.data(), tw, th, g);
 }
 
 // ---------------------------------------------------------------- what Skraper gave (the PC app's app/extras.py, « Images de Skraper »)
@@ -1449,7 +1597,7 @@ std::vector<uint32_t> plain_box(const Item &g, const System &s, ui::Font &f, int
     if (!g.icon.empty()) ui::image(c, g.icon.data(), 48, 48, {54, 46, 192, 192}, false);
     else f.draw_centred(c, g.sys_tag ? g.sys_tag : s.tag, w / 2, 96, 64, kDim);
     if (g.icon.empty()) f.draw_centred(c, g.title, w / 2, 250, 22, kText, w - 30);
-    if (g.on_usb) stamp_usb(px.data(), w, h);
+    if (g.on_usb) stamp_usb(px.data(), w, h, g);
     return px;
 }
 
@@ -1602,7 +1750,12 @@ const uint32_t *case_pic(Item &g, const System &s, ui::Font &f, int &w) {
     }
     for (int y = 0; y < kCaseH; y++)  // (the plastic's sheen: a light line down the left of the cover)
         for (int x = 0; x < 3; x++) ui::blend(c.row(y)[cx + 6 + x], ui::rgb(255, 255, 255, 40));
-    if (g.on_usb && g.cover.empty()) usb_mark(c, cw_all - 7 - 48 - 6, cy + 6, 48);  // (a cover has it already)
+    if (g.on_usb && g.cover.empty()) {  // (a cover has it already)
+        uint32_t colour;
+        char mark;
+        drive_look(g.usb_id, colour, mark);
+        usb_mark(c, cw_all - 7 - 48 - 6, cy + 6, 48, colour, mark, g.usb_absent);
+    }
     cases.emplace_back(&g, std::move(px));
     return cases.back().second.data();
 }
@@ -1696,7 +1849,7 @@ const uint32_t *cart_pic(Item &g, const System &s, ui::Font &f, int &w, int &h) 
     load_extras(g);
     if (!g.support_tried) {
         g.support_tried = true, g.support = load_pic(media(g, "supports", ".png"), 420, kFlowH);
-        if (g.support.w && g.on_usb) stamp_usb(g.support.px.data(), g.support.w, g.support.h);
+        if (g.support.w && g.on_usb) stamp_usb(g.support.px.data(), g.support.w, g.support.h, g);
     }
     if (g.support.w) {
         w = g.support.w, h = g.support.h;
@@ -1719,7 +1872,12 @@ const uint32_t *cart_pic(Item &g, const System &s, ui::Font &f, int &w, int &h) 
     if (!g.cover.empty()) fit_whole(c, g.cover.data(), g.cw, g.ch, lx, ly, lw, lh);
     else f.draw_centred(c, g.title, kCartW / 2, ly + lh / 2 - 12, 20, kText, lw - 12);
     f.draw_centred(c, g.sys_tag ? g.sys_tag : s.tag, kCartW / 2, ly + lh + 12, 18, ui::rgb(90, 92, 100), lw);
-    if (g.on_usb && g.cover.empty()) usb_mark(c, kCartW - 22 - 44, 30, 40);
+    if (g.on_usb && g.cover.empty()) {
+        uint32_t colour;
+        char mark;
+        drive_look(g.usb_id, colour, mark);
+        usb_mark(c, kCartW - 22 - 44, 30, 40, colour, mark, g.usb_absent);
+    }
     carts.emplace_back(&g, std::move(px));
     return carts.back().second.data();
 }
@@ -1846,6 +2004,7 @@ struct Row {
     bool emulator = false;                                       // the console's core: cores.txt
     bool menu_theme = false;                                     // the menu's theme: launcher/theme.txt
     std::string menu_key;  // a choice of the menu's own, written in launcher/<it>.txt: "sort" (the games' order), "ftp" (on or off)
+    std::string usb_id;    // a USB drive's row (its name, colour or mark: "usbname", "usbcolor", "usbmark"): its mark shown
 };
 
 struct SettingsView {
@@ -1931,6 +2090,24 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         lg.menu_key = "lang";
         lg.choices = {{"fr", "Français"}, {"en", "English"}};
         rows.push_back(std::move(lg));
+        for (const UsbDrive &u : usb_drives(launcher.substr(0, launcher.size() - 1))) {  // (the USB drives seen: each its name, colour, mark)
+            const std::string f = launcher + "usb/" + u.id;
+            const bool here = u.id == usbstore::drive_id();
+            Row nm{std::string(L("Disque USB : ")) + u.name, std::string(L("Le nom de ce disque (A : le changer), montré quand un de ses jeux est choisi. ")) +
+                   L("Numéro de série du disque : ") + u.id + (here ? L(" (branché)") : L(" (pas branché)")) + ". " +
+                   std::to_string(u.games.size()) + L(" jeu(x) dessus la dernière fois qu'il a été vu."), f + ".name", "", u.name, u.name, {}};
+            nm.menu_key = "usbname", nm.usb_id = u.id;
+            rows.push_back(std::move(nm));
+            Row co{"   " + u.name + L(" : couleur"), L("La couleur de sa marque USB, dans le coin des jaquettes de ses jeux."), f + ".color", "", "blue", u.colour, {}};
+            co.menu_key = "usbcolor", co.usb_id = u.id;
+            for (const UsbColour &c : kUsbColours) co.choices.emplace_back(c.id, L(c.name));
+            rows.push_back(std::move(co));
+            Row mk{"   " + u.name + L(" : marque"), L("Le chiffre ou la lettre dans sa marque USB, pour le reconnaître d'un coup d'œil."), f + ".mark", "", "", u.mark, {}};
+            mk.menu_key = "usbmark", mk.usb_id = u.id;
+            mk.choices.emplace_back("", L("Aucune"));
+            for (char c : std::string("123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")) mk.choices.emplace_back(std::string(1, c), std::string(1, c));
+            rows.push_back(std::move(mk));
+        }
         intro = L("Le menu (thème, ordre des jeux, FTP, musique), puis RetroArch pour toutes les consoles (au prochain lancement d'un jeu).");
         for (const ra::Setting &st : ra::global()) add(st, root + "/retroarch/retroarch.cfg");
         return rows;
@@ -2103,9 +2280,12 @@ void draw_settings(const ui::Canvas &cv, ui::Font &f, const System &s, SettingsV
         f.draw(cv, r.label, 76, y + 14, 24, kText, cv.w / 2 - 90);
         bool def;
         const std::string v = row_text(r, def);
-        const std::string shown = sel ? "‹  " + v + "  ›" : v;
+        const std::string shown = sel && !r.choices.empty() ? "‹  " + v + "  ›" : v;
         const int vw = f.width(shown, 23);
-        f.draw(cv, shown, cv.w - 76 - std::min(vw, cv.w / 2 - 40), y + 15, 23, def ? kDim : kText, cv.w / 2 - 40);
+        f.draw(cv, shown, cv.w - 76 - std::min(vw, cv.w / 2 - 40), y + 15, 23, def && r.usb_id.empty() ? kDim : kText, cv.w / 2 - 40);
+        if (!r.usb_id.empty() && r.menu_key == "usbname")  // (the drive's mark as its games show it)
+            if (const UsbDrive *u = usb_drive(r.usb_id))
+                usb_mark(cv, cv.w - 76 - std::min(vw, cv.w / 2 - 40) - 50, y + 5, 40, u->rgb(), u->mark.empty() ? 0 : u->mark[0], u->id != usbstore::drive_id());
     }
     if (sv.rows.empty() && !sv.intro.empty()) f.draw_centred(cv, L("Rien à régler ici."), cv.w / 2, 320, 28, kDim);
     // what the chosen setting does
@@ -2282,6 +2462,41 @@ void draw_collections(const ui::Canvas &cv, ui::Font &f, const std::vector<Syste
         if (k == CK::without) hx = hint(cv, f, hx, cv.h - 52, "X", L("Remettre"));
     }
     hint(cv, f, hx, cv.h - 52, "B", v.col < 0 ? L("Retour aux jeux") : L("Toutes les collections"));
+}
+
+// A Switch 2 dump (.nup) on the USB drive there started by NX2 BreRun from the drive itself: its path given as BreRun's own
+// "usb:/<title id>/<the path on the drive>" (its boot.c: the title checked against the file's, so another drive at the same place
+// isn't taken for it). The title id is the one in the file's name ([04…] or [01…]); without it, nothing
+DirectStart usb_start(const std::string &root, const Item &g) {
+    if (g.files.empty() || g.dump.empty() || !(ends_with(g.nro, "/switch/nx2-brerun/nx2-brerun.nro") || ends_with(g.nro, "/switch/nx2-brerun/nx2-brerun-triches.nro")))
+        return {};
+    const std::string &file = g.files[0];
+    if (lower(file.substr(file.rfind('.') == std::string::npos ? file.size() : file.rfind('.'))) != ".nup") return {};
+    std::string tid;
+    for (size_t o = file.find('['); o != std::string::npos && tid.empty(); o = file.find('[', o + 1))
+        if (o + 18 <= file.size() && file[o + 17] == ']' && (file[o + 1] == '0') &&
+            std::all_of(file.begin() + o + 1, file.begin() + o + 17, [](char c) { return isxdigit((unsigned char)c); }))
+            tid = lower(file.substr(o + 1, 16));
+    if (tid.empty() || file.size() > 400) return {};
+    for (unsigned char c : file)
+        if (c < 32 || c == '"' || c == '\\') return {};
+    unsigned room = 384;
+    if (FILE *f = fopen((root + "/switch/nx2-brerun/contents/" + upper(tid) + "/loader.cfg").c_str(), "rb")) {
+        char buf[256];
+        while (fgets(buf, sizeof buf, f))
+            if (!strncmp(buf, "room=", 5)) {
+                const unsigned v = (unsigned)strtoul(buf + 5, nullptr, 10);
+                if (v >= 384 && v <= 4096) room = v;
+            }
+        fclose(f);
+    }
+    static const char hex[] = "0123456789abcdef";
+    DirectStart d;
+    d.nro = g.nro;
+    d.args = "\"" + g.nro + "\" --nup=";
+    for (unsigned char c : "usb:/" + tid + file) d.args += hex[c >> 4], d.args += hex[c & 15];
+    d.args += " room=" + std::to_string(room);
+    return d;
 }
 
 // a name or a search typed on the console's keyboard: trimmed, without what collections.txt reads apart ([ ] and line ends)
@@ -2467,7 +2682,7 @@ void game_load(GameView &gv, Item &g, const System &s, ui::Font &f) {
     gv.front = {}, gv.back = {}, gv.shots.clear(), gv.lines.clear();
     gv.turned = false, gv.turn = 0, gv.first = 0;
     if (!g.art.empty() && g.art.size() > 5 && g.art.compare(g.art.size() - 5, 5, ".rgba")) gv.front = load_pic(g.art, kGameBox, kGameBox);
-    if (gv.front.w && g.on_usb) stamp_usb(gv.front.px.data(), gv.front.w, gv.front.h);  // (the others are made from a picture that has it)
+    if (gv.front.w && g.on_usb) stamp_usb(gv.front.px.data(), gv.front.w, gv.front.h, g);  // (the others are made from a picture that has it)
     if (!gv.front.w) {
         load_art(g);
         if (!g.cover.empty()) gv.front = fit_pic(g.cover.data(), g.cw, g.ch, kGameBox, kGameBox);
@@ -3179,11 +3394,19 @@ int main(int argc, char **argv) {
                         if (i >= 0 && i < n) step = i == sv.row ? 1 : 0, sv.row = i;
                     }
                     Row &cur = sv.rows[sv.row];
+                    if (cur.menu_key == "usbname") {  // (a drive's name: A types it; Y leaves it)
+                        std::string t;
+                        if ((in.down & ui::BTN_A) && ask(L("Nom du disque USB"), cur.value, t) && !t.empty())
+                            write_line(cur.file, t), g_drives = usb_drives(state), sv.cores_changed = true, settings_load();
+                        step = 0, in.down &= ~ui::BTN_Y;
+                    }
                     if ((in.down & ui::BTN_Y) && !cur.menu_key.empty()) cur.value = cur.def, write_line(cur.file, cur.value), step = 0;
+                    if ((step || (in.down & ui::BTN_Y)) && !cur.usb_id.empty()) sv.cores_changed = true;  // (its games' marks made again)
                     if (step) {
                         row_step(root, all[v.sys], cur, step);
                         if (cur.emulator) sv.cores_changed = true, find_all(root, all, state), settings_load();
                     }
+                    if ((step || (in.down & ui::BTN_Y)) && !cur.usb_id.empty()) g_drives = usb_drives(state);
                     if ((step || (in.down & ui::BTN_Y)) && cur.menu_key == "sort") {  // (the lists in the new order, once the page closes)
                         sort_by_year = cur.value == "year";
                         sv.cores_changed = true;
@@ -3402,8 +3625,17 @@ int main(int argc, char **argv) {
             if (launch) {
                 const Item &g = s.items[sel];
                 write_line(state + "/last_" + s.id + ".txt", g.key);
-                if (g.on_usb) {
-                    note = L("Ce jeu est sur le disque USB : sur sa fiche (X), R le remet sur la carte SD pour y jouer.");
+                const DirectStart from_usb = g.on_usb && !g.usb_absent ? usb_start(root, g) : DirectStart{};
+                if (!from_usb.nro.empty()) {  // (a Switch 2 dump on the drive there: BreRun reads it from the drive itself)
+                    music::stop();
+                    usbstore::stop();  // (the drive let go: BreRun opens it)
+                    if (nxhost::set_next_load(from_usb.nro.c_str(), from_usb.args.c_str())) break;
+                    note = L("Le chargeur homebrew ne permet pas de lancer un autre .nro : ouvrez Retro Switch depuis le menu homebrew.");
+                } else if (g.on_usb && g.usb_absent) {
+                    const UsbDrive *u = usb_drive(g.usb_id);
+                    note = std::string(L("Ce jeu est sur le disque USB « ")) + (u ? u->name : g.usb_id) + L(" », qui n'est pas branché.");
+                } else if (g.on_usb) {
+                    note = L("Celui-ci ne se lance pas depuis le disque USB (seuls les jeux Switch 2 en .nup, par BreRun) : sur sa fiche (X), R le remet sur la carte SD.");
                 } else if (g.nro.empty()) {
                     note = g.sys_id ? g.sys_note : s.core_note;
                 } else {

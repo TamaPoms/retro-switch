@@ -24,6 +24,8 @@ static Mutex volume_lock;
 static bool mounted, device_added, watching;
 static const char *volume_format;
 static u64 volume_bytes;
+static uint32_t volume_serial;
+static char volume_label[40];
 
 static int fat_error(FRESULT result) {
     switch (result) {
@@ -331,6 +333,10 @@ int rs_usb_mount(void) {
         } else {
             volume_format = usbms_volume_info(&volume_bytes);
             mounted = true;
+            DWORD vsn = 0;
+            volume_label[0] = 0;
+            if (f_getlabel("", volume_label, &vsn) != FR_OK) volume_label[0] = 0, vsn = 0;
+            volume_serial = vsn;
         }
     }
     mutexUnlock(&volume_lock);
@@ -372,6 +378,14 @@ bool rs_usb_sync(void) {
     const bool ok = mounted && disk_ioctl(0, CTRL_SYNC, NULL) == RES_OK;
     mutexUnlock(&volume_lock);
     return ok;
+}
+
+uint32_t rs_usb_serial(char *label, size_t size) {
+    mutexLock(&volume_lock);
+    const uint32_t v = mounted ? volume_serial : 0;
+    if (label && size) snprintf(label, size, "%s", mounted ? volume_label : "");
+    mutexUnlock(&volume_lock);
+    return v;
 }
 
 const char *rs_usb_format(uint64_t *bytes) {

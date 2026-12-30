@@ -1921,7 +1921,7 @@ def main():
     class _UL:
         def get(self, remote, local):
             assert remote == be.CARD_USB_LIST
-            open(local, 'w').write('/Games/Zelda.nup\n/Games/sub/x.nup\n' + be.card_rom_dir('gc') + '/Wind.iso\n')
+            open(local, 'w').write('/Games/Zelda.nup\tDisque 1\n/Games/sub/x.nup\tDisque 1\n' + be.card_rom_dir('gc') + '/Wind.iso\tDisque 2\n')
     check(be.usb_games(_UL(), 'switch2' if be.SYSTEM.get('switch2') else 'switch') == ['Zelda.nup'] and be.usb_games(_UL(), 'gc') == ['Wind.iso'],
           "the games on the console's USB drive read from its usb.txt, each console its own")
     # GitHub's API (gh.py): an answer kept and used again within its time; GitHub's limit (403) answered from what was kept, or
