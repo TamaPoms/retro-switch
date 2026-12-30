@@ -1039,5 +1039,20 @@
  "FF XIII-2 compilé et sur la console ({0}). Le menu Retro Switch le montre dans l'onglet Portages. Son premier démarrage compile les shaders du jeu (plusieurs minutes, une fois)\n": "FF XIII-2 built and on the console ({0}). The Retro Switch menu shows it in the Ports tab. Its first start compiles the game's shaders (several minutes, once)\n",
  "Final Fantasy XIII-2": "Final Fantasy XIII-2",
  "le dossier des fichiers de ton disque de FF XIII-2 (Xbox 360, européen), avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans": "the folder of your FF XIII-2 disc's files (Xbox 360, European), with its Title Update 6 file (tu0000000b_00000000) in it",
- "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console.": "The Xbox 360 game recompiled (recomp-nx), with Gungnir's Switch 2 layer. It's built on this PC with WSL, from your files: first « Add your game », then « Build and install ». Experimental: not yet tried on a console."
+ "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console.": "The Xbox 360 game recompiled (recomp-nx), with Gungnir's Switch 2 layer. It's built on this PC with WSL, from your files: first « Add your game », then « Build and install ». Experimental: not yet tried on a console.",
+ "Portage : {0}, son image": "Port: {0}, its picture",
+ "Image de {0} : ": "Picture of {0}: ",
+ "L'image de ": "The picture of ",
+ " dans le menu (onglet Portages)": " in the menu (Ports tab)",
+ "Images": "Pictures",
+ "Changer l'image…": "Change the picture…",
+ "Une image à toi pour ce jeu dans l'onglet Portages du menu (une jaquette, par exemple) : mise à la bonne taille et envoyée sur la console": "A picture of yours for this game in the menu's Ports tab (a cover, say): resized and sent to the console",
+ "Final Fantasy XIII": "Final Fantasy XIII",
+ "les fichiers de tes trois disques de FF XIII (Xbox 360, disque 1 Media ID 602A3E5A) : le dossier du disque 1, ou un dossier avec les trois": "the files of your three FF XIII discs (Xbox 360, disc 1 Media ID 602A3E5A): disc 1's folder, or a folder holding all three",
+ "Le portage Switch 2 de fnxf_xiii (recomp-nx) par RAMIEL. 60 i/s en 720p en portable. Son premier démarrage compile les shaders du jeu (environ 8 minutes, une fois). Environ 17 Go sur la carte.": "RAMIEL's Switch 2 port of fnxf_xiii (recomp-nx). 60 fps at 720p in handheld mode. Its first start compiles the game's shaders (about 8 minutes, once). About 17 GB on the card.",
+ "il faut le dossier des fichiers de tes disques de FF XIII (default.xex, white_data…), ou un dossier avec les trois": "it needs the folder of your FF XIII discs' files (default.xex, white_data…), or a folder holding all three",
+ "FF XIII : {0} : Title ID {1:08X}, Media ID {2:08X}, disque {3}\n": "FF XIII: {0}: Title ID {1:08X}, Media ID {2:08X}, disc {3}\n",
+ "ce n'est pas Final Fantasy XIII Xbox 360 (Title ID 535107E4)": "this isn't Final Fantasy XIII for the Xbox 360 (Title ID 535107E4)",
+ "il faut le disque 1 de Final Fantasy XIII de l'édition du portage (Media ID 602A3E5A)": "it needs disc 1 of Final Fantasy XIII, of the port's edition (Media ID 602A3E5A)",
+ "ⓘ FF XIII : {0} disque(s) sur 3. Pour les autres : le même bouton, avec un dossier qui contient les trois (ce qui est déjà sur la console n'est pas renvoyé)\n": "ⓘ FF XIII: {0} disc(s) of 3. For the others: the same button, with a folder holding all three (what's already on the console isn't sent again)\n"
 }

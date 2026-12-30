@@ -833,6 +833,15 @@ std::vector<Listed> listed_ports(const std::string &root) {
     return out;
 }
 
+// a port's picture, the PC app's (« Image… » on its page): /retro-switch/launcher/ports/<id>.jpg (or .png), "" none
+std::string port_art(const std::string &root, const std::string &id) {
+    for (const char *e : {".jpg", ".png"}) {
+        const std::string c = root + "/retro-switch/launcher/ports/" + id + e;
+        if (is_file(c)) return c;
+    }
+    return "";
+}
+
 // The consoles with games on the card (the 3DS always), their games found
 // The ports on the card: each its copies of the game beside it (one entry each, the program started on it), or, with none yet, one
 // entry that opens it alone (it says what it wants); then those of ports.txt
@@ -843,13 +852,18 @@ void find_ports(const std::string &root, System &s) {
         System t = s;
         t.id = p.id, t.exts = p.exts, t.items.clear();
         find_roms(root, t);
-        for (Item &g : t.items) g.nro = nro, g.detail = std::string(p.title) + " · " + p.program;
+        const std::string art = port_art(root, p.id);
+        for (Item &g : t.items) {
+            g.nro = nro, g.detail = std::string(p.title) + " · " + p.program;
+            if (g.art.empty()) g.art = art;  // (a copy's own cover first)
+        }
         if (t.items.empty()) {
             Item g;
             g.key = p.id;
             g.title = p.title;
             g.detail = std::string(p.program) + L(" : pas encore ton disque, il faut ") + p.needs + L(" (l'app PC le met à côté)");
             g.nro = nro;
+            g.art = art;
             t.items.push_back(std::move(g));
         }
         for (Item &g : t.items) s.items.push_back(std::move(g));
@@ -865,6 +879,7 @@ void find_ports(const std::string &root, System &s) {
         g.title = p.title;
         g.detail = ready ? p.program : p.program + L(" : pas encore ton jeu, il faut ") + p.needs + L(" (« Ajouter ton jeu… » dans l'app PC)");
         g.nro = nro;
+        g.art = port_art(root, p.id);
         s.items.push_back(std::move(g));
         if (s.core.empty()) s.core = nro;
     }

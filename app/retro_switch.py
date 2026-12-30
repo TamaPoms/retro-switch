@@ -763,6 +763,13 @@ class Bridge(QObject):
         self._steps(_L('Portage : {0}', p['program']), [lambda job: ports.install(self.s, pid, job)])
 
     @Slot(str, 'QVariant')
+    def setPortImage(self, pid, url):
+        """the player's picture for a port in the menu's Portages tab: made small, kept, sent to the card"""
+        path = path_of(url)
+        p = ports.PORT[pid]
+        self._steps(_L('Portage : {0}, son image', p['game']), [lambda job: ports.set_image(self.s, pid, path, job)])
+
+    @Slot(str, 'QVariant')
     def addPortGame(self, pid, url):
         path = path_of(url)
         p = ports.PORT[pid]

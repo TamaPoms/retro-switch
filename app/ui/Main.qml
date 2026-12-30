@@ -300,6 +300,12 @@ ApplicationWindow {
         nameFilters: curPort && curPort.exts.length ? [curPort.game + " (" + curPort.exts.map(e => "*" + e).join(" ") + ")"] : []
         onAccepted: app.addPortGame(retroSys, selectedFile)
     }
+    FileDialog {
+        id: portImgDlg
+        title: curPort ? app.tr("L'image de ", app.lang) + curPort.game + app.tr(" dans le menu (onglet Portages)", app.lang) : ""
+        nameFilters: [app.tr("Images", app.lang) + " (*.png *.jpg *.jpeg *.webp)"]
+        onAccepted: { app.setPortImage(retroSys, selectedFile); logOpen = true }
+    }
     FolderDialog { id: portDirDlg; title: curPort ? app.tr("Le dossier de ton jeu pour ", app.lang) + curPort.program + " : " + curPort.needs : ""; onAccepted: app.addPortGame(retroSys, selectedFolder) }
     FolderDialog { id: mugenDirDlg; title: app.tr("Un pack M.U.G.E.N (son dossier : chars/, stages/…, ou un personnage)", app.lang); onAccepted: app.addMugenPack(selectedFolder) }
     FileDialog {
@@ -1435,7 +1441,17 @@ ApplicationWindow {
                         visible: !!curPort
                         title: curPort ? curPort.game.toUpperCase() + " · " + curPort.program : ""
                         tone: "#F5A524"
-                        Dim { Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap; text: curPort ? curPort.notes : "" }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 14
+                            Image {  // (its picture in the menu, the player's: « Image… »)
+                                visible: !!curPort && curPort.image !== ""
+                                source: curPort && curPort.image ? "file:///" + curPort.image.replace(/\\/g, "/").replace(/^\//, "") : ""
+                                Layout.preferredWidth: 96; Layout.preferredHeight: 128
+                                fillMode: Image.PreserveAspectFit; cache: false; asynchronous: true
+                            }
+                            Dim { Layout.fillWidth: true; font.pixelSize: 13; wrapMode: Text.WordWrap; text: curPort ? curPort.notes : "" }
+                        }
                         Dim {
                             Layout.fillWidth: true; font.pixelSize: 12; wrapMode: Text.WordWrap
                             text: !curPort ? "" : (curPort.needs ? app.tr("Il lui faut ", app.lang) + curPort.needs + ". " : "")
@@ -1463,6 +1479,12 @@ ApplicationWindow {
                                 primary: !!curPort && (curPort.installed !== "" || curPort.build) && !curPort.data
                                 onClicked: curPort.pick === "folder" ? portDirDlg.open() : portFileDlg.open()
                                 ToolTip.text: app.tr("Vérifie tes fichiers, les prépare si besoin, et les envoie où le programme les cherche sur la carte", app.lang)
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                text: curPort && curPort.image ? app.tr("Changer l'image…", app.lang) : app.tr("Image…", app.lang)
+                                onClicked: portImgDlg.open()
+                                ToolTip.text: app.tr("Une image à toi pour ce jeu dans l'onglet Portages du menu (une jaquette, par exemple) : mise à la bonne taille et envoyée sur la console", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn { text: app.tr("Page du projet", app.lang); onClicked: app.openUrl(curPort.url) }

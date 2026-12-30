@@ -1684,6 +1684,33 @@ def main():
           and (os.name == 'nt' or (card_text('switch/fnxf_xiii-2/fnxf_xiii-2.nro') == 'NRO\n' and 'ff132|' in (card_text('retro-switch/launcher/ports.txt') or '')
                                    and ports.record('ff132').get('tag', '').startswith('build-'))),
           "FF XIII-2: the disc's folder checked (another Media ID refused) and sent to assets/, built by build.sh, its NRO and its line on the card")
+    # FF XIII (Gungnir): three discs in one folder, disc 1 first (by the disc number in its xex), the others without what it has;
+    # a port's picture: made small and sent where the menu looks for it
+    def xex13(media, disc):
+        h = bytearray(0x200)
+        h[:4] = b'XEX2'
+        _st.pack_into('>I', h, 0x14, 1)
+        _st.pack_into('>II', h, 0x18, 0x00040006, 0x100)
+        _st.pack_into('>IIII', h, 0x100, media, 0, 0, 0x535107E4)
+        h[0x100 + 18] = disc
+        return bytes(h)
+    discs = os.path.join(tmp, 'FF13')
+    for name, media, n in (('Disc 2', 0x602A3E5B, 2), ('Disc 1', 0x602A3E5A, 1), ('Disc 3', 0x602A3E5C, 3)):
+        d = os.path.join(discs, name, 'white_data')
+        os.makedirs(d)
+        open(os.path.join(discs, name, 'default.xex'), 'wb').write(xex13(media, n))
+        open(os.path.join(d, 'common.bin'), 'w').write(f'disc{n}')
+        open(os.path.join(d, f'only{n}.bin'), 'w').write(f'{n}')
+    ports.add_game(s, 'ff13', discs, pjob)
+    pic = os.path.join(tmp, 'cover-ff13.png')
+    open(pic, 'wb').write(open(os.path.join(HERE, 'icon.png'), 'rb').read() if os.path.isfile(os.path.join(HERE, 'icon.png'))
+                          else b'\x89PNG\r\n\x1a\n')
+    ports.set_image(s, 'ff13', pic, pjob)
+    check(card_text('switch/fnxf_xiii/assets/white_data/common.bin') == 'disc1' and card_text('switch/fnxf_xiii/assets/white_data/only2.bin') == '2'
+          and card_text('switch/fnxf_xiii/assets/white_data/only3.bin') == '3'
+          and os.path.isfile(os.path.join(pcard, 'retro-switch', 'launcher', 'ports', 'ff13.jpg'))
+          and ports.view()[[v['id'] for v in ports.view()].index('ff13')]['image'],
+          "FF XIII: three discs, disc 1's files first, discs 2 and 3 without the ones it has; its picture sent to the menu's ports/")
     shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
     # the homebrews not on the card, or with a newer release (updates.py): read on the card and on GitHub, known at once once installed
     import updates

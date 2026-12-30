@@ -366,6 +366,17 @@ diminué ; une adresse restante reçoit une valeur et devient un code si on la n
 Le reste du fonctionnement des jeux 3DS (écran de démarrage, menu en jeu, dispositions, packs de textures, mods, multijoueur local)
 est décrit dans [docs/3ds-games.md](3ds-games.md) et les autres pages de [docs/](.).
 
+### Final Fantasy XIII sur Switch 2 (Gungnir)
+
+[Gungnir](https://github.com/RAM-1EL/gungnir) (RAMIEL), le portage Switch 2 de fnxf_xiii : son NRO vient de sa page GitHub
+(« Installer Gungnir »). « Ajouter ton jeu (dossier)… » prend un dossier qui contient les fichiers de tes trois disques (un
+sous-dossier par disque), ou celui du disque 1 seul : l'app lit dans chaque `default.xex` le Title ID (535107E4), le Media ID
+(602A3E5A pour le disque 1) et le numéro du disque, envoie le disque 1, puis les disques 2 et 3 sans les fichiers qu'il a déjà,
+dans `/switch/fnxf_xiii/assets/`. Environ 17 Go sur la carte ; le premier démarrage compile les shaders (8 minutes, une fois).
+
+**Une image par portage** : « Image… » sur la page d'un portage prend une image à toi (une jaquette, par exemple), la met à la
+bonne taille et l'envoie dans `/retro-switch/launcher/ports/<id>.jpg` ; le menu la montre dans l'onglet Portages.
+
 ### Final Fantasy XIII-2 sur Switch 2 (à compiler sur ton PC)
 
 Le jeu Xbox 360, recompilé : [fnxf_xiii-2](https://github.com/recomp-nx/fnxf_xiii-2) (Switch 1) avec la couche Switch 2 que

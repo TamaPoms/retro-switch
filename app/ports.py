@@ -271,6 +271,55 @@ def plan_ff132(src, stage, log):
     return sends
 
 
+def _xex_info(path):
+    """(Title ID, Media ID, disc number) from a .xex's header (its execution info), or None"""
+    import struct
+    try:
+        with open(path, 'rb') as f:
+            head = f.read(0x10000)
+    except OSError:
+        return None
+    if head[:4] != b'XEX2':
+        return None
+    for k in range(min(struct.unpack_from('>I', head, 0x14)[0], 64)):
+        key, value = struct.unpack_from('>II', head, 0x18 + 8 * k)
+        if key == 0x00040006 and value + 24 <= len(head):
+            media, _v, _b, title = struct.unpack_from('>IIII', head, value)
+            return title, media, head[value + 18]
+    return None
+
+
+def plan_ff13(src, stage, log):
+    """Gungnir (FF XIII): the contents of the player's three discs, disc 1 first (Media ID 602A3E5A), then discs 2 and 3 without
+    the files disc 1 (or 2) already has, all to /switch/fnxf_xiii/assets/. The folder chosen: disc 1's, or one holding the three"""
+    def disc_of(d):
+        x = _ci(d, 'default.xex')
+        i = _xex_info(x) if x else None
+        return (i, d) if i else None
+    found = [disc_of(src)] if _ci(src, 'default.xex') else [disc_of(os.path.join(src, n)) for n in sorted(os.listdir(src))
+                                                               if os.path.isdir(os.path.join(src, n))]
+    discs = sorted((f for f in found if f), key=lambda f: f[0][2])
+    _need(discs, _L("il faut le dossier des fichiers de tes disques de FF XIII (default.xex, white_data…), ou un dossier avec les trois"))
+    for (title, media, n), d in discs:
+        log(_L('FF XIII : {0} : Title ID {1:08X}, Media ID {2:08X}, disque {3}\n', os.path.basename(d), title, media, n))
+    _need(all(t == 0x535107E4 for (t, _m, _n), _d in discs),
+          _L("ce n'est pas Final Fantasy XIII Xbox 360 (Title ID 535107E4)"))
+    _need(any(m == 0x602A3E5A for (_t, m, _n), _d in discs),
+          _L("il faut le disque 1 de Final Fantasy XIII de l'édition du portage (Media ID 602A3E5A)"))
+    if len(discs) < 3:
+        log(_L("ⓘ FF XIII : {0} disque(s) sur 3. Pour les autres : le même bouton, avec un dossier qui contient les trois (ce qui est déjà sur la console n'est pas renvoyé)\n", len(discs)))
+    sends, seen = [], set()
+    for (_t, _m, _n), d in discs:
+        names = set()
+        for base, _dirs, files in os.walk(d):
+            for f in files:
+                names.add(os.path.relpath(os.path.join(base, f), d).replace(os.sep, '/').lower())
+        skip = (lambda before: (lambda rel: rel.replace(os.sep, '/').lower() in before))(set(seen))
+        sends.append((d, '/switch/fnxf_xiii/assets', skip))
+        seen |= names
+    return sends
+
+
 def _wsl_path(p):
     m = re.match(r'^([A-Za-z]):[\\/](.*)$', p)
     return f"/mnt/{m.group(1).lower()}/{m.group(2).replace(chr(92), '/')}" if m else p
@@ -317,6 +366,7 @@ def build_install(s, p, job):
         rando._write_card(link, CARD_LIST, card_list(rando._read_card(link, CARD_LIST), p, nro))
     finally:
         link.close()
+    send_image(s, pid, job)
     tag = 'build-' + _sha256(os.path.join(FF132_DIR, 'ff13-2-switch2.patch'))[:8]
     r = record(pid)
     r.update({'tag': tag, 'nro': nro})
@@ -347,6 +397,12 @@ PORTS = [
      'needs': "le dossier des fichiers de ton disque de FF XIII-2 (Xbox 360, européen), avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans",
      'notes': "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de "
               "tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console."},
+    {'id': 'ff13', 'game': 'Final Fantasy XIII', 'program': 'Gungnir', 'repo': 'RAM-1EL/gungnir',
+     'assets': [r'(?i)gungnir-[\w.-]*\.zip'], 'nro': '/switch/fnxf_xiii/fnxf_xiii.nro', 'data': '/switch/fnxf_xiii/assets/default.xex',
+     'pick': 'folder', 'plan': plan_ff13,
+     'needs': "les fichiers de tes trois disques de FF XIII (Xbox 360, disque 1 Media ID 602A3E5A) : le dossier du disque 1, ou un dossier avec les trois",
+     'notes': "Le portage Switch 2 de fnxf_xiii (recomp-nx) par RAMIEL. 60 i/s en 720p en portable. Son premier démarrage compile "
+              "les shaders du jeu (environ 8 minutes, une fois). Environ 17 Go sur la carte."},
     {'id': 'kaikart', 'game': 'Mario Kart Wii', 'program': 'KaiKart', 'repo': '6rimson/KaiKart',
      'assets': [r'(?i)kaikart.*\.zip', r'(?i)kaikart[\w.-]*\.nro'], 'nro': '/switch/KaiKart.nro', 'data': '',
      'pick': 'file', 'exts': ['.iso', '.wbfs'], 'plan': plan_kaikart,
@@ -453,8 +509,37 @@ def view():
         out.append({'id': p['id'], 'game': _L(p['game']), 'program': p['program'], 'repo': p['repo'], 'url': f"https://github.com/{p['repo']}",
                     'needs': _L(p['needs']) if p['needs'] else '', 'notes': _L(p['notes']), 'pick': p['pick'],
                     'exts': p.get('exts', []), 'tested': bool(p.get('tested')), 'installed': r.get('tag', ''), 'build': bool(p.get('build')),
-                    'data': r.get('data', ''), 'ready': bool(r.get('tag')) and (not p['data'] or bool(r.get('data')))})
+                    'data': r.get('data', ''), 'ready': bool(r.get('tag')) and (not p['data'] or bool(r.get('data'))),
+                    'image': image(p['id']) if os.path.isfile(image(p['id'])) else ''})
     return out
+
+
+# ---------------------------------------------------------------- a port's picture in the menu
+CARD_PICTURES = '/retro-switch/launcher/ports'
+
+
+def image(pid):
+    return os.path.join(home(pid), 'image.jpg')
+
+
+def set_image(s, pid, src, job):
+    """the player's picture for the port (« Image… »): made small (a JPEG, be.small_cover), kept here, sent where the menu looks
+    for it (/retro-switch/launcher/ports/<id>.jpg)"""
+    _need(pid in PORT, pid)
+    os.makedirs(home(pid), exist_ok=True)
+    be.small_cover(src, image(pid))
+    send_image(s, pid, job)
+
+
+def send_image(s, pid, job):
+    if not os.path.isfile(image(pid)):
+        return
+    d = os.path.join(home(pid), 'picture')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    shutil.copyfile(image(pid), os.path.join(d, pid + '.jpg'))
+    be.send_robust(s, d, job, CARD_PICTURES, what=_L('Image de {0} : ', _L(PORT[pid]['game'])))
+    shutil.rmtree(d, ignore_errors=True)
 
 
 # ---------------------------------------------------------------- the release
@@ -563,6 +648,7 @@ def install(s, pid, job):
         rando._write_card(link, CARD_LIST, card_list(rando._read_card(link, CARD_LIST), p, nro))
     finally:
         link.close()
+    send_image(s, pid, job)
     r = record(pid)
     r.update({'tag': tag, 'asset': f"{tag}/{asset['name']}", 'nro': nro, 'files': files})
     _save_record(pid, r)
