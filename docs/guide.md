@@ -370,9 +370,12 @@ est décrit dans [docs/3ds-games.md](3ds-games.md) et les autres pages de [docs/
 
 [Gungnir](https://github.com/RAM-1EL/gungnir) (RAMIEL), le portage Switch 2 de fnxf_xiii : son NRO vient de sa page GitHub
 (« Installer Gungnir »). « Ajouter ton jeu (dossier)… » prend un dossier qui contient les fichiers de tes trois disques (un
-sous-dossier par disque), ou celui du disque 1 seul : l'app lit dans chaque `default.xex` le Title ID (535107E4), le Media ID
-(602A3E5A pour le disque 1) et le numéro du disque, envoie le disque 1, puis les disques 2 et 3 sans les fichiers qu'il a déjà,
-dans `/switch/fnxf_xiii/assets/`. Environ 17 Go sur la carte ; le premier démarrage compile les shaders (8 minutes, une fois).
+sous-dossier par disque), celui du disque 1 seul, ou un dossier avec les trois images `.iso` (Redump ou autre) : l'app en
+sort elle-même les fichiers sur le PC (de la place est nécessaire sur le disque de `~/.retro-switch`, autant que les images, le
+temps de l'envoi), puis lit dans chaque `default.xex` le Title ID (535107E4), le Media ID
+(602A3E5A pour le disque 1) et le numéro du disque, et envoie le disque 1, puis les disques 2 et 3 sans les fichiers qu'il a déjà,
+dans `/switch/fnxf_xiii/assets/`. Pour savoir sans l'app ce qu'est une image : `python app/xiso.py <image.iso>` (Title ID,
+Media ID, numéro du disque, et « OK » si c'est l'édition que le portage attend). Environ 17 Go sur la carte ; le premier démarrage compile les shaders (8 minutes, une fois).
 
 **Une image par portage** : « Image… » sur la page d'un portage prend une image à toi (une jaquette, par exemple), la met à la
 bonne taille et l'envoie dans `/retro-switch/launcher/ports/<id>.jpg` ; le menu la montre dans l'onglet Portages. L'image peut venir de ce
@@ -384,8 +387,8 @@ PC, d'un lien (« Copier l'adresse de l'image » dans le navigateur, puis Ctrl+V
 Le jeu Xbox 360, recompilé : [fnxf_xiii-2](https://github.com/recomp-nx/fnxf_xiii-2) (Switch 1) avec la couche Switch 2 que
 [Gungnir](https://github.com/RAM-1EL/gungnir) a faite pour FF XIII, appliquée par `port/ff13-2-switch2/ff13-2-switch2.patch`. Le
 code du jeu vient de tes propres fichiers (les cinq `.xex` du disque et les cinq `.xexp` de la mise à jour 6) : il se compile chez
-toi, sous WSL. Dans l'app : Consoles rétro → Portages → Final Fantasy XIII-2, « Ajouter ton jeu (dossier)… » avec le dossier des
-fichiers du disque (le fichier `tu0000000b_00000000` de la mise à jour dedans : l'app vérifie Title ID, Media ID et version, et
+toi, sous WSL. Dans l'app : Consoles rétro → Portages → Final Fantasy XIII-2, « Ajouter ton jeu (dossier)… » avec le dossier de
+l'image `.iso` du disque ou de ses fichiers (le fichier `tu0000000b_00000000` de la mise à jour dedans : l'app vérifie Title ID, Media ID et version, et
 les envoie dans `assets/`), puis « Compiler et installer » (WSL, en root : aucun mot de passe ; plusieurs heures la première fois).
 À la main : `bash port/ff13-2-switch2/build.sh all GAME=/mnt/e/<dossier>` ; le détail est dans
 [port/ff13-2-switch2/README.md](../port/ff13-2-switch2/README.md). Le résultat va dans `/switch/fnxf_xiii-2/` de la carte, avec

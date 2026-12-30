@@ -252,6 +252,13 @@ def plan_ff132(src, stage, log):
     import subprocess
     import sys
     disc = src if os.path.isdir(src) else os.path.dirname(src)
+    isos = _isos(src)
+    if isos and not _ci(disc, 'default.xex'):  # (the disc's image: its files taken out first, here on the PC)
+        _need(len(isos) == 1, _L("FF XIII-2 : un seul disque, et ce dossier a {0} images .iso : garde celle du jeu", len(isos)))
+        tu = _tu_package(disc)
+        disc = _discs_from_isos(isos, stage, log, 0x53510806, 'FF XIII-2', 0x02E81F15)[0][1]
+        if tu and not _tu_package(disc):
+            shutil.copyfile(tu, os.path.join(disc, os.path.basename(tu)))
     _need(_ci(disc, 'default.xex') and _ci(disc, 'alba_data'),
           _L("il faut le dossier des fichiers de ton disque de FF XIII-2 (default.xex, alba_data, z0070.xex…), sorti de l'image"))
     tu = _tu_package(disc) or (disc if _ci(disc, 'default.xexp') else None)
@@ -289,6 +296,55 @@ def _xex_info(path):
     return None
 
 
+def _isos(src):
+    """the Xbox 360 disc images chosen: the file itself, or the .iso in the folder (not below)"""
+    if os.path.isfile(src):
+        return [src] if src.lower().endswith('.iso') else []
+    return [os.path.join(src, n) for n in sorted(os.listdir(src)) if n.lower().endswith('.iso') and os.path.isfile(os.path.join(src, n))]
+
+
+def _discs_from_isos(isos, stage, log, title, name, media1):
+    """each image's game said (Title ID, Media ID, disc), refused if not the title; its files taken out into stage/disc<n>
+    (what a run that stopped already took out is kept). [(info, folder)], disc 1 first"""
+    import xiso
+    found = []
+    for iso in isos:
+        try:
+            info = xiso.disc_info(iso)
+        except (xiso.NotXbox, OSError) as e:
+            raise RuntimeError(_L("{0} : ce n'est pas une image de disque Xbox 360 lisible ({1})", os.path.basename(iso), e))
+        log(_L('{0} : {1} : Title ID {2:08X}, Media ID {3:08X}, disque {4} sur {5}\n', name, os.path.basename(iso), info[0], info[1],
+               info[2] or 1, info[3] or 1))
+        _need(info[0] == title, _L("{0} n'est pas {1} (Title ID {2:08X}, celui du jeu : {3:08X})", os.path.basename(iso), name, info[0], title))
+        _need((info[2] or 1) != 1 or info[1] == media1,
+              _L("{0} : une autre édition de {1} (Media ID {2:08X}) : le portage attend celle au Media ID {3:08X}",
+                 os.path.basename(iso), name, info[1], media1))
+        found.append((info, iso))
+    found.sort(key=lambda f: f[0][2])
+    out = []
+    for info, iso in found:
+        d = os.path.join(stage, f'disc{info[2] or 1}')
+        size = sum(z for _r, _s, z in xiso.files(iso)[0])
+        free = shutil.disk_usage(stage).free
+        _need(free > size - _tree_size(d) + (256 << 20),
+              _L('pas assez de place sur le PC pour sortir les fichiers de {0} : {1:.1f} Go à écrire dans {2}, {3:.1f} Go de libre',
+                 os.path.basename(iso), (size - _tree_size(d)) / 1e9, stage, free / 1e9))
+        log(_L('{0} : les fichiers de {1} sortis de l\'image ({2:.1f} Go)…\n', name, os.path.basename(iso), size / 1e9))
+        step = [0]
+
+        def progress(done, total, step=step, iso=iso):
+            if total and done * 10 // total > step[0]:
+                step[0] = done * 10 // total
+                log(_L('   {0} : {1} %\n', os.path.basename(iso), step[0] * 10))
+        xiso.extract(iso, d, progress)
+        out.append((info, d))
+    return out
+
+
+def _tree_size(d):
+    return sum(os.path.getsize(os.path.join(b, f)) for b, _d, fs in os.walk(d) for f in fs) if os.path.isdir(d) else 0
+
+
 def plan_ff13(src, stage, log):
     """Gungnir (FF XIII): the contents of the player's three discs, disc 1 first (Media ID 602A3E5A), then discs 2 and 3 without
     the files disc 1 (or 2) already has, all to /switch/fnxf_xiii/assets/. The folder chosen: disc 1's, or one holding the three"""
@@ -296,8 +352,12 @@ def plan_ff13(src, stage, log):
         x = _ci(d, 'default.xex')
         i = _xex_info(x) if x else None
         return (i, d) if i else None
-    found = [disc_of(src)] if _ci(src, 'default.xex') else [disc_of(os.path.join(src, n)) for n in sorted(os.listdir(src))
-                                                               if os.path.isdir(os.path.join(src, n))]
+    isos = _isos(src)
+    if isos:  # (the discs' images: their files taken out first, here on the PC)
+        found = [((t, m, n), d) for (t, m, n, _c), d in _discs_from_isos(isos, stage, log, 0x535107E4, 'FF XIII', 0x602A3E5A)]
+    else:
+        found = [disc_of(src)] if _ci(src, 'default.xex') else [disc_of(os.path.join(src, n)) for n in sorted(os.listdir(src))
+                                                                   if os.path.isdir(os.path.join(src, n))]
     discs = sorted((f for f in found if f), key=lambda f: f[0][2])
     _need(discs, _L("il faut le dossier des fichiers de tes disques de FF XIII (default.xex, white_data…), ou un dossier avec les trois"))
     for (title, media, n), d in discs:
@@ -394,13 +454,13 @@ def _safe(names):
 PORTS = [
     {'id': 'ff132', 'game': 'Final Fantasy XIII-2', 'program': 'fnxf_xiii-2 (Switch 2)', 'repo': 'recomp-nx/fnxf_xiii-2', 'build': True,
      'nro': '/switch/fnxf_xiii-2/fnxf_xiii-2.nro', 'data': '/switch/fnxf_xiii-2/assets/default.xex', 'pick': 'folder', 'plan': plan_ff132,
-     'needs': "le dossier des fichiers de ton disque de FF XIII-2 (Xbox 360, européen), avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans",
+     'needs': "le dossier de ton disque de FF XIII-2 (Xbox 360, européen) : son image .iso ou ses fichiers, avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans",
      'notes': "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de "
               "tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console."},
     {'id': 'ff13', 'game': 'Final Fantasy XIII', 'program': 'Gungnir', 'repo': 'RAM-1EL/gungnir',
      'assets': [r'(?i)gungnir-[\w.-]*\.zip'], 'nro': '/switch/fnxf_xiii/fnxf_xiii.nro', 'data': '/switch/fnxf_xiii/assets/default.xex',
      'pick': 'folder', 'plan': plan_ff13,
-     'needs': "les fichiers de tes trois disques de FF XIII (Xbox 360, disque 1 Media ID 602A3E5A) : le dossier du disque 1, ou un dossier avec les trois",
+     'needs': "tes trois disques de FF XIII (Xbox 360, disque 1 Media ID 602A3E5A) : un dossier avec leurs trois images .iso, ou avec les dossiers de leurs fichiers",
      'notes': "Le portage Switch 2 de fnxf_xiii (recomp-nx) par RAMIEL. 60 i/s en 720p en portable. Son premier démarrage compile "
               "les shaders du jeu (environ 8 minutes, une fois). Environ 17 Go sur la carte."},
     {'id': 'kaikart', 'game': 'Mario Kart Wii', 'program': 'KaiKart', 'repo': '6rimson/KaiKart',

@@ -1711,6 +1711,68 @@ def main():
           and os.path.isfile(os.path.join(pcard, 'retro-switch', 'launcher', 'ports', 'ff13.jpg'))
           and ports.view()[[v['id'] for v in ports.view()].index('ff13')]['image'],
           "FF XIII: three discs, disc 1's files first, discs 2 and 3 without the ones it has; its picture sent to the menu's ports/")
+    # the same three discs as Xbox 360 disc images (.iso, XDVDFS at an XGD2 offset for one): each read in place (Title ID, disc), its
+    # files taken out on the PC, then as above; an image of another game refused
+    def xiso(path, tree, base=0):
+        data = {}  # sector -> bytes
+        nxt = [0x10000 // 2048 + 1]
+
+        def put(b):
+            sec = nxt[0]
+            data[sec] = b
+            nxt[0] += max(1, -(-len(b) // 2048))
+            return sec
+
+        def dirent(d):
+            items = sorted(d.items())
+            recs = []
+            for name, v in items:
+                if isinstance(v, dict):
+                    body = dirent(v)
+                    recs.append((name, put(body), len(body), 0x10))
+                else:
+                    recs.append((name, put(v), len(v), 0x80))
+            out, offs = bytearray(), []
+            for name, sec, size, attr in recs:
+                offs.append(len(out))
+                e = _st.pack('<HHIIBB', 0, 0, sec, size, attr, len(name)) + name.encode()
+                out += e + b'\xff' * (-len(e) % 4)
+            for i in range(len(recs) - 1):  # (a list down the right branch)
+                _st.pack_into('<H', out, offs[i] + 2, offs[i + 1] // 4)
+            return bytes(out)
+        root = dirent(tree)
+        rsec = put(root)
+        with open(path, 'wb') as f:
+            f.seek(base + 0x10000)
+            f.write(b'MICROSOFT*XBOX*MEDIA' + _st.pack('<II', rsec, len(root)))
+            for sec, b in data.items():
+                f.seek(base + sec * 2048)
+                f.write(b)
+            f.seek(base + nxt[0] * 2048)
+            f.write(b'\0' * 2048)
+    isodir = os.path.join(tmp, 'FF13-iso')
+    os.makedirs(isodir)
+    for n, media in ((1, 0x602A3E5A), (2, 0x602A3E5B), (3, 0x602A3E5C)):
+        xiso(os.path.join(isodir, f'Final Fantasy XIII (Disc {n}).iso'),
+             {'default.xex': xex13(media, n), 'white_data': {'common.bin': f'iso{n}'.encode(), f'only{n}.bin': f'i{n}'.encode()}},
+             base=0xFD90000 if n == 2 else 0)
+    shutil.rmtree(os.path.join(pcard, 'switch', 'fnxf_xiii'), ignore_errors=True)
+    for f in os.listdir(ports.home('ff13')):
+        if f.endswith('.sent.json'):
+            os.remove(os.path.join(ports.home('ff13'), f))
+    ports.add_game(s, 'ff13', isodir, pjob)
+    other = os.path.join(tmp, 'other-iso')
+    os.makedirs(other)
+    xiso(os.path.join(other, 'Fable II.iso'), {'default.xex': xex(0x02E81F15)})
+    try:
+        ports.add_game(s, 'ff13', other, pjob)
+        refused = False
+    except RuntimeError:
+        refused = True
+    check(refused and card_text('switch/fnxf_xiii/assets/white_data/common.bin') == 'iso1' and card_text('switch/fnxf_xiii/assets/white_data/only2.bin') == 'i2'
+          and card_text('switch/fnxf_xiii/assets/white_data/only3.bin') == 'i3' and card_text('switch/fnxf_xiii/assets/default.xex') is not None,
+          "FF XIII from its three .iso: each read in place (Title ID, disc), its files taken out on the PC and sent as from folders; "
+          "another game's image refused")
     shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
     # the homebrews not on the card, or with a newer release (updates.py): read on the card and on GitHub, known at once once installed
     import updates

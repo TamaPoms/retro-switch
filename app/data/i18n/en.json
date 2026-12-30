@@ -1038,7 +1038,6 @@
  "FF XIII-2 : pas de {0} après la compilation": "FF XIII-2: no {0} after the build",
  "FF XIII-2 compilé et sur la console ({0}). Le menu Retro Switch le montre dans l'onglet Portages. Son premier démarrage compile les shaders du jeu (plusieurs minutes, une fois)\n": "FF XIII-2 built and on the console ({0}). The Retro Switch menu shows it in the Ports tab. Its first start compiles the game's shaders (several minutes, once)\n",
  "Final Fantasy XIII-2": "Final Fantasy XIII-2",
- "le dossier des fichiers de ton disque de FF XIII-2 (Xbox 360, européen), avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans": "the folder of your FF XIII-2 disc's files (Xbox 360, European), with its Title Update 6 file (tu0000000b_00000000) in it",
  "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console.": "The Xbox 360 game recompiled (recomp-nx), with Gungnir's Switch 2 layer. It's built on this PC with WSL, from your files: first « Add your game », then « Build and install ». Experimental: not yet tried on a console.",
  "Portage : {0}, son image": "Port: {0}, its picture",
  "Image de {0} : ": "Picture of {0}: ",
@@ -1048,7 +1047,6 @@
  "Changer l'image…": "Change the picture…",
  "Une image à toi pour ce jeu dans l'onglet Portages du menu (une jaquette, par exemple) : mise à la bonne taille et envoyée sur la console": "A picture of yours for this game in the menu's Ports tab (a cover, say): resized and sent to the console",
  "Final Fantasy XIII": "Final Fantasy XIII",
- "les fichiers de tes trois disques de FF XIII (Xbox 360, disque 1 Media ID 602A3E5A) : le dossier du disque 1, ou un dossier avec les trois": "the files of your three FF XIII discs (Xbox 360, disc 1 Media ID 602A3E5A): disc 1's folder, or a folder holding all three",
  "Le portage Switch 2 de fnxf_xiii (recomp-nx) par RAMIEL. 60 i/s en 720p en portable. Son premier démarrage compile les shaders du jeu (environ 8 minutes, une fois). Environ 17 Go sur la carte.": "RAMIEL's Switch 2 port of fnxf_xiii (recomp-nx). 60 fps at 720p in handheld mode. Its first start compiles the game's shaders (about 8 minutes, once). About 17 GB on the card.",
  "il faut le dossier des fichiers de tes disques de FF XIII (default.xex, white_data…), ou un dossier avec les trois": "it needs the folder of your FF XIII discs' files (default.xex, white_data…), or a folder holding all three",
  "FF XIII : {0} : Title ID {1:08X}, Media ID {2:08X}, disque {3}\n": "FF XIII: {0}: Title ID {1:08X}, Media ID {2:08X}, disc {3}\n",
@@ -1056,5 +1054,15 @@
  "il faut le disque 1 de Final Fantasy XIII de l'édition du portage (Media ID 602A3E5A)": "it needs disc 1 of Final Fantasy XIII, of the port's edition (Media ID 602A3E5A)",
  "ⓘ FF XIII : {0} disque(s) sur 3. Pour les autres : le même bouton, avec un dossier qui contient les trois (ce qui est déjà sur la console n'est pas renvoyé)\n": "ⓘ FF XIII: {0} disc(s) of 3. For the others: the same button, with a folder holding all three (what's already on the console isn't sent again)\n",
  "Image de {0} : téléchargement de {1}\n": "Picture of {0}: downloading {1}\n",
- "Une image de ce PC, un lien (sur le site : clic droit sur l'image → « Copier l'adresse de l'image », puis Ctrl+V ici), ou l'image copiée (clic droit → « Copier l'image », puis « Coller l'image copiée »). Elle est réduite et envoyée sur la console.": "A picture on this PC, a link (on the site: right-click the picture → « Copy image address », then Ctrl+V here), or the picture copied (right-click → « Copy image », then « Paste the copied picture »). It's made smaller and sent to the console."
+ "Une image de ce PC, un lien (sur le site : clic droit sur l'image → « Copier l'adresse de l'image », puis Ctrl+V ici), ou l'image copiée (clic droit → « Copier l'image », puis « Coller l'image copiée »). Elle est réduite et envoyée sur la console.": "A picture on this PC, a link (on the site: right-click the picture → « Copy image address », then Ctrl+V here), or the picture copied (right-click → « Copy image », then « Paste the copied picture »). It's made smaller and sent to the console.",
+ "le dossier de ton disque de FF XIII-2 (Xbox 360, européen) : son image .iso ou ses fichiers, avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans": "the folder of your FF XIII-2 disc (Xbox 360, European): its .iso image or its files, with the file of its title update 6 (tu0000000b_00000000) in it",
+ "tes trois disques de FF XIII (Xbox 360, disque 1 Media ID 602A3E5A) : un dossier avec leurs trois images .iso, ou avec les dossiers de leurs fichiers": "your three FF XIII discs (Xbox 360, disc 1 Media ID 602A3E5A): a folder with their three .iso images, or with the folders of their files",
+ "{0} : ce n'est pas une image de disque Xbox 360 lisible ({1})": "{0}: not a readable Xbox 360 disc image ({1})",
+ "{0} : {1} : Title ID {2:08X}, Media ID {3:08X}, disque {4} sur {5}\n": "{0}: {1}: Title ID {2:08X}, Media ID {3:08X}, disc {4} of {5}\n",
+ "{0} n'est pas {1} (Title ID {2:08X}, celui du jeu : {3:08X})": "{0} is not {1} (Title ID {2:08X}, the game's: {3:08X})",
+ "pas assez de place sur le PC pour sortir les fichiers de {0} : {1:.1f} Go à écrire dans {2}, {3:.1f} Go de libre": "not enough room on the PC to take out the files of {0}: {1:.1f} GB to write in {2}, {3:.1f} GB free",
+ "{0} : les fichiers de {1} sortis de l'image ({2:.1f} Go)…\n": "{0}: taking the files of {1} out of the image ({2:.1f} GB)…\n",
+ "   {0} : {1} %\n": "   {0}: {1} %\n",
+ "FF XIII-2 : un seul disque, et ce dossier a {0} images .iso : garde celle du jeu": "FF XIII-2: one disc, and this folder has {0} .iso images: keep the game's",
+ "{0} : une autre édition de {1} (Media ID {2:08X}) : le portage attend celle au Media ID {3:08X}": "{0}: another edition of {1} (Media ID {2:08X}): the port wants the one with Media ID {3:08X}"
 }
