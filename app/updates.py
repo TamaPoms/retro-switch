@@ -61,7 +61,7 @@ def programs(target='switch2'):
         repo = a['repos'].get(target)
         if not repo:
             continue
-        out.append({'id': aid, 'name': a['name'], 'repo': repo, 'nro': be.app_card(aid, target), 'assets': [be.app_asset(aid, target)],
+        out.append({'id': aid, 'name': a['name'], 'repo': repo + ('#' + a['tag_prefix'] if a.get('tag_prefix') else ''), 'nro': be.app_card(aid, target), 'assets': [be.app_asset(aid, target)],
                     'size_tells': aid != 'brerun'})  # (BreRun's is changed before it goes: its size isn't the release's)
     if target == 'switch2':
         for p in ports.PORTS:

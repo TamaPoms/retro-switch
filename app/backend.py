@@ -2243,6 +2243,7 @@ APPS = {
     # Switch 2 by this repository's GitHub Actions; beside the player's own NX2 BreRun, in its folder (the same mods, saves and
     # settings), chosen in the menu's « Lanceur »
     'brerun-triches': {'name': 'NX2 BreRun (triches)', 'repos': {'switch2': 'TamaPoms/retro-switch'}, 'asset': r'nx2-brerun-triches\.nro',
+                       'tag_prefix': 'brerun-triches-',  # (this repository's releases of it: not its others, zelda3-hd2d-…)
                        'card': '/switch/nx2-brerun/nx2-brerun-triches.nro'},
     # the Wii U: Cemu NX2, its games in its own folder (/switch/cemu/games), started on the one chosen
     'cemu': {'name': 'Cemu NX2', 'repos': {'switch2': 'TheAJLive/Cemu-NX2'}, 'asset': r'cemu[\w.-]*\.nro', 'card': '/switch/cemu/cemu.nro'},
@@ -2337,15 +2338,18 @@ def release_nro(app, target, log=print):
         raise RuntimeError(_L("{0} n'existe que pour la {1} ; cette carte est celle d'une {2}", a['name'], console_name(next(iter(a['repos']))), console_name(target)))
     url = BRERUN if app == 'brerun' else f'https://api.github.com/repos/{repo}/releases/latest'
     try:
+        if a.get('tag_prefix'):  # (its releases among this repository's others: by their tags, not its « latest »)
+            raise urllib.error.HTTPError(url, 404, 'by its tags', {}, None)
         rel = gh.get(url)
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
         # (no « latest »: only test versions, or none) the newest that has the .nro
         try:
-            rels = newest_first(gh.get(f'repos/{repo}/releases'))
+            rels = newest_first(gh.get(f'repos/{repo}/releases?per_page=100'))
         except urllib.error.HTTPError:
             rels = []
+        rels = [x for x in rels if x.get('tag_name', '').startswith(a.get('tag_prefix', ''))]
         rel = next((x for x in rels if not x.get('draft') and any(re.fullmatch(app_asset(app, target), y.get('name', ''), re.I)
                                                                    for y in x.get('assets', []))), None)
         if not rel:

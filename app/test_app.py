@@ -1917,6 +1917,19 @@ def main():
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))
     check(r.stdout.strip().endswith('PASS'), f'tasks wait their turn in a list ({r.stdout.strip()[-300:]})')
+    # this repository's releases of one program: BreRun (triches) not taken for Zelda 3 HD-2D's, newer, in the same repository
+    import updates
+    rels = [{'tag_name': 'zelda3-hd2d-f568ee6-5', 'published_at': '2026-12-30T20:00:00Z', 'assets': [{'name': 'zelda3-hd2d-switch2.zip', 'size': 5}]},
+            {'tag_name': 'brerun-triches-20261229-14', 'published_at': '2026-12-29T10:00:00Z', 'assets': [{'name': 'nx2-brerun-triches.nro', 'size': 7}]}]
+    gget = be.gh.get
+    be.gh.get = lambda path, *a, **k: rels if 'releases' in path and 'latest' not in path else (_ for _ in ()).throw(
+        urllib.error.HTTPError(path, 404, 'no', {}, None))
+    try:
+        mine = next(p for p in updates.programs('switch2') if p['id'] == 'brerun-triches')
+        got = updates._release(mine['repo'])
+    finally:
+        be.gh.get = gget
+    check(got and got['tag'] == 'brerun-triches-20261229-14', f"BreRun (triches)'s release among this repository's others ({got})")
     # the games the menu moved onto the console's USB drive (its usb.txt): those of a console, their names in its folder
     class _UL:
         def get(self, remote, local):
