@@ -10,6 +10,7 @@ Title ID, Media ID and version written in its XEX2 header. fnxf_xiii-2 is made f
 Update 6 (version 0.0.6.11): another Media ID is another edition of the disc, which the recompiled code does not match.
 Only reads the image; writes only under the out folder."""
 import os
+import re
 import shutil
 import hashlib
 import struct
@@ -91,9 +92,23 @@ def info(path):
     return None
 
 
+def native(path):
+    """a Windows path (C:\\temp\\x) for a Python that only knows /-paths: MSYS2's or Git Bash's (/c/temp/x), Cygwin's
+    (/cygdrive/c/temp/x), WSL's (/mnt/c/temp/x). Any other path: unchanged"""
+    m = re.match(r'^([A-Za-z]):[\\/](.*)$', path)
+    if os.name == 'nt' or not m:
+        return path
+    drive, rest = m.group(1).lower(), m.group(2).replace('\\', '/')
+    for root in (f'/{drive}', f'/cygdrive/{drive}', f'/mnt/{drive}'):
+        if os.path.isdir(root):
+            return f'{root}/{rest}'
+    return path
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
+    sys.argv[1:] = [native(a) for a in sys.argv[1:]]
     out = os.path.realpath(sys.argv[1])
     os.makedirs(out, exist_ok=True)
     if os.path.isdir(sys.argv[2]):  # the disc's files, already out of the image (default.xex, alba_data/ ...)
