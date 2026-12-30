@@ -290,7 +290,7 @@ def build_install(s, p, job):
            f"cp -r \"$HOME/ff13-2-switch2/out/sd/.\" {q(card)}/")
     if os.name == 'nt':
         _need(shutil.which('wsl.exe'), _L("WSL n'est pas installé : dans un terminal Windows, « wsl --install -d Ubuntu-24.04 », puis redémarre le PC"))
-        listed = subprocess.run(['wsl.exe', '-l', '-q'], capture_output=True).stdout.decode('utf-16-le', 'replace').replace('\x00', '').split()
+        listed = subprocess.run(['wsl.exe', '-l', '-q'], capture_output=True).stdout.replace(b'\x00', b'').decode('utf-8', 'replace').split()
         _need(listed, _L("WSL n'a pas encore de Linux : dans un terminal Windows, « wsl --install -d Ubuntu-24.04 »"))
         args = ['wsl.exe', '-u', 'root', '-e', 'bash', '-lc', cmd]
     else:
@@ -298,8 +298,11 @@ def build_install(s, p, job):
     job.on_line(_L("FF XIII-2 : compilation sur ce PC (WSL). La première fois : les outils, puis le code du jeu, plusieurs heures ; "
                    "les fois suivantes, ce qui a changé seulement. Le PC peut servir à autre chose pendant ce temps.\n"))
     tail = []
-    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    # (wsl.exe writes its own messages in UTF-16 unless WSL_UTF8 is set: « w », a NUL, « s »… cut the line short in the log)
+    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, WSL_UTF8='1'))
     for raw in proc.stdout:
+        if b'\x00' in raw:
+            raw = raw.replace(b'\x00', b'')
         line = re.sub(r'\x1b\[[0-9;]*m', '', raw.decode('utf-8', 'replace')).rstrip('\r\n')
         tail = (tail + [line])[-12:]
         job.on_line(line + '\n')
