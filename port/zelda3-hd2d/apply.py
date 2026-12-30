@@ -166,6 +166,57 @@ change('hd2d/language.c', """  g_wanted = language > 0 && language < kLanguage_C
        """  if (language < 0 && g_hd2d_prefs.german) language = Hd2dLanguage_Has(2) ? 2 : 3;  // (Retro Switch)
   g_wanted = language > 0 && language < kLanguage_Count && Hd2dLanguage_Has(language) ? language : 0;""")
 
+# ---- a test: where a picture's time goes (rs_perf.h; RS_PERF=1 or 2 in mesa.txt), to be taken out once the slowness is found
+import shutil
+shutil.copyfile(os.path.join(here, 'rs_perf.h'), os.path.join(root, 'hd2d', 'rs_perf.h'))
+change('src/main.c', """static void DrawPpuFrameWithPerf() {""", """#include "hd2d/rs_perf.h"
+int g_rs_perf, g_rs_pictures, g_rs_steps, g_rs_lines;
+double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_worst;
+static void DrawPpuFrameWithPerf() {""")
+change('src/main.c', """  } else {
+    ZeldaDrawPpuFrame(pixel_buffer, pitch, g_ppu_render_flags);
+  }""", """  } else {
+    RsPerf_Mark(kRsRest);
+    ZeldaDrawPpuFrame(pixel_buffer, pitch, g_ppu_render_flags);
+    RsPerf_Mark(kRsPpu);
+  }""")
+change('src/main.c', """    bool is_replay = ZeldaRunFrame(inputs);""", """    RsPerf_Mark(kRsRest);
+    bool is_replay = ZeldaRunFrame(inputs);
+    RsPerf_Mark(kRsGame), RsPerf_Step();""")
+change('src/main.c', """  setenv("mesa_glthread", "true", 0);  // (OpenGL's calls on a thread of their own: Zink's work off the game's)""",
+       """  setenv("mesa_glthread", "true", 0);  // (OpenGL's calls on a thread of their own: Zink's work off the game's)
+  if (getenv("RS_PERF")) g_rs_perf = atoi(getenv("RS_PERF"));""")
+change('src/opengl.c', '#include "hd2d/hd2d.h"\n', '#include "hd2d/hd2d.h"\n#include "hd2d/rs_perf.h"\n')
+change('src/opengl.c', """  was_3d = !g_opengl_es && Hd2d_Draw(g_texture.gl_texture, g_draw_width, g_draw_height, 0, drawable_width, drawable_height);
+  if (was_3d) {
+    SDL_GL_SwapWindow(g_window);
+    return;
+  }""", """  RsPerf_Mark(kRsRest);
+  was_3d = !g_opengl_es && Hd2d_Draw(g_texture.gl_texture, g_draw_width, g_draw_height, 0, drawable_width, drawable_height);
+  if (was_3d) {
+    RsPerf_Mark(kRsScene);
+    if (g_rs_perf == 2) glFinish(), RsPerf_Mark(kRsGpu);
+    SDL_GL_SwapWindow(g_window);
+    RsPerf_Mark(kRsSwap), RsPerf_Picture();
+    return;
+  }""")
+change('hd2d/renderer.cpp', '#include "hd2d/terrain.h"\n', '#include "hd2d/terrain.h"\n#include "hd2d/rs_perf.h"\n')
+change('hd2d/renderer.cpp', """  const Hd2dScene &s = in_land_ ? *land_ : *Hd2dScene_Capture();""", """  RsPerf_Mark(kRsScene);
+  const Hd2dScene &s = in_land_ ? *land_ : *Hd2dScene_Capture();
+  RsPerf_Mark(kRsCapture);""")
+change('hd2d/renderer.cpp', """  map_.Flow(s, time);
+""", """  map_.Flow(s, time);
+  RsPerf_Mark(kRsTerrain);
+""")
+change('hd2d/renderer.cpp', """  UploadSprites(s, vp, rw, rh);
+""", """  UploadSprites(s, vp, rw, rh);
+  RsPerf_Mark(kRsSprites);
+""")
+change('hd2d/renderer.cpp', """  // 2. scene
+""", """  RsPerf_Mark(kRsShadow);
+  // 2. scene
+""")
+
 if failed:
     sys.exit('apply.py:\n  ' + '\n  '.join(failed))
 print('apply.py: Retro Switch changes applied')

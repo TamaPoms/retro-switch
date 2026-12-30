@@ -1,0 +1,50 @@
+// Retro Switch: where a picture's time goes on the Switch 2 (a test, asked for: RS_PERF=1 in mesa.txt, or 2 to also wait for the
+// GPU after the 3D, glFinish). Every 3 seconds a line in sdmc:/switch/zelda3-hd2d/perf.txt: the milliseconds a picture of each step.
+// Copied into hd2d/ by apply.py; to be taken out once the slowness is found.
+#pragma once
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+enum { kRsGame, kRsPpu, kRsCapture, kRsTerrain, kRsSprites, kRsShadow, kRsScene, kRsGpu, kRsSwap, kRsRest, kRsSlots };
+extern int g_rs_perf;  // 0 off, 1 on, 2 with glFinish
+extern double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_worst;
+extern int g_rs_pictures, g_rs_steps, g_rs_lines;
+static inline double RsPerf_Now(void) {
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return t.tv_sec * 1000.0 + t.tv_nsec / 1e6;
+}
+static inline void RsPerf_Mark(int slot) {  // the time since the last mark, to this step
+  if (!g_rs_perf) return;
+  const double now = RsPerf_Now();
+  if (g_rs_last > 0) g_rs_ms[slot] += now - g_rs_last;
+  g_rs_last = now;
+}
+static inline void RsPerf_Step(void) { if (g_rs_perf) g_rs_steps++; }
+static inline void RsPerf_Picture(void) {  // a picture shown (after its swap)
+  if (!g_rs_perf) return;
+  const double now = RsPerf_Now();
+  if (g_rs_frame_start > 0 && now - g_rs_frame_start > g_rs_worst) g_rs_worst = now - g_rs_frame_start;
+  g_rs_frame_start = now;
+  g_rs_pictures++;
+  if (g_rs_since == 0) g_rs_since = now;
+  if (now - g_rs_since < 3000 || !g_rs_pictures) return;
+  static const char *names[kRsSlots] = {"jeu", "ppu", "capture", "terrain+carte", "lumieres+sprites", "ombres", "scene+effets",
+                                        "attente GPU", "swap", "reste"};
+  FILE *f = g_rs_lines < 200 ? fopen("sdmc:/switch/zelda3-hd2d/perf.txt", g_rs_lines ? "a" : "w") : NULL;
+  if (f) {
+    fprintf(f, "%.1f s : %d images (%.1f i/s), %d pas du jeu, image la plus longue %.0f ms | ms par image :", (now - g_rs_since) / 1000,
+            g_rs_pictures, g_rs_pictures * 1000.0 / (now - g_rs_since), g_rs_steps, g_rs_worst);
+    for (int i = 0; i < kRsSlots; i++) fprintf(f, " %s %.1f%s", names[i], g_rs_ms[i] / g_rs_pictures, i + 1 < kRsSlots ? "," : "\n");
+    fclose(f);
+    g_rs_lines++;
+  }
+  for (int i = 0; i < kRsSlots; i++) g_rs_ms[i] = 0;
+  g_rs_pictures = g_rs_steps = 0, g_rs_since = now, g_rs_worst = 0;
+}
+#ifdef __cplusplus
+}
+#endif
