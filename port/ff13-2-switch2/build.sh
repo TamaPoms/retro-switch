@@ -68,10 +68,22 @@ setup() {
     if [[ ! -x $DEVKITA64/bin/aarch64-none-elf-gcc ]]; then
         say "devkitPro (devkitA64, libnx, the Switch tools)"
         if ! command -v dkp-pacman >/dev/null; then
-            wget -qO /tmp/install-devkitpro-pacman https://apt.devkitpro.org/install-devkitpro-pacman
-            chmod +x /tmp/install-devkitpro-pacman
-            # (its apt-get install asks « Do you want to continue? [Y/n] »: answered here, an app's build has no keyboard)
-            printf 'y\ny\ny\ny\n' | sudo_ /tmp/install-devkitpro-pacman
+            if wget -qO /tmp/install-devkitpro-pacman https://apt.devkitpro.org/install-devkitpro-pacman; then
+                chmod +x /tmp/install-devkitpro-pacman
+                # (its apt-get install asks « Do you want to continue? [Y/n] »: answered here, an app's build has no keyboard)
+                printf 'y\ny\ny\ny\n' | sudo_ /tmp/install-devkitpro-pacman
+            else
+                # (apt.devkitpro.org refuses some networks: devkitPro pacman's .deb from its GitHub release instead)
+                echo "apt.devkitpro.org did not answer: devkitPro pacman from github.com/devkitPro/pacman/releases"
+                local deb
+                deb=$(curl -fsSL https://api.github.com/repos/devkitPro/pacman/releases/latest | python3 -c '
+import json, sys
+names = [a["browser_download_url"] for a in json.load(sys.stdin).get("assets", [])]
+print(next((u for u in names if u.endswith(".deb") and ("amd64" in u or "x86_64" in u)), ""))')
+                [[ -n $deb ]] || die "no devkitPro pacman .deb in github.com/devkitPro/pacman/releases"
+                curl -fsSL -o /tmp/devkitpro-pacman.deb "$deb"
+                sudo_ apt-get install -y -qq /tmp/devkitpro-pacman.deb
+            fi
         fi
         sudo_ dkp-pacman -Sy --needed --noconfirm switch-dev switch-zlib switch-zstd
     fi
