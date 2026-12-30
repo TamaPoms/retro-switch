@@ -874,6 +874,51 @@ ApplicationWindow {
             }
         }
     }
+    // a port's picture: a file of this PC, a link, or the picture copied in the browser
+    Popup {
+        id: portImgPop
+        function go() {
+            if (!portImgUrl.text.trim()) return
+            app.setPortImageUrl(retroSys, portImgUrl.text.trim())
+            logOpen = true
+            portImgPop.close()
+        }
+        anchors.centerIn: Overlay.overlay
+        width: 600
+        modal: true
+        padding: 20
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+            Text { text: curPort ? app.tr("L'image de ", app.lang) + curPort.game + app.tr(" dans le menu (onglet Portages)", app.lang) : ""; color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Dim { text: app.tr("Une image de ce PC, un lien (sur le site : clic droit sur l'image → « Copier l'adresse de l'image », puis Ctrl+V ici), ou l'image copiée (clic droit → « Copier l'image », puis « Coller l'image copiée »). Elle est réduite et envoyée sur la console.", app.lang); wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            TextField {
+                id: portImgUrl
+                Layout.fillWidth: true
+                color: c.text; font.pixelSize: 14
+                placeholderText: app.tr("https://…/jaquette.jpg", app.lang)
+                selectByMouse: true
+                background: Rectangle { color: c.bg; radius: 8; border.color: c.line }
+                onAccepted: portImgPop.go()
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Btn { text: app.tr("Image sur ce PC…", app.lang); onClicked: { portImgPop.close(); portImgDlg.open() } }
+                Btn {
+                    text: app.tr("Coller l'image copiée", app.lang)
+                    onClicked: {
+                        var said = app.portImageFromClipboard(retroSys)
+                        if (said === "ok") { logOpen = true; portImgPop.close() }
+                        else if (said.indexOf("url:") === 0) portImgUrl.text = said.substring(4)
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                Btn { text: app.tr("Annuler", app.lang); onClicked: portImgPop.close() }
+                Btn { text: app.tr("Télécharger", app.lang); enabled: portImgUrl.text.trim().length > 0; onClicked: portImgPop.go() }
+            }
+        }
+    }
     // a cover from a link: the app downloads it, makes it small, names it after the ROM and puts it in the covers folder
     Popup {
         id: coverUrlPop
@@ -1483,7 +1528,7 @@ ApplicationWindow {
                             }
                             Btn {
                                 text: curPort && curPort.image ? app.tr("Changer l'image…", app.lang) : app.tr("Image…", app.lang)
-                                onClicked: portImgDlg.open()
+                                onClicked: { portImgUrl.text = ""; portImgPop.open(); portImgUrl.forceActiveFocus() }
                                 ToolTip.text: app.tr("Une image à toi pour ce jeu dans l'onglet Portages du menu (une jaquette, par exemple) : mise à la bonne taille et envoyée sur la console", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }

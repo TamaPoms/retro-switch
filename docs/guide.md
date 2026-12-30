@@ -375,7 +375,9 @@ sous-dossier par disque), ou celui du disque 1 seul : l'app lit dans chaque `def
 dans `/switch/fnxf_xiii/assets/`. Environ 17 Go sur la carte ; le premier démarrage compile les shaders (8 minutes, une fois).
 
 **Une image par portage** : « Image… » sur la page d'un portage prend une image à toi (une jaquette, par exemple), la met à la
-bonne taille et l'envoie dans `/retro-switch/launcher/ports/<id>.jpg` ; le menu la montre dans l'onglet Portages.
+bonne taille et l'envoie dans `/retro-switch/launcher/ports/<id>.jpg` ; le menu la montre dans l'onglet Portages. L'image peut venir de ce
+PC, d'un lien (« Copier l'adresse de l'image » dans le navigateur, puis Ctrl+V) ou du presse-papiers (« Copier l'image », puis
+« Coller l'image copiée »).
 
 ### Final Fantasy XIII-2 sur Switch 2 (à compiler sur ton PC)
 

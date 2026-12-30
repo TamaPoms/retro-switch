@@ -1010,9 +1010,9 @@ def set_cover_picture(s, sid, file, src, origin):
     return cover
 
 
-def set_cover_url(s, sid, file, url, log=print):
-    """a picture from the web as a ROM's cover: downloaded on the PC, made a JPEG of COVER_SIZE pixels at most (small_cover: a
-    .webp, .gif... too), named after the ROM in the console's covers folder; where it came from kept, so that fetch_covers leaves it"""
+def picture_from_url(url, log=print, what=None):
+    """a picture from the web, downloaded on the PC (covers_dir()/picked/url/<key>.<its kind>); ValueError said in words
+    (a page and not a picture, a site that refuses the app, too big...). Returns its path"""
     url = (url or '').strip().strip('"\'<>')
     if url.lower().startswith('www.'):
         url = 'https://' + url
@@ -1023,7 +1023,7 @@ def set_cover_url(s, sid, file, url, log=print):
     key = hashlib.sha1(url.encode('utf-8')).hexdigest()[:16]
     raw = os.path.join(folder, key + '.download')
     req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'image/*,*/*;q=0.5'})
-    log(_L('Jaquette : téléchargement de {0}\n', url))
+    log((what or _L('Jaquette : téléchargement de {0}\n', url)))
     paste = _L("dans le navigateur, clic droit sur l'image → « Copier l'image », puis « Coller l'image copiée » ici")
     try:
         with urllib.request.urlopen(req, timeout=30) as r, open(raw, 'wb') as f:
@@ -1048,23 +1048,38 @@ def set_cover_url(s, sid, file, url, log=print):
         if os.path.exists(raw):
             os.remove(raw)
         raise ValueError(_L('site injoignable ({0}) : vérifie la connexion du PC, ou {1}', e.reason, paste))
-    with open(raw, 'rb') as f:
-        kind = picture_kind(f.read(64))
-    try:
-        if kind == 'html':
-            raise ValueError(_L("ce lien mène à une page web, pas à une image : fais un clic droit sur l'image, "
-                             "« Copier l'adresse de l'image », et colle ce lien-là"))
-        if kind is None:
-            raise ValueError(_L("ce lien ne donne pas une image (png, jpg, webp, gif, bmp)"))
-        src = os.path.join(folder, key + '.' + kind)
-        os.replace(raw, src)
-        cover = small_cover(src, os.path.join(folder, key + '-cover.jpg'))
-        if os.path.splitext(cover)[1].lower() not in ('.png', '.jpg', '.jpeg'):
-            raise ValueError(_L('une image .{0} ne peut pas être convertie ici (Pillow manque) : prends un lien en .png ou .jpg', kind))
-        _set_cover(s, sid, file, cover, 'manual:url:' + url)
-    finally:
+    except Exception:
         if os.path.exists(raw):
             os.remove(raw)
+        raise
+    with open(raw, 'rb') as f:
+        kind = picture_kind(f.read(64))
+    if kind == 'html':
+        os.remove(raw)
+        raise ValueError(_L("ce lien mène à une page web, pas à une image : fais un clic droit sur l'image, "
+                         "« Copier l'adresse de l'image », et colle ce lien-là"))
+    if kind is None:
+        os.remove(raw)
+        raise ValueError(_L("ce lien ne donne pas une image (png, jpg, webp, gif, bmp)"))
+    src = os.path.join(folder, key + '.' + kind)
+    os.replace(raw, src)
+    return src
+
+
+def set_cover_url(s, sid, file, url, log=print):
+    """a picture from the web as a ROM's cover: downloaded on the PC (picture_from_url), made a JPEG of COVER_SIZE pixels at most
+    (small_cover: a .webp, .gif... too), named after the ROM in the console's covers folder; where it came from kept, so that
+    fetch_covers leaves it"""
+    src = picture_from_url(url, log)
+    url = (url or '').strip().strip('"\'<>')
+    if url.lower().startswith('www.'):
+        url = 'https://' + url
+    key = os.path.splitext(os.path.basename(src))[0]
+    cover = small_cover(src, os.path.join(os.path.dirname(src), key + '-cover.jpg'))
+    if os.path.splitext(cover)[1].lower() not in ('.png', '.jpg', '.jpeg'):
+        raise ValueError(_L('une image .{0} ne peut pas être convertie ici (Pillow manque) : prends un lien en .png ou .jpg',
+                            os.path.splitext(src)[1].lstrip('.')))
+    _set_cover(s, sid, file, cover, 'manual:url:' + url)
     return cover
 
 

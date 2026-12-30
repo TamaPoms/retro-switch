@@ -769,6 +769,34 @@ class Bridge(QObject):
         p = ports.PORT[pid]
         self._steps(_L('Portage : {0}, son image', p['game']), [lambda job: ports.set_image(self.s, pid, path, job)])
 
+    @Slot(str, str)
+    def setPortImageUrl(self, pid, url):
+        """the picture at a link as a port's (downloaded here)"""
+        p = ports.PORT[pid]
+        self._steps(_L('Portage : {0}, son image', p['game']), [lambda job: ports.set_image_url(self.s, pid, url.strip(), job)])
+
+    @Slot(str, result=str)
+    def portImageFromClipboard(self, pid):
+        """the picture copied (« Copier l'image » in the browser) as a port's: 'ok', 'url:<the link copied>' or 'no' (said)"""
+        from PySide6.QtGui import QGuiApplication
+        board = QGuiApplication.clipboard()
+        img = board.image()
+        if img.isNull():
+            text = (board.text() or '').strip()
+            if text.lower().startswith(('http://', 'https://', 'www.')):
+                return 'url:' + text
+            self.toast.emit(_L("Le presse-papiers n'a pas d'image : dans le navigateur, clic droit sur l'image → « Copier l'image »."))
+            return 'no'
+        folder = os.path.join(ports.home(pid))
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, 'clipboard.png')
+        if not img.save(path, 'PNG'):
+            self.toast.emit(_L("L'image copiée n'a pas pu être enregistrée."))
+            return 'no'
+        p = ports.PORT[pid]
+        self._steps(_L('Portage : {0}, son image', p['game']), [lambda job: ports.set_image(self.s, pid, path, job)])
+        return 'ok'
+
     @Slot(str, 'QVariant')
     def addPortGame(self, pid, url):
         path = path_of(url)

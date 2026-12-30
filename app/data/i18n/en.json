@@ -1054,5 +1054,7 @@
  "FF XIII : {0} : Title ID {1:08X}, Media ID {2:08X}, disque {3}\n": "FF XIII: {0}: Title ID {1:08X}, Media ID {2:08X}, disc {3}\n",
  "ce n'est pas Final Fantasy XIII Xbox 360 (Title ID 535107E4)": "this isn't Final Fantasy XIII for the Xbox 360 (Title ID 535107E4)",
  "il faut le disque 1 de Final Fantasy XIII de l'édition du portage (Media ID 602A3E5A)": "it needs disc 1 of Final Fantasy XIII, of the port's edition (Media ID 602A3E5A)",
- "ⓘ FF XIII : {0} disque(s) sur 3. Pour les autres : le même bouton, avec un dossier qui contient les trois (ce qui est déjà sur la console n'est pas renvoyé)\n": "ⓘ FF XIII: {0} disc(s) of 3. For the others: the same button, with a folder holding all three (what's already on the console isn't sent again)\n"
+ "ⓘ FF XIII : {0} disque(s) sur 3. Pour les autres : le même bouton, avec un dossier qui contient les trois (ce qui est déjà sur la console n'est pas renvoyé)\n": "ⓘ FF XIII: {0} disc(s) of 3. For the others: the same button, with a folder holding all three (what's already on the console isn't sent again)\n",
+ "Image de {0} : téléchargement de {1}\n": "Picture of {0}: downloading {1}\n",
+ "Une image de ce PC, un lien (sur le site : clic droit sur l'image → « Copier l'adresse de l'image », puis Ctrl+V ici), ou l'image copiée (clic droit → « Copier l'image », puis « Coller l'image copiée »). Elle est réduite et envoyée sur la console.": "A picture on this PC, a link (on the site: right-click the picture → « Copy image address », then Ctrl+V here), or the picture copied (right-click → « Copy image », then « Paste the copied picture »). It's made smaller and sent to the console."
 }

@@ -531,6 +531,12 @@ def set_image(s, pid, src, job):
     send_image(s, pid, job)
 
 
+def set_image_url(s, pid, url, job):
+    """the picture at a link (downloaded on the PC, as a cover from a link is), as the port's"""
+    src = be.picture_from_url(url, job.on_line, _L('Image de {0} : téléchargement de {1}\n', _L(PORT[pid]['game']), url))
+    set_image(s, pid, src, job)
+
+
 def send_image(s, pid, job):
     if not os.path.isfile(image(pid)):
         return
