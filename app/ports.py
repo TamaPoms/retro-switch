@@ -521,7 +521,8 @@ PORTS = [
      'data': '/switch/zelda3-hd2d/zelda3_assets.dat', 'pick': 'file', 'exts': ['.sfc', '.smc'], 'plan': plan_zelda3,
      'needs': "ta ROM américaine de Zelda: A Link to the Past (Super Nintendo, .sfc ou .smc) ; une ROM française en plus pour les textes en français",
      'notes': "A Link to the Past en vrai 3D avec les personnages en pixel art (promptnpray, sur snesrev/zelda3), compilé pour la "
-              "Switch 2 par Retro Switch (port/zelda3-hd2d). Pas encore essayé sur console. Réglages : clic sur le stick gauche."},
+              "Switch 2 par Retro Switch (port/zelda3-hd2d). Menus en français si la console l'est ; textes du jeu en français avec ta "
+              "ROM française. Réglages : clic sur le stick gauche (si ça rame : Résolution 3D à 75 % ou 50 %, Lueur et profondeur sur NON)."},
     {'id': 'ff13', 'game': 'Final Fantasy XIII', 'program': 'Gungnir', 'repo': 'RAM-1EL/gungnir',
      'assets': [r'(?i)gungnir-[\w.-]*\.zip'], 'nro': '/switch/fnxf_xiii/fnxf_xiii.nro', 'data': '/switch/fnxf_xiii/assets/default.xex',
      'pick': 'folder', 'plan': plan_ff13,

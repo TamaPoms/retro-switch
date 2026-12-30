@@ -403,7 +403,8 @@ et le publie en release `zelda3-hd2d-…`, sans aucune donnée du jeu. Dans l'ap
 « Ajouter ton jeu… » avec la ROM **américaine** (SHA-1 sans en-tête 6d4f10a8…) : l'app la prépare sur le PC avec les outils du
 jeu (`zelda3_assets.dat`, Pillow et PyYAML installés à part par eux la première fois) et l'envoie dans `/switch/zelda3-hd2d/`.
 Une ROM française ajoutée de la même façon donne les textes en français (`zelda3_language_fr.dat`, à choisir dans les réglages
-du jeu : clic sur le stick gauche). Pas encore essayé sur console.
+du jeu : clic sur le stick gauche). Les menus du jeu sont en français quand la console l'est (`port/zelda3-hd2d/fr.txt`).
+Tourne sur Switch 2 ; s'il rame : Réglages → Filtres d'image → Résolution 3D à 75 % ou 50 %, et Lueur et profondeur sur NON.
 
 ### GitHub et sa limite
 
