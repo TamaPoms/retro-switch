@@ -1,7 +1,8 @@
 """Retro Switch's changes to Zelda 3 HD-2D for the Switch 2 (python3 apply.py <its source folder>), each one checked: a change whose
 text isn't found stops the build, with every one that failed.
 
-- its files (zelda3.ini, zelda3_assets.dat, saves/, msu/) in sdmc:/switch/zelda3-hd2d/, where the PC app puts them
+- its files (zelda3.ini, zelda3_assets.dat, saves/, msu/) in sdmc:/switch/zelda3-hd2d/, where the PC app puts them; zelda3.ini
+  copied there the first time from default/ (the package's, which an update can change without touching the player's)
 - no programs started (popen: the first start's ROM chooser and preparation, the developer's film): zelda3_assets.dat is made
   on the PC by the app, with the game's own hd2d/prepare.py
 - the window: the whole screen, at the console's size"""
@@ -28,7 +29,7 @@ change('src/main.c', """static void SwitchDirectory() {
 """, f"""static void SwitchDirectory() {{
   char buf[4096];
 #ifdef __SWITCH__
-  if (UseFolder("{HOME}", "{HOME}/")) return;  // (Retro Switch: where the PC app puts its files)
+  if (UseFolder("{HOME}", "{HOME}/default/")) return;  // (Retro Switch: where the PC app puts its files; zelda3.ini the first time)
 #endif
 """)
 

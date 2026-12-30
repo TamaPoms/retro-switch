@@ -1068,5 +1068,15 @@
  "Jeton GitHub (facultatif) : sans compte, GitHub limite ce PC à 60 demandes par heure ; avec un jeton, 5000": "GitHub token (optional): without an account, GitHub allows this PC 60 requests an hour; with a token, 5000",
  "github.com → Settings → Developer settings → Fine-grained tokens : un jeton sans aucune permission suffit": "github.com → Settings → Developer settings → Fine-grained tokens: a token with no permission at all is enough",
  "GitHub refuse pour l'instant ({0}) : sans compte, il permet 60 demandes par heure depuis ce PC. Réessaie après {1}, ou mets un jeton GitHub dans les Réglages (5000 demandes par heure)": "GitHub refuses for now ({0}): without an account, it allows 60 requests an hour from this PC. Try again after {1}, or put a GitHub token in the Settings (5000 requests an hour)",
- "GitHub refuse le jeton des Réglages ({0}) : il a expiré ou il est mal copié": "GitHub refuses the token in the Settings ({0}): it has expired or was copied wrong"
+ "GitHub refuse le jeton des Réglages ({0}) : il a expiré ou il est mal copié": "GitHub refuses the token in the Settings ({0}): it has expired or was copied wrong",
+ "ce n'est pas une ROM Super Nintendo de Zelda: A Link to the Past (1 Mo, .sfc ou .smc)": "this is not a Super Nintendo ROM of Zelda: A Link to the Past (1 MB, .sfc or .smc)",
+ "ⓘ Ce n'est pas la ROM américaine (celle dont le jeu est fait) : elle donne les textes de sa langue, à choisir dans les réglages du jeu. Il faut aussi la ROM américaine une fois\n": "ⓘ This is not the USA ROM (the one the game is made from): it gives the texts of its language, chosen in the game's settings. The USA ROM is needed too, once\n",
+ "installe d'abord Zelda 3 HD-2D : ses outils, qui préparent la ROM, sont dans sa version": "install Zelda 3 HD-2D first: its tools, which prepare the ROM, are in its release",
+ "Zelda 3 HD-2D : pas d'outils de préparation dans sa version": "Zelda 3 HD-2D: no preparation tools in its release",
+ "Zelda 3 HD-2D : préparation de {0} (les graphismes, les cartes et le son, par les outils du jeu)…\n": "Zelda 3 HD-2D: preparing {0} (the graphics, maps and sound, with the game's tools)…\n",
+ "Zelda 3 HD-2D : la préparation a échoué. Ses dernières lignes :\n{0}": "Zelda 3 HD-2D: the preparation failed. Its last lines:\n{0}",
+ "Zelda 3 HD-2D : la préparation n'a rien laissé": "Zelda 3 HD-2D: the preparation left nothing",
+ "Zelda 3 HD-2D : {0}\n": "Zelda 3 HD-2D: {0}\n",
+ "ta ROM américaine de Zelda: A Link to the Past (Super Nintendo, .sfc ou .smc) ; une ROM française en plus pour les textes en français": "your USA ROM of Zelda: A Link to the Past (Super Nintendo, .sfc or .smc); a French ROM as well for the texts in French",
+ "A Link to the Past en vrai 3D avec les personnages en pixel art (promptnpray, sur snesrev/zelda3), compilé pour la Switch 2 par Retro Switch (port/zelda3-hd2d). Pas encore essayé sur console. Réglages : clic sur le stick gauche.": "A Link to the Past in real 3D with pixel art characters (promptnpray, on snesrev/zelda3), built for the Switch 2 by Retro Switch (port/zelda3-hd2d). Not tried on a console yet. Settings: click the left stick."
 }

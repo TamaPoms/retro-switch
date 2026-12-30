@@ -67,12 +67,19 @@ def programs(target='switch2'):
         for p in ports.PORTS:
             if p.get('build'):  # (built on this PC: no release to follow)
                 continue
-            out.append({'id': p['id'], 'name': p['program'], 'repo': p['repo'], 'nro': ports.record(p['id']).get('nro') or p['nro'],
+            out.append({'id': p['id'], 'name': p['program'], 'repo': p['repo'] + ('#' + p['tag_prefix'] if p.get('tag_prefix') else ''), 'nro': ports.record(p['id']).get('nro') or p['nro'],
                         'assets': p['assets'], 'size_tells': any(x.endswith(r'\.nro') for x in p['assets'][:1])})
     return out
 
 
 def _release(repo):
+    if '#' in repo:  # (this repository's own releases of one program: those whose tag starts so)
+        repo, prefix = repo.split('#', 1)
+        rels = [r for r in be.newest_first(be.gh.get(f'repos/{repo}/releases?per_page=100', timeout=20)) if r.get('tag_name', '').startswith(prefix)]
+        if not rels:
+            return None
+        rel = rels[0]
+        return {'tag': rel.get('tag_name', ''), 'sizes': {a.get('name', ''): a.get('size', 0) for a in rel.get('assets', [])}}
     try:
         rel = be.gh.get(f'repos/{repo}/releases/latest', timeout=20)
     except urllib.error.HTTPError as e:

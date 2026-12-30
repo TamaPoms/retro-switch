@@ -345,6 +345,65 @@ def _tree_size(d):
     return sum(os.path.getsize(os.path.join(b, f)) for b, _d, fs in os.walk(d) for f in fs) if os.path.isdir(d) else 0
 
 
+ZELDA3 = '/switch/zelda3-hd2d'
+ZELDA3_USA = '6d4f10a8b10e10dbe624cb23cf03b88bb8252973'  # (the USA ROM without its 512-byte header: SHA-1, as hd2d/prepare.py checks it)
+
+
+def plan_zelda3(src, stage, log):
+    """Zelda 3 HD-2D: the player's ROM made into the game's data here on the PC, by the game's own tools (in its package:
+    prepare/hd2d/prepare.py, Pillow and PyYAML): from the USA ROM zelda3_assets.dat (the game), from a ROM in another language
+    zelda3_language_<code>.dat (its texts, chosen in the game's settings); either to /switch/zelda3-hd2d/"""
+    import subprocess
+    import sys
+    with open(src, 'rb') as f:
+        data = f.read()
+    rom = data[0x200:] if len(data) & 0xFFFFF == 0x200 else data
+    _need(hashlib.sha1(rom).hexdigest() == ZELDA3_USA or (len(rom) == 1 << 20 and b'ZELDA' in rom[0x7FC0:0x7FD5].upper()),
+          _L("ce n'est pas une ROM Super Nintendo de Zelda: A Link to the Past (1 Mo, .sfc ou .smc)"))
+    usa = hashlib.sha1(rom).hexdigest() == ZELDA3_USA
+    if not usa:
+        log(_L("ⓘ Ce n'est pas la ROM américaine (celle dont le jeu est fait) : elle donne les textes de sa langue, à choisir dans "
+               "les réglages du jeu. Il faut aussi la ROM américaine une fois\n"))
+    r = record('zelda3hd')
+    pkg = os.path.join(home('zelda3hd'), 'downloads', os.path.basename(r.get('asset', '')))
+    _need(r.get('asset') and os.path.isfile(pkg), _L("installe d'abord Zelda 3 HD-2D : ses outils, qui préparent la ROM, sont dans sa version"))
+    # (the tools kept for this release: prepare.py makes itself a .venv beside them the first time, if this Python lacks Pillow)
+    tools = os.path.join(home('zelda3hd'), 'tools', re.sub(r'[^\w.-]', '_', r['asset'].split('/')[0]))
+    out = os.path.join(stage, 'out')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    for f in ('zelda3_assets.dat',):
+        if os.path.isfile(os.path.join(tools, f)):
+            os.remove(os.path.join(tools, f))
+    with zipfile.ZipFile(pkg) as z:
+        inside = next((d for d in ('switch/zelda3-hd2d/prepare/', 'prepare/') if d + 'hd2d/prepare.py' in z.namelist()), 'prepare/')
+        names = [n for n in z.namelist() if n.startswith(inside) and not n.endswith('/')]
+        _safe([n[len(inside):] for n in names])
+        for n in names:
+            dest = os.path.join(tools, *n[len(inside):].split('/'))
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with z.open(n) as i, open(dest, 'wb') as o:
+                shutil.copyfileobj(i, o)
+    _need(os.path.isfile(os.path.join(tools, 'hd2d', 'prepare.py')), _L("Zelda 3 HD-2D : pas d'outils de préparation dans sa version"))
+    log(_L('Zelda 3 HD-2D : préparation de {0} (les graphismes, les cartes et le son, par les outils du jeu)…\n', os.path.basename(src)))
+    p = subprocess.Popen([sys.executable, os.path.join(tools, 'hd2d', 'prepare.py'), os.path.abspath(src)], cwd=out, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace',
+                         env=dict(os.environ, PYTHONUTF8='1', PYTHONWARNINGS='ignore'))
+    lines = []
+    for line in p.stdout:
+        lines.append(line)
+        if line.strip() and 'Warning' not in line:
+            log('   ' + line.rstrip() + '\n')
+    _need(p.wait() == 0, _L('Zelda 3 HD-2D : la préparation a échoué. Ses dernières lignes :\n{0}', ''.join(lines[-12:])))
+    made = os.path.join(tools, 'zelda3_assets.dat')  # (compile_resources writes ../zelda3_assets.dat from assets/)
+    if usa and os.path.isfile(made):
+        shutil.move(made, os.path.join(out, 'zelda3_assets.dat'))
+    got = sorted(f for f in os.listdir(out) if f.startswith('zelda3_') and f.endswith('.dat'))
+    _need(got and (not usa or 'zelda3_assets.dat' in got), _L("Zelda 3 HD-2D : la préparation n'a rien laissé"))
+    log(_L('Zelda 3 HD-2D : {0}\n', ', '.join(got)))
+    return [(out, ZELDA3, None)]
+
+
 def plan_ff13(src, stage, log):
     """Gungnir (FF XIII): the contents of the player's three discs, disc 1 first (Media ID 602A3E5A), then discs 2 and 3 without
     the files disc 1 (or 2) already has, all to /switch/fnxf_xiii/assets/. The folder chosen: disc 1's, or one holding the three"""
@@ -457,6 +516,12 @@ PORTS = [
      'needs': "le dossier de ton disque de FF XIII-2 (Xbox 360, européen) : son image .iso ou ses fichiers, avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans",
      'notes': "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de "
               "tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console."},
+    {'id': 'zelda3hd', 'game': 'Zelda: A Link to the Past', 'program': 'Zelda 3 HD-2D', 'repo': 'TamaPoms/retro-switch',
+     'tag_prefix': 'zelda3-hd2d-', 'url': 'https://github.com/promptnpray/zelda-a-link-to-the-past-3d-remaster', 'assets': [r'zelda3-hd2d-switch2\.zip'], 'nro': '/switch/zelda3-hd2d/zelda3-hd2d.nro',
+     'data': '/switch/zelda3-hd2d/zelda3_assets.dat', 'pick': 'file', 'exts': ['.sfc', '.smc'], 'plan': plan_zelda3,
+     'needs': "ta ROM américaine de Zelda: A Link to the Past (Super Nintendo, .sfc ou .smc) ; une ROM française en plus pour les textes en français",
+     'notes': "A Link to the Past en vrai 3D avec les personnages en pixel art (promptnpray, sur snesrev/zelda3), compilé pour la "
+              "Switch 2 par Retro Switch (port/zelda3-hd2d). Pas encore essayé sur console. Réglages : clic sur le stick gauche."},
     {'id': 'ff13', 'game': 'Final Fantasy XIII', 'program': 'Gungnir', 'repo': 'RAM-1EL/gungnir',
      'assets': [r'(?i)gungnir-[\w.-]*\.zip'], 'nro': '/switch/fnxf_xiii/fnxf_xiii.nro', 'data': '/switch/fnxf_xiii/assets/default.xex',
      'pick': 'folder', 'plan': plan_ff13,
@@ -566,7 +631,7 @@ def view():
     out = []
     for p in PORTS:
         r = record(p['id'])
-        out.append({'id': p['id'], 'game': _L(p['game']), 'program': p['program'], 'repo': p['repo'], 'url': f"https://github.com/{p['repo']}",
+        out.append({'id': p['id'], 'game': _L(p['game']), 'program': p['program'], 'repo': p['repo'], 'url': p.get('url') or f"https://github.com/{p['repo']}",
                     'needs': _L(p['needs']) if p['needs'] else '', 'notes': _L(p['notes']), 'pick': p['pick'],
                     'exts': p.get('exts', []), 'tested': bool(p.get('tested')), 'installed': r.get('tag', ''), 'build': bool(p.get('build')),
                     'data': r.get('data', ''), 'ready': bool(r.get('tag')) and (not p['data'] or bool(r.get('data'))),
@@ -609,7 +674,11 @@ def send_image(s, pid, job):
 
 
 # ---------------------------------------------------------------- the release
-def latest_release(repo):
+def latest_release(repo, prefix=None):
+    """the repo's newest release (a list: the « latest » one; without it, all of them, newest first). prefix: only the releases whose
+    tag starts with it (this repository's own, as zelda3-hd2d-…), newest first"""
+    if prefix:
+        return [r for r in be.newest_first(be.gh.get(f'repos/{repo}/releases?per_page=100')) if r.get('tag_name', '').startswith(prefix)]
     try:
         return [be.gh.get(f'repos/{repo}/releases/latest')]
     except urllib.error.HTTPError as e:
@@ -692,7 +761,7 @@ def install(s, pid, job):
         job.on_line(_L("⚠ Ce portage ne tourne que sur une Switch 2 avec kaiHEN, et la carte ne semble pas en être une\n"))
     if p.get('build'):
         return build_install(s, p, job)
-    rel, asset = pick_asset(p, latest_release(p['repo']))
+    rel, asset = pick_asset(p, latest_release(p['repo'], p['tag_prefix']) if p.get('tag_prefix') else latest_release(p['repo']))
     tag = rel.get('tag_name', 'latest')
     folder = home(pid)
     dl = os.path.join(folder, 'downloads', asset['name'])

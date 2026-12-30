@@ -1774,6 +1774,38 @@ def main():
           and card_text('switch/fnxf_xiii/assets/white_data/only3.bin') == 'i3' and card_text('switch/fnxf_xiii/assets/default.xex') is not None,
           "FF XIII from its three .iso: each read in place (Title ID, disc), its files taken out on the PC and sent as from folders; "
           "another game's image refused")
+    # Zelda 3 HD-2D: the ROM prepared on the PC by the game's own tools, taken from its installed package (a stand-in prepare.py
+    # here), zelda3_assets.dat from the USA ROM onto the card; another game's ROM refused
+    zh = ports.home('zelda3hd')
+    os.makedirs(os.path.join(zh, 'downloads'), exist_ok=True)
+    zpkg = os.path.join(zh, 'downloads', 'zelda3-hd2d-switch2.zip')
+    with zipfile.ZipFile(zpkg, 'w') as z:
+        z.writestr('switch/zelda3-hd2d/zelda3-hd2d.nro', b'NRO')
+        z.writestr('switch/zelda3-hd2d/prepare/hd2d/prepare.py',
+                   'import os, sys\nfolder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n'
+                   'open(os.path.join(folder, "zelda3_assets.dat"), "wb").write(open(sys.argv[1], "rb").read()[:16])\nprint("done")\n')
+    zr = ports.record('zelda3hd')
+    zr['asset'] = 'zelda3-hd2d-test-1/zelda3-hd2d-switch2.zip'
+    ports._save_record('zelda3hd', zr)
+    zrom = os.path.join(tmp, 'Zelda3 (USA).sfc')
+    zdata = bytearray(1 << 20)
+    zdata[0x7FC0:0x7FD5] = b'THE LEGEND OF ZELDA  '
+    open(zrom, 'wb').write(b'\0' * 0x200 + bytes(zdata))  # (with the 512-byte header of a .smc)
+    import hashlib as _hl
+    usa0, ports.ZELDA3_USA = ports.ZELDA3_USA, _hl.sha1(bytes(zdata)).hexdigest()
+    try:
+        ports.add_game(s, 'zelda3hd', zrom, pjob)
+        other_rom = os.path.join(tmp, 'Mario.sfc')
+        open(other_rom, 'wb').write(b'\0' * (1 << 20))
+        try:
+            ports.add_game(s, 'zelda3hd', other_rom, pjob)
+            zrefused = False
+        except RuntimeError:
+            zrefused = True
+    finally:
+        ports.ZELDA3_USA = usa0
+    check(zrefused and card_text('switch/zelda3-hd2d/zelda3_assets.dat') == '\0' * 16,
+          "Zelda 3 HD-2D: the ROM prepared on the PC by the tools of its installed package, zelda3_assets.dat sent; another ROM refused")
     shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
     # the homebrews not on the card, or with a newer release (updates.py): read on the card and on GitHub, known at once once installed
     import updates

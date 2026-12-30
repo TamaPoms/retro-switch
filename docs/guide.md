@@ -394,6 +394,17 @@ les envoie dans `assets/`), puis « Compiler et installer » (WSL, en root : auc
 [port/ff13-2-switch2/README.md](../port/ff13-2-switch2/README.md). Le résultat va dans `/switch/fnxf_xiii-2/` de la carte, avec
 le contenu du disque dans `assets/`. Expérimental, pas encore essayé sur console.
 
+### Zelda 3 HD-2D sur Switch 2 (A Link to the Past en 3D)
+
+[Zelda 3 HD-2D](https://github.com/promptnpray/zelda-a-link-to-the-past-3d-remaster) (promptnpray, sur
+[snesrev/zelda3](https://github.com/snesrev/zelda3), MIT) : A Link to the Past en vrai 3D avec les personnages en pixel art.
+Ce dépôt le compile pour la Switch 2 (`port/zelda3-hd2d/` : libounce, l'OpenGL d'OunceVK, switch-sdl2) dans GitHub Actions
+et le publie en release `zelda3-hd2d-…`, sans aucune donnée du jeu. Dans l'app : Portages → Zelda 3 HD-2D, « Installer », puis
+« Ajouter ton jeu… » avec la ROM **américaine** (SHA-1 sans en-tête 6d4f10a8…) : l'app la prépare sur le PC avec les outils du
+jeu (`zelda3_assets.dat`, Pillow et PyYAML installés à part par eux la première fois) et l'envoie dans `/switch/zelda3-hd2d/`.
+Une ROM française ajoutée de la même façon donne les textes en français (`zelda3_language_fr.dat`, à choisir dans les réglages
+du jeu : clic sur le stick gauche). Pas encore essayé sur console.
+
 ### GitHub et sa limite
 
 Les émulateurs, les portages et les mises à jour viennent des pages GitHub de leurs auteurs. Sans compte, GitHub permet 60
