@@ -55,7 +55,7 @@ setup() {
     say "apt: compilers and tools"
     sudo_ apt-get update -qq
     sudo_ apt-get install -y -qq build-essential git curl wget ca-certificates cmake ninja-build pkg-config python3 python3-venv \
-        python3-pip flex bison zlib1g-dev libzstd-dev libdrm-dev libexpat1-dev zip unzip lsb-release software-properties-common gnupg
+        python3-pip flex bison zstd zlib1g-dev libzstd-dev libdrm-dev libexpat1-dev zip unzip lsb-release software-properties-common gnupg
     if ! command -v clang-20 >/dev/null; then
         say "clang 20 (apt.llvm.org)"
         wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
@@ -72,25 +72,25 @@ setup() {
                 chmod +x /tmp/install-devkitpro-pacman
                 # (its apt-get install asks « Do you want to continue? [Y/n] »: answered here, an app's build has no keyboard)
                 printf 'y\ny\ny\ny\n' | sudo_ /tmp/install-devkitpro-pacman
-            else
-                # (apt.devkitpro.org refuses some networks: devkitPro pacman's .deb from its GitHub release instead)
-                echo "apt.devkitpro.org did not answer: devkitPro pacman from github.com/devkitPro/pacman/releases"
-                local deb
-                deb=$(curl -fsSL https://api.github.com/repos/devkitPro/pacman/releases/latest | python3 -c '
-import json, sys
-names = [a["browser_download_url"] for a in json.load(sys.stdin).get("assets", [])]
-print(next((u for u in names if u.endswith(".deb") and ("amd64" in u or "x86_64" in u)), ""))')
-                [[ -n $deb ]] || die "no devkitPro pacman .deb in github.com/devkitPro/pacman/releases"
-                curl -fsSL -o /tmp/devkitpro-pacman.deb "$deb"
-                sudo_ apt-get install -y -qq /tmp/devkitpro-pacman.deb
             fi
         fi
-        sudo_ dkp-pacman -Sy --needed --noconfirm switch-dev switch-zlib switch-zstd
+        if command -v dkp-pacman >/dev/null && sudo_ dkp-pacman -Sy --needed --noconfirm switch-dev switch-zlib switch-zstd; then
+            :
+        else
+            # (apt.devkitpro.org refuses some networks: devkitPro from its own Docker image, devkitpro/devkita64, read here
+            # without Docker, each layer checked)
+            echo "devkitPro's own servers did not answer: devkitPro from its Docker image (devkitpro/devkita64, about 1 GB)"
+            sudo_ python3 -I "$here/devkitpro_image.py" /
+        fi
     fi
     if [[ ! -f $DEVKITPRO/libounce/switch.specs ]]; then
         say "ounce-devkit (libounce, for kaiHEN)"
-        clone https://github.com/ouncebrew/ounce-devkit.git "$WORK/ounce-devkit" -
-        (cd "$WORK/ounce-devkit" && sh install.sh)
+        if command -v dkp-pacman >/dev/null; then
+            clone https://github.com/ouncebrew/ounce-devkit.git "$WORK/ounce-devkit" -
+            (cd "$WORK/ounce-devkit" && sh install.sh) || sudo_ python3 -I "$here/ounce_pkgs.py" /
+        else  # (devkitPro from its image has no pacman: ounce-devkit's packages from pkg.ouncebrew.org, each checked)
+            sudo_ python3 -I "$here/ounce_pkgs.py" /
+        fi
     fi
     if ! command -v rustup >/dev/null; then
         say "Rust (rustup)"
