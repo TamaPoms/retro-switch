@@ -3050,6 +3050,17 @@ void draw(const ui::Canvas &cv, ui::Font &f, std::vector<System> &all, View &v, 
         f.draw(cv, ftp, right - fw, 80, 17, ftp_on && fs.listening ? kAccent : kDim, 300);
         const int uw = std::min(f.width(usb, 17), 300);
         f.draw(cv, usb, right - fw - 24 - uw, 80, 17, us.available && us.connected ? kAccent : kDim, 300);
+        // and the USB drive (a Switch 2's): which one is there, or why none is
+        const std::string drive_text = usbstore::label();
+        if (!drive_text.empty()) {
+            const std::string id = usbstore::drive_id();
+            const UsbDrive *u = id.empty() ? nullptr : usb_drive(id);
+            const std::string t = id.empty() ? std::string(L("Disque USB : ")) + drive_text
+                                             : std::string(L("Disque USB : ")) + (u ? u->name : id) + "  ·  " + drive_text;
+            const int tw = std::min(f.width(t, 16), 520);
+            if (u) usb_mark(cv, right - tw - 30, 102, 22, u->rgb(), u->mark.empty() ? 0 : u->mark[0]);
+            f.draw(cv, t, right - tw, 103, 16, id.empty() ? kDim : kAccent, 520);
+        }
     }
     // the console shown: its name, how many games, how to move among them
     const int head_x = side_w + 40;

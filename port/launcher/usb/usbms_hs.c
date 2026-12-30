@@ -314,8 +314,8 @@ int hs_watch_drive(bool first) {
     static bool present;
     static unsigned pending;
     if (!g_open || g_attached || g_state == INVALID_HANDLE) return -1;
-    if (first) {
-        if (rd32(g_profile)) present = true;
+    if (first) {  /* (Retro Switch: what is there now, either way: a drive taken out then put back is seen again) */
+        present = rd32(g_profile) != 0;
         pending = 0;
     }
     const bool signalled = hs_changed();
