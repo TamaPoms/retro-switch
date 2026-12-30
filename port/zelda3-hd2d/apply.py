@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
     FILE *f = fopen("sdmc:/switch/zelda3-hd2d/mesa.txt", "r");
     char line[512];
     while (f && fgets(line, sizeof(line), f)) {
-      line[strcspn(line, "\r\n")] = 0;
+      line[strcspn(line, "\\r\\n")] = 0;
       char *eq = strchr(line, '=');
       if (line[0] != '#' && eq && eq != line) *eq = 0, setenv(line, eq + 1, 1);
     }
