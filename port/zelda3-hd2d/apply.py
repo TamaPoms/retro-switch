@@ -5,8 +5,13 @@ text isn't found stops the build, with every one that failed.
   copied there the first time from default/ (the package's, which an update can change without touching the player's)
 - no programs started (popen: the first start's ROM chooser and preparation, the developer's film): zelda3_assets.dat is made
   on the PC by the app, with the game's own hd2d/prepare.py
-- the window: the whole screen, at the console's size"""
+- the window: the whole screen, at the console's size
+- the menus in French (fr.txt, in place of their German) when the console is in French, and the game's texts in French then
+  (zelda3_language_fr.dat, from the player's French ROM) until another language is chosen
+- speed: the CPU at its boost clock while the game runs (apm's FastLoad mode, given back at the end), and Mesa's GL thread on
+  (mesa_glthread: OpenGL's calls made on a thread of their own, Zink's translation to Vulkan off the game's)"""
 import os
+import re
 import sys
 
 root = sys.argv[1]
@@ -15,11 +20,13 @@ failed = []
 
 def change(rel, old, new, count=1):
     p = os.path.join(root, rel)
-    s = open(p, encoding='utf-8').read()
+    s = open(p, encoding='utf-8', newline='').read()
+    if '\r\n' in s:  # (a file with Windows' line ends keeps them)
+        old, new = old.replace('\n', '\r\n'), new.replace('\n', '\r\n')
     if s.count(old) != count:
         failed.append(f'{rel}: {old[:70]!r} found {s.count(old)} times, not {count}')
         return
-    open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+    open(p, 'w', encoding='utf-8', newline='').write(s.replace(old, new))
 
 
 HOME = 'sdmc:/switch/zelda3-hd2d'
@@ -50,6 +57,89 @@ change('hd2d/dev.c', """  g_film = popen(text, "w");""", """#ifdef __SWITCH__
 change('hd2d/dev.c', """  if (g_film) pclose(g_film), fclose(g_film_sound);""", """#ifndef __SWITCH__
   if (g_film) pclose(g_film), fclose(g_film_sound);
 #endif""")
+
+# ---- speed
+change('src/main.c', """int main(int argc, char** argv) {
+  argc--, argv++;
+""", """#ifdef __SWITCH__
+// (Retro Switch) libnx's, declared here: switch.h's names clash with the game's
+uint32_t appletSetCpuBoostMode(int mode);
+static void Rs_CpuNormal(void) { appletSetCpuBoostMode(0); }
+#endif
+int main(int argc, char** argv) {
+  argc--, argv++;
+#ifdef __SWITCH__
+  setenv("mesa_glthread", "true", 0);  // (OpenGL's calls on a thread of their own: Zink's work off the game's)
+  if (appletSetCpuBoostMode(1) == 0) atexit(Rs_CpuNormal);  // (ApmCpuBoostMode_FastLoad: the CPU's boost clock)
+#endif
+""")
+
+# ---- French: the second language of the menus, German's place
+here = os.path.dirname(os.path.abspath(__file__))
+fr, names = {}, {}
+for line in open(os.path.join(here, 'fr.txt'), encoding='utf-8'):
+    if line.startswith('#') or ' = ' not in line:
+        continue
+    en, f = line.rstrip('\n').split(' = ', 1)
+    (names if en.startswith('@') else fr)[en.lstrip('@')] = f
+    bad = set(re.sub(r'%[sd%]', '', f)) - set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-/%.,()?+<>#=;'_! ")
+    if bad:
+        failed.append(f'fr.txt: {f!r}: letters the font has not: {bad}')
+pair = re.compile(r'"((?:[^"\\]|\\.)*)"(\s*,\s*)"((?:[^"\\]|\\.)*)"')
+seen = set()
+for rel in ('hd2d/settings.cpp', 'hd2d/language.c', 'hd2d/first_start.c'):
+    path = os.path.join(root, rel)
+    src = open(path, encoding='utf-8', newline='').read()
+
+    def swap(m):
+        de, sep, en = m.group(1), m.group(2), m.group(3)
+        if en in fr and de != en or (en in fr and en == de):
+            seen.add(en)
+            return f'"{fr[en]}"{sep}"{en}"'
+        return m.group(0)
+    out = []
+    for line in src.split('\n'):
+        if rel == 'hd2d/language.c' and line.lstrip().startswith('{ "') and line.count('"') >= 10:  # (kLanguages: code, sum, name, de, en)
+            q = [i for i, c in enumerate(line) if c == '"']
+            en = line[q[8] + 1:q[9]]
+            if en in names:
+                line = line[:q[6] + 1] + names[en] + line[q[7]:]
+                seen.add('@' + en)
+            out.append(line)
+            continue
+        out.append(pair.sub(swap, line) if ('T(' in line or '{ "' in line) else line)
+    open(path, 'w', encoding='utf-8', newline='').write('\n'.join(out))
+missing = [e for e in fr if e not in seen] + ['@' + e for e in names if '@' + e not in seen]
+if missing:
+    failed.append('fr.txt: not found in the game: ' + ', '.join(missing))
+for en, f in fr.items():
+    if len(f) > max(37, len(en)) and len(en) <= 37:
+        failed.append(f'fr.txt: {f!r} is longer than 37 letters')
+# the notices at the bottom of the screen (notice.cpp: words of their own)
+for de, frs in (('"ESC: EINSTELLUNGEN"', '"STICK G. : REGLAGES"'), ('"EFFEKTE: AN"', '"EFFETS : OUI"'), ('"EFFEKTE: AUS"', '"EFFETS : NON"'),
+                ('"LEUCHTEN: AN"', '"LUEUR : OUI"'), ('"LEUCHTEN: AUS"', '"LUEUR : NON"'), ('"3D: AUS"', '"3D : NON"'), ('"3D: AN"', '"3D : OUI"')):
+    change('hd2d/notice.cpp', de, frs)
+# French when the console is (its system language; SDL's locale elsewhere)
+change('hd2d/settings.cpp', """  p.german = l && l->language && !strcmp(l->language, "de");""", """  p.german = l && l->language && !strcmp(l->language, "fr");  // (Retro Switch: the menus' second language is French)
+#ifdef __SWITCH__
+  {
+    uint64_t code = 0;
+    if (setInitialize() == 0) {
+      if (setGetSystemLanguage(&code) == 0) p.german = ((const char *)&code)[0] == 'f' && ((const char *)&code)[1] == 'r';
+      setExit();
+    }
+  }
+#endif""")
+change('hd2d/settings.cpp', """extern "C" void Hd2dSettings_Load(void) {""", """#ifdef __SWITCH__
+extern "C" uint32_t setInitialize(void);  // (libnx's settings service, declared here: switch.h's names clash with the game's)
+extern "C" uint32_t setGetSystemLanguage(uint64_t *code);
+extern "C" void setExit(void);
+#endif
+extern "C" void Hd2dSettings_Load(void) {""")
+# the game's texts in French with the menus, until the player chooses (2: fr, 3: fr-c, when its file is there)
+change('hd2d/language.c', """  g_wanted = language > 0 && language < kLanguage_Count && Hd2dLanguage_Has(language) ? language : 0;""",
+       """  if (language < 0 && g_hd2d_prefs.german) language = Hd2dLanguage_Has(2) ? 2 : 3;  // (Retro Switch)
+  g_wanted = language > 0 && language < kLanguage_Count && Hd2dLanguage_Has(language) ? language : 0;""")
 
 if failed:
     sys.exit('apply.py:\n  ' + '\n  '.join(failed))
