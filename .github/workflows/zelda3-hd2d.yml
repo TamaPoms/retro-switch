@@ -1,0 +1,54 @@
+# Zelda 3 HD-2D (promptnpray's A Link to the Past in 3D, on snesrev/zelda3) for the Switch 2 (port/zelda3-hd2d/): built in
+# devkitPro's image with ounce-devkit, published as a release « zelda3-hd2d-… » that the PC app installs. No game data in it.
+name: Zelda 3 HD-2D (Switch 2)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['port/zelda3-hd2d/**', '.github/workflows/zelda3-hd2d.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq python3 git make curl > /dev/null
+      - name: ounce-devkit
+        run: |
+          git clone -q --depth 1 https://github.com/ouncebrew/ounce-devkit /tmp/ounce-devkit
+          cd /tmp/ounce-devkit
+          conf=/opt/devkitpro/pacman/etc/pacman.conf
+          if ! grep -q '^\[ounce\]' $conf; then
+            curl -fsSL -o /tmp/ounce.gpg https://pkg.ouncebrew.org/ounce.gpg
+            dkp-pacman-key --add /tmp/ounce.gpg && dkp-pacman-key --lsign-key DFEAE7FA965D1E6C0D41D4D75DB9FDBFA4A4DE29
+          fi
+          awk '/^\[/{keep=($0=="[options]")} keep' $conf > /tmp/ounce.conf
+          printf '\n[ounce]\nServer = https://pkg.ouncebrew.org\n' >> /tmp/ounce.conf
+          if dkp-pacman --config /tmp/ounce.conf -Sy --needed --noconfirm libounce ouncevk libkaihen; then exit 0; fi
+          for i in 1 2 3 4 5 6; do sh install.sh && exit 0; echo "retry $i"; sleep $((i * 30)); done
+          exit 1
+      - name: switch-sdl2
+        run: |
+          test -f /opt/devkitpro/portlibs/switch/lib/pkgconfig/sdl2.pc || dkp-pacman -S --needed --noconfirm switch-sdl2
+          ls /opt/devkitpro/portlibs/switch/lib/pkgconfig | head -50
+      - name: Build
+        run: WORK=/tmp/work OUT=$GITHUB_WORKSPACE/dist bash port/zelda3-hd2d/build_ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zelda3-hd2d-switch2
+          path: dist/
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="zelda3-hd2d-$(cat dist/version)-${GITHUB_RUN_NUMBER}"
+          apt-get install -y -qq gh > /dev/null 2>&1 || true
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh release create "$tag" dist/zelda3-hd2d-switch2.zip --repo "$GITHUB_REPOSITORY" --prerelease --title "Zelda 3 HD-2D pour Switch 2 ($(cat dist/version))" \
+            --notes "Zelda 3 HD-2D (promptnpray, sur snesrev/zelda3) compilé pour la Switch 2 par port/zelda3-hd2d. Aucune donnée du jeu : l'app Retro Switch fait zelda3_assets.dat sur le PC à partir de ta ROM américaine. Pas encore essayé sur console."
