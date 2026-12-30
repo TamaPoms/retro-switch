@@ -147,7 +147,7 @@ source_() {
 
 check_() {
     [[ -n ${ISO:-} ]] || die "check: give ISO=<your disc image> (and TU=<the title update's folder>)"
-    [[ -f $ISO ]] || die "ISO=$ISO is not a file (Windows' D:\\Games\\x.iso is /mnt/d/Games/x.iso)"
+    [[ -e $ISO ]] || die "ISO=$ISO is neither a disc image nor its folder (Windows' D:\\Games\\x.iso is /mnt/d/Games/x.iso)"
     say "your files: out of $ISO${TU:+ and $TU}, checked"
     python3 -I "$here/game_files.py" "$WORK/game" "$ISO" ${TU:+"$TU"}
     GAME=$WORK/game

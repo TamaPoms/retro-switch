@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FF XIII-2's files for build.sh, from the player's own disc image and title update, checked.
 
-    python3 -I game_files.py <out folder> <disc.iso> [<title update: its package or its folder>]
+    python3 -I game_files.py <out folder> <disc.iso, or its files' folder> [<title update: its package or its folder>]
 
 Takes default.xex, z0070.xex, z0130.xex, z0160.xex and z0161.xex out of the disc image (XDVDFS, as Gungnir's xiso_extract.py reads
 it), and the five .xexp from the title update if one is given: its package (tu0000000b_00000000, extracted into <out>/update by
@@ -96,7 +96,14 @@ def main():
         sys.exit(__doc__)
     out = os.path.realpath(sys.argv[1])
     os.makedirs(out, exist_ok=True)
-    from_iso(sys.argv[2], out)
+    if os.path.isdir(sys.argv[2]):  # the disc's files, already out of the image (default.xex, alba_data/ ...)
+        have = {n.lower(): n for n in os.listdir(sys.argv[2])}
+        for name in XEX:
+            if name + '.xex' not in have:
+                raise SystemExit(f'game_files: no {name}.xex in {sys.argv[2]}: is it FF XIII-2\'s disc folder?')
+            shutil.copyfile(os.path.join(sys.argv[2], have[name + '.xex']), os.path.join(out, name + '.xex'))
+    else:
+        from_iso(sys.argv[2], out)
     if len(sys.argv) > 3:
         tu = sys.argv[3]
         if os.path.isfile(tu):  # the title update's package itself (tu0000000b_00000000, STFS): its files into <out>/update
