@@ -2090,6 +2090,14 @@ std::vector<Row> settings_rows(const std::string &root, const System &s, int pag
         lg.menu_key = "lang";
         lg.choices = {{"fr", "Français"}, {"en", "English"}};
         rows.push_back(std::move(lg));
+        if (!usbstore::label().empty() || !usb_drives(launcher.substr(0, launcher.size() - 1)).empty()) {  // (a Switch 2: the USB drive's)
+            Row vf{L("Copies avec le disque USB"), L("Vérifiées : chaque fichier copié est relu et comparé à l'original avant que celui-ci soit "
+                   "enlevé (le plus sûr). Rapides : sans relecture, deux fois plus vite ; l'original est enlevé dès la copie finie."),
+                   launcher + "usb_verify.txt", "", "on", read_line(launcher + "usb_verify.txt"), {}};
+            vf.menu_key = "usbverify";
+            vf.choices = {{"on", L("Vérifiées")}, {"off", L("Rapides")}};
+            rows.push_back(std::move(vf));
+        }
         for (const UsbDrive &u : usb_drives(launcher.substr(0, launcher.size() - 1))) {  // (the USB drives seen: each its name, colour, mark)
             const std::string f = launcher + "usb/" + u.id;
             const bool here = u.id == usbstore::drive_id();
@@ -2750,6 +2758,7 @@ struct UsbAsk {
     uint64_t bytes = 0;
 };
 void draw_usb_panel(const ui::Canvas &cv, ui::Font &f, const UsbAsk &a, const usbstore::Job &j) {
+    const bool fast = read_line(g_sd_root + "/retro-switch/launcher/usb_verify.txt") == "off";  // (Réglages: no reading back)
     ui::darken(cv, 110);
     const int w = 820, h = 300, x = (cv.w - w) / 2, y = (cv.h - h) / 2;
     ui::round_rect(cv, x, y, w, h, 18, kGround);
@@ -2770,15 +2779,16 @@ void draw_usb_panel(const ui::Canvas &cv, ui::Font &f, const UsbAsk &a, const us
         ui::round_rect(cv, tx, y + 170, tw, 22, 11, kTile);
         ui::round_rect(cv, tx, y + 170, std::max(22, (int)(tw * k)), 22, 11, kUsbBlue);
         char pc[64];
-        snprintf(pc, sizeof pc, L("%d %%  ·  copié puis relu"), (int)(k * 100));
+        snprintf(pc, sizeof pc, fast ? L("%d %%  ·  copie rapide, sans relecture") : L("%d %%  ·  copié puis relu"), (int)(k * 100));
         f.draw(cv, pc, tx, y + 202, 19, kDim, tw);
         hints.push_back({"B", L("Arrêter")});
     } else if (j.done) {
         f.draw(cv, j.ok ? (j.to_usb ? L("Sur le disque USB") : L("De retour sur la carte SD")) : L("Pas déplacé"), tx, y + 40, 28, kText, tw);
         f.draw(cv, a.title, tx, y + 84, 22, kDim, tw);
         int yy = y + 124;
-        for (const std::string &l : wrap(f, j.ok ? (j.to_usb ? L("Copié, relu et identique : il a été enlevé de la carte. R sur sa fiche le remet sur la SD.")
-                                                       : L("Copié, relu et identique : il a été enlevé du disque USB. Il se lance de nouveau."))
+        for (const std::string &l : wrap(f, j.ok ? std::string(fast ? L("Copié") : L("Copié, relu et identique")) +
+                                                       (j.to_usb ? L(" : il a été enlevé de la carte. R sur sa fiche le remet sur la SD.")
+                                                                 : L(" : il a été enlevé du disque USB. Il se lance de nouveau."))
                                                  : std::string(L("Rien n'a changé, le jeu est resté où il était : ")) + j.error,
                                          20, tw))
             f.draw(cv, l, tx, yy, 20, j.ok ? kText : ui::rgb(255, 170, 150)), yy += 28;
@@ -2796,9 +2806,9 @@ void draw_usb_panel(const ui::Canvas &cv, ui::Font &f, const UsbAsk &a, const us
         if (!usb.empty()) line += std::string("  ·  ") + L("libre : ") + gb(usbstore::free_bytes(a.to_usb ? usb : g_sd_root));
         f.draw(cv, line, tx, y + 124, 20, kDim, tw);
         int yy = y + 164;
-        for (const std::string &l : wrap(f, a.to_usb ? L("Il est copié, relu et comparé, puis enlevé de la carte : sa jaquette et ses sauvegardes restent. "
-                                                         "Le menu le montre avec la marque USB.")
-                                                     : L("Il est copié sur la carte, relu et comparé, puis enlevé du disque USB."),
+        for (const std::string &l : wrap(f, std::string(a.to_usb ? (fast ? L("Il est copié, puis enlevé de la carte") : L("Il est copié, relu et comparé, puis enlevé de la carte"))
+                                                                 : (fast ? L("Il est copié sur la carte, puis enlevé du disque USB") : L("Il est copié sur la carte, relu et comparé, puis enlevé du disque USB"))) +
+                                                (a.to_usb ? L(" : sa jaquette et ses sauvegardes restent. Le menu le montre avec la marque USB.") : "."),
                                          19, tw))
             f.draw(cv, l, tx, yy, 19, kDim), yy += 27;
         hints.push_back({"A", a.to_usb ? L("Envoyer") : L("Remettre")});

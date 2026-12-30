@@ -62,7 +62,8 @@ def main():
     run(card, usb, 'switch2', ['20:right', '26:x', '36:r', '46:a', '120:a'], frames=150)  # (Zelda: onto the drive)
     sent = os.path.isfile(os.path.join(usb, 'Games', 'Zelda.nup')) and not os.path.exists(os.path.join(card, 'Games', 'Zelda.nup'))
     listed2 = open(os.path.join(card, 'retro-switch/launcher/usb.txt')).read()
-    run(card, usb, 'psx', ['20:x', '30:r', '40:a', '120:a'], frames=150)  # (the disc game: all its files)
+    open(os.path.join(card, 'retro-switch/launcher/usb_verify.txt'), 'w').write('off\n')  # (Réglages: fast copies)
+    run(card, usb, 'psx', ['20:x', '30:r', '40:a', '120:a'], frames=150)  # (the disc game: all its files, copied without reading back)
     discs = sorted(os.listdir(os.path.join(usb, 'retro-switch/roms/psx'))) if os.path.isdir(os.path.join(usb, 'retro-switch/roms/psx')) else []
     left = sorted(os.listdir(psx))
     fails = 0

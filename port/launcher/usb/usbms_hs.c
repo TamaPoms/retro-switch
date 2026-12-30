@@ -252,8 +252,7 @@ static int transfer(Endpoint* e, u32 offset, u32 size, u32 urbs, u32* got) {
         g_broken = true;
         return -1;
     }
-    if (e == &g_in) armDCacheFlush(e->data + offset, size * urbs);
-    else armDCacheFlush(e->data + offset, size);
+    armDCacheFlush(e->data + offset, size * urbs);  /* (Retro Switch: every URB's bytes, OUT ones too) */
     svcResetSignal(e->event);
     u32 sizes[HS_MAX_URB];
     for (u32 i = 0; i < urbs; i++) sizes[i] = size;
@@ -358,7 +357,7 @@ int hs_attach(u32 in_data, HsDrive* drive, bool (*cancelled)(void)) {
     g_attached = true;
     /* The IN buffer is 64 KiB aligned so that no URB of up to 64 KiB at a
      * multiple of its size crosses a 64 KiB boundary. */
-    if (ep_setup(&g_out, drive->out_addr, HS_OUT_BYTES, HS_OUT_BYTES) ||
+    if (ep_setup(&g_out, drive->out_addr, HS_OUT_BYTES, HS_OUT_URB) ||
         ep_setup(&g_in, drive->in_addr, in_data + HS_PAGE, 0x10000)) {
         hs_logf("usb:hs endpoint setup failed");
         hs_detach();
@@ -371,7 +370,12 @@ int hs_send(const void* data, u32 size) {
     if (!size || !g_out.data || size > g_out.data_size) return -1;
     memcpy(g_out.data, data, size);
     u32 got = 0;
-    return transfer(&g_out, 0, size, 1, &got) || got != size ? -1 : 0;
+    if (size <= HS_OUT_URB) return transfer(&g_out, 0, size, 1, &got) || got != size ? -1 : 0;
+    /* (Retro Switch) more than one URB: the whole ones in one batch, then what's left */
+    const u32 whole = size / HS_OUT_URB, rest = size % HS_OUT_URB;
+    if (transfer(&g_out, 0, HS_OUT_URB, whole, &got) || got != whole * HS_OUT_URB) return -1;
+    if (!rest) return 0;
+    return transfer(&g_out, whole * HS_OUT_URB, rest, 1, &got) || got != rest ? -1 : 0;
 }
 
 int hs_receive(u32 urb_size, u32 urbs, u32* got) {

@@ -113,9 +113,12 @@ void progress(uint64_t add, const std::string &what) {
     if (!what.empty()) state.what = what;
 }
 
-// one file from one root to the other, read back and compared (CRC-32 of what was read and of what is there now); false with why
+bool verify = true;  // (Réglages: the copies read back and compared, or not: twice as fast)
+
+// one file from one root to the other, read back and compared (CRC-32 of what was read and of what is there now); false with why.
+// The next piece read from where it is while this one is written (two buffers, a thread for the reading)
 bool copy_one(const std::string &from, const std::string &to, uint64_t size, const std::string &shown, std::string &why) {
-    static std::vector<unsigned char> buf(1 << 20);
+    static std::vector<unsigned char> buf(2 << 20), next(2 << 20);
     FILE *in = fopen(from.c_str(), "rb");
     if (!in) return why = L("illisible : ") + shown, false;
     const std::string part = to + ".rsmove";
@@ -128,19 +131,26 @@ bool copy_one(const std::string &from, const std::string &to, uint64_t size, con
     uint32_t crc = 0;
     uint64_t done = 0;
     bool good = true;
-    while (good) {
-        if (cancelled()) good = false, why = L("arrêté");
-        const size_t n = good ? fread(buf.data(), 1, buf.size(), in) : 0;
-        if (!n) break;
+    size_t n = fread(buf.data(), 1, buf.size(), in);
+    while (good && n) {
+        if (cancelled()) {
+            good = false, why = L("arrêté");
+            break;
+        }
+        size_t got = 0;
+        std::thread reader([&] { got = fread(next.data(), 1, next.size(), in); });
         crc = crc32(crc, buf.data(), n);
         if (fwrite(buf.data(), 1, n, out) != n) good = false, why = L("écriture refusée (plein ?) : ") + shown;
+        reader.join();
         done += n;
-        progress(n, shown);
+        progress(n * (verify ? 1 : 2), shown);
+        std::swap(buf, next);
+        n = got;
     }
     if (good && (ferror(in) || done != size)) good = false, why = L("lecture interrompue : ") + shown;
     fclose(in);
     if (fclose(out) != 0 && good) good = false, why = L("écriture interrompue : ") + shown;
-    if (good) {  // (read back)
+    if (good && verify) {  // (read back)
         FILE *back = fopen(part.c_str(), "rb");
         uint32_t again = 0;
         uint64_t got = 0;
@@ -166,6 +176,12 @@ bool copy_one(const std::string &from, const std::string &to, uint64_t size, con
 
 void run(const Request &r) {
     const std::string usb = root();
+    {
+        FILE *f = fopen((r.sd_root + "/retro-switch/launcher/usb_verify.txt").c_str(), "rb");
+        char v[8] = {0};
+        if (f) fgets(v, sizeof v, f), fclose(f);
+        verify = strncmp(v, "off", 3) != 0;
+    }
     const std::string from_root = r.to_usb ? r.sd_root : usb, to_root = r.to_usb ? usb : r.sd_root;
     std::vector<std::pair<std::string, uint64_t>> files;
     for (const std::string &f : r.files) walk(from_root, f, files);

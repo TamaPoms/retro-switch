@@ -431,5 +431,19 @@
  "Vert": "Green",
  "Violet": "Purple",
  "Rose": "Pink",
- "Jaune": "Yellow"
+ "Jaune": "Yellow",
+ "Copies avec le disque USB": "Copies with the USB drive",
+ "Vérifiées : chaque fichier copié est relu et comparé à l'original avant que celui-ci soit enlevé (le plus sûr). Rapides : sans relecture, deux fois plus vite ; l'original est enlevé dès la copie finie.": "Checked: each file copied is read back and compared with the original before the original is taken away (the safest). Fast: no reading back, twice as fast; the original is taken away once the copy is done.",
+ "Vérifiées": "Checked",
+ "Rapides": "Fast",
+ "%d %%  ·  copie rapide, sans relecture": "%d %%  ·  fast copy, not read back",
+ "Copié": "Copied",
+ "Copié, relu et identique": "Copied, read back and identical",
+ " : il a été enlevé de la carte. R sur sa fiche le remet sur la SD.": ": it was taken off the card. R on its page puts it back on the SD.",
+ " : il a été enlevé du disque USB. Il se lance de nouveau.": ": it was taken off the USB drive. It starts again.",
+ "Il est copié, puis enlevé de la carte": "It is copied, then taken off the card",
+ "Il est copié, relu et comparé, puis enlevé de la carte": "It is copied, read back and compared, then taken off the card",
+ "Il est copié sur la carte, puis enlevé du disque USB": "It is copied to the card, then taken off the USB drive",
+ "Il est copié sur la carte, relu et comparé, puis enlevé du disque USB": "It is copied to the card, read back and compared, then taken off the USB drive",
+ " : sa jaquette et ses sauvegardes restent. Le menu le montre avec la marque USB.": ": its cover and saves stay. The menu shows it with the USB mark."
 }

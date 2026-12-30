@@ -7,7 +7,8 @@
 
 #define HS_PAGE 0x1000u
 #define HS_MAX_URB 4u
-#define HS_OUT_BYTES 0x10000u
+#define HS_OUT_BYTES 0x20000u  /* (Retro Switch: 128 KiB, two URBs of 64 KiB: a WRITE of 128 KiB a command, as Linux's usb-storage's 240 sectors at most rounded down) */
+#define HS_OUT_URB 0x10000u
 #define HS_CBW_LEN 31u
 #define HS_CSW_LEN 13u
 

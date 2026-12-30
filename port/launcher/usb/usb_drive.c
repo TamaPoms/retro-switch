@@ -323,7 +323,7 @@ int rs_usb_mount(void) {
         if (hs_needs_restart()) rc = ENOTRECOVERABLE;
         else if (usbms_open(open_service, NULL, 2000)) rc = ENOTSUP;
         else {
-            const int attach = usbms_attach(0x4000, 4);
+            const int attach = usbms_attach(0x8000, 4);  // (reads of 128 KiB a command: BreRun's writable mount reads 64)
             if (attach) rc = attach == USBMS_NO_DRIVE ? ENODEV : EIO;
             else if (usbms_mount_mode(true)) rc = EIO;
         }
