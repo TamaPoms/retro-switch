@@ -203,6 +203,7 @@ ApplicationWindow {
         property string label
         property string key
         property bool folder: true
+        property bool secret: false
         property string hint: ""
         spacing: 6
         Layout.fillWidth: true
@@ -218,6 +219,7 @@ ApplicationWindow {
                 font.pixelSize: 14
                 placeholderText: f.hint
                 placeholderTextColor: c.dim
+                echoMode: f.secret ? TextInput.Password : TextInput.Normal
                 background: Rectangle { radius: 10; color: c.bg; border.color: tf.activeFocus ? c.accent : c.line }
                 onEditingFinished: app.set(f.key, text)
             }
@@ -2597,6 +2599,11 @@ ApplicationWindow {
                         Field { label: app.tr("Tes clés 3DS (boot9.bin, seeddb.bin), pour les dumps chiffrés", app.lang); key: "m_3ds_keys" }
                         Field { label: app.tr("devkitPro", app.lang); key: "devkitpro" }
                         Field { label: app.tr("Compilations en parallèle", app.lang); key: "m_jobs"; folder: false }
+                        Field {
+                            label: app.tr("Jeton GitHub (facultatif) : sans compte, GitHub limite ce PC à 60 demandes par heure ; avec un jeton, 5000", app.lang)
+                            key: "a_github_token"; folder: false; secret: true
+                            hint: app.tr("github.com → Settings → Developer settings → Fine-grained tokens : un jeton sans aucune permission suffit", app.lang)
+                        }
                         Dim { Layout.fillWidth: true; font.pixelSize: 12; text: app.tr("Retro Switch réunit 3ds-nx (Olmectron) et 3Dii U Switch, sur le recompilateur 3dsrecomp, sous licence EUPL-1.2. Les émulateurs sont ceux de RetroArch (libretro), téléchargés chez eux. Utilise uniquement tes propres dumps et ROM.", app.lang) }
                     }
                 }

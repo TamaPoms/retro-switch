@@ -610,15 +610,12 @@ def send_image(s, pid, job):
 
 # ---------------------------------------------------------------- the release
 def latest_release(repo):
-    head = {'User-Agent': f'retro-switch/{be.VERSION}', 'Accept': 'application/vnd.github+json'}
     try:
-        with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases/latest', headers=head), timeout=30) as r:
-            return [json.load(r)]
+        return [be.gh.get(f'repos/{repo}/releases/latest')]
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
-    with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=30) as r:
-        return be.newest_first(json.load(r))
+    return be.newest_first(be.gh.get(f'repos/{repo}/releases'))
 
 
 def pick_asset(p, rels):

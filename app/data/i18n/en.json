@@ -1064,5 +1064,9 @@
  "{0} : les fichiers de {1} sortis de l'image ({2:.1f} Go)…\n": "{0}: taking the files of {1} out of the image ({2:.1f} GB)…\n",
  "   {0} : {1} %\n": "   {0}: {1} %\n",
  "FF XIII-2 : un seul disque, et ce dossier a {0} images .iso : garde celle du jeu": "FF XIII-2: one disc, and this folder has {0} .iso images: keep the game's",
- "{0} : une autre édition de {1} (Media ID {2:08X}) : le portage attend celle au Media ID {3:08X}": "{0}: another edition of {1} (Media ID {2:08X}): the port wants the one with Media ID {3:08X}"
+ "{0} : une autre édition de {1} (Media ID {2:08X}) : le portage attend celle au Media ID {3:08X}": "{0}: another edition of {1} (Media ID {2:08X}): the port wants the one with Media ID {3:08X}",
+ "Jeton GitHub (facultatif) : sans compte, GitHub limite ce PC à 60 demandes par heure ; avec un jeton, 5000": "GitHub token (optional): without an account, GitHub allows this PC 60 requests an hour; with a token, 5000",
+ "github.com → Settings → Developer settings → Fine-grained tokens : un jeton sans aucune permission suffit": "github.com → Settings → Developer settings → Fine-grained tokens: a token with no permission at all is enough",
+ "GitHub refuse pour l'instant ({0}) : sans compte, il permet 60 demandes par heure depuis ce PC. Réessaie après {1}, ou mets un jeton GitHub dans les Réglages (5000 demandes par heure)": "GitHub refuses for now ({0}): without an account, it allows 60 requests an hour from this PC. Try again after {1}, or put a GitHub token in the Settings (5000 requests an hour)",
+ "GitHub refuse le jeton des Réglages ({0}) : il a expiré ou il est mal copié": "GitHub refuses the token in the Settings ({0}): it has expired or was copied wrong"
 }

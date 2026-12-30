@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ['HOME'] = os.environ['USERPROFILE'] = tempfile.mkdtemp(prefix='rs-home-')  # (settings of its own: ~/.retro-switch/gui.json)
 import backend as be  # noqa: E402
+be.gh.TTL = 0  # (every test asks its stand-in GitHub again: nothing kept from the one before)
 core = be.core
 
 failed = []
@@ -1884,6 +1885,59 @@ def main():
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))
     check(r.stdout.strip().endswith('PASS'), f'tasks wait their turn in a list ({r.stdout.strip()[-300:]})')
+    # GitHub's API (gh.py): an answer kept and used again within its time; GitHub's limit (403) answered from what was kept, or
+    # with when to try again; a 404 kept too; the token sent when there is one
+    import gh
+    home_gh, ttl0, uo = be.core.HOME, gh.TTL, gh.urllib.request.urlopen
+    be.core.HOME, gh.TTL = os.path.join(tmp, 'gh-home'), 900
+    calls, mode = [], {'v': 'ok'}
+
+    class _GR(io.BytesIO):
+        headers = {'ETag': 'W/"1"'}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def _gopen(req, timeout=30):
+        calls.append((req.full_url, req.get_header('Authorization')))
+        if mode['v'] == 'limit':
+            raise gh.urllib.error.HTTPError(req.full_url, 403, 'rate limit exceeded', {'X-RateLimit-Reset': str(int(time.time()) + 600)}, None)
+        if 'missing' in req.full_url:
+            raise gh.urllib.error.HTTPError(req.full_url, 404, 'Not Found', {}, None)
+        return _GR(json.dumps({'tag_name': 'v1', 'assets': []}).encode())
+    gh.urllib.request.urlopen = _gopen
+    try:
+        a = gh.get('repos/x/y/releases/latest')
+        b = gh.get('https://api.github.com/repos/x/y/releases/latest')
+        n1 = len(calls)
+        gh.TTL = 0
+        mode['v'] = 'limit'
+        c = gh.get('repos/x/y/releases/latest')
+        try:
+            gh.get('repos/x/z/releases/latest')
+            limited = ''
+        except gh.RateLimited as e:
+            limited = str(e)
+        mode['v'] = 'ok'
+        gh.TTL = 900
+        for _ in range(2):
+            try:
+                gh.get('repos/x/missing/releases/latest')
+            except gh.urllib.error.HTTPError as e:
+                assert e.code == 404
+        n404 = sum(1 for u, _a in calls if 'missing' in u)
+        gh.configure({'a_github_token': ' tok123 '})
+        gh.TTL = 0
+        gh.get('repos/x/y/releases/latest')
+        auth = calls[-1][1]
+    finally:
+        gh.configure({})
+        be.core.HOME, gh.TTL, gh.urllib.request.urlopen = home_gh, ttl0, uo
+    check(a == b == c == {'tag_name': 'v1', 'assets': []} and n1 == 1 and '60' in limited and n404 == 1 and auth == 'Bearer tok123',
+          f"GitHub's answers kept on the PC: asked once, the limit answered from what was kept (or when to try again), a 404 kept, the token sent ({limited[:80]})")
     # the window, every page
     for page in ('home', 'games', 'retro', 'rando', 'console', 'setup', 'settings'):
         out = os.path.join(tmp, page + '.png')

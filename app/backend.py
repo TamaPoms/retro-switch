@@ -28,6 +28,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'switch'))
 sys.path.insert(0, os.path.join(ROOT, 'core'))
 import gui_core as core  # noqa: E402
+import gh  # noqa: E402  (GitHub's API, its answers kept)
 from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 
 core.LANG = 'fr'  # (gui_core's messages that have their French)
@@ -2148,11 +2149,9 @@ def retroarch_s2(log=print):
     Returns the folder, laid out as the card. Without the internet: the newest release already here"""
     if _ra_s2_known and time.time() - _ra_s2_known['at'] < 600 and os.path.isdir(_ra_s2_known['folder']):
         return _ra_s2_known['folder']
-    req = urllib.request.Request(RETROARCH_S2, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            rel = json.load(r)
-    except (OSError, ValueError):
+        rel = gh.get(RETROARCH_S2)
+    except (OSError, ValueError, gh.RateLimited):
         base = os.path.join(core.HOME, 'retroarch-s2')
         here = sorted((d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d, 'retroarch', 'cores'))),
                       key=lambda d: os.path.getmtime(os.path.join(base, d))) if os.path.isdir(base) else []
@@ -2319,17 +2318,14 @@ def release_nro(app, target, log=print):
     if not repo:
         raise RuntimeError(_L("{0} n'existe que pour la {1} ; cette carte est celle d'une {2}", a['name'], console_name(next(iter(a['repos']))), console_name(target)))
     url = BRERUN if app == 'brerun' else f'https://api.github.com/repos/{repo}/releases/latest'
-    head = {'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'}
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=30) as r:
-            rel = json.load(r)
+        rel = gh.get(url)
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
         # (no « latest »: only test versions, or none) the newest that has the .nro
         try:
-            with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=30) as r:
-                rels = newest_first(json.load(r))
+            rels = newest_first(gh.get(f'repos/{repo}/releases'))
         except urllib.error.HTTPError:
             rels = []
         rel = next((x for x in rels if not x.get('draft') and any(re.fullmatch(app_asset(app, target), y.get('name', ''), re.I)
@@ -3214,11 +3210,9 @@ def libretro_index(repo='Nintendo_-_Nintendo_3DS'):
     except (OSError, ValueError):
         pass
     try:
-        url = f'https://api.github.com/repos/libretro-thumbnails/{repo}/git/trees/master?recursive=1'
-        req = urllib.request.Request(url, headers={'User-Agent': f'retro-switch/{VERSION}', 'Accept': 'application/vnd.github+json'})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            names = [e.get('path', '')[14:] for e in json.load(r).get('tree', []) if e.get('path', '').startswith('Named_Boxarts/')]
-    except (OSError, ValueError):  # (GitHub's API refused, or no connection: the list as it was in December 2026)
+        tree = gh.get(f'repos/libretro-thumbnails/{repo}/git/trees/master?recursive=1', ttl=0, timeout=60)
+        names = [e.get('path', '')[14:] for e in tree.get('tree', []) if e.get('path', '').startswith('Named_Boxarts/')]
+    except (OSError, ValueError, gh.RateLimited):  # (GitHub's API refused, or no connection: the list as it was in December 2026)
         if repo != 'Nintendo_-_Nintendo_3DS':
             raise
         with open(os.path.join(HERE, 'data', 'libretro_3ds_boxarts.txt'), encoding='utf-8') as f:

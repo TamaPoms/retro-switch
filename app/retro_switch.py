@@ -65,6 +65,7 @@ class Bridge(QObject):
     def __init__(self):
         super().__init__()
         self.s = be.settings()
+        be.gh.configure(self.s)  # (its GitHub token, when there is one)
         rs_i18n.set_lang(self.s.get('a_lang') or rs_i18n.system_lang())  # (the window and the messages: French or English)
         self._games, self._reqs = [], []
         self._pending = {}  # dumps added, not yet extracted: key -> the game's entry (games)

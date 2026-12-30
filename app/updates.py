@@ -73,15 +73,12 @@ def programs(target='switch2'):
 
 
 def _release(repo):
-    head = {'User-Agent': f'retro-switch/{be.VERSION}', 'Accept': 'application/vnd.github+json'}
     try:
-        with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases/latest', headers=head), timeout=20) as r:
-            rel = json.load(r)
+        rel = be.gh.get(f'repos/{repo}/releases/latest', timeout=20)
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
-        with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', headers=head), timeout=20) as r:
-            rels = be.newest_first(json.load(r))
+        rels = be.newest_first(be.gh.get(f'repos/{repo}/releases', timeout=20))
         if not rels:
             return None
         rel = rels[0]
@@ -99,7 +96,7 @@ def check_latest(d, force=False, log=lambda m: None, release=_release):
             rel = release(repo)
         except Exception as e:  # (no network, GitHub's limit reached: what was known stays)
             log(f'{repo} : {e}\n')
-            if 'rate limit' in str(e).lower() or '403' in str(e):
+            if isinstance(e, be.gh.RateLimited) or 'rate limit' in str(e).lower() or '403' in str(e):
                 break
             continue
         if rel:

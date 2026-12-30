@@ -108,10 +108,7 @@ def ootrr_exe(s, log=print):
     root = os.path.join(core.HOME, 'ootrr')
     nightly = bool(s.get('a_ootrr_nightly'))
     try:
-        req = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases/' + ('tags/' + NIGHTLY if nightly else 'latest'),
-                                     headers={'User-Agent': f'retro-switch/{be.VERSION}', 'Accept': 'application/vnd.github+json'})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            rel = json.load(r)
+        rel = be.gh.get(f'repos/{REPO}/releases/' + ('tags/' + NIGHTLY if nightly else 'latest'))
     except Exception as e:
         here = sorted((d for d in os.listdir(root) if ('nightly' in d) == nightly and _find_exe(os.path.join(root, d))),
                       key=_version_key, reverse=True) if os.path.isdir(root) else []

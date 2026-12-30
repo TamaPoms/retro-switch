@@ -63,8 +63,7 @@ def latest(fetch=None):
     if fetch:
         c = fetch(url)
     else:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=_head()), timeout=20) as r:
-            c = json.load(r)
+        c = be.gh.get(url, ttl=300, timeout=20)
     return {'sha': c['sha'], 'date': c['commit']['committer']['date'],
             'message': (c['commit']['message'] or '').strip().split('\n')[0][:200]}
 

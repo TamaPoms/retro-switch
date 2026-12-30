@@ -394,6 +394,14 @@ les envoie dans `assets/`), puis « Compiler et installer » (WSL, en root : auc
 [port/ff13-2-switch2/README.md](../port/ff13-2-switch2/README.md). Le résultat va dans `/switch/fnxf_xiii-2/` de la carte, avec
 le contenu du disque dans `assets/`. Expérimental, pas encore essayé sur console.
 
+### GitHub et sa limite
+
+Les émulateurs, les portages et les mises à jour viennent des pages GitHub de leurs auteurs. Sans compte, GitHub permet 60
+demandes par heure depuis un PC (« HTTP Error 403: rate limit exceeded » au-delà). L'app garde chaque réponse sur le PC
+(`~/.retro-switch/github/`) : la même question n'est reposée qu'après 15 minutes, et quand GitHub refuse, elle se sert de la
+dernière réponse. Pour ne plus y penser : Réglages → « Jeton GitHub », avec un jeton fait sur github.com (Settings → Developer
+settings → Fine-grained tokens, sans aucune permission : il ne sert qu'à lire les pages publiques) ; la limite passe à 5000.
+
 ## Le dépôt
 
 | Dossier | Contenu |
