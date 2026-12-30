@@ -179,9 +179,21 @@ codegen() {
         done
     fi
     for f in "${need[@]}"; do [[ -f $SRC/app/assets/$f ]] || die "no $f: give GAME=<the folder with your xex and xexp files>"; done
+    # (made again only when your files or what makes the code change: the code generator, its templates, the game's lists)
+    local key
+    key=$( (cd "$SRC" && sha256sum "${need[@]/#/app/assets/}" && git ls-files -s sdk/src/rexglue sdk/resources/templates app/*.toml \
+            build_switch.py && git diff HEAD -- sdk/src/rexglue sdk/resources/templates app/*.toml build_switch.py) | sha256sum | cut -c1-16)
+    if [[ ! -f $SRC/app/generated/.retro-switch-codegen && -f $SRC/app/generated/default/sources.cmake ]]; then
+        echo "$key" > "$SRC/app/generated/.retro-switch-codegen"  # (made by a build.sh of before this check: kept)
+    fi
+    if [[ -f $SRC/app/generated/.retro-switch-codegen && $(cat "$SRC/app/generated/.retro-switch-codegen") == "$key" ]]; then
+        say "the game's code: already made from these files"
+        return
+    fi
     say "the game's code, from your files (rexglue: about 20-40 minutes the first time)"
     (cd "$SRC" && env -u CFLAGS -u CXXFLAGS -u LDFLAGS -u CPPFLAGS CC=clang-20 CXX=clang++-20 \
         python3 build_switch.py --codegen-only --batched -j "$JOBS")
+    echo "$key" > "$SRC/app/generated/.retro-switch-codegen"
 }
 
 build() {

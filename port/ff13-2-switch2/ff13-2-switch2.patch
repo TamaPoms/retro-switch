@@ -2351,7 +2351,7 @@ index 0e9c0be..1520133 100644
  
    // The screen.
 diff --git a/app/src/renut_engine/gpu/render/draw.cpp b/app/src/renut_engine/gpu/render/draw.cpp
-index 00f0055..7629293 100644
+index 00f0055..2cc98a1 100644
 --- a/app/src/renut_engine/gpu/render/draw.cpp
 +++ b/app/src/renut_engine/gpu/render/draw.cpp
 @@ -81,6 +81,7 @@ std::atomic<uint64_t> g_fnxf_xiii_2_draws{0}, g_fnxf_xiii_2_draws_dropped{0};
@@ -2370,7 +2370,33 @@ index 00f0055..7629293 100644
  REXCVAR_DEFINE_INT32(fnxf_xiii_2_diag_ms_sample_mode, 0, "Game/Diagnostics",
                       "fnxf_xiii_2 diagnostic (2026-10-22): one-sample resolves of a multisampled target: 0 as asked, 1 "
                       "always sample 0, 2 samples 0 and 1 swapped");
-@@ -9486,6 +9488,7 @@ bool DrawStateLocked(const u8 *device_state, const DrawCall &call, const ReplayC
+@@ -409,6 +411,12 @@ REXCVAR_DEFINE_BOOL(fnxf_xiii_2_renut_lean_diagnostics, true, "Game/Enhancements
+ 
+ REXCVAR_DECLARE(bool, fnxf_xiii_2_renut_neon_compare);  // fnxf_xiii_2 (2026-10-20, from sa2-nx): backend/queued.cpp
+ 
++// (Switch 2 port: the SDK's fault probe, declared here at file scope: its declaration further down is inside an unnamed namespace,
++// which alone would give it internal linkage, a name the linker does not find)
++#if defined(__SWITCH__)
++extern "C" bool (*g_rex_fault_probe_hook)(uint64_t far, uint64_t pc, bool is_write);
++#endif
++
+ namespace plume {
+ void deko3dLog(const char *fmt, ...);  // fnxf_xiii_2 (2026-10-27): plume_deko3d.cpp (deko3d.log)
+ }
+@@ -6283,10 +6291,8 @@ void ResolveReadWatchLocked(u32 dest_va, const TextureFetch &fetch) {
+ }
+ 
+ // fnxf_xiii_2 (2026-10-27, fnxf_xiii_2_diag_card_writers): see the cvar. The SDK's fault probe (exception_handler_switch.cpp)
+-// gives the unmapped pages' faults to CardWriterFault before anything else.
+-#if defined(__SWITCH__)
+-extern "C" bool (*g_rex_fault_probe_hook)(uint64_t far, uint64_t pc, bool is_write);
+-#endif
++// gives the unmapped pages' faults to CardWriterFault before anything else. (Switch 2 port: g_rex_fault_probe_hook is declared at
++// the top of the file: declared here, in the unnamed namespace, it would be a name of its own that nothing defines.)
+ struct CardWriterPage {
+   u32 page = 0;            // physical (0: free)
+   u32 writes = 0;          // g_game_writes of the page and the one before when it was unmapped
+@@ -9486,6 +9492,7 @@ bool DrawStateLocked(const u8 *device_state, const DrawCall &call, const ReplayC
    auto *ps = rtw::Timed(rtw::kDrawLookup,  // fnxf_xiii_2 (2026-11-05, seen18, [rtwork])
                          [&] { return FindShaderLocked(device.U32(d3d::kDeviceOffsetPixelShader), RecordKind::PixelShader); });
    ShaderRecord *const ps_found = ps;  // fnxf_xiii_2 (2026-12-19, from mf2_nx, fnxf_xiii_2_mesh_repeat_fast): as looked up (ps can be taken away below)
@@ -2378,7 +2404,7 @@ index 00f0055..7629293 100644
    // Without a declaration set, the shader fetches as D3DVertexShader_Bind
    // bound it, or else as its own vfetches describe (bundle meshes).
    const VertexDeclarationRecord *declaration = nullptr;
-@@ -10928,6 +10931,7 @@ bool DrawStateLocked(const u8 *device_state, const DrawCall &call, const ReplayC
+@@ -10928,6 +10935,7 @@ bool DrawStateLocked(const u8 *device_state, const DrawCall &call, const ReplayC
      }
    }
  #endif
@@ -2386,7 +2412,7 @@ index 00f0055..7629293 100644
    if (geometry.indexed) {
      SetIndexBuffer(cmd, geometry.index_view);
      // fnxf_xiii_2: instanced for a tessellation grid (fnxf_xiii_2_gpu_tess_grid); 1 for every other indexed draw.
-@@ -12723,7 +12727,8 @@ bool ColourHandOverResolveLocked(HostSurface *s, HostTexture *d, const plume::Re
+@@ -12723,7 +12731,8 @@ bool ColourHandOverResolveLocked(HostSurface *s, HostTexture *d, const plume::Re
  // Draws the resolve left out into the destination's own texture, from where its content is.
  bool ColourMaterialiseLocked(HostTexture &d) {
    ++g_texture_epoch;
@@ -2396,7 +2422,7 @@ index 00f0055..7629293 100644
      ++g_colour_mat_tally[uint64_t(g_colour_mat_why & 0xFF) << 56 | uint64_t(u32(d.host_format) & 0xFFFF) << 40 |
                           uint64_t(d.alloc_width & 0xFFFFF) << 20 | (d.alloc_height & 0xFFFFF)];
    g_colour_mat_why = 0;
-@@ -13087,13 +13092,15 @@ void ColourHandOverReportLocked() {
+@@ -13087,13 +13096,15 @@ void ColourHandOverReportLocked() {
    uint64_t any = 0;
    for (const uint64_t v : g_colour_ho_stats)
      any |= v;
@@ -3832,7 +3858,7 @@ index 0000000..ad7f4af
 +}  // namespace rex::audio::nx
 +#endif
 diff --git a/sdk/src/audio/switch/switch_audio_system.cpp b/sdk/src/audio/switch/switch_audio_system.cpp
-index 9157ad6..558b1f1 100644
+index 9157ad6..8f78653 100644
 --- a/sdk/src/audio/switch/switch_audio_system.cpp
 +++ b/sdk/src/audio/switch/switch_audio_system.cpp
 @@ -8,6 +8,7 @@
@@ -3851,7 +3877,7 @@ index 9157ad6..558b1f1 100644
  #include <rex/cvar.h>
  #include <rex/logging.h>
  
-@@ -47,6 +49,13 @@ REXCVAR_DEFINE_INT32(audio_switch_frames_in_queue, 10, "Audio",
+@@ -47,6 +49,18 @@ REXCVAR_DEFINE_INT32(audio_switch_frames_in_queue, 10, "Audio",
                       "output, at the cost of latency: masseffect_audio_wait_server_ms waits up to 30 ms; read "
                       "when the audio is opened");
  
@@ -3862,10 +3888,25 @@ index 9157ad6..558b1f1 100644
 +                    "(rex/audio/switch/output_protect.h); read when the audio is opened");
 +#endif
 +
++// fnxf_xiii_2 (2026-11-19): for the app's in-run A/B of its cores. (Switch 2 port: at file scope, so that it links.)
++extern "C" {
++unsigned g_rex_audio_output_thread_handle = 0;
++}
++
  namespace rex::audio::nx {
  
  namespace {
-@@ -77,6 +86,34 @@ constexpr u64 kPumpIntervalNs = 1'000'000'000ull * SwitchAudioDriver::kChannelSa
+@@ -64,9 +78,6 @@ constexpr uint32_t kBufferAllocBytes = (kBufferBytes + 0xFFF) & ~0xFFFu;
+ // Above guest threads (0x3B) so the device is never starved, like the audio
+ // pump of MarathonRecomp-NX (0x2B).
+ constexpr int kOutputThreadPriority = 0x2B;
+-extern "C" {
+-unsigned g_rex_audio_output_thread_handle = 0;  // fnxf_xiii_2 (2026-11-19): for the app's in-run A/B of its cores
+-}
+ constexpr size_t kOutputThreadStack = 0x10000;
+ // Bounded so the thread notices shutdown even if the device stops releasing.
+ constexpr u64 kWaitTimeoutNs = 100'000'000;
+@@ -77,6 +88,34 @@ constexpr u64 kPumpIntervalNs = 1'000'000'000ull * SwitchAudioDriver::kChannelSa
  constexpr size_t kTargetQueuedFrames = 6;
  constexpr size_t kMinQueuedFrames = 2;
  
@@ -3900,7 +3941,7 @@ index 9157ad6..558b1f1 100644
  }  // namespace
  
  /* --- driver ------------------------------------------------------------------ */
-@@ -121,12 +158,21 @@ bool SwitchAudioDriver::MixFrameInto(float* stereo_out, const StereoFold& fold,
+@@ -121,12 +160,21 @@ bool SwitchAudioDriver::MixFrameInto(float* stereo_out, const StereoFold& fold,
    {
      std::lock_guard<std::mutex> guard(frames_mutex_);
      if (frames_queued_.empty()) {
@@ -3922,7 +3963,7 @@ index 9157ad6..558b1f1 100644
    conversion::sequential_6_BE_to_interleaved_2_LE(folded.data(), frame, kChannelSamples, fold,
                                                    gain);
    for (size_t i = 0; i < folded.size(); ++i) {
-@@ -158,6 +204,16 @@ void SwitchAudioDriver::RequestFrame() {
+@@ -158,6 +206,16 @@ void SwitchAudioDriver::RequestFrame() {
  /* --- system ------------------------------------------------------------------ */
  
  struct SwitchAudioSystem::Output {
@@ -3939,7 +3980,7 @@ index 9157ad6..558b1f1 100644
    Thread thread{};
    bool thread_created = false;
    std::atomic<bool> running{false};
-@@ -192,6 +248,9 @@ X_STATUS SwitchAudioSystem::CreateDriver([[maybe_unused]] size_t index,
+@@ -192,6 +250,9 @@ X_STATUS SwitchAudioSystem::CreateDriver([[maybe_unused]] size_t index,
      return X_STATUS_UNSUCCESSFUL;
    }
    auto driver = new SwitchAudioDriver(memory_, semaphore);
@@ -3949,7 +3990,7 @@ index 9157ad6..558b1f1 100644
    {
      std::lock_guard<std::mutex> guard(drivers_mutex_);
      drivers_.push_back(driver);
-@@ -217,6 +276,81 @@ bool SwitchAudioSystem::StartOutput() {
+@@ -217,6 +278,81 @@ bool SwitchAudioSystem::StartOutput() {
    if (REXCVAR_GET(log_diagnostics)) REXLOG_INFO("SwitchAudioSystem: 187.5 Hz pump {}, {} frames queued", output->pump ? "active" : "off",
                output->frames_in_queue);
  
@@ -4031,7 +4072,7 @@ index 9157ad6..558b1f1 100644
    Result rc = audoutInitialize();
    if (R_FAILED(rc)) {
      REXLOG_ERROR("SwitchAudioSystem: audoutInitialize failed: 0x{:08X}", rc);
-@@ -286,10 +420,23 @@ void SwitchAudioSystem::StopOutput() {
+@@ -286,10 +422,23 @@ void SwitchAudioSystem::StopOutput() {
      return;
    }
    output_->running = false;
@@ -4055,7 +4096,7 @@ index 9157ad6..558b1f1 100644
    if (output_->audout_started) {
      audoutStopAudioOut();
    }
-@@ -322,15 +469,32 @@ void SwitchAudioSystem::FillAndAppend(size_t buffer_index) {
+@@ -322,15 +471,32 @@ void SwitchAudioSystem::FillAndAppend(size_t buffer_index) {
            ++frames_mixed;
          } else {
            ++frames_missing;
@@ -4088,7 +4129,7 @@ index 9157ad6..558b1f1 100644
    if (REXCVAR_GET(audio_mute)) {
      std::memset(samples, 0, kBufferBytes);
    } else {
-@@ -346,9 +510,19 @@ void SwitchAudioSystem::FillAndAppend(size_t buffer_index) {
+@@ -346,9 +512,19 @@ void SwitchAudioSystem::FillAndAppend(size_t buffer_index) {
    RexSwitchPerfAdd(21, saturated);
    RexSwitchPerfAdd(22, pico >= 0.98f ? 1 : 0);
    RexSwitchPerfMax(23, static_cast<u64>(std::min(pico, 100.0f) * 10000.0f));
@@ -4108,7 +4149,7 @@ index 9157ad6..558b1f1 100644
    RexSwitchPerfAdd(24, frames_mixed);
    RexSwitchPerfAdd(25, frames_missing);
    if (R_SUCCEEDED(rc)) {
-@@ -373,6 +547,107 @@ void SwitchAudioSystem::PumpTick() {
+@@ -373,6 +549,107 @@ void SwitchAudioSystem::PumpTick() {
    }
  }
  
@@ -7213,7 +7254,7 @@ index 0000000..001488d
 \ No newline at end of file
 diff --git a/switch2/drako/uam2rt_api.cpp b/switch2/drako/uam2rt_api.cpp
 new file mode 100644
-index 0000000..8fcd43e
+index 0000000..eb34aba
 --- /dev/null
 +++ b/switch2/drako/uam2rt_api.cpp
 @@ -0,0 +1,143 @@
@@ -7300,8 +7341,8 @@ index 0000000..8fcd43e
 +}  // namespace
 +
 +// fnxf_xiii_2's nv50_ir passes (Maxwell codegen): not in uam2rt, whose compiler is NAK (SM 8.6).
-+void setFNXF_XIIIFlags(unsigned) {}
-+void setThreadFNXF_XIIIFlags(unsigned) {}
++void setFNXF_XIII_2Flags(unsigned) {}  // (fnxf_xiii-2's names for the Switch 1 uam's flags: nothing to do with uam2rt)
++void setThreadFNXF_XIII_2Flags(unsigned) {}
 +
 +// Late specialisation (fnxf_xiii_2's Mesa TGSI front end) does not exist in uam2rt: every caller falls back to a
 +// compile from the GLSL (fnxf_xiii_2_renut_deko3d.cpp, shader_prepass_switch.cpp). fnxf_xiii_2_deko3d_late_spec is off
