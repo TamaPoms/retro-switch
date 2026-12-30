@@ -11,11 +11,10 @@ permissions:
   contents: read
 jobs:
   # build.sh setup as it runs on the player's PC (WSL, Ubuntu 24.04): from nothing, no keyboard (stdin empty)
-  # (apt.devkitpro.org refuses GitHub's runners, exit 8: a failure here that stops there is that, not build.sh)
+  # (apt.devkitpro.org refuses GitHub's runners, as it refused the player's PC: devkitPro comes from its Docker image)
   setup-ubuntu:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    continue-on-error: true
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: build.sh setup (no devkitPro yet)
@@ -26,6 +25,8 @@ jobs:
           test -f /opt/devkitpro/libounce/switch.specs
           command -v clang-20 && command -v cbindgen && command -v bindgen
           $HOME/ff13/venv/bin/meson --version
+      - name: build.sh deps and source (with that devkitPro)
+        run: WORK=$HOME/ff13 bash port/ff13-2-switch2/build.sh deps < /dev/null && WORK=$HOME/ff13 bash port/ff13-2-switch2/build.sh source < /dev/null
   deps:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
