@@ -1,5 +1,5 @@
 // Retro Switch: where a picture's time goes on the Switch 2 (a test, asked for: RS_PERF=1 in mesa.txt, or 2 to also wait for the
-// GPU after the 3D, glFinish). Every 3 seconds a line in sdmc:/switch/zelda3-hd2d/perf.txt: the milliseconds a picture of each step.
+// GPU at the end of each step of the 3D, glFinish: then each step's time is its own, the CPU's and the GPU's). Every 3 seconds a line in sdmc:/switch/zelda3-hd2d/perf.txt: the milliseconds a picture of each step.
 // Copied into hd2d/ by apply.py; to be taken out once the slowness is found.
 #pragma once
 #include <stdio.h>
@@ -8,7 +8,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-enum { kRsGame, kRsPpu, kRsCapture, kRsTerrain, kRsSprites, kRsShadow, kRsScene, kRsGpu, kRsSwap, kRsRest, kRsSlots };
+enum { kRsGame, kRsPpu, kRsCapture, kRsTerrain, kRsSprites, kRsShadow, kRsScene, kRsFigures, kRsMirror, kRsRain, kRsEffects, kRsSmoke,
+       kRsPost, kRsFinal, kRsGpu, kRsSwap, kRsRest, kRsSlots };
 extern int g_rs_perf;  // 0 off, 1 on, 2 with glFinish
 extern double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_worst;
 extern int g_rs_pictures, g_rs_steps, g_rs_lines;
@@ -32,7 +33,8 @@ static inline void RsPerf_Picture(void) {  // a picture shown (after its swap)
   g_rs_pictures++;
   if (g_rs_since == 0) g_rs_since = now;
   if (now - g_rs_since < 3000 || !g_rs_pictures) return;
-  static const char *names[kRsSlots] = {"jeu", "ppu", "capture", "terrain+carte", "lumieres+sprites", "ombres", "scene+effets",
+  static const char *names[kRsSlots] = {"jeu", "ppu", "capture", "terrain+carte", "lumieres+sprites", "ombres", "scene",
+                                        "figures", "reflets", "pluie+poussiere", "effets", "fumee", "post", "image finale",
                                         "attente GPU", "swap", "reste"};
   FILE *f = g_rs_lines < 200 ? fopen("sdmc:/switch/zelda3-hd2d/perf.txt", g_rs_lines ? "a" : "w") : NULL;
   if (f) {

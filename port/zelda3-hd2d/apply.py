@@ -194,14 +194,15 @@ change('src/opengl.c', """  was_3d = !g_opengl_es && Hd2d_Draw(g_texture.gl_text
   }""", """  RsPerf_Mark(kRsRest);
   was_3d = !g_opengl_es && Hd2d_Draw(g_texture.gl_texture, g_draw_width, g_draw_height, 0, drawable_width, drawable_height);
   if (was_3d) {
-    RsPerf_Mark(kRsScene);
+    RsPerf_Mark(kRsFinal);
     if (g_rs_perf == 2) glFinish(), RsPerf_Mark(kRsGpu);
     SDL_GL_SwapWindow(g_window);
     RsPerf_Mark(kRsSwap), RsPerf_Picture();
     return;
   }""")
-change('hd2d/renderer.cpp', '#include "hd2d/terrain.h"\n', '#include "hd2d/terrain.h"\n#include "hd2d/rs_perf.h"\n')
-change('hd2d/renderer.cpp', """  const Hd2dScene &s = in_land_ ? *land_ : *Hd2dScene_Capture();""", """  RsPerf_Mark(kRsScene);
+change('hd2d/renderer.cpp', '#include "hd2d/terrain.h"\n', '#include "hd2d/terrain.h"\n#include "hd2d/rs_perf.h"\n'
+       '#define RS_MARK(slot) (g_rs_perf == 2 ? glFinish() : (void)0, RsPerf_Mark(slot))  // (2: the GPU done with the step first)\n')
+change('hd2d/renderer.cpp', """  const Hd2dScene &s = in_land_ ? *land_ : *Hd2dScene_Capture();""", """  RsPerf_Mark(kRsRest);
   const Hd2dScene &s = in_land_ ? *land_ : *Hd2dScene_Capture();
   RsPerf_Mark(kRsCapture);""")
 change('hd2d/renderer.cpp', """  map_.Flow(s, time);
@@ -213,9 +214,20 @@ change('hd2d/renderer.cpp', """  UploadSprites(s, vp, rw, rh);
   RsPerf_Mark(kRsSprites);
 """)
 change('hd2d/renderer.cpp', """  // 2. scene
-""", """  RsPerf_Mark(kRsShadow);
+""", """  RS_MARK(kRsShadow);
   // 2. scene
 """)
+for old, slot in (("  DrawGeometry(*scene_sh_);\n  if (shades_) {", "kRsScene"),
+                  ("  if (Hd2d_Shows(kHd2dFx_Water) && !s.nowhere) DrawMirror(vp, eye, fwd, time, rw, rh);\n", "kRsFigures"),
+                  ("  if (s.rain) DrawRain(vp, at, time, rw, rh);\n", "kRsMirror"),
+                  ("  const Vec3 tint{ std::pow(day_.tint[0], 2.2f)", "kRsRain"),
+                  ("  DrawSmoke(vp, eye, fwd, ground, time, rw, rh);\n", "kRsEffects"),
+                  ("  // 3. post processing\n", "kRsSmoke"),
+                  ("  glBindTexture(GL_TEXTURE_2D, scene_color_), glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, coarse && !filters_", "kRsPost")):
+    if old.startswith("  DrawGeometry"):
+        change('hd2d/renderer.cpp', old, "  DrawGeometry(*scene_sh_);\n  RS_MARK(kRsScene);\n  if (shades_) {")
+    else:
+        change('hd2d/renderer.cpp', old, f"  RS_MARK({slot});\n" + old)
 
 if failed:
     sys.exit('apply.py:\n  ' + '\n  '.join(failed))
