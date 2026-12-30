@@ -21,6 +21,8 @@
 #include "spawn.h"
 
 #if defined(__SWITCH2__)
+#include <switch.h>
+
 #include "usb/usb_drive.h"
 #endif
 
@@ -283,8 +285,15 @@ void start(const std::string &sd_root) {
     if (started) return;
     started = true;
 #if defined(__SWITCH2__)
-    spawn(watch_thread);
-    spawn(job_thread);
+    // (on a core of their own, below the menu's priority: the watching and the copying never take a frame from the menu)
+    static Thread watch, jobs;
+    auto own = [](Thread *t, void (*fn)()) {
+        const s32 core = svcGetCurrentProcessorNumber() == 1 ? 2 : 1;
+        if (R_FAILED(threadCreate(t, [](void *f) { ((void (*)())f)(); }, (void *)fn, nullptr, 0x20000, 0x30, core)) || R_FAILED(threadStart(t)))
+            spawn(fn);
+    };
+    own(&watch, watch_thread);
+    own(&jobs, job_thread);
 #elif !defined(__aarch64__)  // (the PC test build: a folder as the drive)
     if (const char *d = getenv("RS_USB_DIR"); d && is_dir(d)) {
         drive_root = d, drive_text = "test";
