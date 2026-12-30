@@ -71,14 +71,28 @@ int main(int argc, char** argv) {
 #ifdef __SWITCH__
   {  // (Retro Switch) Mesa's own options to try, without building again: mesa.txt beside the game, a NAME=value a line
     // (GALLIUM_HUD=fps,frametime,cpu,draw-calls: Mesa's measures drawn over the picture; mesa_glthread=false: no GL thread)
+    // (Windows' Notepad: a UTF-8 mark at the start, mesa.txt.txt when its extensions are hidden; spaces around =: all taken)
     FILE *f = fopen("sdmc:/switch/zelda3-hd2d/mesa.txt", "r");
+    if (!f) f = fopen("sdmc:/switch/zelda3-hd2d/mesa.txt.txt", "r");
+    FILE *seen = f ? fopen("sdmc:/switch/zelda3-hd2d/mesa-lu.txt", "w") : NULL;  // (what was taken: to check it)
     char line[512];
     while (f && fgets(line, sizeof(line), f)) {
-      line[strcspn(line, "\\r\\n")] = 0;
-      char *eq = strchr(line, '=');
-      if (line[0] != '#' && eq && eq != line) *eq = 0, setenv(line, eq + 1, 1);
+      char *p = line;
+      if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;
+      p[strcspn(p, "\\r\\n")] = 0;
+      while (*p == ' ' || *p == '\\t') p++;
+      char *eq = strchr(p, '=');
+      if (p[0] == '#' || !eq || eq == p) continue;
+      char *end = eq;
+      while (end > p && (end[-1] == ' ' || end[-1] == '\\t')) end--;
+      *end = 0;
+      char *value = eq + 1;
+      while (*value == ' ' || *value == '\\t') value++;
+      setenv(p, value, 1);
+      if (seen) fprintf(seen, "%s=%s\\n", p, value);
     }
     if (f) fclose(f);
+    if (seen) fclose(seen);
   }
   setenv("mesa_glthread", "true", 0);  // (OpenGL's calls on a thread of their own: Zink's work off the game's)
   if (appletSetCpuBoostMode(1) == 0) atexit(Rs_CpuNormal);  // (ApmCpuBoostMode_FastLoad: the CPU's boost clock)
