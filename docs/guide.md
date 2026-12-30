@@ -371,7 +371,10 @@ est décrit dans [docs/3ds-games.md](3ds-games.md) et les autres pages de [docs/
 Le jeu Xbox 360, recompilé : [fnxf_xiii-2](https://github.com/recomp-nx/fnxf_xiii-2) (Switch 1) avec la couche Switch 2 que
 [Gungnir](https://github.com/RAM-1EL/gungnir) a faite pour FF XIII, appliquée par `port/ff13-2-switch2/ff13-2-switch2.patch`. Le
 code du jeu vient de tes propres fichiers (les cinq `.xex` du disque et les cinq `.xexp` de la mise à jour 6) : il se compile chez
-toi, sous WSL, avec `bash port/ff13-2-switch2/build.sh all GAME=/mnt/e/<dossier>` ; le détail est dans
+toi, sous WSL. Dans l'app : Consoles rétro → Portages → Final Fantasy XIII-2, « Ajouter ton jeu (dossier)… » avec le dossier des
+fichiers du disque (le fichier `tu0000000b_00000000` de la mise à jour dedans : l'app vérifie Title ID, Media ID et version, et
+les envoie dans `assets/`), puis « Compiler et installer » (WSL, en root : aucun mot de passe ; plusieurs heures la première fois).
+À la main : `bash port/ff13-2-switch2/build.sh all GAME=/mnt/e/<dossier>` ; le détail est dans
 [port/ff13-2-switch2/README.md](../port/ff13-2-switch2/README.md). Le résultat va dans `/switch/fnxf_xiii-2/` de la carte, avec
 le contenu du disque dans `assets/`. Expérimental, pas encore essayé sur console.
 

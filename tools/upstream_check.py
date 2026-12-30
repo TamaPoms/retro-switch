@@ -112,6 +112,8 @@ def main():
             pat = info['asset'][target] if isinstance(info['asset'], dict) else info['asset']
             check('app', f"{info['name']} ({be.console_name(target)})", repo, [pat], a.days)
     for p in ports.PORTS:
+        if p.get('build'):
+            continue
         check('port', f"{p['program']} — {p['game']}", p['repo'], p['assets'], a.days)
     check('outil', 'OOTRR (randomizer)', randomizer.REPO, [], a.days,
           first_of=lambda rel, names: next((n for n in names if n == randomizer.asset_name(rel.get('tag_name', ''))

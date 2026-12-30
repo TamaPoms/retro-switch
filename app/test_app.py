@@ -1637,6 +1637,53 @@ def main():
           card_text('switch/devilutionx/readme.txt') is None and not os.path.exists(steam + '.sent.json') and not os.path.exists(gog + '.sent.json'),
           "the game's files for Balatro (out of Balatro.exe), Geometry Dash (out of its APK), KaiKart (the .wbfs alone, RMCP01 read in it) and Diablo "
           "(its .mpq alone): each where its program looks, nothing written beside the player's folders")
+    # FF XIII-2 (built here): the disc's folder checked by game_files.py (Title ID, Media ID), its xex kept for the build; then the build
+    # (a stand-in build.sh in a copy of port/ff13-2-switch2) and its SD folder onto the card, its line in ports.txt
+    import struct as _st
+    def xex(media):
+        h = bytearray(0x200)
+        h[:4] = b'XEX2'
+        _st.pack_into('>I', h, 0x14, 1)
+        _st.pack_into('>II', h, 0x18, 0x00040006, 0x100)
+        _st.pack_into('>IIII', h, 0x100, media, (6 << 8) | 11, 0, 0x53510806)
+        return bytes(h)
+    disc = os.path.join(tmp, 'FINAL_FANTASY_XIII_2')
+    os.makedirs(os.path.join(disc, 'alba_data'))
+    open(os.path.join(disc, 'alba_data', 'a.bin'), 'w').write('A')
+    for n in ('default', 'z0070', 'z0130', 'z0160', 'z0161'):
+        open(os.path.join(disc, n + '.xex'), 'wb').write(xex(0x02E81F15))
+        open(os.path.join(disc, n + '.xexp'), 'wb').write(xex(0x02E81F15))
+    fake_port = os.path.join(tmp, 'ff132-port')
+    os.makedirs(fake_port)
+    shutil.copyfile(os.path.join(ports.FF132_DIR, 'game_files.py'), os.path.join(fake_port, 'game_files.py'))
+    open(os.path.join(fake_port, 'ff13-2-switch2.patch'), 'w').write('patch')
+    open(os.path.join(fake_port, 'build.sh'), 'w').write(
+        'set -e\nfor a in "$@"; do case $a in GAME=*) g=${a#GAME=};; esac; done\ntest -f "$g/default.xexp"\n'
+        'o=$HOME/ff13-2-switch2/out/sd/switch/fnxf_xiii-2; mkdir -p "$o"; echo NRO > "$o/fnxf_xiii-2.nro"; echo building\n')
+    real_dir, real_home = ports.FF132_DIR, os.environ.get('HOME')
+    ports.FF132_DIR, os.environ['HOME'] = fake_port, os.path.join(tmp, 'wsl-home')
+    try:
+        ports.add_game(s, 'ff132', disc, pjob)
+        bad = os.path.join(tmp, 'FF-other')
+        shutil.copytree(disc, bad)
+        open(os.path.join(bad, 'default.xex'), 'wb').write(xex(0x12345678))
+        try:
+            ports.add_game(s, 'ff132', bad, pjob)
+            refused = False
+        except RuntimeError:
+            refused = True
+        ports.add_game(s, 'ff132', disc, pjob)
+        ports.install(s, 'ff132', pjob) if os.name != 'nt' else None
+    finally:
+        ports.FF132_DIR = real_dir
+        if real_home is None:
+            os.environ.pop('HOME', None)
+        else:
+            os.environ['HOME'] = real_home
+    check(refused and card_text('switch/fnxf_xiii-2/assets/default.xex') is not None and card_text('switch/fnxf_xiii-2/assets/alba_data/a.bin') == 'A'
+          and (os.name == 'nt' or (card_text('switch/fnxf_xiii-2/fnxf_xiii-2.nro') == 'NRO\n' and 'ff132|' in (card_text('retro-switch/launcher/ports.txt') or '')
+                                   and ports.record('ff132').get('tag', '').startswith('build-'))),
+          "FF XIII-2: the disc's folder checked (another Media ID refused) and sent to assets/, built by build.sh, its NRO and its line on the card")
     shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
     # the homebrews not on the card, or with a newer release (updates.py): read on the card and on GitHub, known at once once installed
     import updates

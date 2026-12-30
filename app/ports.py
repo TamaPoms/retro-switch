@@ -230,6 +230,99 @@ def plan_kaikart(src, stage, log):
     return _only(src, '/wiicompiled')
 
 
+# ---------------------------------------------------------------- FF XIII-2: built on this PC (port/ff13-2-switch2/)
+FF132_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'port', 'ff13-2-switch2')
+
+
+def _tu_package(folder):
+    """the title update's package (tu0000000b_..., STFS) in the folder or below it, else None"""
+    for base, dirs, files in os.walk(folder):
+        if base[len(folder):].count(os.sep) > 4:
+            dirs[:] = []
+        for f in files:
+            if f.lower().startswith('tu0000000b'):
+                return os.path.join(base, f)
+    return None
+
+
+def plan_ff132(src, stage, log):
+    """the disc's files (default.xex, alba_data/ ...) and Title Update 6 (its package tu0000000b_00000000 in the same folder, or its
+    .xexp): checked by game_files.py (Title ID, Media ID, version), the ten files kept for the build (home('ff132')/game), the
+    update's files out of its package; all of it to /switch/fnxf_xiii-2/assets/"""
+    import subprocess
+    import sys
+    disc = src if os.path.isdir(src) else os.path.dirname(src)
+    _need(_ci(disc, 'default.xex') and _ci(disc, 'alba_data'),
+          _L("il faut le dossier des fichiers de ton disque de FF XIII-2 (default.xex, alba_data, z0070.xex…), sorti de l'image"))
+    tu = _tu_package(disc) or (disc if _ci(disc, 'default.xexp') else None)
+    _need(tu, _L("il manque la mise à jour 6 : mets son fichier tu0000000b_00000000 dans le dossier du jeu (ou ses .xexp)"))
+    game = os.path.join(home('ff132'), 'game')
+    shutil.rmtree(game, ignore_errors=True)
+    r = subprocess.run([sys.executable, '-I', os.path.join(FF132_DIR, 'game_files.py'), game, disc, tu],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    for line in (r.stdout + r.stderr).splitlines():
+        log(line + '\n')
+    _need(r.returncode == 0, _L("FF XIII-2 : ces fichiers ne sont pas ceux que le portage attend (voir le journal)"))
+    sends = [(disc, '/switch/fnxf_xiii-2/assets', lambda rel: os.path.basename(rel).lower().startswith('tu0000000b'))]
+    update = os.path.join(game, 'update')
+    if os.path.isdir(update):  # (the update's files, from its package: over the disc's)
+        top = next((d for d, _, fs in os.walk(update) if any(f.lower() == 'default.xexp' for f in fs)), update)
+        sends.append((top, '/switch/fnxf_xiii-2/assets', None))
+    return sends
+
+
+def _wsl_path(p):
+    m = re.match(r'^([A-Za-z]):[\\/](.*)$', p)
+    return f"/mnt/{m.group(1).lower()}/{m.group(2).replace(chr(92), '/')}" if m else p
+
+
+def build_install(s, p, job):
+    """FF XIII-2: built here by port/ff13-2-switch2/build.sh (on Windows in WSL, as root: no password to type), from the files
+    « Ajouter ton jeu » kept, then onto the card"""
+    import subprocess
+    pid = p['id']
+    game = os.path.join(home(pid), 'game')
+    _need(all(os.path.isfile(os.path.join(game, f'{n}.{e}')) for n in ('default', 'z0070', 'z0130', 'z0160', 'z0161') for e in ('xex', 'xexp')),
+          _L("Ajoute d'abord ton jeu (« Ajouter ton jeu (dossier)… ») : le portage se compile à partir de tes fichiers"))
+    card = os.path.join(home(pid), 'card')
+    q = lambda x: "'" + _wsl_path(x).replace("'", "'\\''") + "'"
+    cmd = (f"cd {q(FF132_DIR)} && bash build.sh all GAME={q(game)} && rm -rf {q(card)} && mkdir -p {q(card)} && "
+           f"cp -r \"$HOME/ff13-2-switch2/out/sd/.\" {q(card)}/")
+    if os.name == 'nt':
+        _need(shutil.which('wsl.exe'), _L("WSL n'est pas installé : dans un terminal Windows, « wsl --install -d Ubuntu-24.04 », puis redémarre le PC"))
+        listed = subprocess.run(['wsl.exe', '-l', '-q'], capture_output=True).stdout.decode('utf-16-le', 'replace').replace('\x00', '').split()
+        _need(listed, _L("WSL n'a pas encore de Linux : dans un terminal Windows, « wsl --install -d Ubuntu-24.04 »"))
+        args = ['wsl.exe', '-u', 'root', '-e', 'bash', '-lc', cmd]
+    else:
+        args = ['bash', '-lc', cmd]
+    job.on_line(_L("FF XIII-2 : compilation sur ce PC (WSL). La première fois : les outils, puis le code du jeu, plusieurs heures ; "
+                   "les fois suivantes, ce qui a changé seulement. Le PC peut servir à autre chose pendant ce temps.\n"))
+    tail = []
+    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    for raw in proc.stdout:
+        line = re.sub(r'\x1b\[[0-9;]*m', '', raw.decode('utf-8', 'replace')).rstrip('\r\n')
+        tail = (tail + [line])[-12:]
+        job.on_line(line + '\n')
+    _need(proc.wait() == 0, _L('FF XIII-2 : la compilation a échoué ({0}). Ses dernières lignes :\n{1}', proc.returncode, '\n'.join(tail)))
+    nro = p['nro']
+    _need(os.path.isfile(os.path.join(card, nro.lstrip('/').replace('/', os.sep))), _L('FF XIII-2 : pas de {0} après la compilation', nro))
+    be.send_robust(s, card, job, '/', what='FF XIII-2 : ', sent_log=os.path.join(home(pid), 'card.sent.json'))
+    import randomizer as rando
+    link = be.open_link(s)
+    try:
+        rando._write_card(link, CARD_LIST, card_list(rando._read_card(link, CARD_LIST), p, nro))
+    finally:
+        link.close()
+    tag = 'build-' + _sha256(os.path.join(FF132_DIR, 'ff13-2-switch2.patch'))[:8]
+    r = record(pid)
+    r.update({'tag': tag, 'nro': nro})
+    _save_record(pid, r)
+    import updates
+    updates.installed(pid, nro, tag, os.path.getsize(os.path.join(card, nro.lstrip('/').replace('/', os.sep))))
+    job.on_line(_L("FF XIII-2 compilé et sur la console ({0}). Le menu Retro Switch le montre dans l'onglet Portages. "
+                   "Son premier démarrage compile les shaders du jeu (plusieurs minutes, une fois)\n", nro))
+
+
 def _mk(d):
     os.makedirs(d, exist_ok=True)
     return d
@@ -245,6 +338,11 @@ def _safe(names):
 # game, program, repo, the release's file (patterns, first found wins), its .nro on the card (where the release puts it), what the
 # menu checks is there before saying the game's ready, the player's files (pick: a file or a folder; exts for a file), the plan
 PORTS = [
+    {'id': 'ff132', 'game': 'Final Fantasy XIII-2', 'program': 'fnxf_xiii-2 (Switch 2)', 'repo': 'recomp-nx/fnxf_xiii-2', 'build': True,
+     'nro': '/switch/fnxf_xiii-2/fnxf_xiii-2.nro', 'data': '/switch/fnxf_xiii-2/assets/default.xex', 'pick': 'folder', 'plan': plan_ff132,
+     'needs': "le dossier des fichiers de ton disque de FF XIII-2 (Xbox 360, européen), avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans",
+     'notes': "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de "
+              "tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console."},
     {'id': 'kaikart', 'game': 'Mario Kart Wii', 'program': 'KaiKart', 'repo': '6rimson/KaiKart',
      'assets': [r'(?i)kaikart.*\.zip', r'(?i)kaikart[\w.-]*\.nro'], 'nro': '/switch/KaiKart.nro', 'data': '',
      'pick': 'file', 'exts': ['.iso', '.wbfs'], 'plan': plan_kaikart,
@@ -350,7 +448,7 @@ def view():
         r = record(p['id'])
         out.append({'id': p['id'], 'game': _L(p['game']), 'program': p['program'], 'repo': p['repo'], 'url': f"https://github.com/{p['repo']}",
                     'needs': _L(p['needs']) if p['needs'] else '', 'notes': _L(p['notes']), 'pick': p['pick'],
-                    'exts': p.get('exts', []), 'tested': bool(p.get('tested')), 'installed': r.get('tag', ''),
+                    'exts': p.get('exts', []), 'tested': bool(p.get('tested')), 'installed': r.get('tag', ''), 'build': bool(p.get('build')),
                     'data': r.get('data', ''), 'ready': bool(r.get('tag')) and (not p['data'] or bool(r.get('data')))})
     return out
 
@@ -440,6 +538,8 @@ def install(s, pid, job):
     p = PORT[pid]
     if be.card_console(s) != 'switch2':
         job.on_line(_L("⚠ Ce portage ne tourne que sur une Switch 2 avec kaiHEN, et la carte ne semble pas en être une\n"))
+    if p.get('build'):
+        return build_install(s, p, job)
     rel, asset = pick_asset(p, latest_release(p['repo']))
     tag = rel.get('tag_name', 'latest')
     folder = home(pid)

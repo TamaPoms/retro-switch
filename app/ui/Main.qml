@@ -1447,17 +1447,20 @@ ApplicationWindow {
                             spacing: 10
                             Btn {
                                 text: !curPort ? "" : alertOf(curPort.id) === "update" ? verb(curPort.id, curPort.program)
+                                      : curPort.build ? (curPort.installed ? app.tr("Recompiler et réinstaller", app.lang) : app.tr("Compiler et installer", app.lang))
                                       : curPort.installed ? app.tr("Réinstaller ", app.lang) + curPort.program : app.tr("Installer ", app.lang) + curPort.program
                                 alert: curPort ? alertOf(curPort.id) : ""
-                                primary: !!curPort && !curPort.installed
+                                primary: !!curPort && !curPort.installed && (!curPort.build || !!curPort.data)
                                 onClicked: { app.installPort(retroSys); logOpen = true }
-                                ToolTip.text: app.tr("Télécharge sa dernière version sur GitHub et la met sur la console", app.lang)
+                                ToolTip.text: curPort && curPort.build
+                                              ? app.tr("Le compile sur ce PC avec WSL (Ubuntu), à partir de tes fichiers, puis le met sur la console. La première fois : plusieurs heures (les outils, puis le code du jeu)", app.lang)
+                                              : app.tr("Télécharge sa dernière version sur GitHub et la met sur la console", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn {
                                 visible: !!curPort && curPort.pick !== ""
                                 text: curPort && curPort.pick === "folder" ? app.tr("Ajouter ton jeu (dossier)…", app.lang) : app.tr("Ajouter ton jeu…", app.lang)
-                                primary: !!curPort && curPort.installed !== "" && !curPort.data
+                                primary: !!curPort && (curPort.installed !== "" || curPort.build) && !curPort.data
                                 onClicked: curPort.pick === "folder" ? portDirDlg.open() : portFileDlg.open()
                                 ToolTip.text: app.tr("Vérifie tes fichiers, les prépare si besoin, et les envoie où le programme les cherche sur la carte", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400

@@ -1023,5 +1023,21 @@
  "Nightly": "Nightly",
  "la version de développement : les nouveautés (trousseaux de clés…), moins testées. Une seed se refait avec la même version.": "the development version: what's new (keyrings…), less tested. A seed is remade with the same version.",
  "la dernière version publiée d'OOTRR.": "OOTRR's latest published version.",
- "OOTRR nightly : pas de version dans la release {0} (github.com/{1}/releases)": "OOTRR nightly: no version in the release {0} (github.com/{1}/releases)"
+ "OOTRR nightly : pas de version dans la release {0} (github.com/{1}/releases)": "OOTRR nightly: no version in the release {0} (github.com/{1}/releases)",
+ "Recompiler et réinstaller": "Rebuild and reinstall",
+ "Compiler et installer": "Build and install",
+ "Le compile sur ce PC avec WSL (Ubuntu), à partir de tes fichiers, puis le met sur la console. La première fois : plusieurs heures (les outils, puis le code du jeu)": "Builds it on this PC with WSL (Ubuntu), from your files, then puts it on the console. The first time: several hours (the tools, then the game's code)",
+ "il faut le dossier des fichiers de ton disque de FF XIII-2 (default.xex, alba_data, z0070.xex…), sorti de l'image": "it needs the folder of your FF XIII-2 disc's files (default.xex, alba_data, z0070.xex…), taken out of the image",
+ "il manque la mise à jour 6 : mets son fichier tu0000000b_00000000 dans le dossier du jeu (ou ses .xexp)": "Title Update 6 is missing: put its file tu0000000b_00000000 in the game's folder (or its .xexp files)",
+ "FF XIII-2 : ces fichiers ne sont pas ceux que le portage attend (voir le journal)": "FF XIII-2: these aren't the files the port expects (see the log)",
+ "Ajoute d'abord ton jeu (« Ajouter ton jeu (dossier)… ») : le portage se compile à partir de tes fichiers": "Add your game first (« Add your game (folder)… »): the port is built from your files",
+ "WSL n'est pas installé : dans un terminal Windows, « wsl --install -d Ubuntu-24.04 », puis redémarre le PC": "WSL isn't installed: in a Windows terminal, « wsl --install -d Ubuntu-24.04 », then restart the PC",
+ "WSL n'a pas encore de Linux : dans un terminal Windows, « wsl --install -d Ubuntu-24.04 »": "WSL has no Linux yet: in a Windows terminal, « wsl --install -d Ubuntu-24.04 »",
+ "FF XIII-2 : compilation sur ce PC (WSL). La première fois : les outils, puis le code du jeu, plusieurs heures ; les fois suivantes, ce qui a changé seulement. Le PC peut servir à autre chose pendant ce temps.\n": "FF XIII-2: building on this PC (WSL). The first time: the tools, then the game's code, several hours; after that, only what changed. The PC can be used for other things meanwhile.\n",
+ "FF XIII-2 : la compilation a échoué ({0}). Ses dernières lignes :\n{1}": "FF XIII-2: the build failed ({0}). Its last lines:\n{1}",
+ "FF XIII-2 : pas de {0} après la compilation": "FF XIII-2: no {0} after the build",
+ "FF XIII-2 compilé et sur la console ({0}). Le menu Retro Switch le montre dans l'onglet Portages. Son premier démarrage compile les shaders du jeu (plusieurs minutes, une fois)\n": "FF XIII-2 built and on the console ({0}). The Retro Switch menu shows it in the Ports tab. Its first start compiles the game's shaders (several minutes, once)\n",
+ "Final Fantasy XIII-2": "Final Fantasy XIII-2",
+ "le dossier des fichiers de ton disque de FF XIII-2 (Xbox 360, européen), avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans": "the folder of your FF XIII-2 disc's files (Xbox 360, European), with its Title Update 6 file (tu0000000b_00000000) in it",
+ "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console.": "The Xbox 360 game recompiled (recomp-nx), with Gungnir's Switch 2 layer. It's built on this PC with WSL, from your files: first « Add your game », then « Build and install ». Experimental: not yet tried on a console."
 }

@@ -65,6 +65,8 @@ def programs(target='switch2'):
                     'size_tells': aid != 'brerun'})  # (BreRun's is changed before it goes: its size isn't the release's)
     if target == 'switch2':
         for p in ports.PORTS:
+            if p.get('build'):  # (built on this PC: no release to follow)
+                continue
             out.append({'id': p['id'], 'name': p['program'], 'repo': p['repo'], 'nro': ports.record(p['id']).get('nro') or p['nro'],
                         'assets': p['assets'], 'size_tells': any(x.endswith(r'\.nro') for x in p['assets'][:1])})
     return out
