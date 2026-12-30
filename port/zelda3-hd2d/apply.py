@@ -170,7 +170,8 @@ change('hd2d/language.c', """  g_wanted = language > 0 && language < kLanguage_C
 import shutil
 shutil.copyfile(os.path.join(here, 'rs_perf.h'), os.path.join(root, 'hd2d', 'rs_perf.h'))
 change('src/main.c', """static void DrawPpuFrameWithPerf() {""", """#include "hd2d/rs_perf.h"
-int g_rs_perf, g_rs_pictures, g_rs_steps, g_rs_lines;
+int g_rs_perf, g_rs_pictures, g_rs_steps, g_rs_lines, g_rs_w, g_rs_h;
+long g_rs_tris[2];
 double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_worst;
 static void DrawPpuFrameWithPerf() {""")
 change('src/main.c', """  } else {
@@ -211,7 +212,13 @@ change('hd2d/renderer.cpp', """  map_.Flow(s, time);
 """)
 change('hd2d/renderer.cpp', """  UploadSprites(s, vp, rw, rh);
 """, """  UploadSprites(s, vp, rw, rh);
-  RsPerf_Mark(kRsSprites);
+  RsPerf_Mark(kRsSprites), g_rs_w = rw, g_rs_h = rh;
+""")
+# the shadow map's size from mesa.txt (RS_SHADOW), and the triangles each pass sends
+change('hd2d/renderer.cpp', "const int kShadowSize = 2048;\n", "#define kShadowSize RsPerf_ShadowSize()  // (Retro Switch: RS_SHADOW in mesa.txt, 2048 the game's own)\n")
+change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
+""", """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
+  if (g_rs_perf) for (int i = 0; i < Terrain::kLayers; i++) g_rs_tris[&sh == scene_sh_] += count[i] / 3;
 """)
 change('hd2d/renderer.cpp', """  // 2. scene
 """, """  RS_MARK(kRsShadow);
