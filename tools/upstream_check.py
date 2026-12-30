@@ -144,12 +144,24 @@ def main():
     pins.append(('ouncebrew/drako3d (FF XIII-2)', pin('DRAKO3D_TAG'), dt_[-1] if dt_ else '?'))
     pins.append(('ouncebrew/uam2 (FF XIII-2)', pin('UAM2_COMMIT')[:7], git_head('https://github.com/ouncebrew/uam2')[:7]))
 
+    # the ports still to come (Lightning Returns, announced by recomp-nx on 2026-12-17): the repositories of the people who make them
+    watch = []
+    for owner in ('recomp-nx', 'RAM-1EL', 'wesleyxdz'):
+        try:
+            for r in api(f'users/{owner}/repos?per_page=100&sort=created'):
+                text = f"{r.get('name', '')} {r.get('description') or ''}"
+                if re.search(r'(?i)lightning|lrff|xiii-?3|fnxf_lr|\blr\b', text):
+                    watch.append(f"{r['full_name']} : {r.get('description') or ''} (créé le {r.get('created_at', '')[:10]})")
+        except Exception as e:  # noqa: BLE001
+            watch.append(f'{owner} : pas lu ({e})')
     out = [f'# Versions en amont ({now.date().isoformat()})', '',
            f'🆕 : version publiée ces {a.days} derniers jours. ⚠ : l\'app ne trouverait pas son fichier.', '',
            '| | programme | dépôt | dernière version | date | état |', '|---|---|---|---|---|---|']
     out += [f'| {k} | {n} | {r} | {t} | {d} | {s} |' for k, n, r, t, d, s in rows]
     out += ['', '## Versions fixées dans ce dépôt', '', '| quoi | ici | en amont |', '|---|---|---|']
     out += [f'| {n} | {h} | {u}{"" if h[:7] in u or u.startswith(h) or u.endswith("(=)") else " ⬆"} |' for n, h, u in pins]
+    out += ['', '## Lightning Returns (pas encore publié pour Switch)', '']
+    out += [f'- {w}' for w in watch] or ['- rien encore chez recomp-nx, RAM-1EL et wesleyxdz']
     if problems:
         out += ['', '## À regarder', ''] + [f'- {p}' for p in problems]
     out += ['', '## Fichiers des dernières versions', '']
