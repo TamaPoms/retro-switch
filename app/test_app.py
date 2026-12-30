@@ -1917,6 +1917,13 @@ def main():
     r = subprocess.run([sys.executable, os.path.join(HERE, 'test_queue.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        timeout=60, env=dict(os.environ, HOME=os.path.join(tmp, 'home-queue'), USERPROFILE=os.path.join(tmp, 'home-queue')))
     check(r.stdout.strip().endswith('PASS'), f'tasks wait their turn in a list ({r.stdout.strip()[-300:]})')
+    # the games the menu moved onto the console's USB drive (its usb.txt): those of a console, their names in its folder
+    class _UL:
+        def get(self, remote, local):
+            assert remote == be.CARD_USB_LIST
+            open(local, 'w').write('/Games/Zelda.nup\n/Games/sub/x.nup\n' + be.card_rom_dir('gc') + '/Wind.iso\n')
+    check(be.usb_games(_UL(), 'switch2' if be.SYSTEM.get('switch2') else 'switch') == ['Zelda.nup'] and be.usb_games(_UL(), 'gc') == ['Wind.iso'],
+          "the games on the console's USB drive read from its usb.txt, each console its own")
     # GitHub's API (gh.py): an answer kept and used again within its time; GitHub's limit (403) answered from what was kept, or
     # with when to try again; a 404 kept too; the token sent when there is one
     import gh

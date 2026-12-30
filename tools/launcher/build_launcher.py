@@ -40,7 +40,8 @@ def build(host=False, out=None, jobs=4, target='switch'):
     import make_lang  # (the menu's English, from lang_en.json)
     make_lang.make()
     srcs = [SRC + '/launcher.cpp', SRC + '/ftp_server.cpp', SRC + '/mtp_server.cpp', SRC + '/ui.cpp', SRC + '/ra_settings.cpp', SRC + '/music.cpp',
-            SRC + '/lang.cpp']
+            SRC + '/lang.cpp', SRC + '/usb_store.cpp']
+    csrcs = []  # (C, with gcc: the Switch 2's USB drive, usb/: NX2 BreRun's and nx2-flow's reader, GPL-2.0-or-later, with FatFs)
     if host:
         cxx = os.environ.get('CXX', 'g++')
         srcs += [ROOT + '/tools/launcher/nx_host_pc.cpp', ROOT + '/tools/launcher/mtp_usb_pc.cpp']
@@ -57,6 +58,7 @@ def build(host=False, out=None, jobs=4, target='switch'):
                          (" ; for the Switch 2, ounce-devkit too (https://github.com/ouncebrew/ounce-devkit)" if target == 'switch2' else ''))
         srcs += [SRC + '/nx_host.cpp', SRC + '/mtp_usb.cpp']
         if target == 'switch2':  # (libounce's CPU flags: its switch2_cpu.mk)
+            csrcs = [SRC + '/usb/usb_drive.c', SRC + '/usb/usbms.c', SRC + '/usb/usbms_hs.c', SRC + '/usb/fatfs/ff.c', SRC + '/usb/fatfs/ffunicode.c']
             cpu = ['-mcpu=cortex-a78c+crypto']
             for line in open(f'{libnx}/switch2_cpu.mk', errors='replace'):
                 if line.startswith('SWITCH2_CPU') and ':=' in line:
@@ -68,9 +70,13 @@ def build(host=False, out=None, jobs=4, target='switch'):
                                                                                                     libnx + '/include']
         env = dict(os.environ, DEVKITPRO=dkp)
     objs = [f'{out}/{os.path.basename(s)}.o' for s in srcs]
+    cobjs = [f'{out}/{os.path.basename(s)}.o' for s in csrcs]
+    cflags = [flags[0].replace('g++', 'gcc')] + ['-std=gnu11' if f == '-std=gnu++20' else f for f in flags[1:]] + [f'-I{SRC}/usb']
     with ThreadPoolExecutor(jobs) as ex:
-        for _ in ex.map(lambda so: run(flags + ['-c', so[0], '-o', so[1]], env), zip(srcs, objs)):
+        for _ in ex.map(lambda so: run((cflags if so[0].endswith('.c') else flags) + ['-c', so[0], '-o', so[1]], env),
+                        zip(srcs + csrcs, objs + cobjs)):
             pass
+    objs += cobjs
     if host:
         exe_path = f'{out}/retro-switch'
         run([cxx] + objs + ['-lpthread', '-o', exe_path])

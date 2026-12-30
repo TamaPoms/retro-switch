@@ -276,7 +276,8 @@ class Bridge(QObject):
             return {'checked': False, 'when': '', 'ok': 0, 'other': 0, 'error': '', 'only': 0}
         files = c.get('files') or {}
         return {'checked': c.get('files') is not None, 'when': c.get('when', ''), 'error': c.get('error', ''), 'only': len(c.get('only') or []),
-                'ok': sum(1 for v in files.values() if v == 'ok'), 'other': sum(1 for v in files.values() if v == 'other')}
+                'ok': sum(1 for v in files.values() if v in ('ok', 'usb')), 'other': sum(1 for v in files.values() if v == 'other'),
+                'usb': sum(1 for v in files.values() if v == 'usb')}
 
     @Slot(str)
     def checkCard(self, sid):
@@ -291,8 +292,10 @@ class Bridge(QObject):
             self._card[sid] = {'files': files, 'only': only, 'when': time.strftime('%H:%M'), 'error': ''}
             self._refresh.emit()
             ok = sum(1 for v in files.values() if v == 'ok')
-            other = len(files) - ok
-            return _L('{0} : {1} jeu(x) sur la console', be.SYSTEM[sid]['name'], ok) + (_L(', {0} incomplet(s) ou différent(s)', other) if other else '') + \
+            usb = sum(1 for v in files.values() if v == 'usb')
+            other = len(files) - ok - usb
+            return _L('{0} : {1} jeu(x) sur la console', be.SYSTEM[sid]['name'], ok) + (_L(', {0} sur son disque USB', usb) if usb else '') + \
+                (_L(', {0} incomplet(s) ou différent(s)', other) if other else '') + \
                 (_L(', {0} sur la console seulement (montrés dans la liste)', len(only)) if only else '')
         self._bg(_L('Jeux {0} sur la console', be.SYSTEM[sid]['name']), go)
 

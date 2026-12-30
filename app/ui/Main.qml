@@ -1724,7 +1724,7 @@ ApplicationWindow {
                             }
                             Item { Layout.fillWidth: true }
                             Text { text: app.tr("Cocher :", app.lang); color: c.dim; font.pixelSize: 12; height: 34; verticalAlignment: Text.AlignVCenter }
-                            Btn { text: app.tr("Absents", app.lang); implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" && r.onCard !== "only" }) }
+                            Btn { text: app.tr("Absents", app.lang); implicitHeight: 32; enabled: parent.info.checked; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "ok" && r.onCard !== "only" && r.onCard !== "usb" }) }
                             Btn { text: app.tr("Tous", app.lang); implicitHeight: 32; onClicked: pickWhere(romGrid.model, function (r) { return r.onCard !== "only" }) }
                             Btn { text: app.tr("Aucun", app.lang); implicitHeight: 32; enabled: pickedCount > 0; onClicked: pickWhere([], function (r) { return false }) }
                             Btn {
@@ -1789,9 +1789,9 @@ ApplicationWindow {
                                 }
                                 Text {
                                     anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter
-                                    text: modelData.onCard === "ok" ? app.tr("✓ sur la console · ", app.lang) + modelData.sizeText : modelData.onCard === "other" ? app.tr("⚠ à renvoyer · ", app.lang) + modelData.sizeText
+                                    text: modelData.onCard === "ok" ? app.tr("✓ sur la console · ", app.lang) + modelData.sizeText : modelData.onCard === "usb" ? app.tr("✓ sur l'USB de la console · ", app.lang) + modelData.sizeText : modelData.onCard === "other" ? app.tr("⚠ à renvoyer · ", app.lang) + modelData.sizeText
                                           : modelData.onCard === "only" ? app.tr("▣ sur la console seulement · ", app.lang) + modelData.sizeText : modelData.sizeText
-                                    color: modelData.onCard === "ok" ? c.ok : modelData.onCard === "other" ? c.warn : modelData.onCard === "only" ? c.accent : c.dim; font.pixelSize: 11
+                                    color: modelData.onCard === "ok" || modelData.onCard === "usb" ? c.ok : modelData.onCard === "other" ? c.warn : modelData.onCard === "only" ? c.accent : c.dim; font.pixelSize: 11
                                 }
                                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.RightButton; onClicked: romMenu.popup() }
                                 // a Switch game's mods (NX2 BreRun): how many, and the button that opens them

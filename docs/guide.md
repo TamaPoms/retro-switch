@@ -406,6 +406,20 @@ Une ROM française ajoutée de la même façon donne les textes en français (`z
 du jeu : clic sur le stick gauche). Les menus du jeu sont en français quand la console l'est (`port/zelda3-hd2d/fr.txt`).
 Tourne sur Switch 2 ; s'il rame : Réglages → Filtres d'image → Résolution 3D à 75 % ou 50 %, et Lueur et profondeur sur NON.
 
+### Un disque USB à côté de la carte (Switch 2)
+
+Sur une Switch 2, le menu Retro Switch lit et écrit un disque USB (FAT32 ou exFAT ; exFAT pour un fichier de plus de 4 Go) branché
+sur la console : le lecteur USB de [NX2 BreRun](https://github.com/byizmysh/nx2-brerun), repris de
+[nx2-flow](https://github.com/Olmectron/nx2-flow) (`port/launcher/usb/`, GPL-2.0-or-later : le `retro-switch.nro` de la Switch 2
+est donc sous GPL). Sur la fiche d'un jeu (X), **R** l'envoie sur le disque ou le remet sur la carte : copié, relu et comparé, puis
+enlevé de là où il était ; la place libre est vérifiée avant. Le disque a le même rangement que la carte (`SD:/Games/x.nup` va dans
+`usb:/Games/x.nup`, une ROM GameCube dans `usb:/retro-switch/roms/gc/`). Les jeux du disque restent dans les listes avec une marque
+USB dans le coin de leur jaquette (la jaquette et les sauvegardes restent sur la carte) ; pour y jouer, R les remet d'abord sur la
+carte. Vont sur le disque : les jeux Switch et Switch 2, les ROM (une `.m3u` avec ses disques et leurs pistes), les données des
+portages. Le menu note ce qui est sur le disque dans `/retro-switch/launcher/usb.txt` ; l'app PC le lit (« Voir ce qui est sur la
+console ») et montre ces jeux « sur l'USB de la console ». Avec le disque en bas, le câble du PC ne peut pas être branché en même
+temps. Pas encore essayé sur console.
+
 ### GitHub et sa limite
 
 Les émulateurs, les portages et les mises à jour viennent des pages GitHub de leurs auteurs. Sans compte, GitHub permet 60

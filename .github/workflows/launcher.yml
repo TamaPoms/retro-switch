@@ -1,0 +1,42 @@
+# The menu (port/launcher) built for the Switch and the Switch 2 in devkitPro's image with ounce-devkit: a compile check of what the
+# PC app builds on the player's PC (« Installer le menu »), the Switch 2's with its USB drive (usb/). The NROs kept as artifacts.
+name: Menu (compilation)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['port/launcher/**', 'tools/launcher/build_launcher.py', '.github/workflows/launcher.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq python3 git curl > /dev/null
+      - name: ounce-devkit
+        run: |
+          git clone -q --depth 1 https://github.com/ouncebrew/ounce-devkit /tmp/ounce-devkit
+          cd /tmp/ounce-devkit
+          conf=/opt/devkitpro/pacman/etc/pacman.conf
+          if ! grep -q '^\[ounce\]' $conf; then
+            curl -fsSL -o /tmp/ounce.gpg https://pkg.ouncebrew.org/ounce.gpg
+            dkp-pacman-key --add /tmp/ounce.gpg && dkp-pacman-key --lsign-key DFEAE7FA965D1E6C0D41D4D75DB9FDBFA4A4DE29
+          fi
+          awk '/^\[/{keep=($0=="[options]")} keep' $conf > /tmp/ounce.conf
+          printf '\n[ounce]\nServer = https://pkg.ouncebrew.org\n' >> /tmp/ounce.conf
+          if dkp-pacman --config /tmp/ounce.conf -Sy --needed --noconfirm libounce ouncevk libkaihen; then exit 0; fi
+          for i in 1 2 3 4 5 6; do sh install.sh && exit 0; echo "retry $i"; sleep $((i * 30)); done
+          exit 1
+      - name: Switch
+        run: DEVKITPRO=/opt/devkitpro python3 tools/launcher/build_launcher.py --out /tmp/menu1
+      - name: Switch 2
+        run: DEVKITPRO=/opt/devkitpro python3 tools/launcher/build_launcher.py --target switch2 --out /tmp/menu2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu
+          path: /tmp/menu*/sd/switch/retro-switch.nro

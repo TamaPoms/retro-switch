@@ -1821,9 +1821,26 @@ def card_check(s, sid):
             raise RuntimeError(_L('cette connexion ({0}) ne sait pas lister la carte : USB, FTP ou carte dans le PC', link.name))
         owed_removals(s, link)
         have = link.listdir(card_rom_dir(sid))
-        return card_games(s, sid, link), card_only(s, sid, have)
+        games, only = card_games(s, sid, link), card_only(s, sid, have)
+        for f in usb_games(link, sid):  # (moved by the menu onto the console's USB drive: there too, not on the card)
+            if f not in games:
+                games[f] = 'usb'
+        only = [g for g in only if g['file'] not in games]
+        return games, only
     finally:
         link.close()
+
+
+CARD_USB_LIST = '/retro-switch/launcher/usb.txt'
+
+
+def usb_games(link, sid):
+    """the console's games the menu moved onto its USB drive (a Switch 2's: R on the game's page), as it last saw the drive: its
+    usb.txt, the first file of each from the card's root. Those of this console: their file names (the folder's own)"""
+    import randomizer as rando  # (its reader of a small text file of the card)
+    text = rando._read_card(link, CARD_USB_LIST) or ''
+    root = card_rom_dir(sid).rstrip('/') + '/'
+    return [line.strip()[len(root):] for line in text.splitlines() if line.strip().startswith(root) and '/' not in line.strip()[len(root):]]
 
 
 def card_game_paths(sid, file, have):

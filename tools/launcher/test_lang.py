@@ -28,7 +28,7 @@ def literals(text):
 
 
 def menu_texts():
-    src = open(os.path.join(SRC, 'launcher.cpp'), encoding='utf-8').read()
+    src = ''.join(open(os.path.join(SRC, f), encoding='utf-8').read() for f in ('launcher.cpp', 'usb_store.cpp'))
     out = [literals(m.group(1)) for m in re.finditer(r'\bL\(((?:\s*"(?:[^"\\\n]|\\.)*")+)\s*\)', src)]
     ra = re.sub(r'//[^\n]*', '', open(os.path.join(SRC, 'ra_settings.cpp'), encoding='utf-8').read())
     # (a setting: {key, label, help, ...}; a choice: {value, label}: the labels and the help)
