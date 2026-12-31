@@ -679,7 +679,7 @@ def latest_release(repo, prefix=None):
     """the repo's newest release (a list: the « latest » one; without it, all of them, newest first). prefix: only the releases whose
     tag starts with it (this repository's own, as zelda3-hd2d-…), newest first"""
     if prefix:
-        return [r for r in be.newest_first(be.gh.get(f'repos/{repo}/releases?per_page=100')) if r.get('tag_name', '').startswith(prefix)]
+        return [r for r in be.newest_first(be.gh.get(f'repos/{repo}/releases?per_page=100', min(be.gh.TTL, be.gh.FRESH))) if r.get('tag_name', '').startswith(prefix)]
     try:
         return [be.gh.get(f'repos/{repo}/releases/latest')]
     except urllib.error.HTTPError as e:

@@ -72,20 +72,21 @@ def programs(target='switch2'):
     return out
 
 
-def _release(repo):
+def _release(repo, ttl=None):
     if '#' in repo:  # (this repository's own releases of one program: those whose tag starts so)
         repo, prefix = repo.split('#', 1)
-        rels = [r for r in be.newest_first(be.gh.get(f'repos/{repo}/releases?per_page=100', timeout=20)) if r.get('tag_name', '').startswith(prefix)]
+        ttl = min(be.gh.TTL, be.gh.FRESH) if ttl is None else ttl  # (one request for all of them, and they come often)
+        rels = [r for r in be.newest_first(be.gh.get(f'repos/{repo}/releases?per_page=100', ttl, timeout=20)) if r.get('tag_name', '').startswith(prefix)]
         if not rels:
             return None
         rel = rels[0]
         return {'tag': rel.get('tag_name', ''), 'sizes': {a.get('name', ''): a.get('size', 0) for a in rel.get('assets', [])}}
     try:
-        rel = be.gh.get(f'repos/{repo}/releases/latest', timeout=20)
+        rel = be.gh.get(f'repos/{repo}/releases/latest', ttl, timeout=20)
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
-        rels = be.newest_first(be.gh.get(f'repos/{repo}/releases', timeout=20))
+        rels = be.newest_first(be.gh.get(f'repos/{repo}/releases', ttl, timeout=20))
         if not rels:
             return None
         rel = rels[0]
@@ -93,14 +94,15 @@ def _release(repo):
 
 
 def check_latest(d, force=False, log=lambda m: None, release=_release):
-    """each repo's newest release, asked again when older than TTL (or forced)"""
+    """each repo's newest release, asked again when older than TTL (or forced: then GitHub's answers kept on the PC count only
+    when a minute old at most)"""
     now = time.time()
     for repo in sorted({p['repo'] for t in ('switch2', 'switch') for p in programs(t)}):
         got = d['latest'].get(repo)
         if got and not force and now - got.get('time', 0) < TTL:
             continue
         try:
-            rel = release(repo)
+            rel = release(repo, min(be.gh.TTL, be.gh.FRESH)) if force and release is _release else release(repo)
         except Exception as e:  # (no network, GitHub's limit reached: what was known stays)
             log(f'{repo} : {e}\n')
             if isinstance(e, be.gh.RateLimited) or 'rate limit' in str(e).lower() or '403' in str(e):

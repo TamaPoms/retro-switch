@@ -13,6 +13,7 @@ from rs_i18n import t as _L  # noqa: E402
 
 API = 'https://api.github.com/'
 TTL = 15 * 60
+FRESH = 60  # (asked for by the player, « Vérifier… », or this repository's own releases: a minute old at most)
 _settings = {}
 
 
