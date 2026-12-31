@@ -215,6 +215,57 @@ change('hd2d/renderer.cpp', """  UploadSprites(s, vp, rw, rh);
 """, """  UploadSprites(s, vp, rw, rh);
   RsPerf_Mark(kRsSprites), g_rs_w = rw, g_rs_h = rh;
 """)
+# what Mesa and Zink say of their slow paths (GL debug output, gldebug.txt), and two tries from mesa.txt: RS_PROVOKE=1 (flat values
+# from a triangle's first corner: Vulkan's own way, nothing for Zink to make up), RS_SPLIT=1 (glMultiDrawArrays as single draws)
+change('hd2d/renderer.cpp', '#include "hd2d/rs_perf.h"\n', '''#include "hd2d/rs_perf.h"
+#include <mutex>
+extern "C" void *SDL_GL_GetProcAddress(const char *proc);
+static int g_rs_split;
+static inline void RsMultiDraw(GLenum m, const GLint *f, const GLsizei *c, GLsizei n) {
+  if (!g_rs_split) return glMultiDrawArrays(m, f, c, n);
+  for (GLsizei i = 0; i < n; i++)
+    if (c[i] > 0) glDrawArrays(m, f[i], c[i]);
+}
+#undef glMultiDrawArrays
+#define glMultiDrawArrays RsMultiDraw
+static void GL_APIENTRY RsGlSays(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *msg, const void *) {
+  static std::mutex m;
+  static std::vector<std::string> seen;
+  std::lock_guard<std::mutex> hold(m);
+  const std::string what(msg, length >= 0 ? (size_t)length : strlen(msg));
+  for (const auto &w : seen) if (w.compare(0, 60, what, 0, 60) == 0) return;  // (each kind once)
+  if (seen.size() >= 80) return;
+  seen.push_back(what);
+  if (FILE *f = fopen("sdmc:/switch/zelda3-hd2d/gldebug.txt", "a")) fprintf(f, "[%x %x %x] %s\\n", type, severity, id, what.c_str()), fclose(f);
+}
+static void RsGlStart() {
+  if (!g_rs_perf) return;
+  g_rs_split = getenv("RS_SPLIT") && atoi(getenv("RS_SPLIT"));
+  if (FILE *f = fopen("sdmc:/switch/zelda3-hd2d/gldebug.txt", "w")) {
+    GLint n = 0;
+    glGetIntegerv(GL_NUM_EXTENSIONS, &n);
+    fprintf(f, "%s | %s | %s | %d extensions | RS_PROVOKE %s, RS_SPLIT %d\\n", (const char *)glGetString(GL_VENDOR), (const char *)glGetString(GL_RENDERER),
+            (const char *)glGetString(GL_VERSION), n, getenv("RS_PROVOKE") ? getenv("RS_PROVOKE") : "-", g_rs_split);
+    for (GLint i = 0; i < n; i++) {
+      const char *e = (const char *)glGetStringi(GL_EXTENSIONS, i);
+      if (e && (strstr(e, "provoking") || strstr(e, "multi_draw") || strstr(e, "debug") || strstr(e, "vertex_attrib_binding"))) fprintf(f, "  %s\\n", e);
+    }
+    fclose(f);
+  }
+  if (getenv("RS_PROVOKE") && atoi(getenv("RS_PROVOKE")))
+    if (auto pv = (void (GL_APIENTRY *)(GLenum))SDL_GL_GetProcAddress("glProvokingVertex")) pv(0x8E4D);  // GL_FIRST_VERTEX_CONVENTION
+  if (glDebugMessageCallback) {
+    glEnable(0x92E0);  // GL_DEBUG_OUTPUT (not synchronous: the GL thread stays)
+    glDebugMessageCallback(RsGlSays, nullptr);
+  }
+}
+''')
+change('hd2d/renderer.cpp', """void Renderer::Init() {
+  ready_ = true;
+""", """void Renderer::Init() {
+  ready_ = true;
+  RsGlStart();
+""")
 # the shadow map's size from mesa.txt (RS_SHADOW), and the triangles each pass sends
 change('hd2d/renderer.cpp', "const int kShadowSize = 2048;\n", "#define kShadowSize RsPerf_ShadowSize()  // (Retro Switch: RS_SHADOW in mesa.txt, 2048 the game's own)\n")
 change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
