@@ -400,6 +400,98 @@ change('hd2d/renderer.cpp', """    if (open) DrawFront(sh, first, count), glDisa
       DrawFront(sh, near_first, near_count), glDisable(GL_STENCIL_TEST);
     } else if (open) DrawFront(sh, first, count), glDisable(GL_STENCIL_TEST);""")
 
+
+# ---- speed: only the parts of the terrain the camera can see (and, for the shadow map, the sun). The game draws every map row of
+# a band 820 rows high, each over the whole width of the area, twice (shadows, scene): about 200k triangles before Link's house,
+# where the GPU takes 23 ms for the scene and 10 for the shadows, for each vertex it reads. The vertices are cut in pieces of 128
+# triangles, each with the box around it (wider by what the vertex shader moves: cards leaning back, wind); a piece is drawn
+# only when its box is in the view. RS_NOCULL=1 in mesa.txt: all of them as before.
+change('hd2d/renderer.cpp', """void Renderer::DrawGeometry(const Shader &sh) {""", """// (Retro Switch) the pieces of the terrain, and what can see them
+struct RsChunk { float lo[3], hi[3]; };
+enum { kRsChunk = 384 };
+static std::vector<RsChunk> rs_chunks;
+static const std::vector<Vertex> *rs_verts;
+static Mat4 rs_vp, rs_light;
+static const Mat4 *rs_cull, *rs_cull_next;  // the view to cull with in this DrawGeometry, null: everything
+static int rs_cull_off = -1;
+static void RsChunkBox(size_t c) {
+  const std::vector<Vertex> &v = *rs_verts;
+  float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f }, lean = 0, sway = 0;
+  for (size_t i = c * kRsChunk, end = std::min(v.size(), (c + 1) * (size_t)kRsChunk); i < end; i++) {
+    const float p[3] = { v[i].x, v[i].y * kStretch, v[i].z };
+    for (int a = 0; a < 3; a++) lo[a] = std::min(lo[a], p[a]), hi[a] = std::max(hi[a], p[a]);
+    lean = std::max(lean, std::fabs(v[i].lean));
+    if (v[i].material < 0) sway = std::max(sway, -v[i].material * 2.5f);  // bushes in the wind
+    if ((v[i].material > 1.2f && v[i].material < 1.3f) || (v[i].material > 1.35f && v[i].material < 1.45f))
+      sway = std::max(sway, std::fabs(v[i].nx) * 4 + 2);  // blades of grass, flames
+  }
+  const float m = 16 + 1.2f * lean * kStretch + sway;
+  for (int a = 0; a < 3; a++) rs_chunks[c].lo[a] = lo[a] - m, rs_chunks[c].hi[a] = hi[a] + m;
+}
+static void RsChunksAll(const std::vector<Vertex> &v) {
+  rs_verts = &v, rs_chunks.assign((v.size() + kRsChunk - 1) / kRsChunk, RsChunk{});
+  for (size_t c = 0; c < rs_chunks.size(); c++) RsChunkBox(c);
+}
+static void RsChunksAt(const std::vector<Vertex> &v, int from, int to) {  // vertices changed in place
+  if (rs_verts != &v || rs_chunks.size() != (v.size() + kRsChunk - 1) / kRsChunk) return RsChunksAll(v);
+  for (int c = from / kRsChunk; c * kRsChunk < to; c++) RsChunkBox(c);
+}
+static bool RsSeen(const RsChunk &k, const Mat4 &m) {  // not all eight corners beyond the same side of the picture
+  int out[4] = { 0, 0, 0, 0 };
+  for (int c = 0; c < 8; c++) {
+    const float x = c & 1 ? k.hi[0] : k.lo[0], y = c & 2 ? k.hi[1] : k.lo[1], z = c & 4 ? k.hi[2] : k.lo[2];
+    const float cx = m.m[0] * x + m.m[4] * y + m.m[8] * z + m.m[12], cy = m.m[1] * x + m.m[5] * y + m.m[9] * z + m.m[13];
+    const float cw = m.m[3] * x + m.m[7] * y + m.m[11] * z + m.m[15];
+    if (cw <= 0) return true;  // (behind the camera: kept)
+    out[0] += cx < -cw, out[1] += cx > cw, out[2] += cy < -cw, out[3] += cy > cw;
+  }
+  return out[0] < 8 && out[1] < 8 && out[2] < 8 && out[3] < 8;
+}
+static void RsDrawRanges(const GLint *first, const GLsizei *count, GLsizei n) {  // glMultiDrawArrays of the terrain, what is seen
+  if (rs_cull_off < 0) rs_cull_off = getenv("RS_NOCULL") ? 1 : 0;
+  if (!rs_cull || rs_cull_off || !rs_verts) return glMultiDrawArrays(GL_TRIANGLES, first, count, n);
+  static std::vector<GLint> f;
+  static std::vector<GLsizei> c;
+  f.clear(), c.clear();
+  for (GLsizei r = 0; r < n; r++) {
+    const GLint a = first[r], b = first[r] + count[r];
+    if (count[r] <= 0) continue;
+    if (b > (GLint)rs_verts->size()) { f.push_back(a), c.push_back(count[r]); continue; }
+    for (GLint k = a / kRsChunk; k * kRsChunk < b; k++) {
+      if (!RsSeen(rs_chunks[k], *rs_cull)) continue;
+      GLint s = std::max(a, k * kRsChunk), e = std::min(b, (k + 1) * kRsChunk);
+      s = a + (s - a) / 3 * 3, e = std::min(b, a + (e - a + 2) / 3 * 3);  // whole triangles of this range
+      if (!c.empty() && f.back() <= s && f.back() + c.back() >= s) c.back() = std::max(f.back() + c.back(), e) - f.back();
+      else f.push_back(s), c.push_back(e - s);
+    }
+  }
+  if (!f.empty()) glMultiDrawArrays(GL_TRIANGLES, f.data(), c.data(), (GLsizei)f.size());
+}
+
+void Renderer::DrawGeometry(const Shader &sh) {
+  rs_cull = rs_cull_next, rs_cull_next = nullptr;""")
+change('hd2d/renderer.cpp', """      if (!nowhere_ && !from.empty()) glMultiDrawArrays(GL_TRIANGLES, from.data(), many.data(), (GLsizei)from.size());""",
+       """      if (!nowhere_ && !from.empty()) RsDrawRanges(from.data(), many.data(), (GLsizei)from.size());""")
+change('hd2d/renderer.cpp', """    RsPart(1);
+    glMultiDrawArrays(GL_TRIANGLES, first, count, Terrain::kLayers);""", """    RsPart(1);
+    RsDrawRanges(first, count, Terrain::kLayers);""")
+change('hd2d/renderer.cpp', """    sh.Set("uFront", front), glMultiDrawArrays(GL_TRIANGLES, first, count, Terrain::kLayers);""",
+       """    sh.Set("uFront", front), RsDrawRanges(first, count, Terrain::kLayers);""")
+change('hd2d/renderer.cpp', """      for (const auto &c : changed) glBufferSubData(GL_ARRAY_BUFFER, c.first * sizeof(Vertex), (c.second - c.first) * sizeof(Vertex), terrain_.vertices().data() + c.first);""",
+       """      for (const auto &c : changed) glBufferSubData(GL_ARRAY_BUFFER, c.first * sizeof(Vertex), (c.second - c.first) * sizeof(Vertex), terrain_.vertices().data() + c.first);
+      for (const auto &c : changed) RsChunksAt(terrain_.vertices(), c.first, c.second);""")
+change('hd2d/renderer.cpp', """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), getenv("RS_DYNAMIC") ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);""",
+       """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), getenv("RS_DYNAMIC") ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);
+    RsChunksAll(v);""")
+change('hd2d/renderer.cpp', """  DrawGeometry(*shadow_sh_);
+  DrawKeyShadows();""", """  rs_vp = vp, rs_light = light, rs_cull_next = &rs_light;
+  DrawGeometry(*shadow_sh_);
+  DrawKeyShadows();""")
+change('hd2d/renderer.cpp', """  DrawGeometry(*scene_sh_);
+  RsGpuEnd(1);""", """  rs_vp = vp, rs_cull_next = &rs_vp;
+  DrawGeometry(*scene_sh_);
+  RsGpuEnd(1);""")
+
 if failed:
     sys.exit('apply.py:\n  ' + '\n  '.join(failed))
 print('apply.py: Retro Switch changes applied')
