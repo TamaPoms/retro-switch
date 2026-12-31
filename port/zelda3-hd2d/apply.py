@@ -380,6 +380,26 @@ for old, slot in (("  DrawGeometry(*scene_sh_);\n  if (shades_) {", "kRsScene"),
     else:
         change('hd2d/renderer.cpp', old, f"  RS_MARK({slot});\n" + old)
 
+
+# ---- speed: what hides Link (DrawFront: the terrain three more times, depth, stencil, then see-through) only from the map rows
+# around him. Only there can something stand between him and the camera (it looks from the south): north of him nothing hides
+# him, and what hides him is drawn from the map's pixels over him, lifted. The GPU's own timer, before Link's house in the rain:
+# the scene 23 ms, then 47 ms more for this, on the whole view. (RS_FULLFRONT=1 in mesa.txt: the whole view as before.)
+change('hd2d/renderer.cpp', """static void RsPart(int k) {""", """static float rs_link_y;  // (the map row Link stands on, for DrawFront)
+static void RsPart(int k) {""")
+change('hd2d/renderer.cpp', """  scene_sh_->Set("uLinkAt", Vec3{ s.focus_x, ground, s.focus_y }),""",
+       """  rs_link_y = s.focus_y;
+  scene_sh_->Set("uLinkAt", Vec3{ s.focus_x, ground, s.focus_y }),""")
+change('hd2d/renderer.cpp', """    if (open) DrawFront(sh, first, count), glDisable(GL_STENCIL_TEST);""", """    if (open && !getenv("RS_FULLFRONT")) {  // (Retro Switch) only the rows around Link
+      GLint near_first[Terrain::kLayers];
+      GLsizei near_count[Terrain::kLayers];
+      for (int i = 0; i < Terrain::kLayers; i++) {
+        terrain_.Rows(i, std::max(view_top_, rs_link_y - 64), std::min(view_bottom_, rs_link_y + 128), &near_first[i], &near_count[i]);
+        if (!count[i]) near_count[i] = 0;  // (the trees of the woods, drawn before; and nowhere)
+      }
+      DrawFront(sh, near_first, near_count), glDisable(GL_STENCIL_TEST);
+    } else if (open) DrawFront(sh, first, count), glDisable(GL_STENCIL_TEST);""")
+
 if failed:
     sys.exit('apply.py:\n  ' + '\n  '.join(failed))
 print('apply.py: Retro Switch changes applied')
