@@ -515,6 +515,14 @@ change('hd2d/renderer.cpp', """    scene_sh_->Set("uWindow", Vec3{ (px / w * 0.5
        """    scene_sh_->Set("uWindow", Vec3{ (px / w * 0.5f + 0.5f) * rw, (py / w * 0.5f + 0.5f) * rh, 34 * rh / (2 * half_h) });
     rs_win[0] = px / w, rs_win[1] = py / w, rs_win[2] = 1.25f * 2 * (34 * rh / (2 * half_h)) / rw, rs_win[3] = 1.25f * 2 * (34 * rh / (2 * half_h)) / rh;""")
 
+# ---- (a test) the rooms black but for their furniture, on the Switch 2: RS_ROOMFLAT=1 draws them without the room's own passes
+# (the stencil ones), RS_D32=1 gives the scene a GL_DEPTH32F_STENCIL8 depth instead of GL_DEPTH24_STENCIL8
+change('hd2d/renderer.cpp', """  const bool room = &sh == scene_sh_ && terrain_.indoors() && !nowhere_;""",
+       """  const bool room = &sh == scene_sh_ && terrain_.indoors() && !nowhere_ && !getenv("RS_ROOMFLAT");""")
+change('hd2d/renderer.cpp', """    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, rw, rh, 0, GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, nullptr);""",
+       """    if (getenv("RS_D32")) glTexImage2D(GL_TEXTURE_2D, 0, 0x8CAD, rw, rh, 0, GL_DEPTH_STENCIL, 0x8DAD, nullptr);  // GL_DEPTH32F_STENCIL8
+    else glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, rw, rh, 0, GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, nullptr);""")
+
 if failed:
     sys.exit('apply.py:\n  ' + '\n  '.join(failed))
 print('apply.py: Retro Switch changes applied')
