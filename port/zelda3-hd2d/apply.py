@@ -457,11 +457,12 @@ static void RsDrawRanges(const GLint *first, const GLsizei *count, GLsizei n) { 
     const GLint a = first[r], b = first[r] + count[r];
     if (count[r] <= 0) continue;
     if (b > (GLint)rs_verts->size()) { f.push_back(a), c.push_back(count[r]); continue; }
+    const size_t mine = f.size();  // (pieces of this range are joined, never with another's: its triangles start at its own first)
     for (GLint k = a / kRsChunk; k * kRsChunk < b; k++) {
       if (!RsSeen(rs_chunks[k], *rs_cull)) continue;
       GLint s = std::max(a, k * kRsChunk), e = std::min(b, (k + 1) * kRsChunk);
       s = a + (s - a) / 3 * 3, e = std::min(b, a + (e - a + 2) / 3 * 3);  // whole triangles of this range
-      if (!c.empty() && f.back() <= s && f.back() + c.back() >= s) c.back() = std::max(f.back() + c.back(), e) - f.back();
+      if (f.size() > mine && f.back() + c.back() >= s) c.back() = std::max(f.back() + c.back(), e) - f.back();
       else f.push_back(s), c.push_back(e - s);
     }
   }
