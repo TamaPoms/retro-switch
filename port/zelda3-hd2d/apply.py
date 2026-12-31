@@ -280,6 +280,14 @@ change('hd2d/renderer.cpp', """void Renderer::Init() {
   ready_ = true;
   RsGlStart();
 """)
+# RS_NOGRASS=1 in mesa.txt: the scene without its high grass (each blade its own triangles), to see what they cost the GPU
+change('hd2d/shaders.h', """uniform float uTime; uniform vec3 uLinkAt;
+""", """uniform float uTime; uniform vec3 uLinkAt; uniform float uRsNoGrass;
+""")
+change('hd2d/shaders.h', """  bool blade = aMat > 1.2 && aMat < 1.3;
+""", """  bool blade = aMat > 1.2 && aMat < 1.3;
+  if (blade && uRsNoGrass > 0.5) { gl_Position = vec4(2, 2, 2, 1); return; }  // (Retro Switch, a test)
+""")
 # the shadow map's size from mesa.txt (RS_SHADOW), and the triangles each pass sends
 change('hd2d/renderer.cpp', "const int kShadowSize = 2048;\n", "#define kShadowSize RsPerf_ShadowSize()  // (Retro Switch: RS_SHADOW in mesa.txt, 2048 the game's own)\n")
 change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
@@ -300,6 +308,10 @@ change('hd2d/renderer.cpp', """  SetLamps(*scene_sh_);
 """, """  SetLamps(*scene_sh_);
   MoveCloak(s, time, dt);
   RsGpuBegin(1);
+""")
+change('hd2d/renderer.cpp', """  RsGpuBegin(1);
+""", """  RsGpuBegin(1);
+  scene_sh_->Set("uRsNoGrass", g_rs_perf && getenv("RS_NOGRASS") && atoi(getenv("RS_NOGRASS")) ? 1.0f : 0.0f);
 """)
 for old, slot in (("  DrawGeometry(*scene_sh_);\n  if (shades_) {", "kRsScene"),
                   ("  if (Hd2d_Shows(kHd2dFx_Water) && !s.nowhere) DrawMirror(vp, eye, fwd, time, rw, rh);\n", "kRsFigures"),
