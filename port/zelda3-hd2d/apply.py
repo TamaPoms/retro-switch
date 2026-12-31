@@ -193,14 +193,14 @@ change('src/main.c', """  setenv("mesa_glthread", "true", 0);  // (OpenGL's call
 change('src/opengl.c', '#include "hd2d/hd2d.h"\n', '#include "hd2d/hd2d.h"\n#include "hd2d/rs_perf.h"\n')
 change('src/opengl.c', """  was_3d = !g_opengl_es && Hd2d_Draw(g_texture.gl_texture, g_draw_width, g_draw_height, 0, drawable_width, drawable_height);
   if (was_3d) {
-    SDL_GL_SwapWindow(g_window);
+    SwapWindow();
     return;
   }""", """  RsPerf_Mark(kRsRest);
   was_3d = !g_opengl_es && Hd2d_Draw(g_texture.gl_texture, g_draw_width, g_draw_height, 0, drawable_width, drawable_height);
   if (was_3d) {
     RsPerf_Mark(kRsFinal);
     if (g_rs_perf == 2) glFinish(), RsPerf_Mark(kRsGpu);
-    SDL_GL_SwapWindow(g_window);
+    SwapWindow();
     RsPerf_Mark(kRsSwap), RsPerf_Picture();
     return;
   }""")
@@ -209,8 +209,8 @@ change('hd2d/renderer.cpp', '#include "hd2d/terrain.h"\n', '#include "hd2d/terra
 change('hd2d/renderer.cpp', """  const Hd2dScene &s = in_land_ ? *land_ : *Hd2dScene_Capture();""", """  RsPerf_Mark(kRsRest);
   const Hd2dScene &s = in_land_ ? *land_ : *Hd2dScene_Capture();
   RsPerf_Mark(kRsCapture);""")
-change('hd2d/renderer.cpp', """  map_.Flow(s, time);
-""", """  map_.Flow(s, time);
+change('hd2d/renderer.cpp', """  ground_.map.Flow(s, time);
+""", """  ground_.map.Flow(s, time);
   RsPerf_Mark(kRsTerrain);
 """)
 change('hd2d/renderer.cpp', """  UploadSprites(s, vp, rw, rh);
@@ -305,18 +305,13 @@ change('hd2d/renderer.cpp', """void Renderer::Init() {
   RsGlStart();
 """)
 # RS_NOGRASS=1 in mesa.txt: the scene without its high grass (each blade its own triangles), to see what they cost the GPU
-change('hd2d/shaders.h', """uniform float uTime; uniform vec3 uLinkAt;
-""", """uniform float uTime; uniform vec3 uLinkAt; uniform float uRsNoGrass;
+change('hd2d/shaders.h', """uniform float uTime, uWind; uniform vec3 uLinkAt;  // uWind: 1 in a storm
+""", """uniform float uTime, uWind; uniform vec3 uLinkAt; uniform float uRsNoGrass;  // uWind: 1 in a storm
 """)
 change('hd2d/shaders.h', """  bool blade = aMat > 1.2 && aMat < 1.3;
 """, """  bool blade = aMat > 1.2 && aMat < 1.3;
   if (blade && uRsNoGrass > 0.5) { gl_Position = vec4(2, 2, 2, 1); return; }  // (Retro Switch, a test)
 """)
-# the terrain's vertices in the GPU's own memory: GL_STATIC_DRAW. They change only when the area does (glBufferSubData copies
-# then); GL_DYNAMIC_DRAW let Zink put them in memory the CPU can write and the GPU reads slowly, every picture, twice.
-# (The GPU's own timer: the vertices cost, not the pixels; 4 times fewer pixels saved 8 ms of 68.) RS_DYNAMIC=1: as before.
-change('hd2d/renderer.cpp', """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), GL_DYNAMIC_DRAW);""",
-       """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), getenv("RS_DYNAMIC") ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);""")
 # the shadow map's size from mesa.txt (RS_SHADOW), and the triangles each pass sends
 change('hd2d/renderer.cpp', "const int kShadowSize = 2048;\n", "#define kShadowSize RsPerf_ShadowSize()  // (Retro Switch: RS_SHADOW in mesa.txt, 2048 the game's own)\n")
 change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
@@ -327,6 +322,7 @@ change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain:
 change('hd2d/renderer.cpp', """      count[2] = 0;
     }
     glMultiDrawArrays(GL_TRIANGLES, first, count, Terrain::kLayers);
+    if (fades_) DrawFading(sh);
     DrawSprites(&sh == scene_sh_);
     if (&sh == scene_sh_) DrawCloak(sh);
     if (open) DrawFront(sh, first, count), glDisable(GL_STENCIL_TEST);
@@ -335,6 +331,7 @@ change('hd2d/renderer.cpp', """      count[2] = 0;
     }
     RsPart(1);
     glMultiDrawArrays(GL_TRIANGLES, first, count, Terrain::kLayers);
+    if (fades_) DrawFading(sh);
     RsPart(2);
     DrawSprites(&sh == scene_sh_);
     RsPart(3);
@@ -370,7 +367,7 @@ change('hd2d/renderer.cpp', """  RsGpuBegin(1);
 """)
 for old, slot in (("  DrawGeometry(*scene_sh_);\n  if (shades_) {", "kRsScene"),
                   ("  if (Hd2d_Shows(kHd2dFx_Water) && !s.nowhere) DrawMirror(vp, eye, fwd, time, rw, rh);\n", "kRsFigures"),
-                  ("  if (s.rain) DrawRain(vp, at, time, rw, rh);\n", "kRsMirror"),
+                  ("  if (rain_share_ > 0) DrawRain(vp, at, time, rw, rh, rain_share_);\n", "kRsMirror"),
                   ("  const Vec3 tint{ std::pow(day_.tint[0], 2.2f)", "kRsRain"),
                   ("  DrawSmoke(vp, eye, fwd, ground, time, rw, rh);\n", "kRsEffects"),
                   ("  // 3. post processing\n", "kRsSmoke"),
@@ -412,7 +409,10 @@ change('hd2d/renderer.cpp', """void Renderer::DrawGeometry(const Shader &sh) {""
 struct RsChunk { float lo[3], hi[3]; };
 enum { kRsChunk = 384 };
 static std::vector<RsChunk> rs_chunks;
-static const std::vector<Vertex> *rs_verts;
+static const std::vector<Vertex> *rs_verts, *rs_now;  // what the pieces are of; the area drawn now
+static const Vertex *rs_data;
+static size_t rs_size;
+static float rs_stretch;
 static Mat4 rs_vp, rs_light;
 static const Mat4 *rs_cull, *rs_cull_next;  // the view to cull with in this DrawGeometry, null: everything
 static Vec3 rs_sun;            // towards the sun: a shadow falls the other way
@@ -423,22 +423,22 @@ static void RsChunkBox(size_t c) {
   const std::vector<Vertex> &v = *rs_verts;
   float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f }, lean = 0, sway = 0;
   for (size_t i = c * kRsChunk, end = std::min(v.size(), (c + 1) * (size_t)kRsChunk); i < end; i++) {
-    const float p[3] = { v[i].x, v[i].y * kStretch, v[i].z };
+    const float p[3] = { v[i].x, v[i].y * g_stretch - v[i].own * (g_stretch - kStretch), v[i].z };
     for (int a = 0; a < 3; a++) lo[a] = std::min(lo[a], p[a]), hi[a] = std::max(hi[a], p[a]);
     lean = std::max(lean, std::fabs(v[i].lean));
     if (v[i].material < 0) sway = std::max(sway, -v[i].material * 2.5f);  // bushes in the wind
     if ((v[i].material > 1.2f && v[i].material < 1.3f) || (v[i].material > 1.35f && v[i].material < 1.45f))
       sway = std::max(sway, std::fabs(v[i].nx) * 4 + 2);  // blades of grass, flames
   }
-  const float m = 16 + 1.2f * lean * kStretch + sway;
+  const float m = 16 + 1.2f * lean * g_stretch + sway;
   for (int a = 0; a < 3; a++) rs_chunks[c].lo[a] = lo[a] - m, rs_chunks[c].hi[a] = hi[a] + m;
 }
 static void RsChunksAll(const std::vector<Vertex> &v) {
-  rs_verts = &v, rs_chunks.assign((v.size() + kRsChunk - 1) / kRsChunk, RsChunk{});
+  rs_verts = &v, rs_data = v.data(), rs_size = v.size(), rs_stretch = g_stretch, rs_chunks.assign((v.size() + kRsChunk - 1) / kRsChunk, RsChunk{});
   for (size_t c = 0; c < rs_chunks.size(); c++) RsChunkBox(c);
 }
 static void RsChunksAt(const std::vector<Vertex> &v, int from, int to) {  // vertices changed in place
-  if (rs_verts != &v || rs_chunks.size() != (v.size() + kRsChunk - 1) / kRsChunk) return RsChunksAll(v);
+  if (rs_verts != &v || rs_data != v.data() || rs_size != v.size() || rs_stretch != g_stretch) return RsChunksAll(v);
   for (int c = from / kRsChunk; c * kRsChunk < to; c++) RsChunkBox(c);
 }
 static bool RsSeen(const RsChunk &k, const Mat4 &m, const float *win = nullptr) {  // not all eight corners beyond the same side
@@ -464,7 +464,8 @@ static bool RsCasts(const RsChunk &k) {  // in the sun's view, and its shadow (t
 }
 static void RsDrawRanges(const GLint *first, const GLsizei *count, GLsizei n) {  // glMultiDrawArrays of the terrain, what is seen
   if (rs_cull_off < 0) rs_cull_off = getenv("RS_NOCULL") ? 1 : 0;
-  if (!rs_cull || rs_cull_off || !rs_verts) return glMultiDrawArrays(GL_TRIANGLES, first, count, n);
+  if (!rs_cull || rs_cull_off || !rs_now) return glMultiDrawArrays(GL_TRIANGLES, first, count, n);
+  if (rs_verts != rs_now || rs_data != rs_now->data() || rs_size != rs_now->size() || rs_stretch != g_stretch) RsChunksAll(*rs_now);
   static std::vector<GLint> f;
   static std::vector<GLsizei> c;
   f.clear(), c.clear();
@@ -487,7 +488,7 @@ static void RsDrawRanges(const GLint *first, const GLsizei *count, GLsizei n) { 
 }
 
 void Renderer::DrawGeometry(const Shader &sh) {
-  rs_cull = terrain_.indoors() ? nullptr : rs_cull_next, rs_cull_next = nullptr;  // (rooms: small, and already fast)""")
+  rs_cull = terrain_.indoors() ? nullptr : rs_cull_next, rs_cull_next = nullptr, rs_now = &terrain_.vertices();  // (rooms: small, and already fast)""")
 change('hd2d/renderer.cpp', """      if (!nowhere_ && !from.empty()) glMultiDrawArrays(GL_TRIANGLES, from.data(), many.data(), (GLsizei)from.size());""",
        """      if (!nowhere_ && !from.empty()) RsDrawRanges(from.data(), many.data(), (GLsizei)from.size());""")
 change('hd2d/renderer.cpp', """    RsPart(1);
@@ -498,9 +499,6 @@ change('hd2d/renderer.cpp', """    sh.Set("uFront", front), glMultiDrawArrays(GL
 change('hd2d/renderer.cpp', """      for (const auto &c : changed) glBufferSubData(GL_ARRAY_BUFFER, c.first * sizeof(Vertex), (c.second - c.first) * sizeof(Vertex), terrain_.vertices().data() + c.first);""",
        """      for (const auto &c : changed) glBufferSubData(GL_ARRAY_BUFFER, c.first * sizeof(Vertex), (c.second - c.first) * sizeof(Vertex), terrain_.vertices().data() + c.first);
       for (const auto &c : changed) RsChunksAt(terrain_.vertices(), c.first, c.second);""")
-change('hd2d/renderer.cpp', """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), getenv("RS_DYNAMIC") ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);""",
-       """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), getenv("RS_DYNAMIC") ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);
-    RsChunksAll(v);""")
 change('hd2d/renderer.cpp', """  DrawGeometry(*shadow_sh_);
   DrawKeyShadows();""", """  rs_vp = vp, rs_light = light, rs_sun = sun, rs_cull_next = &rs_light;
   DrawGeometry(*shadow_sh_);

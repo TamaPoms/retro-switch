@@ -6,7 +6,7 @@
 # No game data: the ROM, zelda3_assets.dat and anything made from them stay with the player (checked at the end).
 set -euo pipefail
 REPO=${ZELDA3_REPO:-https://github.com/promptnpray/zelda-a-link-to-the-past-3d-remaster}
-REF=${ZELDA3_REF:-f568ee6e2657519d42d7e8d40b223e7bf1d5f34d}
+REF=${ZELDA3_REF:-1f128999634427247bd2466d6f38e7319d81bf14}
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-/tmp/zelda3-work}
 OUT=${OUT:-$PWD/dist}
