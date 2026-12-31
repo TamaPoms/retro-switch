@@ -397,7 +397,9 @@ change('hd2d/renderer.cpp', """    if (open) DrawFront(sh, first, count), glDisa
         terrain_.Rows(i, std::max(view_top_, rs_link_y - 64), std::min(view_bottom_, rs_link_y + 128), &near_first[i], &near_count[i]);
         if (!count[i]) near_count[i] = 0;  // (the trees of the woods, drawn before; and nowhere)
       }
+      rs_in_window = !getenv("RS_FULLFRONT2");
       DrawFront(sh, near_first, near_count), glDisable(GL_STENCIL_TEST);
+      rs_in_window = false;
     } else if (open) DrawFront(sh, first, count), glDisable(GL_STENCIL_TEST);""")
 
 
@@ -413,6 +415,9 @@ static std::vector<RsChunk> rs_chunks;
 static const std::vector<Vertex> *rs_verts;
 static Mat4 rs_vp, rs_light;
 static const Mat4 *rs_cull, *rs_cull_next;  // the view to cull with in this DrawGeometry, null: everything
+static Vec3 rs_sun;            // towards the sun: a shadow falls the other way
+static float rs_win[4];        // Link's window, where things before him are seen through: its middle and half size, in -1..1
+static bool rs_in_window;      // (DrawFront: only what is in it counts)
 static int rs_cull_off = -1;
 static void RsChunkBox(size_t c) {
   const std::vector<Vertex> &v = *rs_verts;
@@ -436,16 +441,26 @@ static void RsChunksAt(const std::vector<Vertex> &v, int from, int to) {  // ver
   if (rs_verts != &v || rs_chunks.size() != (v.size() + kRsChunk - 1) / kRsChunk) return RsChunksAll(v);
   for (int c = from / kRsChunk; c * kRsChunk < to; c++) RsChunkBox(c);
 }
-static bool RsSeen(const RsChunk &k, const Mat4 &m) {  // not all eight corners beyond the same side of the picture
+static bool RsSeen(const RsChunk &k, const Mat4 &m, const float *win = nullptr) {  // not all eight corners beyond the same side
+  const float x0 = win ? win[0] - win[2] : -1, x1 = win ? win[0] + win[2] : 1, y0 = win ? win[1] - win[3] : -1, y1 = win ? win[1] + win[3] : 1;
   int out[4] = { 0, 0, 0, 0 };
   for (int c = 0; c < 8; c++) {
     const float x = c & 1 ? k.hi[0] : k.lo[0], y = c & 2 ? k.hi[1] : k.lo[1], z = c & 4 ? k.hi[2] : k.lo[2];
     const float cx = m.m[0] * x + m.m[4] * y + m.m[8] * z + m.m[12], cy = m.m[1] * x + m.m[5] * y + m.m[9] * z + m.m[13];
     const float cw = m.m[3] * x + m.m[7] * y + m.m[11] * z + m.m[15];
     if (cw <= 0) return true;  // (behind the camera: kept)
-    out[0] += cx < -cw, out[1] += cx > cw, out[2] += cy < -cw, out[3] += cy > cw;
+    out[0] += cx < x0 * cw, out[1] += cx > x1 * cw, out[2] += cy < y0 * cw, out[3] += cy > y1 * cw;
   }
   return out[0] < 8 && out[1] < 8 && out[2] < 8 && out[3] < 8;
+}
+static bool RsCasts(const RsChunk &k) {  // in the sun's view, and its shadow (the box drawn out along the light, down to the ground) in the camera's
+  if (!RsSeen(k, rs_light)) return false;
+  const float t = std::min((k.hi[1] - k.lo[1] + 48) / std::max(rs_sun.y, 0.25f), 480.0f);
+  RsChunk far = k;
+  far.lo[0] = std::min(k.lo[0], k.lo[0] - rs_sun.x * t), far.hi[0] = std::max(k.hi[0], k.hi[0] - rs_sun.x * t);
+  far.lo[1] = std::min(k.lo[1], k.lo[1] - rs_sun.y * t), far.hi[1] = std::max(k.hi[1], k.hi[1] - rs_sun.y * t);
+  far.lo[2] = std::min(k.lo[2], k.lo[2] - rs_sun.z * t), far.hi[2] = std::max(k.hi[2], k.hi[2] - rs_sun.z * t);
+  return RsSeen(far, rs_vp);
 }
 static void RsDrawRanges(const GLint *first, const GLsizei *count, GLsizei n) {  // glMultiDrawArrays of the terrain, what is seen
   if (rs_cull_off < 0) rs_cull_off = getenv("RS_NOCULL") ? 1 : 0;
@@ -459,7 +474,8 @@ static void RsDrawRanges(const GLint *first, const GLsizei *count, GLsizei n) { 
     if (b > (GLint)rs_verts->size()) { f.push_back(a), c.push_back(count[r]); continue; }
     const size_t mine = f.size();  // (pieces of this range are joined, never with another's: its triangles start at its own first)
     for (GLint k = a / kRsChunk; k * kRsChunk < b; k++) {
-      if (!RsSeen(rs_chunks[k], *rs_cull)) continue;
+      const RsChunk &box = rs_chunks[k];
+      if (rs_cull == &rs_light ? !RsCasts(box) : !RsSeen(box, *rs_cull, rs_in_window ? rs_win : nullptr)) continue;
       GLint s = std::max(a, k * kRsChunk), e = std::min(b, (k + 1) * kRsChunk);
       s = a + (s - a) / 3 * 3, e = std::min(b, a + (e - a + 2) / 3 * 3);  // whole triangles of this range
       if (f.size() > mine && f.back() + c.back() >= s) c.back() = std::max(f.back() + c.back(), e) - f.back();
@@ -486,13 +502,18 @@ change('hd2d/renderer.cpp', """    glBufferData(GL_ARRAY_BUFFER, v.size() * size
        """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), getenv("RS_DYNAMIC") ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);
     RsChunksAll(v);""")
 change('hd2d/renderer.cpp', """  DrawGeometry(*shadow_sh_);
-  DrawKeyShadows();""", """  rs_vp = vp, rs_light = light, rs_cull_next = &rs_light;
+  DrawKeyShadows();""", """  rs_vp = vp, rs_light = light, rs_sun = sun, rs_cull_next = &rs_light;
   DrawGeometry(*shadow_sh_);
   DrawKeyShadows();""")
 change('hd2d/renderer.cpp', """  DrawGeometry(*scene_sh_);
   RsGpuEnd(1);""", """  rs_vp = vp, rs_cull_next = &rs_vp;
   DrawGeometry(*scene_sh_);
   RsGpuEnd(1);""")
+
+# (Retro Switch) where Link's window is, for DrawFront's pieces
+change('hd2d/renderer.cpp', """    scene_sh_->Set("uWindow", Vec3{ (px / w * 0.5f + 0.5f) * rw, (py / w * 0.5f + 0.5f) * rh, 34 * rh / (2 * half_h) });""",
+       """    scene_sh_->Set("uWindow", Vec3{ (px / w * 0.5f + 0.5f) * rw, (py / w * 0.5f + 0.5f) * rh, 34 * rh / (2 * half_h) });
+    rs_win[0] = px / w, rs_win[1] = py / w, rs_win[2] = 1.25f * 2 * (34 * rh / (2 * half_h)) / rw, rs_win[3] = 1.25f * 2 * (34 * rh / (2 * half_h)) / rh;""")
 
 if failed:
     sys.exit('apply.py:\n  ' + '\n  '.join(failed))
