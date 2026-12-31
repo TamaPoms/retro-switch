@@ -173,7 +173,8 @@ shutil.copyfile(os.path.join(here, 'rs_perf.h'), os.path.join(root, 'hd2d', 'rs_
 change('src/main.c', """static void DrawPpuFrameWithPerf() {""", """#include "hd2d/rs_perf.h"
 int g_rs_perf, g_rs_pictures, g_rs_steps, g_rs_lines, g_rs_w, g_rs_h;
 long g_rs_tris[2];
-double g_rs_gpu[2];
+double g_rs_gpu[2], g_rs_part[7];
+long g_rs_layer[3];
 double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_worst;
 static void DrawPpuFrameWithPerf() {""")
 change('src/main.c', """  } else {
@@ -229,11 +230,24 @@ static inline void RsMultiDraw(GLenum m, const GLint *f, const GLsizei *c, GLsiz
 }
 #undef glMultiDrawArrays
 #define glMultiDrawArrays RsMultiDraw
-static GLuint rs_query[2];
+static GLuint rs_query[2], rs_stamp[7];
+static bool rs_stamped[7], rs_in_scene;
+static void (GL_APIENTRY *rs_counter)(GLuint, GLenum);
+static void (GL_APIENTRY *rs_get64)(GLuint, GLenum, uint64_t *);
+static void RsPart(int k) {  // (RS_PERF=2) the GPU's clock once the scene's draws so far are done (GL_TIMESTAMP)
+  if (!rs_in_scene || !rs_counter) return;
+  rs_counter(rs_stamp[k], 0x8E28), rs_stamped[k] = true;
+}
 static void RsGpuBegin(int i) {  // (RS_PERF=2) the GPU's own time for some draws: a timer query, read once they are done
   if (g_rs_perf < 2) return;
-  if (!rs_query[0]) glGenQueries(2, rs_query);
+  if (!rs_query[0]) {
+    glGenQueries(2, rs_query), glGenQueries(7, rs_stamp);
+    rs_counter = (void (GL_APIENTRY *)(GLuint, GLenum))SDL_GL_GetProcAddress("glQueryCounter");
+    rs_get64 = (void (GL_APIENTRY *)(GLuint, GLenum, uint64_t *))SDL_GL_GetProcAddress("glGetQueryObjectui64v");
+    if (!rs_get64) rs_counter = nullptr;
+  }
   glBeginQuery(0x88BF, rs_query[i]);  // GL_TIME_ELAPSED
+  if (i == 1) rs_in_scene = true, RsPart(0);
 }
 static void RsGpuEnd(int i) {
   if (g_rs_perf < 2) return;
@@ -241,6 +255,15 @@ static void RsGpuEnd(int i) {
   GLuint ns = 0;
   glGetQueryObjectuiv(rs_query[i], GL_QUERY_RESULT, &ns);
   g_rs_gpu[i] += ns / 1e6;
+  if (i != 1) return;
+  rs_in_scene = false;
+  uint64_t before = 0, t = 0;
+  for (int k = 0; k < 7; k++) {
+    if (!rs_stamped[k]) continue;
+    rs_get64(rs_stamp[k], GL_QUERY_RESULT, &t), rs_stamped[k] = false;
+    if (k) g_rs_part[k] += (t - before) / 1e6;
+    before = t;
+  }
 }
 static void GL_APIENTRY RsGlSays(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *msg, const void *) {
   static std::mutex m;
@@ -299,7 +322,33 @@ change('hd2d/renderer.cpp', "const int kShadowSize = 2048;\n", "#define kShadowS
 change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
 """, """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
   if (g_rs_perf) for (int i = 0; i < Terrain::kLayers; i++) g_rs_tris[&sh == scene_sh_] += count[i] / 3;
+  if (g_rs_perf && &sh == scene_sh_) for (int i = 0; i < Terrain::kLayers; i++) g_rs_layer[i] += count[i] / 3;
 """)
+change('hd2d/renderer.cpp', """      count[2] = 0;
+    }
+    glMultiDrawArrays(GL_TRIANGLES, first, count, Terrain::kLayers);
+    DrawSprites(&sh == scene_sh_);
+    if (&sh == scene_sh_) DrawCloak(sh);
+    if (open) DrawFront(sh, first, count), glDisable(GL_STENCIL_TEST);
+    if (&sh == scene_sh_) LookForLink(sh);
+    return;""", """      count[2] = 0;
+    }
+    RsPart(1);
+    glMultiDrawArrays(GL_TRIANGLES, first, count, Terrain::kLayers);
+    RsPart(2);
+    DrawSprites(&sh == scene_sh_);
+    RsPart(3);
+    if (&sh == scene_sh_) DrawCloak(sh);
+    RsPart(4);
+    if (open) DrawFront(sh, first, count), glDisable(GL_STENCIL_TEST);
+    RsPart(5);
+    if (&sh == scene_sh_) LookForLink(sh);
+    RsPart(6);
+    return;""")
+change('hd2d/renderer.cpp', """  sh.Set("uSouth", 0.0f), glDisable(GL_STENCIL_TEST);
+}""", """  sh.Set("uSouth", 0.0f), glDisable(GL_STENCIL_TEST);
+  RsPart(6);
+}""")
 change('hd2d/renderer.cpp', """  // 2. scene
 """, """  RsGpuEnd(0);
   RS_MARK(kRsShadow);
