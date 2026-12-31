@@ -258,8 +258,9 @@ static void RsGlStart() {
   if (FILE *f = fopen("sdmc:/switch/zelda3-hd2d/gldebug.txt", "w")) {
     GLint n = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &n);
-    fprintf(f, "%s | %s | %s | %d extensions | RS_PROVOKE %s, RS_SPLIT %d\\n", (const char *)glGetString(GL_VENDOR), (const char *)glGetString(GL_RENDERER),
-            (const char *)glGetString(GL_VERSION), n, getenv("RS_PROVOKE") ? getenv("RS_PROVOKE") : "-", g_rs_split);
+    fprintf(f, "%s | %s | %s | %d extensions | RS_PROVOKE %s, RS_SPLIT %d, RS_DYNAMIC %s\\n", (const char *)glGetString(GL_VENDOR), (const char *)glGetString(GL_RENDERER),
+            (const char *)glGetString(GL_VERSION), n, getenv("RS_PROVOKE") ? getenv("RS_PROVOKE") : "-", g_rs_split,
+            getenv("RS_DYNAMIC") ? "1" : "-");
     for (GLint i = 0; i < n; i++) {
       const char *e = (const char *)glGetStringi(GL_EXTENSIONS, i);
       if (e && (strstr(e, "provoking") || strstr(e, "multi_draw") || strstr(e, "debug") || strstr(e, "vertex_attrib_binding"))) fprintf(f, "  %s\\n", e);
@@ -288,6 +289,11 @@ change('hd2d/shaders.h', """  bool blade = aMat > 1.2 && aMat < 1.3;
 """, """  bool blade = aMat > 1.2 && aMat < 1.3;
   if (blade && uRsNoGrass > 0.5) { gl_Position = vec4(2, 2, 2, 1); return; }  // (Retro Switch, a test)
 """)
+# the terrain's vertices in the GPU's own memory: GL_STATIC_DRAW. They change only when the area does (glBufferSubData copies
+# then); GL_DYNAMIC_DRAW let Zink put them in memory the CPU can write and the GPU reads slowly, every picture, twice.
+# (The GPU's own timer: the vertices cost, not the pixels; 4 times fewer pixels saved 8 ms of 68.) RS_DYNAMIC=1: as before.
+change('hd2d/renderer.cpp', """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), GL_DYNAMIC_DRAW);""",
+       """    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(Vertex), v.data(), getenv("RS_DYNAMIC") ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW);""")
 # the shadow map's size from mesa.txt (RS_SHADOW), and the triangles each pass sends
 change('hd2d/renderer.cpp', "const int kShadowSize = 2048;\n", "#define kShadowSize RsPerf_ShadowSize()  // (Retro Switch: RS_SHADOW in mesa.txt, 2048 the game's own)\n")
 change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain::kLayers, 0);
