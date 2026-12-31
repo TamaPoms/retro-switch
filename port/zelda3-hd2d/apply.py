@@ -8,7 +8,7 @@ text isn't found stops the build, with every one that failed.
 - the window: the whole screen, at the console's size
 - the menus in French (fr.txt, in place of their German) when the console is in French, and the game's texts in French then
   (zelda3_language_fr.dat, from the player's French ROM) until another language is chosen
-- speed: the CPU at its boost clock while the game runs (apm's FastLoad mode, given back at the end), and Mesa's GL thread on
+- speed: the console's normal clocks (never apm's FastLoad boost: it puts the GPU at its lowest clock), and Mesa's GL thread on
   (mesa_glthread: OpenGL's calls made on a thread of their own, Zink's translation to Vulkan off the game's)"""
 import os
 import re
@@ -64,7 +64,6 @@ change('src/main.c', """int main(int argc, char** argv) {
 """, """#ifdef __SWITCH__
 // (Retro Switch) libnx's, declared here: switch.h's names clash with the game's
 uint32_t appletSetCpuBoostMode(int mode);
-static void Rs_CpuNormal(void) { appletSetCpuBoostMode(0); }
 #endif
 int main(int argc, char** argv) {
   argc--, argv++;
@@ -95,7 +94,9 @@ int main(int argc, char** argv) {
     if (seen) fclose(seen);
   }
   setenv("mesa_glthread", "true", 0);  // (OpenGL's calls on a thread of their own: Zink's work off the game's)
-  if (appletSetCpuBoostMode(1) == 0) atexit(Rs_CpuNormal);  // (ApmCpuBoostMode_FastLoad: the CPU's boost clock)
+  // (No CPU boost: apm's FastLoad mode also puts the GPU at its lowest clock, and here the GPU is what is short. Normal, in
+  // case an earlier start left it on.)
+  appletSetCpuBoostMode(0);
 #endif
 """)
 
