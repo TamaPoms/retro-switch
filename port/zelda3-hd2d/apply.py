@@ -174,7 +174,7 @@ change('src/main.c', """static void DrawPpuFrameWithPerf() {""", """#include "hd
 int g_rs_perf, g_rs_pictures, g_rs_steps, g_rs_lines, g_rs_w, g_rs_h;
 long g_rs_tris[2];
 double g_rs_gpu[2], g_rs_part[7];
-long g_rs_layer[3];
+long g_rs_layer[3], g_rs_draws;
 double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_worst;
 static void DrawPpuFrameWithPerf() {""")
 change('src/main.c', """  } else {
@@ -467,10 +467,11 @@ static void RsDrawRanges(const GLint *first, const GLsizei *count, GLsizei n) { 
     }
   }
   if (!f.empty()) glMultiDrawArrays(GL_TRIANGLES, f.data(), c.data(), (GLsizei)f.size());
+  g_rs_draws += (long)f.size();
 }
 
 void Renderer::DrawGeometry(const Shader &sh) {
-  rs_cull = rs_cull_next, rs_cull_next = nullptr;""")
+  rs_cull = terrain_.indoors() ? nullptr : rs_cull_next, rs_cull_next = nullptr;  // (rooms: small, and already fast)""")
 change('hd2d/renderer.cpp', """      if (!nowhere_ && !from.empty()) glMultiDrawArrays(GL_TRIANGLES, from.data(), many.data(), (GLsizei)from.size());""",
        """      if (!nowhere_ && !from.empty()) RsDrawRanges(from.data(), many.data(), (GLsizei)from.size());""")
 change('hd2d/renderer.cpp', """    RsPart(1);
