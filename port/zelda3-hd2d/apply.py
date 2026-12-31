@@ -173,6 +173,7 @@ shutil.copyfile(os.path.join(here, 'rs_perf.h'), os.path.join(root, 'hd2d', 'rs_
 change('src/main.c', """static void DrawPpuFrameWithPerf() {""", """#include "hd2d/rs_perf.h"
 int g_rs_perf, g_rs_pictures, g_rs_steps, g_rs_lines, g_rs_w, g_rs_h;
 long g_rs_tris[2];
+double g_rs_gpu[2];
 double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_worst;
 static void DrawPpuFrameWithPerf() {""")
 change('src/main.c', """  } else {
@@ -228,6 +229,19 @@ static inline void RsMultiDraw(GLenum m, const GLint *f, const GLsizei *c, GLsiz
 }
 #undef glMultiDrawArrays
 #define glMultiDrawArrays RsMultiDraw
+static GLuint rs_query[2];
+static void RsGpuBegin(int i) {  // (RS_PERF=2) the GPU's own time for some draws: a timer query, read once they are done
+  if (g_rs_perf < 2) return;
+  if (!rs_query[0]) glGenQueries(2, rs_query);
+  glBeginQuery(0x88BF, rs_query[i]);  // GL_TIME_ELAPSED
+}
+static void RsGpuEnd(int i) {
+  if (g_rs_perf < 2) return;
+  glEndQuery(0x88BF), glFinish();
+  GLuint ns = 0;
+  glGetQueryObjectuiv(rs_query[i], GL_QUERY_RESULT, &ns);
+  g_rs_gpu[i] += ns / 1e6;
+}
 static void GL_APIENTRY RsGlSays(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *msg, const void *) {
   static std::mutex m;
   static std::vector<std::string> seen;
@@ -273,8 +287,19 @@ change('hd2d/renderer.cpp', """  if (nowhere_) std::fill(count, count + Terrain:
   if (g_rs_perf) for (int i = 0; i < Terrain::kLayers; i++) g_rs_tris[&sh == scene_sh_] += count[i] / 3;
 """)
 change('hd2d/renderer.cpp', """  // 2. scene
-""", """  RS_MARK(kRsShadow);
+""", """  RsGpuEnd(0);
+  RS_MARK(kRsShadow);
   // 2. scene
+""")
+change('hd2d/renderer.cpp', """  glClear(GL_DEPTH_BUFFER_BIT);
+  shadow_sh_->Use()""", """  glClear(GL_DEPTH_BUFFER_BIT);
+  RsGpuBegin(0);
+  shadow_sh_->Use()""")
+change('hd2d/renderer.cpp', """  SetLamps(*scene_sh_);
+  MoveCloak(s, time, dt);
+""", """  SetLamps(*scene_sh_);
+  MoveCloak(s, time, dt);
+  RsGpuBegin(1);
 """)
 for old, slot in (("  DrawGeometry(*scene_sh_);\n  if (shades_) {", "kRsScene"),
                   ("  if (Hd2d_Shows(kHd2dFx_Water) && !s.nowhere) DrawMirror(vp, eye, fwd, time, rw, rh);\n", "kRsFigures"),
@@ -284,7 +309,7 @@ for old, slot in (("  DrawGeometry(*scene_sh_);\n  if (shades_) {", "kRsScene"),
                   ("  // 3. post processing\n", "kRsSmoke"),
                   ("  glBindTexture(GL_TEXTURE_2D, scene_color_), glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, coarse && !filters_", "kRsPost")):
     if old.startswith("  DrawGeometry"):
-        change('hd2d/renderer.cpp', old, "  DrawGeometry(*scene_sh_);\n  RS_MARK(kRsScene);\n  if (shades_) {")
+        change('hd2d/renderer.cpp', old, "  DrawGeometry(*scene_sh_);\n  RsGpuEnd(1);\n  RS_MARK(kRsScene);\n  if (shades_) {")
     else:
         change('hd2d/renderer.cpp', old, f"  RS_MARK({slot});\n" + old)
 

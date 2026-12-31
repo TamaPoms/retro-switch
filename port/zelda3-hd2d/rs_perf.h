@@ -15,6 +15,7 @@ extern double g_rs_ms[kRsSlots], g_rs_last, g_rs_since, g_rs_frame_start, g_rs_w
 extern int g_rs_pictures, g_rs_steps, g_rs_lines;
 extern long g_rs_tris[2];   // triangles sent: the shadow map's, the scene's
 extern int g_rs_w, g_rs_h;  // the size of the 3D scene, in pixels
+extern double g_rs_gpu[2];  // (RS_PERF=2) the GPU's own time, timer queries: the shadow map's draws, the scene's
 static inline int RsPerf_ShadowSize(void) {  // RS_SHADOW in mesa.txt: the shadow map's side (512 to 4096, 2048 the game's own)
   static int n;
   if (!n) n = getenv("RS_SHADOW") && atoi(getenv("RS_SHADOW")) >= 256 && atoi(getenv("RS_SHADOW")) <= 4096 ? atoi(getenv("RS_SHADOW")) : 2048;
@@ -48,13 +49,14 @@ static inline void RsPerf_Picture(void) {  // a picture shown (after its swap)
     fprintf(f, "%.1f s : %d images (%.1f i/s), %d pas du jeu, image la plus longue %.0f ms | ms par image :", (now - g_rs_since) / 1000,
             g_rs_pictures, g_rs_pictures * 1000.0 / (now - g_rs_since), g_rs_steps, g_rs_worst);
     for (int i = 0; i < kRsSlots; i++) fprintf(f, " %s %.1f%s", names[i], g_rs_ms[i] / g_rs_pictures, i + 1 < kRsSlots ? "," : "");
-    fprintf(f, " | scene %dx%d, ombres %d, triangles par image : ombres %ldk, scene %ldk\n", g_rs_w, g_rs_h, RsPerf_ShadowSize(),
-            g_rs_tris[0] / g_rs_pictures / 1000, g_rs_tris[1] / g_rs_pictures / 1000);
+    fprintf(f, " | scene %dx%d, ombres %d, triangles par image : ombres %ldk, scene %ldk | GPU seul : ombres %.1f, scene %.1f\n", g_rs_w, g_rs_h,
+            RsPerf_ShadowSize(), g_rs_tris[0] / g_rs_pictures / 1000, g_rs_tris[1] / g_rs_pictures / 1000, g_rs_gpu[0] / g_rs_pictures,
+            g_rs_gpu[1] / g_rs_pictures);
     fclose(f);
     g_rs_lines++;
   }
   for (int i = 0; i < kRsSlots; i++) g_rs_ms[i] = 0;
-  g_rs_tris[0] = g_rs_tris[1] = 0;
+  g_rs_tris[0] = g_rs_tris[1] = 0, g_rs_gpu[0] = g_rs_gpu[1] = 0;
   g_rs_pictures = g_rs_steps = 0, g_rs_since = now, g_rs_worst = 0;
 }
 #ifdef __cplusplus
