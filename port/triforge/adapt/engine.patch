@@ -1,0 +1,304 @@
+diff -ruN a/Triforge.Api/Services/PlayerFile.cs b/Triforge.Api/Services/PlayerFile.cs
+--- a/Triforge.Api/Services/PlayerFile.cs	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Api/Services/PlayerFile.cs	2027-01-01 22:52:28.580713388 +0100
+@@ -4,9 +4,6 @@
+ using System.Linq;
+ using System.Threading;
+ using System.Threading.Tasks;
+-using SharpCompress.Archives;
+-using SharpCompress.Common;
+-using SharpCompress.Readers;
+ using Triforge.Modding;
+ using Triforge.Presentation.Input;
+ using Triforge.Presentation.Ui;
+@@ -114,40 +111,7 @@
+             }
+             return;
+         }
+-        using var file = Open();
+-        using var archive = ArchiveFactory.Open(file, new ReaderOptions { LeaveStreamOpen = true });
+-        var entries = archive.Entries.Where(e => !e.IsDirectory && e.LinkTarget == null && e.Key != null).ToList();
+-        if (!archive.IsComplete || entries.Any(e => e.IsSplitAfter))
+-            throw new MultiVolumeExtractionException(Name);
+-        var want = entries.Where(e => wanted(e.Key.Replace('\\', '/'))).ToList();
+-        if (want.Any(e => e.IsEncrypted))
+-            throw new SharpCompress.Common.CryptographicException(Name);
+-        total(want.Sum(e => Math.Max(0, e.Size)));
+-        if (want.Count == 0)
+-            return;
+-        // (a .zip and a .7z hold the sum of each file, that the library leaves to us)
+-        uint Sum(IEntry e) => archive.Type is ArchiveType.Zip or ArchiveType.SevenZip ? (uint)e.Crc : 0;
+-        // (files packed together are read once, in their order: each one apart would start again from the first)
+-        if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
+-        {
+-            var names = want.Select(e => e.Key).ToHashSet();
+-            using var reader = archive.ExtractAllEntries();
+-            while (reader.MoveToNextEntry())
+-            {
+-                stop.ThrowIfCancellationRequested();
+-                if (reader.Entry.IsDirectory || !names.Contains(reader.Entry.Key))
+-                    continue;
+-                using var from = reader.OpenEntryStream();
+-                take(reader.Entry.Key!.Replace('\\', '/'), from, Sum(reader.Entry));
+-            }
+-            return;
+-        }
+-        foreach (var entry in want)
+-        {
+-            stop.ThrowIfCancellationRequested();
+-            using var from = entry.OpenEntryStream();
+-            take(entry.Key!.Replace('\\', '/'), from, Sum(entry));
+-        }
++        throw new NotSupportedException("No archive importer on Switch");
+     }
+ }
+ 
+@@ -221,8 +185,7 @@
+             {
+                 OperationCanceledException => null,
+                 NoRoomException => string.Format(EngineTexts.FilesNoRoom, PlayerFile.Size(_total)),
+-                SharpCompress.Common.CryptographicException or System.Security.Cryptography.CryptographicException => EngineTexts.FilesLocked,
+-                MultiVolumeExtractionException or MultipartStreamRequiredException => EngineTexts.FilesInParts,
++                System.Security.Cryptography.CryptographicException => EngineTexts.FilesLocked,
+                 IOException or UnauthorizedAccessException when ex.GetType().Namespace == "System.IO" && ex is not (EndOfStreamException or InvalidDataException) => string.Format(EngineTexts.FilesNotUnpacked, ex.Message),
+                 _ => EngineTexts.FilesDamaged,
+             };
+diff -ruN a/Triforge.Api/Triforge.Api.csproj b/Triforge.Api/Triforge.Api.csproj
+--- a/Triforge.Api/Triforge.Api.csproj	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Api/Triforge.Api.csproj	2027-01-01 22:52:28.517060559 +0100
+@@ -12,7 +12,7 @@
+     <!-- its XML comments beside the library: the API's reference (tools/ApiReference) and Visual Studio's help -->
+     <!-- Engine integration is unavailable to public mods, including ApiCheck. -->
+     <DefineConstants>$(DefineConstants);TRIFORGE_ENGINE</DefineConstants>
+-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
++    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+     <!-- The modding API's version (ModApi.Version), the library's own: a mod's library records the one it was built
+          with, and the game refuses a mod built for another major version or a newer minor one. Major: a change that
+@@ -21,10 +21,7 @@
+     <AssemblyVersion>$(ModApiVersion).0.0</AssemblyVersion>
+   </PropertyGroup>
+   <ItemGroup>
+-    <PackageReference Include="LiteNetLib" Version="2.1.5" />
+-    <PackageReference Include="SharpCompress" Version="1.0.0" />
+     <ProjectReference Include="..\Triforge.Presentation\Triforge.Presentation.csproj" />
+-    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
+   </ItemGroup>
+   <ItemGroup>
+     <!-- the program sees the machinery (the loader, the hooks); the mods do not -->
+@@ -34,4 +31,4 @@
+     <!-- the GD Editor's MCP server (tools/GdeMcp): the project's books, as the editor reads them -->
+     <InternalsVisibleTo Include="gde-mcp" />
+   </ItemGroup>
+-</Project>
++<ItemGroup><Reference Include="../lib/*.dll"/></ItemGroup></Project>
+diff -ruN a/Triforge.Engine/Triforge.Engine.csproj b/Triforge.Engine/Triforge.Engine.csproj
+--- a/Triforge.Engine/Triforge.Engine.csproj	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Engine/Triforge.Engine.csproj	2027-01-01 22:52:28.436597785 +0100
+@@ -2,7 +2,6 @@
+   <!-- Layer 2: the engine's own additions on top of the game (saving while playing, the game's font). -->
+   <ItemGroup>
+     <ProjectReference Include="..\Triforge.Game\Triforge.Game.csproj" />
+-    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
+   </ItemGroup>
+   <!-- The engine's layers above see this one's internals (one assembly before the split); the mods do not. -->
+   <ItemGroup>
+@@ -10,4 +9,4 @@
+     <InternalsVisibleTo Include="Triforge.Api" />
+     <InternalsVisibleTo Include="Triforge" />
+   </ItemGroup>
+-</Project>
++<ItemGroup><Reference Include="../lib/*.dll"/></ItemGroup></Project>
+diff -ruN a/Triforge.Game/Triforge.Game.csproj b/Triforge.Game/Triforge.Game.csproj
+--- a/Triforge.Game/Triforge.Game.csproj	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Game/Triforge.Game.csproj	2027-01-01 22:52:28.432522553 +0100
+@@ -2,10 +2,6 @@
+   <!-- Layer 0-1: the original game. The SNES hardware (Snes/), the C port (ZeldaGame/; its additions in
+        ZeldaGame/Extensions/, the layers above reached only through GameHost), the logs, the music decoders. -->
+   <ItemGroup>
+-    <PackageReference Include="Concentus" Version="2.2.2" />
+-    <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
+-    <PackageReference Include="NLayer" Version="1.16.0" />
+-    <PackageReference Include="NVorbis" Version="0.10.5" />
+   </ItemGroup>
+   <!-- The engine's layers above see this one's internals (one assembly before the split); the mods do not. -->
+   <ItemGroup>
+@@ -14,6 +10,7 @@
+     <InternalsVisibleTo Include="Triforge.Api" />
+     <InternalsVisibleTo Include="Triforge.View3D" />
+     <InternalsVisibleTo Include="Triforge" />
++    <Reference Include="../lib/*.dll" />
+     <InternalsVisibleTo Include="TriforgeEditor" />
+   </ItemGroup>
+ </Project>
+diff -ruN a/Triforge.Game/ZeldaGame/Assets.cs b/Triforge.Game/ZeldaGame/Assets.cs
+--- a/Triforge.Game/ZeldaGame/Assets.cs	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Game/ZeldaGame/Assets.cs	2027-01-01 22:52:28.422406223 +0100
+@@ -43,6 +43,10 @@
+                 TypeHelpers.Die("Unable to apply zelda3_assets.bps. Please make sure you got the right version of 'zelda3.sfc'");
+         }
+ 
++        LoadBytes(data);
++    }
++    public static void LoadBytes(byte[] data)
++    {
+         _assetData = data;
+         int length = data.Length;
+ 
+diff -ruN a/Triforge.Game/ZeldaGame/Extensions/Host/OriginalGame.cs b/Triforge.Game/ZeldaGame/Extensions/Host/OriginalGame.cs
+--- a/Triforge.Game/ZeldaGame/Extensions/Host/OriginalGame.cs	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Game/ZeldaGame/Extensions/Host/OriginalGame.cs	2027-01-01 22:52:28.331043442 +0100
+@@ -41,7 +41,7 @@
+     public bool NoPrize(int sprite) => false;
+     public bool NoSecret(int kind) => false;
+     public byte HiddenPrize(byte type) => type;
+-    public byte[] PrizePacks => null;
++    public byte[] PrizePacks { get; set; }
+     public byte[] PrizeMasks => null;
+     public byte[] SecretItems => null;
+     public int SecretSprite(int code) => -1;
+diff -ruN a/Triforge.Game/ZeldaGame/Extensions/Versions/VersionTables.cs b/Triforge.Game/ZeldaGame/Extensions/Versions/VersionTables.cs
+--- a/Triforge.Game/ZeldaGame/Extensions/Versions/VersionTables.cs	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Game/ZeldaGame/Extensions/Versions/VersionTables.cs	2027-01-01 22:52:28.327221778 +0100
+@@ -44,9 +44,20 @@
+     {
+         if (!File.Exists(path))
+             return;
+-        byte[] d = File.ReadAllBytes(path);
++        Parse(File.ReadAllBytes(path));
++    }
++    public static void LoadBytes(byte[] data)
++    {
++        s_tables.Clear();
++        s_made.Clear();
++        Language = CodeRevision = "us";
++        if(data!=null) Parse(data);
++        GameCode.Use(CodeRevision);
++    }
++    static void Parse(byte[] d)
++    {
+         if (d.Length < 6 || Encoding.ASCII.GetString(d, 0, 4) != "TFVT" || d[4] != 2)
+-            return;
++            throw new InvalidDataException("tables");
+         int p = 5;
+         Language = Encoding.UTF8.GetString(d, p + 1, d[p]);
+         p += 1 + d[p];
+diff -ruN a/Triforge.Game/ZeldaGame/ZeldaRtl.cs b/Triforge.Game/ZeldaGame/ZeldaRtl.cs
+--- a/Triforge.Game/ZeldaGame/ZeldaRtl.cs	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Game/ZeldaGame/ZeldaRtl.cs	2027-01-01 22:52:28.338187813 +0100
+@@ -92,7 +92,7 @@
+ 
+     public static void Initialize()
+     {
+-        GameLog.Initialize();
++        GameLog.Initialize("/triforge.log");
+         GameLog.LogInit("ZeldaRtl.Initialize() starting");
+         Env = new ZeldaEnv();
+         Env.dma = new Dma();
+@@ -1626,19 +1626,12 @@
+         StateRecoderMultiPatch_Commit(mp);
+     }
+ 
+-    public static void ZeldaReadSram()
++    public static Action<byte[]> Store;
++    public static void LoadSave(byte[] save)
+     {
+-        string path = Path.Combine(GameFolders.Saves, "sram.dat");
+-        if (File.Exists(path))
+-        {
+-            using (var f = File.OpenRead(path))
+-            {
+-                if (f.ReadAtLeast(Env.sram.AsSpan(0, 8192), 8192, false) != 8192)
+-                    Console.Error.Write("Error reading saves/sram.dat\n");
+-            }
+-            Array.Copy(Env.sram, s_sramOnDisk, 8192);
+-            EmuSynchronizeWholeState();
+-        }
++        Array.Copy(save,Env.sram,8192);
++        Array.Copy(save,s_sramOnDisk,8192);
++        EmuSynchronizeWholeState();
+     }
+ 
+     // Port: what saves/sram.dat holds as far as this game knows (read or written by it).
+@@ -1674,21 +1667,8 @@
+     {
+         if (ForeignGame)
+             return;   // port: not the player's own game
+-        string basePath = GameFolders.Saves;
+-        string path = Path.Combine(basePath, "sram.dat");
+-        string backup = Path.Combine(basePath, "sram.bak");
+-        Directory.CreateDirectory(basePath);  // main.c: mkdir("saves") at startup
+-        try { File.Move(path, backup); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+-        try
+-        {
+-            using var f = File.Create(path);
+-            f.Write(Env.sram, 0, 8192);
+-            Array.Copy(Env.sram, s_sramOnDisk, 8192);
+-        }
+-        catch (Exception)
+-        {
+-            Console.Error.Write("Unable to write saves/sram.dat\n");
+-        }
++        Store(Env.sram);
++        Array.Copy(Env.sram,s_sramOnDisk,8192);
+     }
+ 
+     // Cached byte[] conversions of zoom tables for HDMA use
+diff -ruN a/Triforge.Presentation/Triforge.Presentation.csproj b/Triforge.Presentation/Triforge.Presentation.csproj
+--- a/Triforge.Presentation/Triforge.Presentation.csproj	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.Presentation/Triforge.Presentation.csproj	2027-01-01 22:52:28.514673170 +0100
+@@ -3,12 +3,11 @@
+        the input (Input/), the settings (Settings/). -->
+   <!-- its XML comments beside the library: the mods' API reference (tools/ApiReference) and Visual Studio's help on it -->
+   <PropertyGroup>
+-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
++    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+   </PropertyGroup>
+   <ItemGroup>
+     <ProjectReference Include="..\Triforge.Engine\Triforge.Engine.csproj" />
+-    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
+   </ItemGroup>
+   <!-- the menus' new look: the launcher's own small pictures (UiStyle) -->
+   <ItemGroup>
+@@ -22,4 +21,4 @@
+     <InternalsVisibleTo Include="Triforge" />
+     <InternalsVisibleTo Include="ZeldaDiff" />
+   </ItemGroup>
+-</Project>
++<ItemGroup><Reference Include="../lib/*.dll"/></ItemGroup></Project>
+diff -ruN a/Triforge.RomData/Program.cs b/Triforge.RomData/Program.cs
+--- a/Triforge.RomData/Program.cs	1970-01-01 01:00:00.000000000 +0100
++++ b/Triforge.RomData/Program.cs	2027-01-01 22:52:28.602386295 +0100
+@@ -0,0 +1,19 @@
++using System;
++using System.IO;
++using Triforge.RomData;
++try {
++    var rom=new Rom(File.ReadAllBytes(args[0]));
++    if (rom.Version?.Supported!=true) throw new InvalidDataException("ROM non reconnue ou version incompatible.");
++    Console.WriteLine(rom.Version.Label);
++    var data=GameDataBuilder.Build(rom);
++    var tables=GameDataBuilder.BuildTables(rom);
++    Directory.CreateDirectory(args[1]);
++    string path=Path.Combine(args[1],"zelda3_assets.dat");
++    File.WriteAllBytes(path+".tmp",data);
++    string other=Path.ChangeExtension(path,".tables");
++    if(tables!=null) File.WriteAllBytes(other,tables);
++    else if(File.Exists(other)) File.Delete(other);
++    File.Move(path+".tmp",path,true);
++    Console.WriteLine($"Données prêtes ({data.Length} octets)");
++    return 0;
++} catch(Exception e){Console.Error.WriteLine(e.Message);return 1;}
+diff -ruN a/Triforge.RomData/Triforge.RomData.csproj b/Triforge.RomData/Triforge.RomData.csproj
+--- a/Triforge.RomData/Triforge.RomData.csproj	2027-01-01 19:08:11.000000000 +0100
++++ b/Triforge.RomData/Triforge.RomData.csproj	2027-01-01 22:52:28.602097142 +0100
+@@ -7,7 +7,7 @@
+     the launcher uses it (it never references the engine).
+   -->
+   <PropertyGroup>
+-    <TargetFramework>net9.0</TargetFramework>
++    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
+     <RootNamespace>Triforge.RomData</RootNamespace>
+     <Nullable>disable</Nullable>
+     <ImplicitUsings>disable</ImplicitUsings>

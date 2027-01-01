@@ -1,0 +1,121 @@
+diff --git a/switch2/host/Makefile b/switch2/host/Makefile
+index f1046e2..e628890 100644
+--- a/switch2/host/Makefile
++++ b/switch2/host/Makefile
+@@ -23,16 +23,16 @@ MONO			:=	$(RT)/obj/mono/libnx.arm64.Release
+ NATIVE			:=	$(RT)/bin/native/$(PKF_RUNTIME_TFM)-libnx-Release-arm64
+ ICU				:=	$(PKF_DEPS)/mono-nx/icu/libnx
+ 
+-TARGET		:=	PKForge
++TARGET		:=	TamaDotNet
+ BUILD		:=	build/obj
+ SOURCES		:=	source mono-nx mono-nx/third_party/ini ../pkfhost
+ DATA		:=
+ INCLUDES	:=	mono-nx ../pkfhost
+ ROMFS		:=	build/romfs
+ 
+-APP_TITLE	=	PKForge
+-APP_AUTHOR	:=	PKForge
+-APP_VERSION	:=	0.5.2
++APP_TITLE	=	TamaDotNet
++APP_AUTHOR	:=	TamaDotNet
++APP_VERSION	:=	0.1.0
+ 
+ ARCH	:=	$(SWITCH2_CPU) -mtp=soft -fPIE
+ 
+@@ -113,7 +113,7 @@ export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(call pathof,$(dir))) \
+ 			$(foreach dir,$(LIBDIRS),-I$(dir)/include) \
+ 			-I$(CURDIR)/$(BUILD)
+ export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+-export NROFLAGS	+=	--nacp=$(CURDIR)/$(TARGET).nacp --romfsdir=$(CURDIR)/$(ROMFS) --icon=$(CURDIR)/icon.jpg
++export NROFLAGS	+=	--nacp=$(CURDIR)/$(TARGET).nacp --romfsdir=$(CURDIR)/$(ROMFS) 
+ 
+ .PHONY: $(BUILD) clean all
+ 
+diff --git a/switch2/host/build.sh b/switch2/host/build.sh
+index 7072e6d..1a4a3ed 100644
+--- a/switch2/host/build.sh
++++ b/switch2/host/build.sh
+@@ -1,5 +1,5 @@
+ #!/bin/sh
+-# Builds switch2/host/PKForge.nro inside the pkforge-switch2 image, from PKF_APP_PROJECT (default: the app,
++# Builds switch2/host/TamaDotNet.nro inside the pkforge-switch2 image, from PKF_APP_PROJECT (default: the app,
+ # switch2/app/PKForge.Switch2; the phase 0 spike is switch2/spike/PKForge.Switch2.Spike/PKForge.Switch2.Spike.csproj):
+ #   sh switch2/host/build.sh        Mono interpreter: the app's IL and the whole framework in romfs
+ #   sh switch2/host/build.sh aot    full AOT: ILLink, then mono-aot-cross on every assembly
+@@ -21,7 +21,7 @@ root=$(basename "$project" .csproj)
+ 
+ rm -rf "$build/publish" "$build/linked" "$build/romfs" "$build/aot"
+ mkdir -p "$build/romfs" "$build/aot"
+-dotnet publish "$project" -c Release -p:UseAppHost=false -o "$build/publish" > "$build/publish.log"
++dotnet publish "$project" -p:ConsoleBuild=true -c Release -p:UseAppHost=false -o "$build/publish" > "$build/publish.log"
+ # Mono starts the root assembly that aot_config.ini names.
+ sed "s|^default_assembly = .*|default_assembly = /$root.dll|" "$here/romfs/aot_config.ini" > "$build/romfs/aot_config.ini"
+ if [ "$root" = PKForge.Switch2.Spike ]; then
+@@ -128,5 +128,5 @@ dotnet run "$here/romfs-tool.cs" -- compress \
+ # Clean first: the link does not depend on the Mono archives or the romfs.
+ make -C "$here" clean > /dev/null
+ make -C "$here" $make_args PKF_DEPS="$PKF_DEPS" PKF_RUNTIME_DIR="$PKF_RUNTIME_DIR" PKF_RUNTIME_TFM="$PKF_RUNTIME_TFM"
+-ls -l "$here/PKForge.nro"
++ls -l "$here/TamaDotNet.nro"
+ du -sh "$build/romfs"
+diff --git a/switch2/host/romfs/aot_config.ini b/switch2/host/romfs/aot_config.ini
+index 7b770ee..5218327 100644
+--- a/switch2/host/romfs/aot_config.ini
++++ b/switch2/host/romfs/aot_config.ini
+@@ -11,5 +11,5 @@ default_assembly = /PKForge.Switch2.Spike.dll
+ 
+ [nx]
+ ; stdout, stderr and mono-nx's messages; unhandled managed exceptions land here too
+-file_io_redirect = sdmc:/switch/PKForge/logs/mono.txt
++file_io_redirect = sdmc:/switch/TamaDotNet/logs/mono.txt
+ exit_process_on_end = true
+diff --git a/switch2/host/source/main.c b/switch2/host/source/main.c
+index a398137..d2d8cdb 100644
+--- a/switch2/host/source/main.c
++++ b/switch2/host/source/main.c
+@@ -19,7 +19,7 @@
+ #include "pkf_host.h"
+ #include <mono/metadata/profiler.h>
+ 
+-#define PKF_LOGS "sdmc:/switch/PKForge/logs"
++#define PKF_LOGS "sdmc:/switch/TamaDotNet/logs"
+ 
+ #if PKF_AOT
+ #define STATIC_MONO_SYM(x) do { extern void* x; mono_aot_register_module(x); } while (0)
+@@ -283,11 +283,12 @@ s64 pkf_live_log(void) {
+     return 0;
+ }
+ 
++#include "adapter.h"
+ int main(int argc, char* argv[])
+ {
+     // First: the SD card refuses some of the names PKForge writes (event cards in Japanese, "Legends: Z-A").
+     pkf_sd_names_install();
+-    mkdir("sdmc:/switch/PKForge", 0777);
++    mkdir("sdmc:/switch/TamaDotNet", 0777);
+     mkdir(PKF_LOGS, 0777);
+     pkf_install_crash_log(PKF_LOGS);
+     setenv("DOTNET_SYSTEM_GLOBALIZATION_INVARIANT", "1", 1);
+@@ -336,7 +337,7 @@ int main(int argc, char* argv[])
+     mono_profiler_set_thread_started_callback(mono_profiler_create(NULL), pkf_thread_started);
+ 
+     io_debugf("Starting Mono");
+-    MonoDomain* domain = mono_jit_init("PKForge");
++    MonoDomain* domain = mono_jit_init("TamaDotNet");
+     if (!domain) {
+         fatal_error("Failed to initialize the Mono domain");
+         return 1;
+@@ -349,10 +350,9 @@ int main(int argc, char* argv[])
+     }
+ 
+     // Main gets the .nro's path (the spike's size check), then the loader's arguments (netload.py --script).
+-    char* monoargs[64] = { g_config.default_assembly, argc > 0 ? argv[0] : "" };
++    char* monoargs[] = {g_config.default_assembly,
++        tama_read("sdmc:/switch/TamaDotNet/TamaTest.dll"), NULL};
+     int monoargc = 2;
+-    for (int i = 1; i < argc && monoargc < 64; i++)
+-        monoargs[monoargc++] = argv[i];
+     int code = mono_jit_exec(domain, assembly, monoargc, monoargs);
+     io_debugf("Main returned %d", code);
+ 

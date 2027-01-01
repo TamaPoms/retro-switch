@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><UseAppHost>false</UseAppHost></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../Triforge.Api/Triforge.Api.csproj"/><ProjectReference Include="../Triforge.Game/Triforge.Game.csproj"/><Reference Include="../lib/*.dll"/></ItemGroup>
+</Project>

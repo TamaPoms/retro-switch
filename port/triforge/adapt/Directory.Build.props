@@ -1,0 +1,26 @@
+<Project>
+  <!-- Shared by the engine's projects (src/): the target framework and the compiler settings of the port. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Triforge</RootNamespace>
+    <!-- Triforge's version: the game's, the launcher's, the editor's (Game.Version for the mods) -->
+    <Version>1.15.0</Version>
+  </PropertyGroup>
+  <!--
+    Android on a 32-bit system (a Fire TV Cube; HIGHFLIII's work, GitHub #88): .NET's usual runtime does not exist for it, so that one
+    app is built on Mono, which .NET 11 no longer supports there: the private property steps past its refusal. Ahead of time, Mono
+    wants the libraries trimmed, which the mods forbid. Every project of the build needs these, not the app alone. No other build
+    has this runtime identifier (docs/dev/android.md, "The 32-bit app").
+  -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'android-arm'">
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <_DisableCheckForUnsupportedMonoMobileRuntime>true</_DisableCheckForUnsupportedMonoMobileRuntime>
+    <RunAOTCompilation>false</RunAOTCompilation>
+  </PropertyGroup>
+  <!-- Release: the assemblies name their source files /_/src/..., never the folders of the PC that built them -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PathMap>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))=/_/</PathMap>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
