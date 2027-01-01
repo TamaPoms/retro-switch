@@ -1806,6 +1806,48 @@ def main():
         ports.ZELDA3_USA = usa0
     check(zrefused and card_text('switch/zelda3-hd2d/zelda3_assets.dat') == '\0' * 16,
           "Zelda 3 HD-2D: the ROM prepared on the PC by the tools of its installed package, zelda3_assets.dat sent; another ROM refused")
+    # Triforge: its package laid out for the card without what stays on the PC (the converter, the PC tools); the ROM (the
+    # French one as well) made into zelda3_assets.dat by the converter of the installed package (a stand-in here), sent
+    # beside the .nro; another game's ROM refused before anything runs
+    th = ports.home('triforge')
+    os.makedirs(os.path.join(th, 'downloads'), exist_ok=True)
+    tpkg = os.path.join(th, 'downloads', 'triforge-switch2.zip')
+    with zipfile.ZipFile(tpkg, 'w') as z:
+        z.writestr('switch/Triforge/Triforge.nro', b'NRO')
+        z.writestr('switch/Triforge/mods/Sprint.dll', b'DLL')
+        z.writestr('prepare/Triforge.RomData.exe', b'EXE')
+        z.writestr('pc/Butin.html', b'<html>')
+        z.writestr('LICENSE-Triforge.txt', b'MIT')
+    tnro, tfiles = ports.lay_out(ports.PORT['triforge'], tpkg, os.path.join(tmp, 'tf-card'))
+    tr = ports.record('triforge')
+    tr['asset'] = 'triforge-switch2-test-1/triforge-switch2.zip'
+    ports._save_record('triforge', tr)
+    ttools = os.path.join(th, 'tools', 'triforge-switch2-test-1')
+    os.makedirs(ttools, exist_ok=True)
+    texe = os.path.join(ttools, 'Triforge.RomData.exe')
+    open(texe, 'w').write('#!%s\nimport os, sys\nos.makedirs(sys.argv[2], exist_ok=True)\n'
+                          'open(os.path.join(sys.argv[2], "zelda3_assets.dat"), "wb").write(open(sys.argv[1], "rb").read()[-8:])\n'
+                          'open(os.path.join(sys.argv[2], "other.log"), "w").write("x")\nprint("France")\n' % sys.executable)
+    os.chmod(texe, 0o755)
+    trom = os.path.join(tmp, 'Zelda3 (France).sfc')
+    tdata = bytearray(1 << 20)
+    tdata[0x7FC0:0x7FD5] = b'THE LEGEND OF ZELDA  '
+    tdata[-8:] = b'FRANCE!!'
+    open(trom, 'wb').write(bytes(tdata))
+    name0, ports.os.name = ports.os.name, 'nt'
+    try:
+        ports.add_game(s, 'triforge', trom, pjob)
+        try:
+            ports.add_game(s, 'triforge', other_rom, pjob)
+            trefused = False
+        except RuntimeError:
+            trefused = True
+    finally:
+        ports.os.name = name0
+    check(tnro == '/switch/Triforge/Triforge.nro' and tfiles == ['switch/Triforge/Triforge.nro', 'switch/Triforge/mods/Sprint.dll']
+          and trefused and card_text('switch/Triforge/zelda3_assets.dat') == 'FRANCE!!' and card_text('switch/Triforge/other.log') is None,
+          "Triforge: the package on the card without its PC files; the French ROM made into zelda3_assets.dat by the package's "
+          "converter, sent beside the .nro; another ROM refused")
     shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
     # the homebrews not on the card, or with a newer release (updates.py): read on the card and on GitHub, known at once once installed
     import updates

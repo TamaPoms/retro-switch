@@ -404,6 +404,53 @@ def plan_zelda3(src, stage, log):
     return [(out, ZELDA3, None)]
 
 
+TRIFORGE = '/switch/Triforge'
+
+
+def plan_triforge(src, stage, log):
+    """Triforge: the player's ROM (French, American or another version Triforge knows) made into zelda3_assets.dat here on
+    the PC by the game's own converter (prepare/Triforge.RomData.exe in its package, a Windows program that needs no .NET),
+    to /switch/Triforge/ beside the .nro. The saves (sram.dat, sram.bak) and settings there are left as they are"""
+    import subprocess
+    with open(src, 'rb') as f:
+        data = f.read()
+    rom = data[0x200:] if len(data) & 0xFFFFF == 0x200 else data
+    _need(len(rom) == 1 << 20 and b'ZELDA' in rom[0x7FC0:0x7FD5].upper(),
+          _L("ce n'est pas une ROM Super Nintendo de Zelda: A Link to the Past (1 Mo, .sfc ou .smc)"))
+    _need(os.name == 'nt', _L("Triforge : son convertisseur de ROM est un programme Windows ; lance l'app sur Windows"))
+    r = record('triforge')
+    pkg = os.path.join(home('triforge'), 'downloads', os.path.basename(r.get('asset', '')))
+    _need(r.get('asset') and os.path.isfile(pkg), _L("installe d'abord Triforge : son convertisseur, qui prépare la ROM, est dans sa version"))
+    tools = _mk(os.path.join(home('triforge'), 'tools', re.sub(r'[^\w.-]', '_', r['asset'].split('/')[0])))
+    exe = os.path.join(tools, 'Triforge.RomData.exe')
+    if not os.path.isfile(exe):
+        with zipfile.ZipFile(pkg) as z:
+            _need('prepare/Triforge.RomData.exe' in z.namelist(), _L("Triforge : pas de convertisseur dans sa version"))
+            with z.open('prepare/Triforge.RomData.exe') as i, open(exe + '.part', 'wb') as o:
+                shutil.copyfileobj(i, o)
+        os.replace(exe + '.part', exe)
+    out = os.path.join(stage, 'out')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    log(_L('Triforge : préparation de {0} (par le convertisseur du jeu)…\n', os.path.basename(src)))
+    p = subprocess.Popen([exe, os.path.abspath(src), out], cwd=tools, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace',
+                         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    lines = []
+    for line in p.stdout:
+        lines.append(line)
+        if line.strip():
+            log('   ' + line.rstrip() + '\n')
+    _need(p.wait() == 0, _L('Triforge : la préparation a échoué (ROM refusée ?). Ses dernières lignes :\n{0}', ''.join(lines[-12:])))
+    got = sorted(f for f in os.listdir(out) if f.startswith('zelda3_assets'))
+    _need('zelda3_assets.dat' in got, _L("Triforge : la préparation n'a rien laissé"))
+    for f in os.listdir(out):
+        if f not in got:
+            os.remove(os.path.join(out, f))
+    log(_L('Triforge : {0}\n', ', '.join(got)))
+    return [(out, TRIFORGE, None)]
+
+
 def plan_ff13(src, stage, log):
     """Gungnir (FF XIII): the contents of the player's three discs, disc 1 first (Media ID 602A3E5A), then discs 2 and 3 without
     the files disc 1 (or 2) already has, all to /switch/fnxf_xiii/assets/. The folder chosen: disc 1's, or one holding the three"""
@@ -516,6 +563,14 @@ PORTS = [
      'needs': "le dossier de ton disque de FF XIII-2 (Xbox 360, européen) : son image .iso ou ses fichiers, avec le fichier de sa mise à jour 6 (tu0000000b_00000000) dedans",
      'notes': "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de "
               "tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console."},
+    {'id': 'triforge', 'game': 'Zelda: A Link to the Past', 'program': 'Triforge', 'repo': 'TamaPoms/retro-switch',
+     'tag_prefix': 'triforge-switch2-', 'url': 'https://github.com/Lejiww/Triforge', 'assets': [r'triforge-switch2\.zip'],
+     'nro': '/switch/Triforge/Triforge.nro', 'data': '/switch/Triforge/zelda3_assets.dat', 'pick': 'file', 'exts': ['.sfc', '.smc'],
+     'plan': plan_triforge, 'pc_files': ['prepare', 'pc', 'LICENSE-Triforge.txt', 'LICENSE-host-GPL-3.0.txt'],
+     'needs': "ta ROM de Zelda: A Link to the Past (Super Nintendo, .sfc ou .smc ; la française convient)",
+     'notes': "Le portage de Lejiww en C# (Triforge 1.15.0), compilé pour la Switch 2 par Retro Switch (port/triforge) avec ton "
+              "adaptation 0.4 : effets HD, réglages vidéo (ZR), règles (ZL) et mods (Y) à l'accueil. Ta ROM française convient. "
+              "Pour quitter : sauvegarder dans le jeu, puis L + R + plus. Expérimental : pas encore essayé sur console."},
     {'id': 'zelda3hd', 'game': 'Zelda: A Link to the Past', 'program': 'Zelda 3 HD-2D', 'repo': 'TamaPoms/retro-switch',
      'tag_prefix': 'zelda3-hd2d-', 'url': 'https://github.com/promptnpray/zelda-a-link-to-the-past-3d-remaster', 'assets': [r'zelda3-hd2d-switch2\.zip'], 'nro': '/switch/zelda3-hd2d/zelda3-hd2d.nro',
      'data': '/switch/zelda3-hd2d/zelda3_assets.dat', 'pick': 'file', 'exts': ['.sfc', '.smc'], 'plan': plan_zelda3,
@@ -720,6 +775,9 @@ def lay_out(p, archive, out):
         else:
             strip = ''
         rel = {n: n[len(strip):] for n in names if n.startswith(strip)}
+        # (what the release holds for the PC alone, such as a converter that runs here, stays off the card)
+        pc = [x.lower() for x in p.get('pc_files', [])]
+        rel = {n: r for n, r in rel.items() if r.split('/')[0].lower() not in pc}
         if any(r.split('/')[0].lower() == 'switch' for r in rel.values()):
             place = dict(rel)
         else:

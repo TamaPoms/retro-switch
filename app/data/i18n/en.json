@@ -1080,5 +1080,14 @@
  "ta ROM américaine de Zelda: A Link to the Past (Super Nintendo, .sfc ou .smc) ; une ROM française en plus pour les textes en français": "your USA ROM of Zelda: A Link to the Past (Super Nintendo, .sfc or .smc); a French ROM as well for the texts in French",
  "A Link to the Past en vrai 3D avec les personnages en pixel art (promptnpray, sur snesrev/zelda3), compilé pour la Switch 2 par Retro Switch (port/zelda3-hd2d). Menus en français si la console l'est ; textes du jeu en français avec ta ROM française. Réglages : clic sur le stick gauche (si ça rame : Résolution 3D à 75 % ou 50 %, Lueur et profondeur sur NON).": "A Link to the Past in real 3D with pixel art characters (promptnpray, on snesrev/zelda3), built for the Switch 2 by Retro Switch (port/zelda3-hd2d). Menus in French when the console is; the game's texts in French with your French ROM. Settings: click the left stick (if it's slow: 3D resolution at 75 % or 50 %, Glow and depth OFF).",
  "✓ sur l'USB de la console · ": "✓ on the console's USB · ",
- ", {0} sur son disque USB": ", {0} on its USB drive"
+ ", {0} sur son disque USB": ", {0} on its USB drive",
+ "Triforge : son convertisseur de ROM est un programme Windows ; lance l'app sur Windows": "Triforge: its ROM converter is a Windows program; run the app on Windows",
+ "installe d'abord Triforge : son convertisseur, qui prépare la ROM, est dans sa version": "install Triforge first: its converter, which prepares the ROM, is in its release",
+ "Triforge : pas de convertisseur dans sa version": "Triforge: no converter in its release",
+ "Triforge : préparation de {0} (par le convertisseur du jeu)…\n": "Triforge: preparing {0} (with the game's converter)…\n",
+ "Triforge : la préparation a échoué (ROM refusée ?). Ses dernières lignes :\n{0}": "Triforge: the preparation failed (ROM refused?). Its last lines:\n{0}",
+ "Triforge : la préparation n'a rien laissé": "Triforge: the preparation left nothing",
+ "Triforge : {0}\n": "Triforge: {0}\n",
+ "ta ROM de Zelda: A Link to the Past (Super Nintendo, .sfc ou .smc ; la française convient)": "your ROM of Zelda: A Link to the Past (Super Nintendo, .sfc or .smc; the French one works)",
+ "Le portage de Lejiww en C# (Triforge 1.15.0), compilé pour la Switch 2 par Retro Switch (port/triforge) avec ton adaptation 0.4 : effets HD, réglages vidéo (ZR), règles (ZL) et mods (Y) à l'accueil. Ta ROM française convient. Pour quitter : sauvegarder dans le jeu, puis L + R + plus. Expérimental : pas encore essayé sur console.": "Lejiww's C# port (Triforge 1.15.0), built for the Switch 2 by Retro Switch (port/triforge) with your 0.4 adaptation: HD effects, video settings (ZR), rules (ZL) and mods (Y) on the start screen. Your French ROM works. To quit: save in the game, then L + R + plus. Experimental: not yet tried on a console."
 }
