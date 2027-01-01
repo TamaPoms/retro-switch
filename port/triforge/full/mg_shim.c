@@ -118,6 +118,8 @@ extern const char* SDL_JoystickNameForIndex(int index);
 extern int SDL_IsGameController(int index);
 
 static int mg_Init(unsigned flags) {
+    // SDL drops a controller's input while no window of its has the focus, and on the Switch the window may never get it
+    setenv("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1", 1);
     int r = SDL_Init(flags);
     int n = SDL_NumJoysticks();
     printf("mg_shim: SDL_Init(0x%x) = %d, %d controller(s)\n", flags, r, n);
