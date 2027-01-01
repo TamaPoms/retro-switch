@@ -35,7 +35,7 @@ jobs:
           git init -q /mnt/tf/pkforge
           git -C /mnt/tf/pkforge fetch -q --depth 1 "${{ steps.pins.outputs.repo }}" "${{ steps.pins.outputs.pkforge }}"
           git -C /mnt/tf/pkforge checkout -q FETCH_HEAD
-          for i in 1 2 3; do docker build -q -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain && exit 0; sleep 60; done
+          for i in 1 2 3 4 5; do docker build -q -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain && exit 0; sleep 120; done
           exit 1
       - name: MonoGame test
         run: |

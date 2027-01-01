@@ -117,6 +117,30 @@ extern int SDL_NumJoysticks(void);
 extern const char* SDL_JoystickNameForIndex(int index);
 extern int SDL_IsGameController(int index);
 
+extern void SDL_PumpEvents(void);
+extern int SDL_PeepEvents(void* events, int numevents, int action, unsigned min, unsigned max);
+extern int SDL_PushEvent(void* event);
+enum { MG_PEEK = 1, MG_JOYDEVICEADDED = 0x605, MG_CONTROLLERDEVICEADDED = 0x653, MG_INIT_GAMECONTROLLER = 0x2000 };
+
+// MonoGame opens a controller when SDL says it was plugged in (SDL_JOYDEVICEADDED, SDL_CONTROLLERDEVICEADDED). The Switch's
+// SDL driver never says it for the pads there from the start (its Detect does nothing): no pad for MonoGame (the third try).
+// If that news is not waiting, it is given for the first pad (player 1 and the console's own controls).
+static void mg_pads_added(void) {
+    SDL_PumpEvents();
+    int joy = SDL_PeepEvents(NULL, 0, MG_PEEK, MG_JOYDEVICEADDED, MG_JOYDEVICEADDED);
+    int pad = SDL_PeepEvents(NULL, 0, MG_PEEK, MG_CONTROLLERDEVICEADDED, MG_CONTROLLERDEVICEADDED);
+    printf("mg_shim: waiting: %d joystick added, %d controller added\n", joy, pad);
+    unsigned event[14] = { 0 };  // (SDL_Event: 56 bytes; type, timestamp, which)
+    if (joy <= 0) {
+        event[0] = MG_JOYDEVICEADDED;
+        SDL_PushEvent(event);
+    }
+    if (pad <= 0) {
+        event[0] = MG_CONTROLLERDEVICEADDED;
+        SDL_PushEvent(event);
+    }
+}
+
 static int mg_Init(unsigned flags) {
     // SDL drops a controller's input while no window of its has the focus, and on the Switch the window may never get it
     setenv("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1", 1);
@@ -125,6 +149,8 @@ static int mg_Init(unsigned flags) {
     printf("mg_shim: SDL_Init(0x%x) = %d, %d controller(s)\n", flags, r, n);
     for (int i = 0; i < n; i++)
         printf("mg_shim:   %d: %s, game controller: %d\n", i, SDL_JoystickNameForIndex(i), SDL_IsGameController(i));
+    if (r == 0 && n > 0 && (flags & MG_INIT_GAMECONTROLLER))
+        mg_pads_added();
     return r;
 }
 
