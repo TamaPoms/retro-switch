@@ -19,9 +19,9 @@ def defined(lib):
 
 def table(var, lib, pattern):
     found = sorted(n for n in names & defined(lib) if re.fullmatch(pattern, n))
-    print(''.join(f'extern char {n}[];\n' for n in found))
+    print(''.join(f'extern char mg_s_{n}[] __asm__("{n}");\n' for n in found))  # (by their link names: mg_shim.c declares some as functions)
     print(f'static const struct mg_sym {var}[] = {{')
-    print(''.join(f'    {{ "{n}", (void*){n} }},\n' for n in found) + '    { 0, 0 }\n};')
+    print(''.join(f'    {{ "{n}", (void*)mg_s_{n} }},\n' for n in found) + '    { 0, 0 }\n};')
     print(f'// {var}: {len(found)} functions', file=sys.stderr)
 
 
