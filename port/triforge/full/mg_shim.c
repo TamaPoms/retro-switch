@@ -4,6 +4,7 @@
 //     handle and its functions are looked up by name in mg_syms.h (made at build time from the names MonoGame asks for)
 // The linker sends every call to these functions here (--wrap), Mono's own included: any other library is not found.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 struct mg_sym { const char* name; void* address; };
@@ -40,8 +41,82 @@ static void* mg_find(const struct mg_sym* t, const char* name) {
     return NULL;
 }
 
+// OpenGL as MonoGame wants it: a compatibility profile (it draws without a vertex array object, which a core profile refuses,
+// and reads the extensions from one string). SDL on the Switch asks for OpenGL ES unless told otherwise, and MonoGame reads
+// "OpenGL ES 3.2" as version 1.1: no framebuffer objects, no device (the first try, 2027-01-02). If the compatibility profile
+// is refused, a core one, whose extensions glGetString then gives as one string (mg_glGetString).
+extern int SDL_GL_SetAttribute(int attr, int value);
+extern void* SDL_GL_CreateContext(void* window);
+extern void* SDL_GL_GetProcAddress(const char* proc);
+extern const char* SDL_GetError(void);
+enum { MG_MAJOR = 17, MG_MINOR = 18, MG_EGL = 19, MG_PROFILE = 21, MG_CORE = 1, MG_COMPAT = 2 };
+enum { GL_VENDOR = 0x1F00, GL_RENDERER = 0x1F01, GL_VERSION = 0x1F02, GL_EXTENSIONS = 0x1F03, GL_NUM_EXTENSIONS = 0x821D };
+typedef const unsigned char* (*mg_gs_t)(unsigned);
+typedef const unsigned char* (*mg_gsi_t)(unsigned, unsigned);
+typedef void (*mg_gi_t)(unsigned, int*);
+static mg_gs_t mg_gs;
+
+static const unsigned char* mg_glGetString(unsigned name) {
+    const unsigned char* s = mg_gs(name);
+    if (s || name != GL_EXTENSIONS)
+        return s;
+    static char* all;
+    if (!all) {
+        mg_gsi_t gsi = (mg_gsi_t)SDL_GL_GetProcAddress("glGetStringi");
+        mg_gi_t gi = (mg_gi_t)SDL_GL_GetProcAddress("glGetIntegerv");
+        int n = 0;
+        if (gi)
+            gi(GL_NUM_EXTENSIONS, &n);
+        size_t size = 1;
+        for (int i = 0; gsi && i < n; i++)
+            size += strlen((const char*)gsi(GL_EXTENSIONS, i)) + 1;
+        all = calloc(1, size);
+        for (int i = 0; all && gsi && i < n; i++) {
+            strcat(all, (const char*)gsi(GL_EXTENSIONS, i));
+            strcat(all, " ");
+        }
+    }
+    return (const unsigned char*)all;
+}
+
+static void* mg_GetProcAddress(const char* proc) {
+    if (proc && strcmp(proc, "glGetString") == 0) {
+        mg_gs = (mg_gs_t)SDL_GL_GetProcAddress(proc);
+        return mg_gs ? (void*)mg_glGetString : NULL;
+    }
+    return SDL_GL_GetProcAddress(proc);
+}
+
+static void* mg_GL_CreateContext(void* window) {
+    SDL_GL_SetAttribute(MG_EGL, 0);
+    SDL_GL_SetAttribute(MG_PROFILE, MG_COMPAT);
+    SDL_GL_SetAttribute(MG_MAJOR, 3);
+    SDL_GL_SetAttribute(MG_MINOR, 0);
+    void* c = SDL_GL_CreateContext(window);
+    if (!c) {
+        printf("mg_shim: no OpenGL compatibility context (%s), a core one\n", SDL_GetError());
+        SDL_GL_SetAttribute(MG_PROFILE, MG_CORE);
+        SDL_GL_SetAttribute(MG_MAJOR, 4);
+        SDL_GL_SetAttribute(MG_MINOR, 3);
+        c = SDL_GL_CreateContext(window);
+    }
+    mg_gs_t gs = (mg_gs_t)SDL_GL_GetProcAddress("glGetString");
+    if (c && gs) {
+        mg_gs = gs;
+        const char* e = (const char*)mg_glGetString(GL_EXTENSIONS);
+        printf("mg_shim: OpenGL %s | %s | %s | framebuffer objects: %s\n", gs(GL_VERSION), gs(GL_RENDERER), gs(GL_VENDOR),
+               e && strstr(e, "framebuffer_object") ? "yes" : "no");
+    } else
+        printf("mg_shim: no OpenGL context (%s)\n", SDL_GetError());
+    return c;
+}
+
 void* __wrap_dlsym(void* handle, const char* name) {
     void* f = NULL;
+    if (name && handle == MG_SDL && strcmp(name, "SDL_GL_CreateContext") == 0)
+        return (void*)mg_GL_CreateContext;
+    if (name && handle == MG_SDL && strcmp(name, "SDL_GL_GetProcAddress") == 0)
+        return (void*)mg_GetProcAddress;
     if (name && handle == MG_SDL)
         f = mg_find(mg_sdl, name);
     else if (name && handle == MG_AL)
