@@ -1,0 +1,57 @@
+# PKForge for Switch 2's host (switch2/host, GPL-3.0) made the host of a MonoGame program (the test, then Triforge itself):
+#   python3 host.py <switch2/host> <name>     the .nro <name>.nro, its files and logs in sdmc:/switch/<name>/
+# As the player's TamaDotNet and Triforge 0.4 did: full AOT with the interpreter beside it (mono_aot: what AOT lacks, such as
+# code made at run time by reflection, runs interpreted), the third-party libraries trimmed, no Skia. And for MonoGame:
+#   SDL2 (devkitPro's switch-sdl2), OpenGL (OunceVK's, Zink over its Vulkan, as Zelda 3 HD-2D) and OpenAL (switch-openal-soft)
+#   linked in; MonoGame finds SDL2's functions with dlopen/dlsym and the system with uname (mg_shim.c answers both).
+import os
+import shutil
+import sys
+
+h, name = sys.argv[1], sys.argv[2]
+here = os.path.dirname(os.path.abspath(__file__))
+
+
+def change(rel, pairs):
+    p = os.path.join(h, rel)
+    s = open(p).read()
+    for a, b in pairs:
+        if a not in s:
+            sys.exit(f'{p}: not found: {a!r}')
+        s = s.replace(a, b)
+    open(p, 'w').write(s)
+
+
+change('source/main.c', [
+    ('#define PKF_LOGS "sdmc:/switch/PKForge/logs"', f'#define PKF_LOGS "sdmc:/switch/{name}/logs"'),
+    ('mkdir("sdmc:/switch/PKForge", 0777);', f'mkdir("sdmc:/switch/{name}", 0777);'),
+    ('#define PKF_MONO_MODE MONO_AOT_MODE_FULL\n#define PKF_AOT_MODE_NAME "full"',
+     '#define PKF_MONO_MODE MONO_AOT_MODE_INTERP\n#define PKF_AOT_MODE_NAME "AOT+INTERP"'),
+    ('mono_jit_init("PKForge")', f'mono_jit_init("{name}")'),
+])
+change('romfs/aot_config.ini', [('sdmc:/switch/PKForge/logs/mono.txt', f'sdmc:/switch/{name}/logs/mono.txt')])
+change('Makefile', [
+    ('TARGET		:=	PKForge', f'TARGET		:=	{name}'),
+    ('APP_TITLE	=	PKForge', f'APP_TITLE	=	{name}'),
+    ('APP_AUTHOR	:=	PKForge', 'APP_AUTHOR	:=	Retro Switch'),
+    ('APP_VERSION	:=	0.5.2', 'APP_VERSION	:=	1.0.0'),
+    ('			$(PKF_DEPS)/skia/out/libnx/switch/libSkiaSharp.a \\\n', ''),
+    ('			-lEGL \\\n', '			$(shell $(PREFIX)pkg-config --libs sdl2) -lopenal -lEGL -lglapi -ldrm_nouveau \\\n'),
+    ('-Wl,--wrap=fchmod', '-Wl,--wrap=fchmod -Wl,--wrap=dlopen -Wl,--wrap=dlsym -Wl,--wrap=dlerror -Wl,--wrap=dlclose -Wl,--wrap=uname'),
+    (' --icon=$(CURDIR)/icon.jpg', ''),
+])
+change('build.sh', [
+    ('dotnet publish "$project" -c Release', 'dotnet publish "$project" -m:1 -c Release'),
+    ('for dll in "$build"/publish/*.dll; do keep="$keep --action copy $(basename "$dll" .dll)"; done',
+     'for dll in "$build"/publish/*.dll; do\n'
+     '        case "$(basename "$dll")" in\n'
+     '            MonoGame.Framework.dll|LiteNetLib.dll|Concentus.dll|Concentus.Oggfile.dll|NLayer.dll|NVorbis.dll|SharpCompress.dll) keep="$keep --action link $(basename "$dll" .dll)" ;;\n'
+     '            *) keep="$keep --action copy $(basename "$dll" .dll)" ;;\n'
+     '        esac\n'
+     '    done'),
+    ('printf \'%s\\n\' libSystem.Native libSystem.IO.Compression.Native libSystem.Globalization.Native pkfhost \\',
+     'printf \'%s\\n\' libSystem.Native libSystem.IO.Compression.Native libSystem.Globalization.Native pkfhost openal libdl.so.2!dlopen libdl.so.2!dlsym libdl.so.2!dlerror libdl.so.2!dlclose libc!uname \\'),
+    ('aot_args=full,static,', 'aot_args=full,interp,static,'),
+    ('ls -l "$here/PKForge.nro"', f'ls -l "$here/{name}.nro"'),
+])
+shutil.copy(os.path.join(here, 'mg_shim.c'), os.path.join(h, 'source', 'mg_shim.c'))

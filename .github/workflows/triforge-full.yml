@@ -1,0 +1,54 @@
+# The real Triforge on the Switch 2 (port/triforge/full/): its program with MonoGame (SDL2, OpenGL, OpenAL), on the runtime
+# triforge.yml keeps (the release « rt-triforge-<key> »). First the MonoGame test (MgTest), published as « triforge-mgtest-… »
+# for a try on the console (the PC app does not offer it).
+name: Triforge complet (Switch 2)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['port/triforge/full/**', 'port/triforge/pins.sh', '.github/workflows/triforge-full.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pins
+        id: pins
+        run: |
+          HERE=port/triforge . port/triforge/pins.sh
+          echo "key=$RUNTIME_KEY" >> "$GITHUB_OUTPUT"
+          echo "pkforge=$PKFORGE_REF" >> "$GITHUB_OUTPUT"
+          echo "repo=$PKFORGE_REPO" >> "$GITHUB_OUTPUT"
+      - name: Room
+        run: sudo mkdir -p /mnt/tf && sudo chown "$USER" /mnt/tf
+      - name: Runtime (kept by triforge.yml)
+        run: |
+          gh release download "rt-triforge-${{ steps.pins.outputs.key }}" --repo "$GITHUB_REPOSITORY" -p triforge-runtime.tar.zst -D /mnt/tf/rt-out
+          mkdir -p /mnt/tf/rt && zstd -dc /mnt/tf/rt-out/triforge-runtime.tar.zst | tar -x -C /mnt/tf/rt
+      - name: PKForge's image
+        run: |
+          git init -q /mnt/tf/pkforge
+          git -C /mnt/tf/pkforge fetch -q --depth 1 "${{ steps.pins.outputs.repo }}" "${{ steps.pins.outputs.pkforge }}"
+          git -C /mnt/tf/pkforge checkout -q FETCH_HEAD
+          for i in 1 2 3; do docker build -q -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain && exit 0; sleep 60; done
+          exit 1
+      - name: MonoGame test
+        run: |
+          docker run --rm -v "$PWD:/r" -v /mnt/tf:/w -e WORK=/w/mg -e OUT=/r/dist -e RUNTIME=/w/rt pkforge-switch2 bash /r/port/triforge/full/build_mgtest.sh
+          sudo chown -R "$USER" dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: triforge-full
+          path: dist/
+          if-no-files-found: ignore
+      - name: Release
+        run: |
+          gh release create "triforge-mgtest-${GITHUB_RUN_NUMBER}" dist/mgtest.zip --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "Test MonoGame pour Switch 2 (${GITHUB_RUN_NUMBER})" \
+            --notes "Avant le vrai Triforge : MonoGame sur la Switch 2 (image, son, boutons). Copier switch/MgTest sur la carte, lancer MgTest depuis hbmenu. A et B : un son. L + R + plus : quitter. Journal : /switch/MgTest/logs/mono.txt."

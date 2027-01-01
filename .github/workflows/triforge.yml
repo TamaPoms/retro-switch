@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['port/triforge/**', '.github/workflows/triforge.yml']
+    paths: ['port/triforge/**', '!port/triforge/full/**', '.github/workflows/triforge.yml']
 permissions:
   contents: write
 jobs:
