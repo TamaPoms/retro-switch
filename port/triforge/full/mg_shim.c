@@ -111,8 +111,25 @@ static void* mg_GL_CreateContext(void* window) {
     return c;
 }
 
+// SDL's start, logged with the controllers it found (the second try: the picture was there, the buttons not).
+extern int SDL_Init(unsigned flags);
+extern int SDL_NumJoysticks(void);
+extern const char* SDL_JoystickNameForIndex(int index);
+extern int SDL_IsGameController(int index);
+
+static int mg_Init(unsigned flags) {
+    int r = SDL_Init(flags);
+    int n = SDL_NumJoysticks();
+    printf("mg_shim: SDL_Init(0x%x) = %d, %d controller(s)\n", flags, r, n);
+    for (int i = 0; i < n; i++)
+        printf("mg_shim:   %d: %s, game controller: %d\n", i, SDL_JoystickNameForIndex(i), SDL_IsGameController(i));
+    return r;
+}
+
 void* __wrap_dlsym(void* handle, const char* name) {
     void* f = NULL;
+    if (name && handle == MG_SDL && strcmp(name, "SDL_Init") == 0)
+        return (void*)mg_Init;
     if (name && handle == MG_SDL && strcmp(name, "SDL_GL_CreateContext") == 0)
         return (void*)mg_GL_CreateContext;
     if (name && handle == MG_SDL && strcmp(name, "SDL_GL_GetProcAddress") == 0)

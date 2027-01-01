@@ -1,6 +1,7 @@
 // MonoGame on the Switch 2: what Triforge needs of it, checked one by one before Triforge itself runs.
 //   the picture: 1920x1080, a colour that changes, a square that moves (smooth if every frame is drawn), SpriteBatch
-//   the buttons: a box lights up for each one held (A B X Y, L R ZL ZR, - +, the crosses), a dot follows each stick
+//   the buttons: a box lights up for each one held (A B X Y, L R ZL ZR, - +, the crosses), a dot follows each stick;
+//     below them, a box for each button of the raw joystick (gold when held), to tell a missing mapping from no input
 //   the sound: A plays a note (SoundEffect, through OpenAL); B a lower one
 //   the log (logs/mono.txt): each step, then the frames per second every 2 seconds
 // L + R + plus: quit.
@@ -18,6 +19,8 @@ internal sealed class MgTest : Game
     Texture2D white;
     SoundEffect high, low;
     GamePadState before;
+    bool rawBefore;
+    ButtonState[] rawButtons;
     int frames;
     readonly Stopwatch clock = Stopwatch.StartNew();
     double lastReport;
@@ -77,6 +80,14 @@ internal sealed class MgTest : Game
             high?.Play();
         if (pad.Buttons.B == ButtonState.Pressed && before.Buttons.B == ButtonState.Released)
             low?.Play();
+        var raw = Joystick.GetState(0);
+        if (raw.IsConnected != rawBefore)
+        {
+            var caps = Joystick.GetCapabilities(0);
+            Console.WriteLine($"MGTEST joystick 0 connected={raw.IsConnected} '{caps.DisplayName}' buttons={caps.ButtonCount} axes={caps.AxisCount} gamepad={caps.IsGamepad}");
+            rawBefore = raw.IsConnected;
+        }
+        rawButtons = raw.IsConnected ? raw.Buttons : null;
         if (pad.IsConnected != before.IsConnected)
             Console.WriteLine($"MGTEST pad connected={pad.IsConnected} {GamePad.GetCapabilities(PlayerIndex.One).DisplayName}");
         before = pad;
@@ -101,6 +112,9 @@ internal sealed class MgTest : Game
         };
         for (int i = 0; i < buttons.Length; i++)
             Box(160 + i * 100, 400, 80, 80, buttons[i] == ButtonState.Pressed ? Color.LimeGreen : new Color(40, 50, 70));
+        // the raw joystick (SDL's, without the game controller mapping): one box per button it reports
+        for (int i = 0; rawButtons != null && i < rawButtons.Length && i < 28; i++)
+            Box(60 + i * 64, 520, 52, 52, rawButtons[i] == ButtonState.Pressed ? Color.Gold : new Color(50, 40, 30));
         Box(460, 600, 400, 400, new Color(30, 38, 54));
         Box(1060, 600, 400, 400, new Color(30, 38, 54));
         Box((int)(660 + 180 * p.ThumbSticks.Left.X) - 15, (int)(800 - 180 * p.ThumbSticks.Left.Y) - 15, 30, 30, Color.White);
@@ -110,7 +124,7 @@ internal sealed class MgTest : Game
         frames++;
         if (t - lastReport >= 2)
         {
-            Console.WriteLine($"MGTEST {frames / (t - lastReport):0.0} fps");
+            Console.WriteLine($"MGTEST {frames / (t - lastReport):0.0} fps, pad connected={before.IsConnected}, joystick buttons={rawButtons?.Length ?? -1}");
             frames = 0;
             lastReport = t;
         }
