@@ -25,6 +25,7 @@ internal static class SwitchProgram
                 Directory.CreateDirectory(Root + folder);
                 Environment.SetEnvironmentVariable(name, Root + folder);
             }
+            Environment.SetEnvironmentVariable("TRIFORGE_NO_WARMUP", "1");  // (the code warmup off: build_full.sh)
             Directory.CreateDirectory(Root + "Profile");
             var args = new System.Collections.Generic.List<string> { "--profile", Root + "Profile", "--assets", Root + "zelda3_assets.dat" };
             // The menus' language: French, unless language.txt beside the game names another (en: English, or de, es, ru...)

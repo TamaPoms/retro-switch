@@ -33,6 +33,11 @@ version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' triforge/src/Directory.B
 # The tree build.sh works in: the repository root (LICENSE, switch2/) with the game's src/ in it.
 B=$WORK/triforge
 sed -i 's:<TargetFramework>net9.0</TargetFramework>:<TargetFramework>net10.0</TargetFramework>:' "$B/src/Directory.Build.props"
+# the code warmup (Host/CodeWarmup.cs) off: it readies every method for a JIT the console hasn't (AOT or interpreted there),
+# on 4 threads, and a mod naming an assembly that isn't there stopped the game from it (Program.cs sets TRIFORGE_NO_WARMUP)
+warm="$B/src/Triforge/Host/CodeWarmup.cs"
+grep -q 'if (OperatingSystem.IsAndroid())   // (its code is made ready when the app is built)' "$warm"
+sed -i 's:if (OperatingSystem.IsAndroid())   // (its code is made ready when the app is built):if (OperatingSystem.IsAndroid() || Environment.GetEnvironmentVariable("TRIFORGE_NO_WARMUP") != null):' "$warm"
 cp -r "$HERE/Triforge.Switch2" "$B/src/"
 mkdir -p "$B/src/Triforge.Switch2/ContentBuilt"
 cp -r "$CONTENT"/. "$B/src/Triforge.Switch2/ContentBuilt/"
