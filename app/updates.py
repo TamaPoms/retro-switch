@@ -80,7 +80,8 @@ def _release(repo, ttl=None):
         if not rels:
             return None
         rel = rels[0]
-        return {'tag': rel.get('tag_name', ''), 'sizes': {a.get('name', ''): a.get('size', 0) for a in rel.get('assets', [])}}
+        return {'tag': rel.get('tag_name', ''), 'published': rel.get('published_at') or '',
+                'sizes': {a.get('name', ''): a.get('size', 0) for a in rel.get('assets', [])}}
     try:
         rel = be.gh.get(f'repos/{repo}/releases/latest', ttl, timeout=20)
     except urllib.error.HTTPError as e:
@@ -132,9 +133,16 @@ def scan_card(d, link, target):
     return d
 
 
-def installed(pid, nro, tag, size=None):
-    """what the app just put on the card: known at once, without reading the card again"""
+def installed(pid, nro, tag, size=None, repo=None, rel=None):
+    """what the app just put on the card: known at once, without reading the card again. With the release it came from (repo as
+    programs() names it): that one is known as the newest at least, so a list read before it came out offers no older one as an
+    update (Triforge -4 installed, then « update to -1 », 2027-01-02)"""
     d = load()
+    if repo and rel:
+        known = d['latest'].get(repo) or {}
+        if (rel.get('published_at') or '') >= (known.get('published') or ''):
+            d['latest'][repo] = {'tag': rel.get('tag_name', ''), 'published': rel.get('published_at') or '',
+                                 'sizes': {a.get('name', ''): a.get('size', 0) for a in rel.get('assets', [])}, 'time': time.time()}
     d['installed'][pid] = tag
     if size is not None or nro not in d['card']:
         d['card'][nro] = size if size is not None else d['card'].get(nro) or 1
