@@ -1,0 +1,191 @@
+0|Épée
+1|Objets lancés
+2|Bombes
+4|Marteau
+5|Poudre
+6|Arc
+7|Boomerang
+8|Grappin
+9|Lampe
+10|Byrna
+11|Pelle
+12|Somaria
+13|Flûte
+14|Cape
+15|Éther
+16|Bombos
+17|Séisme
+18|Livre
+19|Miroir
+20|Flacon
+23|Chutes dans les trous
+24|Pointes et pièges
+25|Tes propres bombes
+26|Autre chose
+27|Un boss
+28|Monde de la Lumière
+29|Monde des Ténèbres
+30|Grottes et maisons
+31|Ailleurs
+32|Un donjon
+33|Objets lancés
+34|Flèches d'argent
+35|Chevaliers Armos
+36|Lanmolas
+37|Moldorm
+38|Agahnim
+39|Roi Helmasaure
+40|Arrghus
+41|Mothula
+42|Blind
+43|Kholdstare
+44|Vitreous
+45|Trinexx
+46|Ganon
+47|Armos
+48|Étincelle
+49|Barre de feu
+50|Rouleau à pointes
+51|Canon mural
+52|Œil laser
+53|Anti-fée
+54|Archer vert
+55|Mini-Moldorm
+56|Tireur à quatre voies
+57|Barrière du château
+58|Zora de rivière
+59|Zora marcheur
+60|Stal
+61|Rayon lapin
+62|Poudre magique
+63|Baguette de feu
+64|Baguette de glace
+65|Filet
+66|Livre de Mudora
+67|Flacons
+68|Canne de Somaria
+69|Canne de Byrna
+70|Cape magique
+71|Miroir magique
+72|Ouvrir les statistiques
+73|Tous les chiffres de ta partie.
+74|Aucun
+87|~ cœur
+88|~ fois
+89|moins de 1 %
+90|Temps de jeu
+91|~Terminé à 
+92|Pas faits
+93|~ en courant
+94|Morts
+95|Pas une seule fois
+96|Pire ennemi
+97|Aucun ennemi ne t'a encore blessé
+98|~T'a coûté 
+99|Boss le plus mortel
+100|Aucun boss ne t'a encore blessé
+101|~T'a battu 
+102|Objet le plus utilisé
+103|Aucun objet utilisé
+104|~Utilisé 
+105|Dégâts reçus
+106|Dégâts infligés
+107|Ennemis battus
+108|Rubis trouvés
+109|~ dépensés
+110|Plus longue vie
+111|sans mourir
+112|et ça continue
+113|Le plus de temps passé dans
+114|~ battus, sur 
+115|Aucun ennemi ne t'a blessé ni n'a été battu.
+117|~ boss battus, 
+118|~ passés à les combattre
+119|Tu n'as pas encore affronté de boss.
+121|Link n'est pas mort jusqu'ici.
+122|Où tu es mort
+123|Nulle part pour l'instant.
+124|~Dégâts infligés : 
+125|~ points
+126|Aucun pour l'instant.
+127|~Dégâts reçus : 
+128|Coup par coup
+129|Coups d'épée
+130|Attaques tournoyantes
+131|Rayons d'épée
+132|Plus gros coup donné
+133|Plus gros coup reçu
+134|Fois touché
+135|Tirs arrêtés par le bouclier
+136|Cœurs soignés
+137|Sauvé par une fée en flacon
+138|Décharges électriques
+139|Aucun objet utilisé.
+140|Ce que ça a donné
+141|Magie dépensée
+142|~ jauges pleines
+143|Potions bues
+144|Trous creusés
+145|Fées attrapées
+146|Abeilles attrapées
+147|En route
+148|Pas en courant
+149|Brasses nagées
+150|~Dans l'eau 
+151|Chutes dans les trous
+152|Chocs contre les murs
+153|Tourbillons pris
+154|Temps en lapin
+155|~Transformé en lapin 
+156|Lieux vus dehors
+157|Salles vues
+158|Trésors
+159|Rubis dépensés
+160|Le plus de rubis en poche
+161|Coffres ouverts
+163|~ aux jeux des coffres
+164|Objets reçus
+165|Laissés derrière
+166|Pots cassés
+167|Buissons coupés ou soulevés
+168|Herbe coupée
+169|Rochers soulevés
+170|Panneaux lus
+171|Textes lus
+172|~Temps de jeu : 
+173|Vue d'ensemble
+174|Ennemis
+175|Boss
+176|Combat
+177|Objets
+178|Voyage
+179|par dégâts reçus
+180|par fois battus
+181|par morts causées
+182|par nom
+184|Aventure
+186|Statistiques
+187|Toutes les statistiques
+188|Toutes les aventures
+189|Première aventure
+192|Ouvre une partie, et ses chiffres s'affichent ici.
+193|~Trié 
+194|Compté depuis l'ajout de ce mod, pas depuis le début de l'aventure.
+195|Trier
+196|Pages
+197|Défiler
+198|Fermer
+199|Statistiques
+201|Enregistre des statistiques en jouant et les liste dans un menu : pas faits, dégâts donnés et reçus, morts par cause, pire ennemi, boss le plus mortel, objet le plus utilisé, temps de jeu par monde et par donjon, et plus.\n\nPages :\n- Vue d'ensemble : les 12 valeurs principales.\n- Ennemis : par type d'ennemi, fois battus, coups et dégâts reçus de lui, morts qu'il a causées. Quatre ordres de tri.\n- Boss : par boss, combats, victoires, victoire la plus rapide, dégâts reçus de lui, morts qu'il a causées.\n- Combat : morts par cause et par lieu, dégâts infligés par arme, dégâts reçus par source, coups d'épée, attaques tournoyantes, parades, résurrections.\n- Objets : usages de chaque objet, magie dépensée, potions bues.\n- Voyage : pas, courses, nage, chutes, rubis, coffres, pots, buissons, temps de jeu par donjon et par monde.\n\nOuvrir le menu : J au clavier, un clic du stick droit, la page Statistiques du menu des objets (L et R tournent les pages), ou Options > Mods. La touche et le bouton peuvent être changés. Sur un appareil avec un écran du bas, l'onglet Menus montre les statistiques en jouant.\n\nStockage : les statistiques sont gardées dans la partie, à part pour chaque partie. Charger une sauvegarde instantanée ou revenir en arrière ne les fait pas baisser. Dans une partie commencée avant l'installation du mod, le compte commence à l'installation.\n\nNew Game + (mod de Ficus117) : chaque aventure a ses propres statistiques. Le menu montre une aventure ou le total de toutes.\n\nLe jeu n'est pas changé. Les replays et les tests de vitesse ne sont pas comptés.
+202|Réglages
+203|Page dans le menu des objets
+204|Les statistiques principales en page du menu des objets (L et R tournent les pages).
+205|~Battu 
+206|~t'a touché 
+207|~t'a tué 
+208|Ne t'a jamais battu
+209|~Gagné 
+210|~ combats
+211|~Pas encore battu, affronté 
+212|~le plus rapide 
+213|~t'a coûté 

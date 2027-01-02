@@ -1,0 +1,15 @@
+47|Boutons affichés selon la manette
+48|Icônes des touches et boutons en direct dans le menu Start, les cases de l'affichage et les dialogues.
+50|Activé
+100|Auto (dernier appareil utilisé)
+106|SNES classique
+108|Touches et boutons en direct
+110|Général
+111|Activer les commandes dynamiques
+113|Voit en direct tes touches ou boutons pour les indications de boutons et les icônes du menu Start.
+115|Icônes en direct du menu Start et de l'affichage
+117|Remplace les icônes du menu Start (avec les vraies couleurs de chaque console) et les étiquettes L/R/X de l'affichage par tes touches ou boutons actifs en temps réel.
+119|Remplacer les indications de la ROM
+121|Remplace [A]/[B]/[X]/[Y], Start/Select Button et Control Pad dans les dialogues d'origine par tes touches ou boutons actifs.
+123|Style des boutons
+125|Choisis comment les boutons sont nommés et dessinés, ou laisse sur Auto pour changer en direct pendant que tu joues.

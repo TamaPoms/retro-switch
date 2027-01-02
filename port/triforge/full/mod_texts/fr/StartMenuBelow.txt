@@ -1,0 +1,18 @@
+0|Menu Start sur l'écran du bas
+2|Le menu que le jeu ouvre avec Start, toujours là sur l'écran du bas d'une console qui en a deux (ou sous le jeu sur un téléphone tenu droit) : les objets, ce que Link sait faire, les pendentifs ou les cristaux, son équipement, les quarts de cœur, et dans un donjon sa carte, sa boussole et sa grande clé. Touche un objet pour le mettre sur Y, sans arrêter le jeu. Sur l'écran du bas, touche le troisième onglet, puis choisis « Menu Start ». En anglais et en russe.
+9|Menu Start
+10|Objets
+11|Actions
+12|Pendentifs
+13|Cristaux
+14|Flacons
+15|Équipement
+16|Donjon
+17|Quarts de cœur
+18|Rien
+19|Soulever
+20|Lire
+21|Parler
+22|Tirer
+23|Courir
+24|Nager

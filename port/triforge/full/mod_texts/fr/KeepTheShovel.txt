@@ -1,0 +1,7 @@
+0|Garder la pelle
+1|Taux de trouvaille
+2|La fréquence à laquelle un trou creusé contient des rubis ou un cœur. Le jeu de fouille garde ses propres prix.
+4|Garde la pelle et la flûte : la flûte ne prend plus la place de la pelle.\n\n- Une fois la flûte obtenue, la pelle est un objet à part, sur la deuxième page du menu des objets (va à droite après le dernier objet). Avec le mod Inventaire amélioré, elle est dans la roue.\n- Creuse aussi vers le haut et vers le bas, pas seulement sur les côtés.\n- Les trous contiennent de temps en temps un rubis ou un cœur. Tu choisis la fréquence dans Options > Mods, d'un trou sur 8 (au début) à chaque trou.\n- Marche dans une partie déjà commencée : si tu as la flûte, la pelle revient tout de suite.\n\nBON À SAVOIR\n- Le jeu de fouille garde ses propres prix.\n- Avec les objets mélangés, tu n'as la pelle que si tu l'as vraiment trouvée.\n- Creuser vers le haut et le bas et trouver des choses dans les trous s'inspirent de la version Game Boy Advance. Les chances sont propres à ce mod.
+5|Réglages
+6|Pelle
+7|        PELLE

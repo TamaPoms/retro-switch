@@ -1,0 +1,75 @@
+2|[...] [...] [...] Les feuilles bruissent, comme si elles fredonnaient un air.
+3|[...] [...] [...] Ce son[...]\nUn instant, je me suis revu\ndans mon bosquet.\nPrends cette mélodie. Qu'elle te\nrende un instant, à toi aussi.
+6|Apprendre tous les chants maintenant, sans les maîtres ?
+7|Flûte
+8|Ranger
+9|Recueil de chants
+10|Fermer le recueil
+11|Baisser / monter
+12|Passer
+13|Oui, tous
+14|Non
+16|le Monde de la Lumière
+17|le Monde des Ténèbres
+19|Les fées ne t'entendent pas ici
+20|Les fées ne t'entendent que dehors
+21|Fontaines
+22|Quelle fontaine des fées ?
+23|Aller
+24|Rester ici
+25|Une autre
+35|Menu
+36|L'orage couvre le chant
+37|Flûte : baisser la note
+38|Flûte : monter la note
+39|Trop peu de temps a passé
+40|Le temps ne recule pas ici
+41|Waaah ! D'où tu sors ?! Personne ne m'a jamais attrapé ! Bon, tu as gagné. Voici l'air qui me fait courir !
+42|Note
+46|Pas assez de magie
+48|Gratuit
+49|Chant de l'envol
+50|Appelle l'oiseau
+51|Chant de guérison
+52|Soigne la moitié de tes cœurs
+53|Guérison
+54|Chant de robustesse
+55|Divise les dégâts par deux pendant 60 secondes
+56|Robustesse
+57|Air du pied léger
+58|Pieds rapides pendant 30 secondes
+59|Pied léger
+60|Motif de la fée
+61|Vers une fontaine des fées de ton choix
+62|Fée
+63|Chant du soleil
+64|Jusqu'au matin
+65|Soleil
+66|Chant de la lune
+67|Jusqu'au soir
+68|Lune
+69|Refrain d'Hyrule
+70|Annule les 10 dernières secondes
+71|Temps
+72|Tu as appris tous les chants !
+73|Joué
+78|Chants d'Hyrule
+80|Joue de la flûte toi-même : huit boutons, huit notes, et un air que tu connais a son propre effet.\n\n- Utilise la flûte une fois son oiseau libéré : un petit écran s'ouvre et le jeu attend pendant que tu joues.\n- Joue un chant que tu connais, et Link le joue sur son ocarina. Start passe directement à son effet.\n- Chant de l'envol : appelle l'oiseau, comme le faisait la flûte.\n- Chant de guérison : soigne la moitié de tes cœurs en 10 secondes. L'assistante de la sorcière te l'apprend.\n- Chant de robustesse : divise les dégâts par deux pendant 60 secondes. Les forgerons te l'apprennent, une fois ton épée trempée.\n- Air du pied léger : tu marches aussi vite qu'en courant pendant 30 secondes. Le coureur te l'apprend, si tu l'attrapes.\n- Motif de la fée : ouvre la carte : choisis une fontaine des fées trouvée avec le mod, dans le monde où tu es, et les fées t'emmènent à son bassin. La Grande Fée du Bassin du Bonheur te l'apprend, après sa dernière amélioration.\n- Chant du soleil et Chant de la lune : font passer le temps au matin et au soir. Ils ne sont là qu'avec un mod qui fait passer le temps : Living World, ou Immersive Time and Weather. Un sage du désert et quelque chose dans les eaux du Monde des Ténèbres te les apprennent.\n- Refrain d'Hyrule : annule les 10 dernières secondes, ou le temps depuis ton entrée dans la salle. Tu vois Link revenir sur ses pas. Il se repose pendant les jeux de hasard et d'adresse des boutiques et la course. Quelqu'un du Monde des Ténèbres qui aimait la flûte te l'apprend.\n- Le Recueil de chants est une page du menu des objets (L et R tournent les pages). Il garde les notes des chants que tu connais.\n\nBON À SAVOIR\n- Il faut Triforge 1.0.7 ou plus récent.\n- Les nouveaux chants coûtent de la magie, moitié moins avec la demi-magie.\n- L baisse une note et R la monte. Avec Keybind Manager, tu peux leur donner d'autres boutons, comme les gâchettes ; L et R marchent toujours.\n- Avant que l'oiseau soit libre, la flûte marche comme dans le jeu original.\n- Les notes de la bannière de ce mod sont aussi un chant, pour ceux qui ne peuvent pas attendre les maîtres.\n- L'ocarina dans les mains de Link et ses notes sont dessinés par Beardmo.
+81|Durées des chants
+82|Encore toi ?! Je n'ai plus de cadeaux pour toi[...] rien qu'un chant ! Prends mon chant de la nuit, et laisse-moi dormir !
+83|Apprends-moi
+84|Pas maintenant
+85|Oh, une flûte ! Je connais un air qui soigne les blessures. Apprendre le Chant de guérison pour 500 rubis ?
+86|Une flûte ? Notre chant de l'enclume nous rend durs comme l'acier ! Apprendre le Chant de robustesse pour 500 rubis ?
+87|Il reste un cadeau, un air des fées. Offriras-tu 500 rubis pour l'apprendre ?
+88|Cette flûte… Le peuple du désert avait un chant pour appeler le matin. Écoute !
+89|Fontaine
+93|Moment
+97|Personne ne m'avait jamais attrapé, sauf toi ! Joue mon air, et cours comme le vent !
+98|État
+102|Tu cherches le coureur ? Il est parti vers la maison des bûcherons. Ce gars file dès qu'il voit quelqu'un. Il faudrait être invisible pour l'approcher !
+103|Tu n'as pas assez de rubis. Reviens quand tu en auras 500 !
++You learned the {0}|Tu as appris le {0}
++You learned the {0}!|Tu as appris le {0} !
++You know no fairy fountain in {0} yet|Tu ne connais encore aucune fontaine des fées dans {0}
++{0} magic|{0} de magie

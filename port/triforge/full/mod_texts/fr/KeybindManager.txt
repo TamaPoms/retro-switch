@@ -1,0 +1,156 @@
+0|Activité
+9|Appareil inconnu
+14|~Un bouton en plus n'a pas pu recevoir son action : 
+15|Clavier
+16|En plus
+17|` (à gauche du 1)
+18|Attribution
+19|Échap
+20|Le menu de pause garde un bouton. Choisis-en un autre.
+21|Les touches de ce mod ne peuvent pas être changées.
+22|Aucun
+23|Déplacements
+25|Menus et texte
+26|Menu de pause
+27|Échap l'ouvre toujours aussi.
+28|Sauvegarder et quitter
+29|Deux à quatre tenus ensemble : sauvegarde, puis retour aux parties.
+30|Vitesse
+31|Turbo (tenir)
+32|Le jeu va plus vite tant qu'il est tenu. À quelle vitesse : Vitesse du turbo, dans Options > Commandes.
+33|Turbo (bascule)
+34|Un appui : plus vite. Un autre : retour à la normale. À quelle vitesse : Vitesse du turbo, dans Options > Commandes.
+36|menu de pause
+37|aide aux tests
+38|réinitialisation (Ctrl + R)
+39|sauvegardes instantanées
+40|Tout
+42|Touche
+44|Touches
+45|Aide
+46|Ce que fait chaque touche, bouton de souris et bouton de manette, action par action, sauvegarder et quitter, le turbo, et ceux de tes mods aussi. Montre ceux qui se chevauchent.
+47|Choix
+48|Ouvrir
+52|Boutons
+53|~Pas de ligne dans Options > Commandes sur cette version de Triforge (l'onglet Mods l'a toujours) : 
+54|S'applique
+55|Nécessite
+56|À quel point le jeu va plus vite avec le turbo : deux, quatre ou huit fois la vitesse normale. Ses touches et boutons sont dans Touches. Le son va plus vite aussi, comme une avance rapide.
+57|~La ligne dans Options > Commandes n'est pas sous Boutons : 
+65|Retour
+66|Retour / Select
+67|Guide
+68|Guide / Home
+69|Start
+70|Clic du stick gauche
+71|Clic du stick droit
+78|Croix haut
+79|Croix bas
+80|Croix gauche
+81|Croix droite
+82|Stick gauche
+83|Stick droit
+84|Manette
+85|Sauvegarder
+88|Bouton Retour
+89|Bouton C
+90|Bouton Z
+93|Entrée
+94|Espace
+95|Droite
+96|Gauche
+103|Épée et objets
+104|Coup d'épée
+105|Tiens-le pour l'attaque tournoyante.
+106|Utiliser l'objet
+107|Course
+108|Avec les Bottes de Pégase. Tiens-le pour courir.
+109|Ce que Link a en face
+110|Parler / interagir
+111|Peut partager un bouton avec n'importe quelle autre action : celle-ci passe d'abord quand Link peut la faire.
+112|Lire
+113|Ouvrir un coffre
+114|Soulever / lancer
+115|Attraper / tirer
+116|Nager plus vite
+117|Écrans
+118|Menu des objets
+119|Carte
+120|Menu de sauvegarde
+121|Objet précédent (L)
+122|Avec l'option pour changer d'objet avec L et R.
+123|Objet suivant (R)
+124|Valider
+125|Gestion des touches
+127|Donne à chaque action sa propre touche et son bouton : frapper, foncer, parler, lire, soulever, attraper et plus, chacune séparée des autres.\n\n- Un tableau à trois colonnes : l'action, sa touche ou son bouton de souris, son bouton de manette. Ouvre-le depuis Options > Commandes > Touches.\n- Un bouton peut faire plusieurs choses. Mets frapper, lire, parler et soulever ensemble : Link fait ce qui convient à ce qu'il a en face, et frappe quand rien ne convient.\n- Deux actions qui se chevauchent sont montrées en rouge, avec le nom de l'autre.\n- Sauvegarder et quitter et le menu de pause sont aussi dans le tableau. Chacun peut prendre plusieurs boutons tenus ensemble.\n- Le turbo a deux lignes, une à tenir et une à activer et couper. Utilise l'une, l'autre ou les deux, au clavier, à la souris ou à la manette.\n- Les touches des mods faits pour marcher avec lui sont dans le même tableau, comme Carte et liste des objets et Triches.\n- Un testeur de boutons montre ce qu'envoie chaque bouton de ta manette.\n- Sur Android, les boutons en plus de la manette comme Home et Retour peuvent servir.\n\nTes boutons actuels restent tels quels jusqu'à ce que tu les changes.\n\nBON À SAVOIR\n- Il remplace Changer les boutons et Touche turbo dans Options > Commandes. La vitesse du turbo y reste.\n- Les boutons de souris ne marchent que sur ordinateur, et pas pour se déplacer, le menu de pause ou Sauvegarder et quitter.\n- Les mods qui ne marchent pas avec lui ne sont pas listés, et leurs touches ne sont pas vérifiées.\n- Les palettes arrière de certaines manettes ne font que copier un autre bouton. Aucun mod ne peut les distinguer ; le testeur de boutons montre lesquelles le font chez toi.
+128|Cette version de Triforge garde ses boutons pour elle : ses actions ne peuvent pas être attribuées une par une.
+129|Testeur de boutons
+130|Cette version de Triforge ne laisse pas ce mod lire les boutons avant les autres.
+131|Chargé
+132|Les autres mods ne peuvent pas être listés sur cette version de Triforge.
+133|~Les actions sont arrêtées, les douze boutons de Triforge sont revenus : 
+134|~Les touches du turbo sont arrêtées, celle de Triforge est revenue : 
+135|Celle-ci ne peut pas être changée.
+136|Encore une fois pour remettre les touches et boutons de Triforge. Les touches de tes mods restent.
+137|Appuie sur des touches.
+138|Appuie sur des boutons de la manette.
+139|Celle-ci ne prend que des touches, pas la souris.
+140|Rien n'a changé.
+143|~ seul permettrait de quitter trop facilement : tiens-en deux à quatre ensemble.
+144|~ les a déjà.
+145|~Aussi utilisé par : 
+146|Celle-ci ne prend que les boutons habituels.
+147|Appuie sur une touche ou un bouton de souris.
+148|Appuie sur un bouton de la manette.
+149|~. Appuie sur un autre.
+150|Molette
+151|La molette ne peut pas être tenue. Appuie sur un autre.
+152|Donne d'abord un bouton habituel à ceci : un bouton en plus fait ensuite la même chose.
+153|~ le fait aussi.
+154|Aucun conflit
+155|Conflits trouvés
+156|Clavier/souris
+157|En attente d'un appui...
+158|Choisir
+159|Colonne
+160|Changer
+161|Effacer
+162|Fermer
+163|Tout remettre par défaut
+164|Tiens les touches ensemble
+165|Tiens les boutons ensemble
+166|~, ou appuie sur une seule, puis relâche. Échap annule.
+167|~, deux à quatre, puis relâche. Échap annule.
+168|~  (relâche pour garder)
+169|Appuie sur la nouvelle touche ou le nouveau bouton de souris. Échap annule.
+170|Appuie sur le nouveau bouton de la manette. Échap annule.
+171|Son bouton en plus ne marche pas sur cette version de Triforge.
+174|Clic gauche
+175|Clic droit
+176|Clic du milieu
+177|Souris 4
+178|Souris 5
+179|Molette haut
+180|Molette bas
+185|Bouton en plus
+186|Touche du clavier
+187|Appuie sur chaque bouton une fois, un à la fois. En doré : Triforge ne le connaît pas, mais la Gestion des touches peut s'en servir.
+188|Aucune manette trouvée
+189|Seuls les boutons de Triforge peuvent être lus sur cet appareil.
+190|~Tenus maintenant :  
+191|Rien d'appuyé pour l'instant.
+192|Fermeture
+193|Pour fermer :
+194|Échap
+195|ou tiens
+196|pendant 2 secondes. Le bouton du menu de pause le ferme aussi.
+199|Ouvrir la liste
+200|Cacher les objets ramassés
+201|Dans la liste seulement. À la manette, c'est Select.
+202|Tracker du Randomizer
+204|Titre
+208|Réinitialiser
+209|~Testeur de boutons : 
++Move {0}|Déplacement : {0}
++Triforge's {0}|{0} de Triforge
++{0} is Triforge's {1}. Choose others.|{0} est {1} de Triforge. Choisis-en d'autres.

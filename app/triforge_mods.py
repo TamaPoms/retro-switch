@@ -67,12 +67,28 @@ def _newest(m):
 
 def _short(text):
     """a mod's description, its first paragraph (the catalogue's are long: the rest is on its page)"""
-    first = re.split(r'\n\s*\n', (text or '').strip())[0]
+    first = _first(text)
     return first if len(first) <= 320 else first[:317].rsplit(' ', 1)[0] + '…'
 
 
+def _french():
+    """the mods' names and the first paragraph of their descriptions in French (data/triforge_mods_fr.json): {id: {name, en, fr}}"""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'triforge_mods_fr.json'), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _first(text):
+    return re.split(r'\n\s*\n', (text or '').strip())[0]
+
+
 def view(fresh=False):
-    """the catalogue's mods for the window: {id, name, author, about, version, size, installed, needs_rom, website}"""
+    """the catalogue's mods for the window: {id, name, author, about, version, size, installed, needs_rom, website}. In French when
+    the window is: the name, and the description when its author hasn't changed it since it was translated (else in English)"""
+    import rs_i18n
+    fr = _french() if rs_i18n.lang() == 'fr' else {}
     have = _installed()
     out = []
     for m in catalog(fresh):
@@ -80,7 +96,13 @@ def view(fresh=False):
         if not v:
             continue
         about = m.get('description') or ''
-        out.append({'id': m['id'], 'name': m.get('name') or m['id'], 'author': m.get('author') or '', 'about': _short(about),
+        name = m.get('name') or m['id']
+        t = fr.get(m['id'])
+        if t:
+            name = t.get('name') or name
+            if t.get('en') == _first(about) and t.get('fr'):
+                about = t['fr']
+        out.append({'id': m['id'], 'name': name, 'author': m.get('author') or '', 'about': _short(about),
                     'version': v.get('version', ''), 'size': int(v.get('size') or 0), 'installed': have.get(m['id'], ''),
                     'needs_rom': bool(re.search(r'\.nes\b|\bNES ROM\b', about)), 'website': m.get('website') or ''})
     return sorted(out, key=lambda x: (not x['installed'], x['name'].lower()))
@@ -144,6 +166,7 @@ def install(s, mid, job, _with=None):
     have = _installed()
     have[mid] = v['version']
     _save_installed(have)
+    send_words(s, job)
     job.on_line(_L("Le mod {0} {1} est sur la console : Triforge l'installe à son prochain démarrage (Options, Mods)\n", m.get('name', mid), v['version']))
 
 
@@ -162,6 +185,33 @@ def remove(s, mid, job):
 
 
 CARD_FILES = '/switch/Triforge/home/Downloads'  # (HOME there: the game's file screen opens on its « Downloads »)
+CARD_WORDS = '/switch/Triforge/ModLanguages'
+# the mods' texts in French (port/triforge/full/mod_texts): the game reads the card's copy after its own, so a newer one applies
+WORDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'port', 'triforge', 'full', 'Triforge.Switch2', 'ModLanguages', 'fr.po')
+
+
+def send_words(s, job):
+    """the mods' French onto the card (ModLanguages/fr.po beside the game), if it changed since it was last sent"""
+    import shutil
+    if not os.path.isfile(WORDS):
+        return
+    mark = os.path.join(home(), 'words.sent')
+    now = _sha256(WORDS)
+    try:
+        if open(mark).read().strip() == now:
+            return
+    except OSError:
+        pass
+    stage = os.path.join(home(), 'words')
+    shutil.rmtree(stage, ignore_errors=True)
+    os.makedirs(stage)
+    shutil.copyfile(WORDS, os.path.join(stage, 'fr.po'))
+    try:
+        be.send_robust(s, stage, job, CARD_WORDS, what=_L('Mods en français : '))
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    with open(mark, 'w') as f:
+        f.write(now)
 
 
 def send_rom(s, path, job):

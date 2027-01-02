@@ -1,0 +1,95 @@
+0|Packs de musique
+2|Joue avec des packs de musique MSU-1 et MSU Deluxe. Ajoute un pack depuis le jeu, tel que tu l'as téléchargé (.zip, .7z, .rar ou son dossier), dans Options > Audio > Packs de musique. Puis joue un pack, ou mélange les morceaux de tous. Tu peux y écouter chaque morceau, et choisir comment l'un laisse la place au suivant : une coupure comme dans le jeu, ou un fondu.
+3|Celle d'une zone ou d'un donjon
+4|Mode
+5|Transition
+6|Packs
+7|~ pack(s) de musique : 
+8|Ajouter, choisir et écouter des packs de musique
+9|Ajoute un pack de musique (MSU-1), choisis celui que tu entends, écoute ses morceaux.
+10|~Ajout de 
+11|~Tu entends 
+13|Titre
+14|Plaine d'Hyrule
+15|Pluie
+16|Lapin
+17|Bois Perdus
+18|Prologue
+19|Cocorico
+20|Passage du miroir
+21|Monde des Ténèbres
+22|Épée de Légende
+23|Choix de partie
+24|Soldats
+25|Château d'Hyrule
+26|Donjon du Monde de la Lumière
+27|Victoire
+28|Sanctuaire
+29|Boss
+30|Donjon du Monde des Ténèbres
+31|Fin
+32|Générique
+33|Coupure (comme le jeu)
+34|Fondu enchaîné
+35|Fondu sortant, puis entrant
+36|Fondu entrant
+37|~Ce pack de musique est ajouté : 
+39|1 morceau
+40|Fichiers dans le dossier des packs
+41|Pack
+49|~ : aucun fichier de musique nommé ...-N (N le morceau), ignoré
+50|Pack de musique
+51|~ vient après 
+52|~Il y a déjà un pack nommé 
+53|~. Pour l'ajouter à nouveau, retire d'abord celui-là.
+54|~ n'a pas été ajouté.
+55|~Pas de musique dans 
+56|~. Un pack contient des fichiers nommés comme alttp_msu-1.pcm, alttp_msu-2.pcm...
+57|~ contient d'autres archives. Décompresse-le, puis ajoute celle qui a la musique.
+58|~ est ajouté : 
+59|~ est retiré.
+60|Pas encore de pack
+61|1 pack
+63|Arrêter l'ajout
+64|Rien n'en est gardé.
+65|Ajouter un pack de musique...
+66|Choisis le pack tel que tu l'as téléchargé : un fichier .zip, .7z ou .rar, ou son dossier. Il est mis à sa place et tu l'entends tout de suite.
+67|\n\nTu peux aussi le déposer sur la fenêtre du jeu.
+68|Ouvrir le dossier des packs
+69|Le dossier où sont tes packs. Un dossier, un .zip, un .7z ou un .rar que tu y mets s'affiche ici de lui-même.\n\n
+70|La musique que tu entends
+71|Musique
+72|La musique du jeu, un de tes packs, ou un mélange : chaque morceau vient d'un pack tiré au hasard. Un morceau qu'un pack n'a pas garde la musique du jeu.
+73|Mélanger à nouveau
+74|Tire à nouveau tous les morceaux. Ils sont aussi tirés à chaque démarrage du jeu.
+75|Tes packs
+76|Il n'y en a pas encore : ajoute-en un avec la première ligne de cette page.
+77|Écoute ses morceaux, joue avec, ou retire-le.
+78|Changements de morceau
+79|Comment un morceau laisse la place au suivant : une coupure comme le fait le jeu, un fondu enchaîné (les deux s'entendent un instant), l'ancien qui s'efface puis le nouveau qui arrive, ou le nouveau qui arrive en fondu. Avec un fondu, la musique continue à travers une porte. Un objet trouvé ou une victoire démarre toujours aussitôt.
+80|Durée du fondu
+81|La durée du fondu. Pour un fondu sortant puis entrant : les deux ensemble.
+82|Faire un pack
+83|Un pack est un dossier de fichiers de musique dont le nom finit par le numéro du morceau : alttp_msu-1.pcm, alttp_msu-2.pcm... Ils peuvent être en .pcm (MSU-1), .opuz, .flac, .ogg, .opus, .wav ou .mp3.
+84|La musique du jeu
+85|Mélange (tous les packs)
+86|Choisir un pack de musique
+87|~Rien ici ne peut montrer un dossier. Tes packs sont dans 
+89|~ Mo
+90|Jouer avec
+91|Un morceau qu'il n'a pas garde la musique du jeu.
+92|C'est un pack MSU Deluxe : les zones et les donjons ont leur propre musique.
+93|Le retirer...
+94|Supprime ses fichiers du dossier des packs.
+95|Écouter un morceau
+96|Arrêter
+97|Arrête le morceau que tu écoutes ici.
+98|~Retirer 
+99|~Son dossier et ses 
+100|~ Mo de musique sont supprimés du dossier des packs. C'est définitif.
+101|~Les fichiers de musique qui sont dans le dossier des packs lui-même (
+102|~) sont supprimés. C'est définitif.
+103|Le garder
+104|Le retirer
++{0} tracks|{0} morceaux
++{0} packs|{0} packs

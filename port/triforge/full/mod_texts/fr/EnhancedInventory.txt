@@ -1,0 +1,34 @@
+0|Inventaire amélioré
+2|Start ouvre une roue de tes objets : tourne-la pour choisir l'objet de Y (chaque flacon à part), vois ton équipement, tes pendentifs et tes cristaux ; L, R ou X tenu le met sur ce bouton, quand le jeu y met des objets ; L / R passent aux pages d'inventaire des autres mods. Remplace le menu des objets du jeu.
+3|Activé
+4|Animations
+5|Obscurité
+6|Équipement
+7|La roue des objets
+8|Roue des objets
+9|Activé : Start ouvre la roue. Coupé : Start ouvre le menu des objets du jeu (les pages d'inventaire des autres mods sont toujours là, avec L / R).
+10|La vitesse d'ouverture et de fermeture de la roue et du glissement des pages : normale, deux fois plus vite, ou immédiate.
+11|À quel point le jeu s'assombrit derrière la roue.
+12|Équipement à côté de la roue
+13|L'équipement de Link, les pendentifs, les cristaux, les rubis, les bombes, les flèches, les clés et les quarts de cœur à côté de la roue.
+14|Normal
+15|Rapide
+16|Aucun
+18|Pages
+19|Fermer
+20|Pas encore d'objet
+22|va sur Y seulement
+23|Touche un objet pour le mettre sur Y
+24|Retour
+25|Tourner
+28|Utiliser sur Y
+29|Utiliser sur celui-ci
+30|Touche un objet pour le mettre dessus
+32|Objets
+33|Pendentifs
+34|Cristaux
+36|Objet de mod
++on {0}|sur {0}
++Put it on {0}|Mettre sur {0}
++Take it off {0}|Retirer de {0}
++inventory page {0}|page d'inventaire {0}

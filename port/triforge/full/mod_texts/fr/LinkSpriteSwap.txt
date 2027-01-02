@@ -1,0 +1,62 @@
+20|Changer l'apparence de Link
+22|Change l'apparence de Link : choisis parmi les sprites d'alttpr.com, ou ajoute tes propres fichiers .zspr.
+23|Sprites
+25|Sprite
+26|Link dans une nouvelle partie
+27|Le dernier sprite choisi, ou le Link du jeu. Une partie qui a son sprite le garde.
+28|Dernier sprite
+29|Original
+30|Sprites locaux
+31|~Un sprite de Link fait par 
+32|Ombre
+33|Une tunique violet sombre comme l'ombre du héros.
+34|Pourpre
+35|Une tunique rouge profond pour un héros ardent.
+36|Doré
+37|Une tunique d'or digne de la Triforce.
+38|Givre
+39|Une tunique bleu glacé venue du grand nord.
+40|Du mod
+41|Ajouté par toi
+42|Un sprite de Link de cet appareil, dans un fichier .zspr. Une copie est gardée avec les autres ici, et Link le porte tout de suite.
+43|Utiliser ce sprite
+44|Utiliser
+45|Utilisé
+46|Choisir un fichier…
+47|Choisir un fichier
+48|Choisir un sprite de Link
+49|Supprimer ce sprite ?
+50|~ est retiré de tes sprites, et son fichier supprimé.
+51|Le garder
+52|Supprimer
+53|Ajouter un fichier de sprite…
+54|Aller sur Internet ?
+55|Pour montrer les sprites d'alttpr.com, le jeu lui demande leur liste, comme ton navigateur quand tu ouvres sa page, puis au site qui garde leurs fichiers pour ceux que tu regardes. Rien sur toi ou tes sauvegardes n'est envoyé. Tu peux arrêter quand tu veux, sur cette page.
+56|Pas maintenant
+57|Autoriser
+59|D'alttpr.com.
+60|~D'alttpr.com : 
+61|Il n'a pas pu être récupéré.
+62|Demande de ses sprites à alttpr.com…
+63|alttpr.com n'a pas répondu.
+64|En route…
+65|Réessayer
+66|Ne plus utiliser Internet
+67|Ne plus utiliser Internet ?
+68|Le jeu ne demande plus rien à alttpr.com, jusqu'à ce que tu l'autorises à nouveau ici. Les sprites déjà pris restent dans les sprites locaux.
+69|Continuer
+70|Arrêter
+89|Choisir
+90|Page
+91|Lettre
+92|Valider
+93|Retour
+94|Choix
+97|Ajouter un fichier
+99|alttpr.com n'a pas pu être joint. Vérifie la connexion Internet de cet appareil.
+100|alttpr.com n'a pas répondu avec ses sprites. Réessaie plus tard.
+101|~ n'a pas pu être récupéré. Vérifie la connexion Internet de cet appareil.
+102|~ : le fichier du site n'est pas un sprite de Link.
++{0} sprites to choose from|{0} sprites au choix
++{0} sprites of alttpr.com|{0} sprites d'alttpr.com
++by {0}|par {0}

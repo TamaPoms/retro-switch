@@ -35,6 +35,8 @@
     <Content Include="..\Triforge\Languages\*.po" Link="Languages\%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     <!-- the menus in French, which the game does not have yet (Retro Switch's translation: Languages/fr.po) -->
     <Content Include="Languages\*.po" CopyToPublishDirectory="PreserveNewest" />
+    <!-- the mods' texts translated (ModWords, ui_words.py): not in Languages/, where each .po is a language of the menus -->
+    <Content Include="ModLanguages\*.po" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Triforge\Content\Shaders\Hqx\**\*" Link="Content\Shaders\Hqx\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Triforge\Content\Map\**\*" Link="Content\Map\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Triforge\Content\Water\**\*" Link="Content\Water\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

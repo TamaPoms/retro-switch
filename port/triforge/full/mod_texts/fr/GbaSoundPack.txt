@@ -1,0 +1,16 @@
+0|Sons façon GBA
+1|Ajoute des cris de Link façon GBA (coups d'épée, attaque tournoyante, saut, blessure, décharge, chute dans un trou et mort), avec un interrupteur et un volume. Tu fournis tes propres fichiers WAV : voir le README dans le dossier du mod.
+2|Contenu
+3|~Aucun fichier WAV trouvé. Dépose tes 14 fichiers WAV dans : 
+6|Activé
+7|Volume
+8|Voix de Link GBA
+11|Volume des voix GBA
+12|Règle le volume des cris de Link façon GBA.
+13|Réglages
+14|Activer les voix de Link GBA
+16|Volume des voix
+17|Règle le volume des cris de Link.
++Play GBA Link's shouts, grunts, and screams ({0}/14 clips loaded).|Joue les cris, grognements et hurlements de Link façon GBA ({0}/14 sons chargés).
++Toggle Link's GBA voice clips on or off ({0}/14 clips loaded).|Active ou coupe les cris de Link façon GBA ({0}/14 sons chargés).
++Loaded {0} / 14 GBA voice clips from {1}|{0} / 14 sons GBA chargés depuis {1}

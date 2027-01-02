@@ -15,3 +15,9 @@ notices in the package (`LICENSE-host-GPL-3.0.txt`, and `licenses/` in the .nro)
 - The rest of Retro Switch keeps its own licence (EUPL-1.2).
 
 No game data is in this folder or in the package: the player's own ROM makes `zelda3_assets.dat`, on their PC.
+
+## The mods' texts in French
+
+`full/Triforge.Switch2/ModLanguages/fr.po` (made from `full/mod_texts/`) holds texts of the mods of Triforge's catalogue
+(github.com/Lejiww/Triforge-mods, each under the MIT license of its author) beside Retro Switch's French translation of them.
+The mods themselves are not in this repository nor in the game's package: Retro Switch downloads them from their authors' releases.

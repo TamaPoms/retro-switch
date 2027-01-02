@@ -1,0 +1,8 @@
+0|MOUSQUET  DORÉ
+1|Mousquet doré
+3|Ajoute un mousquet doré au jeu. Image de l'arme par AuraSoft (Aura Game Studio) : https://auragamestudio.itch.io/pixel-art-gun-icons-16x16?download
+4|Mousquet doré enregistré !
+5|Munitions du mousquet doré
+6|Balles du mousquet doré
+7|Balle de fusil
+8|Mousquet doré donné à Link !

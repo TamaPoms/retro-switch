@@ -1,0 +1,86 @@
+32|Herbe
+33|Aucun
+38|Pas
+39|Le terrain sous les pieds ; des créatures qui ont du caractère
+40|Pas de Link
+41|Volume des pas de Link
+42|Pas des ennemis
+43|Volume des pas des ennemis
+44|Distance d'écoute des ennemis
+45|Terrain
+46|Automatique
+47|Terre
+48|Pierre
+49|Bois
+50|Sable
+51|Eau
+52|Glace
+53|Gravier
+54|Les sols ambigus ou personnalisés peuvent être associés dans surfaces.json. Les créatures qui volent, immobiles ou hors de l'écran restent silencieuses.
+73|Salles et pas spatiaux
+74|Bande-son travaillée
+75|Échos du menu travaillés
+76|Alerte de vie basse retouchée
+81|Son spatial
+83|Des pas de Link selon le terrain, des slimes visqueux, des squelettes qui cliquettent et des pas en armure. Les nouveaux pas sont en stéréo autour de Link, plus faibles avec la distance ; les grottes et les salles ajoutent de l'écho. Une alerte de vie basse plus douce, de légers échos des sons, un égaliseur pour la musique et des entrées en douceur, avec la musique baissée pour Moonlit Voices au choix. Utilise l'API 14.41 ; aucune musique ni donnée du jeu incluse.
+84|Mixage travaillé
+86|Activé
+87|Panoramique
+88|Atténuation
+89|Largeur
+90|Près
+91|Loin
+92|Minimum
+93|Réverbération
+94|Préréglage
+95|Travaillé
+96|~Acoustique 
+97|Pas, position et acoustique des salles
+98|Activer le son spatial
+99|Position stéréo
+100|Baisse avec la distance
+101|Largeur stéréo
+102|Plein volume jusqu'à
+103|Distance lointaine
+104|Volume minimal au loin
+105|Adoucir les pas lointains
+106|Quantité de réverbération
+107|Clarté de la réverbération
+108|Passage d'une salle à l'autre
+109|Environnement
+110|Ce lieu
+111|Relancer les bus audio
+112|Les nouveaux pas ont une position précise. Les effets existants du jeu gardent leur propre panoramique.
+113|Finitions douces et traînes musicales
+114|Activer le mixage travaillé
+115|Alléger l'alerte de vie basse
+116|Passe-haut du cœur
+117|Volume de l'alerte de cœur
+118|Échos du menu et des récompenses
+119|Quantité d'écho
+120|Détecter le tempo de la bande-son
+121|Tempo manuel / de secours
+122|Égaliseur doux de la bande-son
+123|Quantité d'égalisation
+124|Niveau de la bande-son
+125|Largeur stéréo des packs de musique
+126|Entrées de musique en douceur
+127|Durée d'entrée de la musique
+128|Musique baissée sous les sons
+129|Musique baissée sous les voix de Moonlit
+130|Musique baissée sous les chocs
+131|Dialogues et voix de Moonlit
+132|Les choix de fondu enchaîné de la bande-son restent maîtres. Les sons d'origine sont immédiats ; le tempo ne façonne que les traînes et la reprise.
+133|Extérieur sec
+134|Petite salle
+135|Grotte
+136|Palais / grande salle
+137|Donjon
+138|~ | Réverbération : 
+139|repli sec
+140|~Manuel 
+141|~ BPM ; en attente d'un rythme régulier
+142|~Estimé 
+144|~ | Écho : 
+145|~ | Cœur : 
+155|Installe Moonlit Voices 1.12 pour ces réglages.

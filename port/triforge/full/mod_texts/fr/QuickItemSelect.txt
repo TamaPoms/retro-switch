@@ -1,0 +1,39 @@
+0|Choix rapide d'objet
+1|Change d'objet sans ouvrir l'inventaire classique. Tiens L ou R pour afficher un carrousel horizontal d'objets ; fais défiler à gauche ou à droite et relâche pour mettre l'objet choisi sur Y. Trie par usage récent ou par ordre alphabétique avec le bouton X. Appuie sur Start pour l'écran d'état (au choix) ; tiens Start pour l'inventaire d'origine, avec les pages des mods compatibles. Le jeu se met en pause, la musique continue et la scène reste visible, effets d'Open Dungeons compris. Utilise les icônes et sons de menu de ton propre jeu. Aucune donnée du jeu, accès réseau ou télémétrie inclus. Pensé pour un seul joueur.
+2|Activation
+3|Activé
+4|Choix rapide
+5|Choix rapide d'objet prêt. Tiens L/R en jouant ; relâche pour équiper.
+6|Inventaire amélioré détecté : un appui sur Start ouvre l'écran d'état ; un appui long sur Start va à son propre menu.
+7|Aucun
+20|Utilisés récemment
+21|Alphabétique
+23|~Vie  
+25|~Magie  
+26|~Rubis  
+27|~Bombes  
+28|~Flèches  
+29|~Quarts de cœur  
+30|~Clés du donjon  
+31|Tiens Start en jeu : inventaire   |   Start / Retour pour reprendre
+35|Arc
+36|Bombes
+37|Bombe
+40|Bouton du haut
+41|~Tri  
+44|Retour
+45|Activer le choix rapide
+46|Tiens une gâchette en jouant.
+47|Écran d'état avec Start
+48|Appuie sur Start pour l'écran d'état ; tiens Start pour l'inventaire normal. Coupé : Start se comporte comme d'habitude.
+49|Trier
+50|Utilisés récemment ou alphabétique.
+51|Ouvrir avec
+52|L ou R
+53|L seulement
+54|R seulement
+55|La gâchette choisie ouvre le choix rapide au lieu d'utiliser l'objet qui y est mis.
+56|Choix rapide : aucun objet utilisable.
++{0} more|{0} de plus
++{0} more >|{0} de plus >
++Release {0} to equip|Relâche {0} pour équiper

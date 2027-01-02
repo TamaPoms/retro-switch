@@ -1,0 +1,142 @@
+{
+ "Cheats": {
+  "name": "Triches",
+  "en": "A cheat menu you open while you play (K, or the left trigger). Never get hurt, endless magic, bombs, arrows, rupees and keys, walk through walls, run faster, beat enemies in one hit, choose every item, bottle, heart, pendant and crystal, and travel to any dungeon or town of both worlds. Everything is off until you turn it on. It is made so the story still works when you take items early: people stay where they should be, and no gift of the story replaces a better one. What you give yourself is kept when you save. Playing online, only the host can cheat unless they allow everyone. In Hyrule Below, the tower of a hundred floors, the cheats take a rest: enjoy the climb!",
+  "fr": "Un menu de triches qui s'ouvre en jouant (K, ou la gâchette gauche). Jamais blessé, magie, bombes, flèches, rubis et clés sans fin, traverser les murs, courir plus vite, battre les ennemis d'un coup, choisir chaque objet, flacon, cœur, pendentif et cristal, et aller dans n'importe quel donjon ou village des deux mondes. Tout est coupé tant que tu ne l'actives pas. L'histoire continue de marcher quand tu prends des objets en avance : les personnages restent où ils doivent être, et aucun cadeau de l'histoire n'en remplace un meilleur. Ce que tu te donnes est gardé à la sauvegarde. En ligne, seul l'hôte peut tricher, sauf s'il l'autorise à tous. Dans Hyrule Below, la tour des cent étages, les triches se reposent : profite de l'ascension !"
+ },
+ "DynamicControllerPrompts": {
+  "name": "Boutons affichés selon la manette",
+  "en": "Detects in real time whether you are playing on keyboard or controller (PlayStation, Xbox, Nintendo) and updates the classic Start menu icons & colors, overworld HUD extra-slot labels, and in-game dialogue prompts.",
+  "fr": "Voit en temps réel si tu joues au clavier ou à la manette (PlayStation, Xbox, Nintendo) et met à jour les icônes et couleurs du menu Start, les étiquettes des cases en plus de l'affichage et les boutons indiqués dans les dialogues."
+ },
+ "EnhancedInventory": {
+  "name": "Inventaire amélioré",
+  "en": "Start opens a ring of your items: turn it to choose the item for Y (each bottle apart), see your equipment, pendants and crystals; L, R or X held puts it on that button, when the game has items on them; L / R turn to the other mods' inventory pages. Replaces the game's item menu.",
+  "fr": "Start ouvre une roue de tes objets : tourne-la pour choisir l'objet de Y (chaque flacon à part), vois ton équipement, tes pendentifs et tes cristaux ; L, R ou X tenu le met sur ce bouton, quand le jeu y met des objets ; L / R passent aux pages d'inventaire des autres mods. Remplace le menu des objets du jeu."
+ },
+ "GbaSoundPack": {
+  "name": "Sons façon GBA",
+  "en": "Adds GBA-style Link voice triggers (swings, spin attack, jump, hurt, shock, pit fall, and death) with on/off and volume controls. Bring-your-own WAV files. Please see README in Mod folder for details.",
+  "fr": "Ajoute des cris de Link façon GBA (coups d'épée, attaque tournoyante, saut, blessure, décharge, chute dans un trou et mort), avec un interrupteur et un volume. Tu fournis tes propres fichiers WAV : voir le README dans le dossier du mod."
+ },
+ "GoldenHandgun": {
+  "name": "Mousquet doré",
+  "en": "Adds a golden musket to the game. Gun sprite by AuraSoft (Aura Game Studio): https://auragamestudio.itch.io/pixel-art-gun-icons-16x16?download",
+  "fr": "Ajoute un mousquet doré au jeu. Image de l'arme par AuraSoft (Aura Game Studio) : https://auragamestudio.itch.io/pixel-art-gun-icons-16x16?download"
+ },
+ "HerosTrial": {
+  "name": "L'Épreuve du héros",
+  "en": "Challenges for the original game, chosen as a new game begins and sealed until its end: one life, no healing, a blunt sword, clocks, curses... Or a quest: a few goals drawn at random, a bingo card, goals without end. They all add up, alone or with several players. At the end, won or lost, the figures of your whole adventure. Everything explained: https://github.com/Lejiww/Triforge-HerosTrial/wiki",
+  "fr": "Des défis pour le jeu original, choisis au début d'une partie et scellés jusqu'à la fin : une seule vie, pas de soin, une épée émoussée, des chronos, des malédictions… Ou une quête : quelques objectifs tirés au hasard, une grille de bingo, des objectifs sans fin. Tout se cumule, seul ou à plusieurs. À la fin, gagné ou perdu, les chiffres de toute ton aventure. Tout est expliqué : https://github.com/Lejiww/Triforge-HerosTrial/wiki"
+ },
+ "HyruleBelow": {
+  "name": "Hyrule Below",
+  "en": "Climb a tower of 100 floors that is new every time, with the real Hyrule far below you. Bosses, levels, riddles and gardens. Start a new game file to choose it; your adventure stays as it is. Online rankings if you turn them on: only then it goes on the Internet.",
+  "fr": "Grimpe une tour de 100 étages, nouvelle à chaque fois, avec le vrai Hyrule loin en dessous. Des boss, des niveaux, des énigmes et des jardins. Commence une nouvelle partie pour la choisir ; ton aventure reste telle quelle. Classements en ligne si tu les actives : seulement alors, ça passe par Internet."
+ },
+ "ItemMapChecklist": {
+  "name": "Carte et liste des objets",
+  "en": "Shows on the world map the hearts, items and upgrades you can reach now, and keeps a checklist of all 78.",
+  "fr": "Montre sur la carte du monde les cœurs, objets et améliorations que tu peux atteindre maintenant, et tient une liste des 78."
+ },
+ "KeepTheShovel": {
+  "name": "Garder la pelle",
+  "en": "Keep both the shovel and the flute: the flute no longer takes the shovel's place.",
+  "fr": "Garde la pelle et la flûte : la flûte ne prend plus la place de la pelle."
+ },
+ "KeybindManager": {
+  "name": "Gestion des touches",
+  "en": "Give each action its own key and button: swing, dash, talk, read, lift, grab and more, each set apart from the others.",
+  "fr": "Donne à chaque action sa propre touche et son bouton : frapper, foncer, parler, lire, soulever, attraper et plus, chacune séparée des autres."
+ },
+ "LinkSpriteSwap": {
+  "name": "Changer l'apparence de Link",
+  "en": "Changes the look of Link: choose among the sprites of alttpr.com, or add your own .zspr files.",
+  "fr": "Change l'apparence de Link : choisis parmi les sprites d'alttpr.com, ou ajoute tes propres fichiers .zspr."
+ },
+ "LinkToTheFirst": {
+  "name": "Link to the First",
+  "en": "EARLY TEST. The original NES game, played inside Triforge: the whole overworld, both quests with their nine dungeons each, and the endings. Play it in Zelda 3's look or in the classic NES look, scrolling smoothly or screen by screen, and switch at any time. Maps that fill in as you explore, optional hints, saves that go on where you stopped, achievements of its own.",
+  "fr": "TEST PRÉCOCE. Le jeu NES original, joué dans Triforge : tout le monde extérieur, les deux quêtes avec leurs neuf donjons chacune, et les fins. Joue-le avec l'allure de Zelda 3 ou l'allure NES d'origine, en défilement fluide ou écran par écran, et change quand tu veux. Des cartes qui se remplissent en explorant, des indices au choix, des sauvegardes qui reprennent où tu t'es arrêté, et ses propres succès."
+ },
+ "LivingWorld": {
+  "name": "Monde vivant",
+  "en": "Time passes: dawn, day, dusk and night, the days and the seasons with their colors. A weather true to each season: clouds, rain, storms, snow, fog. Moments of the world's life as the land, the hour and the weather bring them, kept in a journal. A clock on the screen. Everything can be set in its options. Other mods see the same hour, season and weather.",
+  "fr": "Le temps passe : aube, jour, crépuscule et nuit, les jours et les saisons avec leurs couleurs. Une météo fidèle à chaque saison : nuages, pluie, orages, neige, brouillard. Des moments de la vie du monde selon le lieu, l'heure et le temps, gardés dans un journal. Une horloge à l'écran. Tout se règle dans ses options. Les autres mods voient la même heure, la même saison et la même météo."
+ },
+ "MoonlitVoices": {
+  "name": "Moonlit Voices",
+  "en": "Expressive nonverbal character voices and five dialogue themes. Classic game-style default, adjustable text size, faster reveal and line scrolling, optional safe walking conversations, and Spatial Audio music ducking. Standalone US-English dialogue edition for API 14.41. No game assets included.",
+  "fr": "Des voix de personnages expressives, sans paroles, et cinq thèmes de dialogue. Style du jeu d'origine par défaut, taille du texte réglable, texte et défilement plus rapides, conversations en marchant au choix, et musique baissée avec Spatial Audio. Édition des dialogues en anglais américain, pour l'API 14.41. Aucune donnée du jeu incluse."
+ },
+ "MusicPacks": {
+  "name": "Packs de musique",
+  "en": "Play the game with MSU-1 and MSU Deluxe music packs. Add a pack from the game, as you downloaded it (.zip, .7z, .rar or its folder), in Options > Audio > Music packs. Then play one pack, or shuffle the tracks of all of them. You can hear each track there, and choose how one gives way to the next: a cut as in the game, or a fade.",
+  "fr": "Joue avec des packs de musique MSU-1 et MSU Deluxe. Ajoute un pack depuis le jeu, tel que tu l'as téléchargé (.zip, .7z, .rar ou son dossier), dans Options > Audio > Packs de musique. Puis joue un pack, ou mélange les morceaux de tous. Tu peux y écouter chaque morceau, et choisir comment l'un laisse la place au suivant : une coupure comme dans le jeu, ou un fondu."
+ },
+ "OpenDungeons": {
+  "name": "Donjons ouverts de Beardmo",
+  "en": "Walk through dungeons, caves and houses with no screen transitions. Boss rooms, stairs and ways outdoors still change screens.",
+  "fr": "Traverse les donjons, grottes et maisons sans changement d'écran. Les salles de boss, les escaliers et les sorties changent toujours d'écran."
+ },
+ "QuickItemSelect": {
+  "name": "Choix rapide d'objet",
+  "en": "Swap items without opening the traditional inventory. Hold L or R to bring up a compact, horizontal item carousel; scroll left or right and release to equip the highlighted item on Y. Toggle sorting between recently used and alphabetical with the mapped X button. Tap Start for the optional status screen; hold Start for the original inventory, including compatible mod pages. Gameplay pauses, music keeps playing, and the composited scene stays visible, including Open Dungeons effects. Uses the player's own game icons and menu sounds at runtime. No game assets, network access, or telemetry are bundled. Designed for single-player.",
+  "fr": "Change d'objet sans ouvrir l'inventaire classique. Tiens L ou R pour afficher un carrousel horizontal d'objets ; fais défiler à gauche ou à droite et relâche pour mettre l'objet choisi sur Y. Trie par usage récent ou par ordre alphabétique avec le bouton X. Appuie sur Start pour l'écran d'état (au choix) ; tiens Start pour l'inventaire d'origine, avec les pages des mods compatibles. Le jeu se met en pause, la musique continue et la scène reste visible, effets d'Open Dungeons compris. Utilise les icônes et sons de menu de ton propre jeu. Aucune donnée du jeu, accès réseau ou télémétrie inclus. Pensé pour un seul joueur."
+ },
+ "Randomizer": {
+  "name": "Randomizer",
+  "en": "Beta. The randomizers of alttpr.com and Archipelago in Triforge: the game's items are shuffled, and each game file keeps its own seed. Play alone or, with Archipelago, online with others.",
+  "fr": "Bêta. Les randomizers d'alttpr.com et d'Archipelago dans Triforge : les objets du jeu sont mélangés, et chaque partie garde sa propre graine. Joue seul ou, avec Archipelago, en ligne avec d'autres."
+ },
+ "Regeneration": {
+  "name": "Régénération",
+  "en": "Making Link's life a litte bit easier. Hearts and magic will regenerate with time. Also visiting Link's home will completely heal him. Regeneration speed can be configured in the options or turned off completely.",
+  "fr": "Une vie un peu plus facile pour Link. Les cœurs et la magie reviennent avec le temps. Passer chez Link le soigne entièrement. La vitesse de régénération se règle dans les options, ou se coupe complètement."
+ },
+ "SNITracker": {
+  "name": "Connecteur SNI Tracker",
+  "en": "Autotracking for Hutch's ALTTPR Tracker: your items, dungeons and map fill in as you play. Works with the Randomizer mod and with the original game. Install it, start Triforge, open the tracker. It only reads the game, and only on this computer.",
+  "fr": "Suivi automatique pour l'ALTTPR Tracker de Hutch : tes objets, donjons et carte se remplissent en jouant. Marche avec le mod Randomizer et avec le jeu original. Installe-le, lance Triforge, ouvre le tracker. Il ne fait que lire le jeu, et seulement sur cet ordinateur."
+ },
+ "SongsOfHyrule": {
+  "name": "Chants d'Hyrule",
+  "en": "Play the flute yourself: eight buttons are eight notes, and a song you know has its own effect.",
+  "fr": "Joue de la flûte toi-même : huit boutons, huit notes, et un air que tu connais a son propre effet."
+ },
+ "SpatialAudio": {
+  "name": "Son spatial",
+  "en": "Terrain footsteps for Link, squelchy slimes, rattling skeletons and armored steps. New footsteps have Link-relative stereo and distance falloff; caves and halls add room reverb. Includes a gentler low-health warning, subtle cue echoes, music EQ and smooth entrances, with optional Moonlit Voices ducking. Uses API 14.41; no music or game assets included.",
+  "fr": "Des pas de Link selon le terrain, des slimes visqueux, des squelettes qui cliquettent et des pas en armure. Les nouveaux pas sont en stéréo autour de Link, plus faibles avec la distance ; les grottes et les salles ajoutent de l'écho. Une alerte de vie basse plus douce, de légers échos des sons, un égaliseur pour la musique et des entrées en douceur, avec la musique baissée pour Moonlit Voices au choix. Utilise l'API 14.41 ; aucune musique ni donnée du jeu incluse."
+ },
+ "StartMenuBelow": {
+  "name": "Menu Start sur l'écran du bas",
+  "en": "The menu the game opens with Start, always there on the lower screen of a console with two (or under the game on a phone held upright): the items, what Link can do, the pendants or the crystals, his equipment, the pieces of heart, and in a dungeon its map, compass and big key. Touch an item to put it on Y, without stopping the game. On the lower screen, touch the third tab, then choose \"Start menu\". In English and in Russian.",
+  "fr": "Le menu que le jeu ouvre avec Start, toujours là sur l'écran du bas d'une console qui en a deux (ou sous le jeu sur un téléphone tenu droit) : les objets, ce que Link sait faire, les pendentifs ou les cristaux, son équipement, les quarts de cœur, et dans un donjon sa carte, sa boussole et sa grande clé. Touche un objet pour le mettre sur Y, sans arrêter le jeu. Sur l'écran du bas, touche le troisième onglet, puis choisis « Menu Start ». En anglais et en russe."
+ },
+ "StatTracker": {
+  "name": "Statistiques",
+  "en": "Records statistics during play and lists them in one menu: steps walked, damage dealt and taken, deaths by cause, worst enemy, most lethal boss, most used item, play time per world and dungeon, and more.",
+  "fr": "Enregistre des statistiques en jouant et les liste dans un menu : pas faits, dégâts donnés et reçus, morts par cause, pire ennemi, boss le plus mortel, objet le plus utilisé, temps de jeu par monde et par donjon, et plus."
+ },
+ "TurtleRockFluteWarp": {
+  "name": "Téléportation de la Tortue de roc",
+  "en": "Adds the GBA-version-exclusive ninth flute warp destination at Turtle Rock Peak. By default, this appears alongside the original eight destinations on the flute map upon opening Turtle Rock's entrance. The warp can also be set to always available via the mod settings page.",
+  "fr": "Ajoute la neuvième destination de la flûte, propre à la version GBA, au sommet de la Tortue de roc. Par défaut, elle apparaît avec les huit destinations d'origine sur la carte de la flûte une fois l'entrée de la Tortue de roc ouverte. Elle peut aussi être toujours disponible, dans la page des réglages du mod."
+ },
+ "Valbois": {
+  "name": "Emberburrow · Les Quatre Lanternes",
+  "en": "Cross a mirror to find a missing apprentice in two versions of the same village. Requires the companion .tfgame from About → Website and your own USA game data.",
+  "fr": "Traverse un miroir pour retrouver un apprenti disparu, dans deux versions du même village. Demande le .tfgame qui l'accompagne (À propos → Site) et tes propres données de jeu USA."
+ },
+ "Vertonung": {
+  "name": "Vertonung",
+  "en": "German AI voice-over for the text boxes. No audio is included: you generate it yourself, on your own PC, from your own game (Linux, Vulkan GPU; see the website). Deutsche KI-Vertonung der Textboxen; die Sprache erzeugst du selbst (Anleitung: Website und Content/ANLEITUNG.txt).",
+  "fr": "Doublage allemand par IA des boîtes de texte. Aucun son inclus : tu le génères toi-même, sur ton PC, depuis ton propre jeu (Linux, carte graphique Vulkan ; voir le site)."
+ },
+ "ZeldaII": {
+  "name": "Zelda II",
+  "en": "Zelda II: The Adventure of Link (1987) in Triforge, played from your own .nes file: in wide screen, with its land painted anew or as it was, with save states, going back in time, achievements and the lower screen. It is not an emulator: the game's logic runs as C#. Put it in a profile of its own: that profile plays Zelda II. No ROM and nothing of the game is in the mod.",
+  "fr": "Zelda II: The Adventure of Link (1987) dans Triforge, joué depuis ton propre fichier .nes : en grand écran, avec ses terres repeintes ou telles qu'avant, des sauvegardes instantanées, le retour en arrière, des succès et l'écran du bas. Ce n'est pas un émulateur : la logique du jeu tourne en C#. Mets-le dans un profil à part : ce profil joue à Zelda II. Aucune ROM ni rien du jeu dans le mod."
+ }
+}

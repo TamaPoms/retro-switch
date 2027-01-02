@@ -1,0 +1,6885 @@
+# The mods' texts in French, for Triforge on the Switch 2 (Retro Switch: port/triforge/full/ModWords.cs).
+# The English is each mod's own (github.com/Lejiww/Triforge-mods, MIT); the French is Retro Switch's.
+# msgctxt "piece": replaced inside a longer text; {0}: a value.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Cheats
+msgctxt "piece"
+msgid " Cheats have been used in this game file. Achievements still count: turn them off in the options if you do not want them."
+msgstr " Des triches ont été utilisées dans cette partie. Les succès comptent toujours : coupe-les dans les options si tu n'en veux pas."
+
+#. Cheats
+msgctxt "piece"
+msgid " Load a game to use the items and places."
+msgstr " Charge une partie pour utiliser les objets et les lieux."
+
+#. Cheats
+msgctxt "piece"
+msgid " What you chose here is kept for when you leave the tower."
+msgstr " Ce que tu as choisi ici est gardé pour quand tu quittes la tour."
+
+#. Cheats
+msgid "1 cheat is on."
+msgstr "1 triche est active."
+
+#. Cheats
+msgid "1 enemy beaten"
+msgstr "1 ennemi battu"
+
+#. Cheats
+msgid "1 heart"
+msgstr "1 cœur"
+
+#. Cheats
+msgid "100 rupees"
+msgstr "100 rubis"
+
+#. Cheats
+msgid "A cheat menu you open while you play (K, or the left trigger). Never get hurt, endless magic, bombs, arrows, rupees and keys, walk through walls, run faster, beat enemies in one hit, choose every item, bottle, heart, pendant and crystal, and travel to any dungeon or town of both worlds. Everything is off until you turn it on. It is made so the story still works when you take items early: people stay where they should be, and no gift of the story replaces a better one. What you give yourself is kept when you save. Playing online, only the host can cheat unless they allow everyone. In Hyrule Below, the tower of a hundred floors, the cheats take a rest: enjoy the climb!"
+msgstr "Un menu de triches qui s'ouvre en jouant (K, ou la gâchette gauche). Jamais blessé, magie, bombes, flèches, rubis et clés sans fin, traverser les murs, courir plus vite, battre les ennemis d'un coup, choisir chaque objet, flacon, cœur, pendentif et cristal, et aller dans n'importe quel donjon ou village des deux mondes. Tout est coupé tant que tu ne l'actives pas. L'histoire continue de marcher quand tu prends des objets en avance : les personnages restent où ils doivent être, et aucun cadeau de l'histoire n'en remplace un meilleur. Ce que tu te donnes est gardé à la sauvegarde. En ligne, seul l'hôte peut tricher, sauf s'il l'autorise à tous. Dans Hyrule Below, la tour des cent étages, les triches se reposent : profite de l'ascension !"
+
+#. Cheats
+msgid "Agahnim's tower."
+msgstr "La tour d'Agahnim."
+
+#. Cheats
+msgid "All of them but bosses, at once."
+msgstr "Tous sauf les boss, d'un coup."
+
+#. Cheats
+msgid "All the equipment"
+msgstr "Tout l'équipement"
+
+#. Cheats
+msgid "All the items"
+msgstr "Tous les objets"
+
+#. Cheats
+msgid "Arrows never run out. You still need a bow."
+msgstr "Les flèches ne s'épuisent jamais. Il te faut toujours un arc."
+
+#. Cheats, EnhancedInventory, KeybindManager, LinkSpriteSwap, LinkToTheFirst, QuickItemSelect, ZeldaII
+msgid "Back"
+msgstr "Retour"
+
+#. Cheats
+msgid "Back to K and the left trigger."
+msgstr "Retour à K et à la gâchette gauche."
+
+#. Cheats
+msgid "Beat every enemy on screen"
+msgstr "Battre tous les ennemis à l'écran"
+
+#. Cheats
+msgid "Bee"
+msgstr "Abeille"
+
+#. Cheats
+msgid "Big key"
+msgstr "Grande clé"
+
+#. Cheats
+msgid "Blue"
+msgstr "Bleu"
+
+#. Cheats
+msgid "Blue potion"
+msgstr "Potion bleue"
+
+#. Cheats, OpenDungeons
+msgid "Bombos Medallion"
+msgstr "Médaillon Bombos"
+
+#. Cheats
+msgid "Bombs never run out."
+msgstr "Les bombes ne s'épuisent jamais."
+
+#. Cheats, StatTracker
+msgid "Book of Mudora"
+msgstr "Livre de Mudora"
+
+#. Cheats, LinkToTheFirst, StatTracker
+msgid "Boomerang"
+msgstr "Boomerang"
+
+#. Cheats
+msgid "Bottle {0}"
+msgstr "Flacon {0}"
+
+#. Cheats, StartMenuBelow, StatTracker
+msgid "Bottles"
+msgstr "Flacons"
+
+#. Cheats, QuickItemSelect, StatTracker
+msgid "Bow"
+msgstr "Arc"
+
+#. Cheats
+msgid "Bow and arrows"
+msgstr "Arc et flèches"
+
+#. Cheats
+msgid "Bug-Catching Net"
+msgstr "Filet"
+
+#. Cheats, KeybindManager
+msgid "Buttons"
+msgstr "Boutons"
+
+#. Cheats, OpenDungeons, StatTracker
+msgid "Cane of Byrna"
+msgstr "Canne de Byrna"
+
+#. Cheats, OpenDungeons, StatTracker
+msgid "Cane of Somaria"
+msgstr "Canne de Somaria"
+
+#. Cheats, KeybindManager
+msgid "Change"
+msgstr "Changer"
+
+#. Cheats
+msgid "Change what opens it"
+msgstr "Changer ce qui l'ouvre"
+
+#. Cheats
+msgid "Cheats"
+msgstr "Triches"
+
+#. Cheats
+msgid "Cheats  ›  {0}"
+msgstr "Triches  ›  {0}"
+
+#. Cheats
+msgctxt "piece"
+msgid "Cheats are switched off."
+msgstr "Les triches sont coupées."
+
+#. Cheats
+msgid "Cheats do not work in\nHyrule Below.\nEnjoy the climb!"
+msgstr "Les triches ne marchent pas dans\nHyrule Below.\nProfite de l'ascension !"
+
+#. Cheats, KeybindManager, LinkSpriteSwap, MoonlitVoices
+msgid "Choose"
+msgstr "Choisir"
+
+#. Cheats
+msgid "Choose a line, then press what you want. Pick something no other mod of yours uses."
+msgstr "Choisis une ligne, puis appuie sur ce que tu veux. Prends quelque chose qu'aucun autre de tes mods n'utilise."
+
+#. Cheats
+msgid "Choose a place: the menu closes and Link is on his way"
+msgstr "Choisis un lieu : le menu se ferme et Link est en route"
+
+#. Cheats
+msgid "Choose each item, sword, shield, tunic, bottle and heart, or take them all."
+msgstr "Choisis chaque objet, épée, bouclier, tunique, flacon et cœur, ou prends-les tous."
+
+#. Cheats, KeybindManager
+msgid "Clear"
+msgstr "Effacer"
+
+#. Cheats
+msgid "Cleared. The menu is always in Options > Mods > Cheats too."
+msgstr "Effacé. Le menu est toujours aussi dans Options > Mods > Triches."
+
+#. Cheats, LinkToTheFirst
+msgid "Compass"
+msgstr "Boussole"
+
+#. Cheats, KeybindManager
+msgid "Controller"
+msgstr "Manette"
+
+#. Cheats
+msgid "Crystal 1, in the east."
+msgstr "Cristal 1, à l'est."
+
+#. Cheats
+msgid "Crystal 2, in the south."
+msgstr "Cristal 2, au sud."
+
+#. Cheats
+msgid "Crystal 3, in the north-west."
+msgstr "Cristal 3, au nord-ouest."
+
+#. Cheats
+msgid "Crystal 4, in the Village of Outcasts."
+msgstr "Cristal 4, dans le Village des Parias."
+
+#. Cheats
+msgid "Crystal 5, on the lake's island."
+msgstr "Cristal 5, sur l'île du lac."
+
+#. Cheats
+msgid "Crystal 6, in the south-west swamp."
+msgstr "Cristal 6, dans le marais du sud-ouest."
+
+#. Cheats
+msgid "Crystal 7, on top of Dark Death Mountain."
+msgstr "Cristal 7, au sommet de la Montagne de la Mort sombre."
+
+#. Cheats, EnhancedInventory, StartMenuBelow
+msgid "Crystals"
+msgstr "Cristaux"
+
+#. Cheats, LinkToTheFirst, MusicPacks, StatTracker
+msgid "Dark World"
+msgstr "Monde des Ténèbres"
+
+#. Cheats
+msgid "Dash at once"
+msgstr "Course immédiate"
+
+#. Cheats, LinkToTheFirst, ZeldaII
+msgid "Death Mountain"
+msgstr "Montagne de la Mort"
+
+#. Cheats, OpenDungeons
+msgid "Desert Palace"
+msgstr "Palais du Désert"
+
+#. Cheats
+msgid "Down"
+msgstr "Bas"
+
+#. Cheats
+msgid "Dungeons, pendants and crystals"
+msgstr "Donjons, pendentifs et cristaux"
+
+#. Cheats, OpenDungeons
+msgid "Eastern Palace"
+msgstr "Palais de l'Est"
+
+#. Cheats
+msgid "Empty"
+msgstr "Vide"
+
+#. Cheats, DynamicControllerPrompts, EnhancedInventory, GbaSoundPack, QuickItemSelect, SpatialAudio
+msgid "Enabled"
+msgstr "Activé"
+
+#. Cheats
+msgid "Endless arrows"
+msgstr "Flèches sans fin"
+
+#. Cheats
+msgid "Endless bombs"
+msgstr "Bombes sans fin"
+
+#. Cheats
+msgid "Endless magic"
+msgstr "Magie sans fin"
+
+#. Cheats
+msgid "Endless small keys"
+msgstr "Petites clés sans fin"
+
+#. Cheats
+msgid "Enemies always drop something"
+msgstr "Les ennemis laissent toujours quelque chose"
+
+#. Cheats
+msgid "Enemies and people stand still and hurt nobody, but you cannot hit them or pick things up either. Ends when you load a game."
+msgstr "Ennemis et habitants restent immobiles et ne blessent personne, mais tu ne peux pas non plus les frapper ni ramasser quoi que ce soit. Cesse quand tu charges une partie."
+
+#. Cheats
+msgid "Enemies no longer push Link back."
+msgstr "Les ennemis ne repoussent plus Link."
+
+#. Cheats
+msgid "Enemies, spikes, traps, bombs and pits take no hearts."
+msgstr "Ennemis, pointes, pièges, bombes et trous n'enlèvent aucun cœur."
+
+#. Cheats
+msgid "Enjoy the climb!"
+msgstr "Profite de l'ascension !"
+
+#. Cheats, EnhancedInventory, StartMenuBelow
+msgid "Equipment"
+msgstr "Équipement"
+
+#. Cheats, OpenDungeons
+msgid "Ether Medallion"
+msgstr "Médaillon Éther"
+
+#. Cheats
+msgid "Every enemy that can leave a prize leaves one."
+msgstr "Chaque ennemi qui peut laisser un prix en laisse un."
+
+#. Cheats
+msgid "Every item and piece of equipment at its best, 20 hearts, quarter magic, bigger bags, a fairy in each empty bottle. The story goes on as before: its scenes, bosses and gifts still wait for you, and none of them takes away something better."
+msgstr "Chaque objet et chaque équipement au mieux, 20 cœurs, un quart de magie, de plus grands sacs, une fée dans chaque flacon vide. L'histoire continue comme avant : ses scènes, ses boss et ses cadeaux t'attendent toujours, et aucun ne t'enlève quelque chose de mieux."
+
+#. Cheats
+msgid "Every item of the item menu but the bottles."
+msgstr "Chaque objet du menu des objets, sauf les flacons."
+
+#. Cheats
+msgid "Every map, compass and big key"
+msgstr "Chaque carte, boussole et grande clé"
+
+#. Cheats
+msgid "Every switch above back to off. What you gave yourself stays."
+msgstr "Tous les interrupteurs ci-dessus remis sur coupé. Ce que tu t'es donné reste."
+
+#. Cheats
+msgid "Every sword shoots its beam, whatever your hearts."
+msgstr "Chaque épée tire son rayon, quels que soient tes cœurs."
+
+#. Cheats
+msgid "Everyone may cheat"
+msgstr "Tout le monde peut tricher"
+
+#. Cheats
+msgid "Everything is off until you turn it on"
+msgstr "Tout est coupé tant que tu ne l'actives pas"
+
+#. Cheats, SongsOfHyrule, ZeldaII
+msgid "Fairy"
+msgstr "Fée"
+
+#. Cheats
+msgid "Fighter's Shield"
+msgstr "Bouclier du guerrier"
+
+#. Cheats
+msgid "Fighter's Sword"
+msgstr "Épée du guerrier"
+
+#. Cheats
+msgid "Fighting"
+msgstr "Combat"
+
+#. Cheats
+msgid "Fill everything up"
+msgstr "Tout remplir"
+
+#. Cheats, OpenDungeons, StatTracker
+msgid "Fire Rod"
+msgstr "Baguette de feu"
+
+#. Cheats
+msgid "Fire Shield"
+msgstr "Bouclier de feu"
+
+#. Cheats, SongsOfHyrule, StatTracker
+msgid "Flute"
+msgstr "Flûte"
+
+#. Cheats
+msgid "Flute that calls the bird"
+msgstr "Flûte qui appelle l'oiseau"
+
+#. Cheats
+msgid "For every dungeon of the game."
+msgstr "Pour chaque donjon du jeu."
+
+#. Cheats
+msgid "Freeze everyone"
+msgstr "Tout le monde figé"
+
+#. Cheats
+msgid "Full hearts, magic, bombs and arrows, once."
+msgstr "Cœurs, magie, bombes et flèches au maximum, une fois."
+
+#. Cheats
+msgid "Full hearts, magic, bombs and arrows."
+msgstr "Cœurs, magie, bombes et flèches au maximum."
+
+#. Cheats
+msgid "Full wallet"
+msgstr "Bourse pleine"
+
+#. Cheats, OpenDungeons
+msgid "Ganon's Tower"
+msgstr "Tour de Ganon"
+
+#. Cheats
+msgid "Give it any free key or button, or two held together. Useful when another mod uses the same one. This menu is always in Options > Mods > Cheats too."
+msgstr "Donne-lui n'importe quelle touche ou bouton libre, ou deux tenus ensemble. Utile quand un autre mod utilise le même. Ce menu est toujours aussi dans Options > Mods > Triches."
+
+#. Cheats
+msgid "Give me everything"
+msgstr "Donne-moi tout"
+
+#. Cheats
+msgid "Gloves"
+msgstr "Gants"
+
+#. Cheats
+msgid "Go to a dungeon or a town of either world, or back to a spot you marked. Opens once Zelda is safe in the Sanctuary, and while nobody walks with Link."
+msgstr "Va dans un donjon ou un village de l'un ou l'autre monde, ou reviens à un endroit marqué. S'ouvre une fois Zelda à l'abri au Sanctuaire, et tant que personne ne marche avec Link."
+
+#. Cheats
+msgid "Go to the marked spot"
+msgstr "Aller à l'endroit marqué"
+
+#. Cheats
+msgid "Golden Sword"
+msgstr "Épée d'or"
+
+#. Cheats
+msgid "Golden Sword, Mirror Shield, red tunic, Titan's Mitts, boots, flippers and Moon Pearl."
+msgstr "Épée d'or, Bouclier miroir, tunique rouge, Moufles de titan, bottes, palmes et Perle de Lune."
+
+#. Cheats
+msgid "Good bee"
+msgstr "Bonne abeille"
+
+#. Cheats
+msgid "Green"
+msgstr "Vert"
+
+#. Cheats
+msgid "Green potion"
+msgstr "Potion verte"
+
+#. Cheats, KeybindManager
+msgid "Guide"
+msgstr "Guide"
+
+#. Cheats
+msgid "Half"
+msgstr "Moitié"
+
+#. Cheats
+msgid "Health and supplies"
+msgstr "Vie et provisions"
+
+#. Cheats
+msgid "Hearts"
+msgstr "Cœurs"
+
+#. Cheats
+msgid "Hearts, magic and counters"
+msgstr "Cœurs, magie et compteurs"
+
+#. Cheats
+msgid "Hit power"
+msgstr "Puissance des coups"
+
+#. Cheats
+msgid "Hold the sword button: the spin attack is ready right away."
+msgstr "Tiens le bouton de l'épée : l'attaque tournoyante est prête tout de suite."
+
+#. Cheats, StatTracker
+msgid "Hookshot"
+msgstr "Grappin"
+
+#. Cheats
+msgid "How fast Link walks and swims."
+msgstr "La vitesse à laquelle Link marche et nage."
+
+#. Cheats
+msgid "How many hearts Link has."
+msgstr "Le nombre de cœurs de Link."
+
+#. Cheats
+msgid "How much magic items take."
+msgstr "Ce que coûtent les objets magiques."
+
+#. Cheats
+msgid "How much your hits hurt. One hit beats any enemy your weapon can hurt. Bosses take up to 4 times the damage instead. Agahnim and Ganon fight as usual."
+msgstr "La force de tes coups. Un seul coup bat tout ennemi que ton arme peut blesser. Les boss prennent au plus 4 fois les dégâts à la place. Agahnim et Ganon se battent comme d'habitude."
+
+#. Cheats, LinkToTheFirst, MusicPacks, OpenDungeons
+msgid "Hyrule Castle"
+msgstr "Château d'Hyrule"
+
+#. Cheats
+msgid "Hyrule Castle Tower"
+msgstr "Tour du Château d'Hyrule"
+
+#. Cheats, OpenDungeons
+msgid "Ice Palace"
+msgstr "Palais de Glace"
+
+#. Cheats, OpenDungeons, StatTracker
+msgid "Ice Rod"
+msgstr "Baguette de glace"
+
+#. Cheats
+msgid "In a dungeon, you always have one small key left."
+msgstr "Dans un donjon, il te reste toujours une petite clé."
+
+#. Cheats, EnhancedInventory, LinkToTheFirst, StartMenuBelow, StatTracker
+msgid "Items"
+msgstr "Objets"
+
+#. Cheats
+msgid "Items and equipment"
+msgstr "Objets et équipement"
+
+#. Cheats
+msgid "Items and places"
+msgstr "Objets et lieux"
+
+#. Cheats
+msgid "Kakariko village"
+msgstr "Village Cocorico"
+
+#. Cheats
+msgid "Kept with your game when you save"
+msgstr "Gardé avec ta partie quand tu sauvegardes"
+
+#. Cheats, KeybindManager
+msgid "Key"
+msgstr "Touche"
+
+#. Cheats, KeybindManager
+msgid "Keyboard"
+msgstr "Clavier"
+
+#. Cheats
+msgid "Keys"
+msgstr "Touches"
+
+#. Cheats, StatTracker
+msgid "Lamp"
+msgstr "Lampe"
+
+#. Cheats, KeybindManager
+msgid "Left"
+msgstr "Gauche"
+
+#. Cheats
+msgid "Left shoulder"
+msgstr "Bouton L"
+
+#. Cheats, KeybindManager
+msgid "Left stick click"
+msgstr "Clic du stick gauche"
+
+#. Cheats
+msgid "Left trigger"
+msgstr "Gâchette gauche"
+
+#. Cheats, StatTracker
+msgid "Light World"
+msgstr "Monde de la Lumière"
+
+#. Cheats
+msgid "Link stays himself in the Dark World without the Moon Pearl."
+msgstr "Link reste lui-même dans le Monde des Ténèbres sans la Perle de Lune."
+
+#. Cheats
+msgid "Link's house"
+msgstr "Maison de Link"
+
+#. Cheats, StatTracker
+msgid "Magic Cape"
+msgstr "Cape magique"
+
+#. Cheats
+msgid "Magic Hammer"
+msgstr "Marteau magique"
+
+#. Cheats, StatTracker
+msgid "Magic Mirror"
+msgstr "Miroir magique"
+
+#. Cheats, OpenDungeons, StatTracker
+msgid "Magic Powder"
+msgstr "Poudre magique"
+
+#. Cheats
+msgid "Magic use"
+msgstr "Consommation de magie"
+
+#. Cheats, KeybindManager, LinkToTheFirst, OpenDungeons
+msgid "Map"
+msgstr "Carte"
+
+#. Cheats
+msgid "Maps, compasses, big keys, and the prizes of the story."
+msgstr "Cartes, boussoles, grandes clés et les prix de l'histoire."
+
+#. Cheats
+msgid "Mark a spot first."
+msgstr "Marque d'abord un endroit."
+
+#. Cheats
+msgid "Mark this spot"
+msgstr "Marquer cet endroit"
+
+#. Cheats
+msgid "Marked in {0}"
+msgstr "Marqué : {0}"
+
+#. Cheats, LinkToTheFirst, MusicPacks
+msgid "Master Sword"
+msgstr "Épée de Légende"
+
+#. Cheats
+msgid "Mirror Shield"
+msgstr "Bouclier miroir"
+
+#. Cheats, OpenDungeons
+msgid "Misery Mire"
+msgstr "Marais de la Désolation"
+
+#. Cheats
+msgid "Moon Pearl"
+msgstr "Perle de Lune"
+
+#. Cheats
+msgid "More money."
+msgstr "Plus d'argent."
+
+#. Cheats, KeybindManager
+msgid "Moving"
+msgstr "Déplacements"
+
+#. Cheats
+msgid "Mushroom"
+msgstr "Champignon"
+
+#. Cheats
+msgid "Mushroom or powder"
+msgstr "Champignon ou poudre"
+
+#. Cheats
+msgid "Never a bunny"
+msgstr "Jamais lapin"
+
+#. Cheats
+msgid "Never get hurt"
+msgstr "Jamais blessé"
+
+#. Cheats
+msgid "No bottle"
+msgstr "Pas de flacon"
+
+#. Cheats
+msgid "No cheat is on."
+msgstr "Aucune triche n'est active."
+
+#. Cheats
+msgid "No cheats in Hyrule Below"
+msgstr "Pas de triches dans Hyrule Below"
+
+#. Cheats
+msgid "No enemy here"
+msgstr "Aucun ennemi ici"
+
+#. Cheats
+msgid "No knockback"
+msgstr "Pas de recul"
+
+#. Cheats, EnhancedInventory, KeybindManager, QuickItemSelect, SpatialAudio, StatTracker
+msgid "None"
+msgstr "Aucun"
+
+#. Cheats, EnhancedInventory
+msgid "Normal"
+msgstr "Normal"
+
+#. Cheats
+msgid "North of Hyrule Castle."
+msgstr "Au nord du Château d'Hyrule."
+
+#. Cheats, KeybindManager
+msgid "Nothing changed."
+msgstr "Rien n'a changé."
+
+#. Cheats
+msgid "On Dark Death Mountain, above it all."
+msgstr "Sur la Montagne de la Mort sombre, au-dessus de tout."
+
+#. Cheats
+msgid "One hit"
+msgstr "Un seul coup"
+
+#. Cheats
+msgid "Open the cheats"
+msgstr "Ouvrir les triches"
+
+#. Cheats
+msgid "Open this menu with"
+msgstr "Ouvrir ce menu avec"
+
+#. Cheats
+msgid "Opens with: {0} on the keyboard, {1} on a controller."
+msgstr "S'ouvre avec : {0} au clavier, {1} à la manette."
+
+#. Cheats
+msgid "Outdoors only. Kept with your game when you save."
+msgstr "À l'extérieur seulement. Gardé avec ta partie quand tu sauvegardes."
+
+#. Cheats, OpenDungeons
+msgid "Palace of Darkness"
+msgstr "Palais des Ténèbres"
+
+#. Cheats
+msgid "Pegasus Boots"
+msgstr "Bottes de Pégase"
+
+#. Cheats, EnhancedInventory, StartMenuBelow
+msgid "Pendants"
+msgstr "Pendentifs"
+
+#. Cheats
+msgid "Pendants and crystals move the story on: with three pendants the Master Sword can be drawn, with seven crystals Ganon's Tower opens. A boss you have yet to beat still gives you his the usual way. They open once Zelda is safe."
+msgstr "Les pendentifs et les cristaux font avancer l'histoire : avec trois pendentifs, l'Épée de Légende peut être tirée ; avec sept cristaux, la Tour de Ganon s'ouvre. Un boss pas encore battu te donne toujours le sien comme d'habitude. Ils s'ouvrent une fois Zelda à l'abri."
+
+#. Cheats
+msgid "Place"
+msgstr "Lieu"
+
+#. Cheats
+msgid "Power"
+msgstr "Puissance"
+
+#. Cheats
+msgid "Power Glove"
+msgstr "Gant de puissance"
+
+#. Cheats
+msgctxt "piece"
+msgid "Press now... "
+msgstr "Appuie maintenant… "
+
+#. Cheats
+msgid "Press the button you want, or hold two together. Wait a moment to cancel."
+msgstr "Appuie sur le bouton voulu, ou tiens-en deux ensemble. Attends un instant pour annuler."
+
+#. Cheats
+msgid "Press the key you want, or hold two together. Escape cancels."
+msgstr "Appuie sur la touche voulue, ou tiens-en deux ensemble. Échap annule."
+
+#. Cheats
+msgid "Put back K and the left trigger"
+msgstr "Remettre K et la gâchette gauche"
+
+#. Cheats
+msgid "Pyramid of Power"
+msgstr "Pyramide du Pouvoir"
+
+#. Cheats
+msgid "Quake Medallion"
+msgstr "Médaillon Séisme"
+
+#. Cheats
+msgid "Quarter"
+msgstr "Quart"
+
+#. Cheats
+msgid "Red"
+msgstr "Rouge"
+
+#. Cheats
+msgid "Red potion"
+msgstr "Potion rouge"
+
+#. Cheats, KeybindManager
+msgid "Right"
+msgstr "Droite"
+
+#. Cheats
+msgid "Right shoulder"
+msgstr "Bouton R"
+
+#. Cheats, KeybindManager
+msgid "Right stick click"
+msgstr "Clic du stick droit"
+
+#. Cheats
+msgid "Right trigger"
+msgstr "Gâchette droite"
+
+#. Cheats, LinkToTheFirst, MusicPacks
+msgid "Sanctuary"
+msgstr "Sanctuaire"
+
+#. Cheats, LinkToTheFirst, ZeldaII
+msgid "Shield"
+msgstr "Bouclier"
+
+#. Cheats, KeepTheShovel, StatTracker
+msgid "Shovel"
+msgstr "Pelle"
+
+#. Cheats
+msgid "Shovel or flute"
+msgstr "Pelle ou flûte"
+
+#. Cheats, StatTracker
+msgid "Silver arrows"
+msgstr "Flèches d'argent"
+
+#. Cheats, OpenDungeons
+msgid "Skull Woods"
+msgstr "Bois Squelette"
+
+#. Cheats
+msgid "Small keys"
+msgstr "Petites clés"
+
+#. Cheats
+msgid "South of Hyrule Castle."
+msgstr "Au sud du Château d'Hyrule."
+
+#. Cheats, KeybindManager
+msgid "Speed"
+msgstr "Vitesse"
+
+#. Cheats
+msgid "Spin attack at once"
+msgstr "Attaque tournoyante immédiate"
+
+#. Cheats
+msgid "Spot marked"
+msgstr "Endroit marqué"
+
+#. Cheats, KeybindManager
+msgid "Start"
+msgstr "Start"
+
+#. Cheats, OpenDungeons
+msgid "Swamp Palace"
+msgstr "Palais des Marais"
+
+#. Cheats, LinkToTheFirst, StatTracker
+msgid "Sword"
+msgstr "Épée"
+
+#. Cheats
+msgid "Sword beams always"
+msgstr "Rayons d'épée toujours"
+
+#. Cheats
+msgid "Tempered Sword"
+msgstr "Épée trempée"
+
+#. Cheats
+msgid "The Pegasus Boots start running without waiting."
+msgstr "Les Bottes de Pégase courent sans attendre."
+
+#. Cheats
+msgid "The better swords, the gloves, the flippers, the hookshot, the hammer, the flute and the mirror open once Zelda is safe in the Sanctuary: with them the escape could not go on."
+msgstr "Les meilleures épées, les gants, les palmes, le grappin, le marteau, la flûte et le miroir s'ouvrent une fois Zelda à l'abri au Sanctuaire : avec eux, l'évasion ne pourrait pas continuer."
+
+#. Cheats
+msgid "The castle's front gate."
+msgstr "La grande porte du château."
+
+#. Cheats
+msgid "The elder's house."
+msgstr "La maison du doyen."
+
+#. Cheats
+msgid "The first dungeon: the Pendant of Courage."
+msgstr "Le premier donjon : le Pendentif du Courage."
+
+#. Cheats
+msgid "The game only uses it if you turned on Items on L and R."
+msgstr "Le jeu ne s'en sert que si tu as activé les objets sur L et R."
+
+#. Cheats
+msgid "The game sees it too, so Link may act as you press it."
+msgstr "Le jeu le voit aussi : Link peut donc agir quand tu appuies dessus."
+
+#. Cheats
+msgid "The green bar stays full."
+msgstr "La barre verte reste pleine."
+
+#. Cheats
+msgid "The main switch. Off: no cheat works, and your choices below are kept for when you turn it back on."
+msgstr "L'interrupteur principal. Coupé : aucune triche ne marche, et tes choix ci-dessous sont gardés pour quand tu le rallumes."
+
+#. Cheats
+msgid "The middle of the Dark World."
+msgstr "Le centre du Monde des Ténèbres."
+
+#. Cheats
+msgid "The old man's cave."
+msgstr "La caverne du vieil homme."
+
+#. Cheats
+msgid "The rupee counter goes back to the top as you spend."
+msgstr "Le compteur de rubis remonte au maximum quand tu dépenses."
+
+#. Cheats
+msgid "The second dungeon: the Pendant of Power."
+msgstr "Le deuxième donjon : le Pendentif de la Force."
+
+#. Cheats
+msgid "The small keys of this dungeon you hold."
+msgstr "Les petites clés de ce donjon que tu as."
+
+#. Cheats
+msgid "The third dungeon, on Death Mountain: the Pendant of Wisdom."
+msgstr "Le troisième donjon, sur la Montagne de la Mort : le Pendentif de la Sagesse."
+
+#. Cheats, OpenDungeons
+msgid "Thieves' Town"
+msgstr "Village des Voleurs"
+
+#. Cheats
+msgid "This menu"
+msgstr "Ce menu"
+
+#. Cheats
+msgid "Titan's Mitts"
+msgstr "Moufles de titan"
+
+#. Cheats, OpenDungeons
+msgid "Tower of Hera"
+msgstr "Tour d'Héra"
+
+#. Cheats
+msgid "Travel"
+msgstr "Voyage"
+
+#. Cheats
+msgid "Tunic"
+msgstr "Tunique"
+
+#. Cheats
+msgid "Turn every cheat off"
+msgstr "Couper toutes les triches"
+
+#. Cheats, OpenDungeons
+msgid "Turtle Rock"
+msgstr "Rocher de la Tortue"
+
+#. Cheats
+msgid "Up"
+msgstr "Haut"
+
+#. Cheats
+msgid "Walk through walls"
+msgstr "Traverser les murs"
+
+#. Cheats
+msgid "Walking speed"
+msgstr "Vitesse de marche"
+
+#. Cheats
+msgid "Walls, water, holes and closed doors no longer stop you. Turn it off to use doors, stairs and to pick things up; leaving a map where there is no way out can strand you: use Travel to come back."
+msgstr "Les murs, l'eau, les trous et les portes fermées ne t'arrêtent plus. Coupe-le pour utiliser les portes, les escaliers et ramasser des choses ; quitter une carte là où il n'y a pas de sortie peut te bloquer : utilise Voyage pour revenir."
+
+#. Cheats
+msgid "What the bottle holds."
+msgstr "Ce que contient le flacon."
+
+#. Cheats
+msgid "While the smiths have your sword, wait for them to give it back."
+msgstr "Tant que les forgerons ont ton épée, attends qu'ils te la rendent."
+
+#. Cheats
+msgid "Without the Moon Pearl, Link is a bunny there. The Magic Mirror takes him back."
+msgstr "Sans la Perle de Lune, Link y est un lapin. Le Miroir magique le ramène."
+
+#. Cheats
+msgid "You host this game: let the players who joined use cheats too."
+msgstr "Tu héberges cette partie : laisse aussi les joueurs qui t'ont rejoint utiliser les triches."
+
+#. Cheats
+msgid "You joined someone else's game: only the host can cheat, unless they allow everyone."
+msgstr "Tu as rejoint la partie de quelqu'un d'autre : seul l'hôte peut tricher, sauf s'il l'autorise à tous."
+
+#. Cheats
+msgid "Your spot"
+msgstr "Ton endroit"
+
+#. Cheats
+msgid "Zora's Flippers"
+msgstr "Palmes de Zora"
+
+#. Cheats
+msgid "item menu"
+msgstr "le menu des objets"
+
+#. Cheats
+msgid "its shortcuts"
+msgstr "ses raccourcis"
+
+#. Cheats
+msgid "saving and loading"
+msgstr "la sauvegarde et le chargement"
+
+#. Cheats
+msgid "the pause menu"
+msgstr "le menu de pause"
+
+#. Cheats
+msgid "{0} already opens the game's {1}. Try another one."
+msgstr "{0} ouvre déjà {1} du jeu. Essaie une autre."
+
+#. Cheats
+msgid "{0} cheats are on."
+msgstr "{0} triches sont actives."
+
+#. Cheats
+msgid "{0} enemies beaten"
+msgstr "{0} ennemis battus"
+
+#. Cheats
+msgid "{0} hearts"
+msgstr "{0} cœurs"
+
+#. Cheats
+msgid "{0} is Triforge's own key ({1}). Try another one."
+msgstr "{0} est une touche de Triforge ({1}). Essaie une autre."
+
+#. Cheats
+msgid "{0} is a button you play with. Hold it together with another one, or try another one."
+msgstr "{0} est un bouton de jeu. Tiens-le avec un autre, ou essaie un autre."
+
+#. Cheats
+msgid "{0} now opens the cheats."
+msgstr "{0} ouvre maintenant les triches."
+
+#. Cheats
+msgid "{0} opens the pause menu. Try another one."
+msgstr "{0} ouvre le menu de pause. Essaie une autre."
+
+#. DynamicControllerPrompts
+msgid "Auto (last used device)"
+msgstr "Auto (dernier appareil utilisé)"
+
+#. DynamicControllerPrompts
+msgid "Button style"
+msgstr "Style des boutons"
+
+#. DynamicControllerPrompts
+msgid "Choose how buttons are named and drawn, or leave on Auto to switch live as you play."
+msgstr "Choisis comment les boutons sont nommés et dessinés, ou laisse sur Auto pour changer en direct pendant que tu joues."
+
+#. DynamicControllerPrompts
+msgid "Detects your live keyboard or controller bindings for button prompts and Start menu icons."
+msgstr "Voit en direct tes touches ou boutons pour les indications de boutons et les icônes du menu Start."
+
+#. DynamicControllerPrompts
+msgid "Dynamic Controller Prompts"
+msgstr "Boutons affichés selon la manette"
+
+#. DynamicControllerPrompts
+msgid "Enable dynamic controls"
+msgstr "Activer les commandes dynamiques"
+
+#. DynamicControllerPrompts
+msgid "General"
+msgstr "Général"
+
+#. DynamicControllerPrompts
+msgid "Live Start-menu & HUD button icons"
+msgstr "Icônes en direct du menu Start et de l'affichage"
+
+#. DynamicControllerPrompts
+msgid "Live keyboard & controller prompts"
+msgstr "Touches et boutons en direct"
+
+#. DynamicControllerPrompts
+msgid "Live keyboard/controller button icons in the Start menu, overworld HUD slots, and dynamic dialogue prompts."
+msgstr "Icônes des touches et boutons en direct dans le menu Start, les cases de l'affichage et les dialogues."
+
+#. DynamicControllerPrompts
+msgid "Replace original ROM prompts"
+msgstr "Remplacer les indications de la ROM"
+
+#. DynamicControllerPrompts
+msgid "Replaces Start-menu icons (with authentic console colors) and overworld HUD L/R/X slot labels with your active keys or buttons in real time."
+msgstr "Remplace les icônes du menu Start (avec les vraies couleurs de chaque console) et les étiquettes L/R/X de l'affichage par tes touches ou boutons actifs en temps réel."
+
+#. DynamicControllerPrompts
+msgid "Replaces [A]/[B]/[X]/[Y], Start/Select Button, and Control Pad prompts in unmodified ROM dialogues with your active keys or buttons."
+msgstr "Remplace [A]/[B]/[X]/[Y], Start/Select Button et Control Pad dans les dialogues d'origine par tes touches ou boutons actifs."
+
+#. DynamicControllerPrompts
+msgid "SNES Classic"
+msgstr "SNES classique"
+
+#. EnhancedInventory
+msgid "Animations"
+msgstr "Animations"
+
+#. EnhancedInventory, KeybindManager, OpenDungeons, StatTracker
+msgid "Close"
+msgstr "Fermer"
+
+#. EnhancedInventory, OpenDungeons
+msgid "Darkness"
+msgstr "Obscurité"
+
+#. EnhancedInventory
+msgid "Enhanced inventory"
+msgstr "Inventaire amélioré"
+
+#. EnhancedInventory
+msgid "Equipment beside the ring"
+msgstr "Équipement à côté de la roue"
+
+#. EnhancedInventory
+msgid "Fast"
+msgstr "Rapide"
+
+#. EnhancedInventory
+msgid "How dark the game gets behind the ring."
+msgstr "À quel point le jeu s'assombrit derrière la roue."
+
+#. EnhancedInventory
+msgid "How fast the ring opens and closes and the pages slide: normal, twice as fast, or at once."
+msgstr "La vitesse d'ouverture et de fermeture de la roue et du glissement des pages : normale, deux fois plus vite, ou immédiate."
+
+#. EnhancedInventory
+msgid "Link's equipment, pendants, crystals, rupees, bombs, arrows, keys and pieces of heart beside the ring."
+msgstr "L'équipement de Link, les pendentifs, les cristaux, les rubis, les bombes, les flèches, les clés et les quarts de cœur à côté de la roue."
+
+#. EnhancedInventory
+msgid "Mod item"
+msgstr "Objet de mod"
+
+#. EnhancedInventory
+msgid "No item yet"
+msgstr "Pas encore d'objet"
+
+#. EnhancedInventory
+msgid "On: Start opens the ring. Off: Start opens the game's own item menu (the other mods' inventory pages are still there, turned with L / R)."
+msgstr "Activé : Start ouvre la roue. Coupé : Start ouvre le menu des objets du jeu (les pages d'inventaire des autres mods sont toujours là, avec L / R)."
+
+#. EnhancedInventory, StatTracker
+msgid "Pages"
+msgstr "Pages"
+
+#. EnhancedInventory
+msgid "Put it on {0}"
+msgstr "Mettre sur {0}"
+
+#. EnhancedInventory
+msgid "Ring of items"
+msgstr "Roue des objets"
+
+#. EnhancedInventory
+msgid "Start opens a ring of your items: turn it to choose the item for Y (each bottle apart), see your equipment, pendants and crystals; L, R or X held puts it on that button, when the game has items on them; L / R turn to the other mods' inventory pages. Replaces the game's item menu."
+msgstr "Start ouvre une roue de tes objets : tourne-la pour choisir l'objet de Y (chaque flacon à part), vois ton équipement, tes pendentifs et tes cristaux ; L, R ou X tenu le met sur ce bouton, quand le jeu y met des objets ; L / R passent aux pages d'inventaire des autres mods. Remplace le menu des objets du jeu."
+
+#. EnhancedInventory
+msgid "Take it off {0}"
+msgstr "Retirer de {0}"
+
+#. EnhancedInventory
+msgid "The ring of items"
+msgstr "La roue des objets"
+
+#. EnhancedInventory
+msgid "Touch an item to put it on"
+msgstr "Touche un objet pour le mettre dessus"
+
+#. EnhancedInventory
+msgid "Touch an item to put it on Y"
+msgstr "Touche un objet pour le mettre sur Y"
+
+#. EnhancedInventory
+msgid "Turn"
+msgstr "Tourner"
+
+#. EnhancedInventory
+msgid "Use on Y"
+msgstr "Utiliser sur Y"
+
+#. EnhancedInventory
+msgid "Use on that one"
+msgstr "Utiliser sur celui-ci"
+
+#. EnhancedInventory
+msgid "goes on Y only"
+msgstr "va sur Y seulement"
+
+#. EnhancedInventory
+msgid "inventory page {0}"
+msgstr "page d'inventaire {0}"
+
+#. EnhancedInventory
+msgid "on {0}"
+msgstr "sur {0}"
+
+#. GbaSoundPack
+msgid "Adds GBA-style Link voice triggers (swings, spin attack, jump, hurt, shock, pit fall, and death) with on/off and volume controls. Bring-your-own WAV files. Please see README in Mod folder for details."
+msgstr "Ajoute des cris de Link façon GBA (coups d'épée, attaque tournoyante, saut, blessure, décharge, chute dans un trou et mort), avec un interrupteur et un volume. Tu fournis tes propres fichiers WAV : voir le README dans le dossier du mod."
+
+#. GbaSoundPack
+msgid "Adjust the volume of Link's GBA voice clips."
+msgstr "Règle le volume des cris de Link façon GBA."
+
+#. GbaSoundPack
+msgid "Adjust the volume of Link's voice clips."
+msgstr "Règle le volume des cris de Link."
+
+#. GbaSoundPack
+msgid "Content"
+msgstr "Contenu"
+
+#. GbaSoundPack
+msgid "Enable GBA Link Voices"
+msgstr "Activer les voix de Link GBA"
+
+#. GbaSoundPack
+msgid "GBA Link Voices"
+msgstr "Voix de Link GBA"
+
+#. GbaSoundPack
+msgid "GBA Sound Pack"
+msgstr "Sons façon GBA"
+
+#. GbaSoundPack
+msgid "GBA Voice Volume"
+msgstr "Volume des voix GBA"
+
+#. GbaSoundPack
+msgid "Loaded {0} / 14 GBA voice clips from {1}"
+msgstr "{0} / 14 sons GBA chargés depuis {1}"
+
+#. GbaSoundPack
+msgctxt "piece"
+msgid "No WAV files found. Drop your 14 WAV files into: "
+msgstr "Aucun fichier WAV trouvé. Dépose tes 14 fichiers WAV dans : "
+
+#. GbaSoundPack
+msgid "Play GBA Link's shouts, grunts, and screams ({0}/14 clips loaded)."
+msgstr "Joue les cris, grognements et hurlements de Link façon GBA ({0}/14 sons chargés)."
+
+#. GbaSoundPack, KeepTheShovel, OpenDungeons, Regeneration, StatTracker, TurtleRockFluteWarp
+msgid "Settings"
+msgstr "Réglages"
+
+#. GbaSoundPack
+msgid "Toggle Link's GBA voice clips on or off ({0}/14 clips loaded)."
+msgstr "Active ou coupe les cris de Link façon GBA ({0}/14 sons chargés)."
+
+#. GbaSoundPack
+msgid "Voice Volume"
+msgstr "Volume des voix"
+
+#. GbaSoundPack, MoonlitVoices
+msgid "Volume"
+msgstr "Volume"
+
+#. GoldenHandgun
+msgid "Adds a golden musket to the game. Gun sprite by AuraSoft (Aura Game Studio): https://auragamestudio.itch.io/pixel-art-gun-icons-16x16?download"
+msgstr "Ajoute un mousquet doré au jeu. Image de l'arme par AuraSoft (Aura Game Studio) : https://auragamestudio.itch.io/pixel-art-gun-icons-16x16?download"
+
+#. GoldenHandgun
+msgid "GOLDEN  MUSKET"
+msgstr "MOUSQUET  DORÉ"
+
+#. GoldenHandgun
+msgid "Golden Musket"
+msgstr "Mousquet doré"
+
+#. GoldenHandgun
+msgid "Golden Musket ammo"
+msgstr "Munitions du mousquet doré"
+
+#. GoldenHandgun
+msgid "Golden Musket bullets"
+msgstr "Balles du mousquet doré"
+
+#. GoldenHandgun
+msgid "Golden Musket given to Link!"
+msgstr "Mousquet doré donné à Link !"
+
+#. GoldenHandgun
+msgid "Golden Musket registered!"
+msgstr "Mousquet doré enregistré !"
+
+#. GoldenHandgun
+msgid "Rifle Bullet"
+msgstr "Balle de fusil"
+
+#. KeepTheShovel
+msgid "        SHOVEL"
+msgstr "        PELLE"
+
+#. KeepTheShovel
+msgid "Drop rate"
+msgstr "Taux de trouvaille"
+
+#. KeepTheShovel
+msgid "How often a hole you dig holds rupees or a heart. The digging game keeps its own prizes."
+msgstr "La fréquence à laquelle un trou creusé contient des rubis ou un cœur. Le jeu de fouille garde ses propres prix."
+
+#. KeepTheShovel
+msgid "Keep both the shovel and the flute: the flute no longer takes the shovel's place.\n\n- Once you have the flute, the shovel is an item of its own, on the second page of the item menu (go right past the last item). With the Enhanced inventory mod, it is in the ring.\n- Dig up and down too, not only to the sides.\n- Holes now and then hold a rupee or a heart. You choose how often in Options > Mods, from 1 hole in 8 (at first) to every hole.\n- Works in a game already started: if you have the flute, the shovel comes back at once.\n\nGOOD TO KNOW\n- The digging game keeps its own prizes.\n- With shuffled items, you have the shovel only if you really found it.\n- Digging up and down and finding things in holes are inspired by the Game Boy Advance version. The odds are this mod's own."
+msgstr "Garde la pelle et la flûte : la flûte ne prend plus la place de la pelle.\n\n- Une fois la flûte obtenue, la pelle est un objet à part, sur la deuxième page du menu des objets (va à droite après le dernier objet). Avec le mod Inventaire amélioré, elle est dans la roue.\n- Creuse aussi vers le haut et vers le bas, pas seulement sur les côtés.\n- Les trous contiennent de temps en temps un rubis ou un cœur. Tu choisis la fréquence dans Options > Mods, d'un trou sur 8 (au début) à chaque trou.\n- Marche dans une partie déjà commencée : si tu as la flûte, la pelle revient tout de suite.\n\nBON À SAVOIR\n- Le jeu de fouille garde ses propres prix.\n- Avec les objets mélangés, tu n'as la pelle que si tu l'as vraiment trouvée.\n- Creuser vers le haut et le bas et trouver des choses dans les trous s'inspirent de la version Game Boy Advance. Les chances sont propres à ce mod."
+
+#. KeepTheShovel
+msgid "Keep the Shovel"
+msgstr "Garder la pelle"
+
+#. KeybindManager
+msgctxt "piece"
+msgid "  (let go to keep)"
+msgstr "  (relâche pour garder)"
+
+#. KeybindManager
+msgctxt "piece"
+msgid " alone would quit too easily: hold two to four together."
+msgstr " seul permettrait de quitter trop facilement : tiens-en deux à quatre ensemble."
+
+#. KeybindManager
+msgctxt "piece"
+msgid " does it too."
+msgstr " le fait aussi."
+
+#. KeybindManager
+msgctxt "piece"
+msgid " has these already."
+msgstr " les a déjà."
+
+#. KeybindManager
+msgctxt "piece"
+msgid ", or press just one, then let go. Esc cancels."
+msgstr ", ou appuie sur une seule, puis relâche. Échap annule."
+
+#. KeybindManager
+msgctxt "piece"
+msgid ", two to four, then let go. Esc cancels."
+msgstr ", deux à quatre, puis relâche. Échap annule."
+
+#. KeybindManager
+msgctxt "piece"
+msgid ". Press another."
+msgstr ". Appuie sur un autre."
+
+#. KeybindManager
+msgid "Activity"
+msgstr "Activité"
+
+#. KeybindManager, LinkToTheFirst
+msgid "All"
+msgstr "Tout"
+
+#. KeybindManager
+msgctxt "piece"
+msgid "Also used by: "
+msgstr "Aussi utilisé par : "
+
+#. KeybindManager
+msgctxt "piece"
+msgid "An extra button could not be given its action: "
+msgstr "Un bouton en plus n'a pas pu recevoir son action : "
+
+#. KeybindManager
+msgid "Applies"
+msgstr "S'applique"
+
+#. KeybindManager
+msgid "Back / Select"
+msgstr "Retour / Select"
+
+#. KeybindManager
+msgid "Back button"
+msgstr "Bouton Retour"
+
+#. KeybindManager
+msgid "Binding"
+msgstr "Attribution"
+
+#. KeybindManager
+msgid "Button C"
+msgstr "Bouton C"
+
+#. KeybindManager
+msgid "Button Z"
+msgstr "Bouton Z"
+
+#. KeybindManager
+msgid "Button tester"
+msgstr "Testeur de boutons"
+
+#. KeybindManager
+msgctxt "piece"
+msgid "Button tester: "
+msgstr "Testeur de boutons : "
+
+#. KeybindManager
+msgid "Can share a button with any other action: this comes first when Link can do it."
+msgstr "Peut partager un bouton avec n'importe quelle autre action : celle-ci passe d'abord quand Link peut la faire."
+
+#. KeybindManager
+msgid "Choices"
+msgstr "Choix"
+
+#. KeybindManager
+msgid "Closing"
+msgstr "Fermeture"
+
+#. KeybindManager
+msgid "Column"
+msgstr "Colonne"
+
+#. KeybindManager, LinkSpriteSwap
+msgid "Confirm"
+msgstr "Valider"
+
+#. KeybindManager
+msgid "Conflicts found"
+msgstr "Conflits trouvés"
+
+#. KeybindManager
+msgid "D-pad Down"
+msgstr "Croix bas"
+
+#. KeybindManager
+msgid "D-pad Left"
+msgstr "Croix gauche"
+
+#. KeybindManager
+msgid "D-pad Right"
+msgstr "Croix droite"
+
+#. KeybindManager
+msgid "D-pad Up"
+msgstr "Croix haut"
+
+#. KeybindManager
+msgid "Dash"
+msgstr "Course"
+
+#. KeybindManager
+msgid "Enter"
+msgstr "Entrée"
+
+#. KeybindManager
+msgid "Esc"
+msgstr "Échap"
+
+#. KeybindManager
+msgid "Esc always opens it too."
+msgstr "Échap l'ouvre toujours aussi."
+
+#. KeybindManager
+msgid "Escape"
+msgstr "Échap"
+
+#. KeybindManager
+msgid "Extra"
+msgstr "En plus"
+
+#. KeybindManager
+msgid "Extra button"
+msgstr "Bouton en plus"
+
+#. KeybindManager
+msgid "Give each action its own key and button: swing, dash, talk, read, lift, grab and more, each set apart from the others.\n\n- One table with three columns: the action, its key or mouse button, its controller button. Open it from Options > Controls > Keybinds.\n- One button can do several things. Put swing, read, talk and lift together: Link does what fits what he faces, and swings when nothing does.\n- Two actions that clash are shown in red, with the name of the other one.\n- Save and quit and the pause menu are in the table too. Each can take several buttons held together.\n- Turbo has two lines, one to hold and one to turn on and off. Use either or both, on the keyboard, the mouse or a controller.\n- The keys of mods made to work with it are in the same table, such as Item Map and Checklist and Cheats.\n- A button tester shows what each button of your controller sends.\n- On Android, extra controller buttons such as Home and Back can be used.\n\nYour present buttons stay as they are until you change them.\n\nGOOD TO KNOW\n- It takes the place of Change buttons and Turbo key in Options > Controls. Turbo speed stays there.\n- Mouse buttons work on computers only, and not for moving, the pause menu or Save and quit.\n- Mods that do not work with it are not listed, and their keys are not checked.\n- Some controllers' back paddles only copy another button. No mod can tell the two apart; the button tester shows which yours do."
+msgstr "Donne à chaque action sa propre touche et son bouton : frapper, foncer, parler, lire, soulever, attraper et plus, chacune séparée des autres.\n\n- Un tableau à trois colonnes : l'action, sa touche ou son bouton de souris, son bouton de manette. Ouvre-le depuis Options > Commandes > Touches.\n- Un bouton peut faire plusieurs choses. Mets frapper, lire, parler et soulever ensemble : Link fait ce qui convient à ce qu'il a en face, et frappe quand rien ne convient.\n- Deux actions qui se chevauchent sont montrées en rouge, avec le nom de l'autre.\n- Sauvegarder et quitter et le menu de pause sont aussi dans le tableau. Chacun peut prendre plusieurs boutons tenus ensemble.\n- Le turbo a deux lignes, une à tenir et une à activer et couper. Utilise l'une, l'autre ou les deux, au clavier, à la souris ou à la manette.\n- Les touches des mods faits pour marcher avec lui sont dans le même tableau, comme Carte et liste des objets et Triches.\n- Un testeur de boutons montre ce qu'envoie chaque bouton de ta manette.\n- Sur Android, les boutons en plus de la manette comme Home et Retour peuvent servir.\n\nTes boutons actuels restent tels quels jusqu'à ce que tu les changes.\n\nBON À SAVOIR\n- Il remplace Changer les boutons et Touche turbo dans Options > Commandes. La vitesse du turbo y reste.\n- Les boutons de souris ne marchent que sur ordinateur, et pas pour se déplacer, le menu de pause ou Sauvegarder et quitter.\n- Les mods qui ne marchent pas avec lui ne sont pas listés, et leurs touches ne sont pas vérifiées.\n- Les palettes arrière de certaines manettes ne font que copier un autre bouton. Aucun mod ne peut les distinguer ; le testeur de boutons montre lesquelles le font chez toi."
+
+#. KeybindManager
+msgid "Give this a usual button first: an extra one then does the same."
+msgstr "Donne d'abord un bouton habituel à ceci : un bouton en plus fait ensuite la même chose."
+
+#. KeybindManager
+msgid "Grab / pull"
+msgstr "Attraper / tirer"
+
+#. KeybindManager
+msgid "Guide / Home"
+msgstr "Guide / Home"
+
+#. KeybindManager
+msgctxt "piece"
+msgid "Held now:  "
+msgstr "Tenus maintenant :  "
+
+#. KeybindManager
+msgid "Help"
+msgstr "Aide"
+
+#. KeybindManager
+msgid "Hide collected items"
+msgstr "Cacher les objets ramassés"
+
+#. KeybindManager
+msgid "Hold it for the spin attack."
+msgstr "Tiens-le pour l'attaque tournoyante."
+
+#. KeybindManager
+msgid "Hold the buttons together"
+msgstr "Tiens les boutons ensemble"
+
+#. KeybindManager
+msgid "Hold the keys together"
+msgstr "Tiens les touches ensemble"
+
+#. KeybindManager
+msgid "How much faster the game runs with the turbo, two, four or eight times the normal speed. Its keys and buttons are in Keybinds. The sound plays faster too, like a fast forward."
+msgstr "À quel point le jeu va plus vite avec le turbo : deux, quatre ou huit fois la vitesse normale. Ses touches et boutons sont dans Touches. Le son va plus vite aussi, comme une avance rapide."
+
+#. KeybindManager
+msgid "In the checklist only. On a controller it is Select."
+msgstr "Dans la liste seulement. À la manette, c'est Select."
+
+#. KeybindManager
+msgid "Item menu"
+msgstr "Menu des objets"
+
+#. KeybindManager
+msgid "Its extra button does not work on this version of Triforge."
+msgstr "Son bouton en plus ne marche pas sur cette version de Triforge."
+
+#. KeybindManager
+msgid "KB&M"
+msgstr "Clavier/souris"
+
+#. KeybindManager
+msgid "Keybind Manager"
+msgstr "Gestion des touches"
+
+#. KeybindManager
+msgid "Keybinds"
+msgstr "Touches"
+
+#. KeybindManager
+msgid "Keyboard key"
+msgstr "Touche du clavier"
+
+#. KeybindManager
+msgid "Left click"
+msgstr "Clic gauche"
+
+#. KeybindManager
+msgid "Left stick"
+msgstr "Stick gauche"
+
+#. KeybindManager
+msgid "Lift / throw"
+msgstr "Soulever / lancer"
+
+#. KeybindManager
+msgid "Loaded"
+msgstr "Chargé"
+
+#. KeybindManager
+msgid "Menus and text"
+msgstr "Menus et texte"
+
+#. KeybindManager
+msgid "Middle click"
+msgstr "Clic du milieu"
+
+#. KeybindManager
+msgid "Mouse 4"
+msgstr "Souris 4"
+
+#. KeybindManager
+msgid "Mouse 5"
+msgstr "Souris 5"
+
+#. KeybindManager
+msgid "Move {0}"
+msgstr "Déplacement : {0}"
+
+#. KeybindManager
+msgid "Needs"
+msgstr "Nécessite"
+
+#. KeybindManager
+msgid "Next item (R)"
+msgstr "Objet suivant (R)"
+
+#. KeybindManager
+msgid "No conflicts"
+msgstr "Aucun conflit"
+
+#. KeybindManager
+msgid "No controller found"
+msgstr "Aucune manette trouvée"
+
+#. KeybindManager
+msgctxt "piece"
+msgid "No line in Options > Controls on this version of Triforge (the Mods tab still has it): "
+msgstr "Pas de ligne dans Options > Commandes sur cette version de Triforge (l'onglet Mods l'a toujours) : "
+
+#. KeybindManager
+msgid "Nothing pressed yet."
+msgstr "Rien d'appuyé pour l'instant."
+
+#. KeybindManager
+msgid "Once more to put Triforge's own keys and buttons back. Your mods' keys stay."
+msgstr "Encore une fois pour remettre les touches et boutons de Triforge. Les touches de tes mods restent."
+
+#. KeybindManager
+msgid "One press: faster. Another: back to normal. How fast: Turbo speed, in Options > Controls."
+msgstr "Un appui : plus vite. Un autre : retour à la normale. À quelle vitesse : Vitesse du turbo, dans Options > Commandes."
+
+#. KeybindManager
+msgid "Only Triforge's own buttons can be read on this device."
+msgstr "Seuls les boutons de Triforge peuvent être lus sur cet appareil."
+
+#. KeybindManager
+msgid "Open"
+msgstr "Ouvrir"
+
+#. KeybindManager
+msgid "Open chest"
+msgstr "Ouvrir un coffre"
+
+#. KeybindManager
+msgid "Open the checklist"
+msgstr "Ouvrir la liste"
+
+#. KeybindManager
+msgid "Pause menu"
+msgstr "Menu de pause"
+
+#. KeybindManager
+msgid "Press a button on the controller."
+msgstr "Appuie sur un bouton de la manette."
+
+#. KeybindManager
+msgid "Press a key or a mouse button."
+msgstr "Appuie sur une touche ou un bouton de souris."
+
+#. KeybindManager
+msgid "Press buttons on the controller."
+msgstr "Appuie sur des boutons de la manette."
+
+#. KeybindManager
+msgid "Press each button once, one at a time. Gold means Triforge does not know it, but the Keybind Manager can use it."
+msgstr "Appuie sur chaque bouton une fois, un à la fois. En doré : Triforge ne le connaît pas, mais la Gestion des touches peut s'en servir."
+
+#. KeybindManager
+msgid "Press keys."
+msgstr "Appuie sur des touches."
+
+#. KeybindManager
+msgid "Press the new button on the controller. Esc cancels."
+msgstr "Appuie sur le nouveau bouton de la manette. Échap annule."
+
+#. KeybindManager
+msgid "Press the new key or mouse button. Esc cancels."
+msgstr "Appuie sur la nouvelle touche ou le nouveau bouton de souris. Échap annule."
+
+#. KeybindManager
+msgid "Previous item (L)"
+msgstr "Objet précédent (L)"
+
+#. KeybindManager
+msgid "Put everything back to Triforge's defaults"
+msgstr "Tout remettre par défaut"
+
+#. KeybindManager
+msgid "Randomizer's tracker"
+msgstr "Tracker du Randomizer"
+
+#. KeybindManager, StartMenuBelow
+msgid "Read"
+msgstr "Lire"
+
+#. KeybindManager
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#. KeybindManager
+msgid "Right click"
+msgstr "Clic droit"
+
+#. KeybindManager
+msgid "Right stick"
+msgstr "Stick droit"
+
+#. KeybindManager
+msgid "Save"
+msgstr "Sauvegarder"
+
+#. KeybindManager
+msgid "Save and quit"
+msgstr "Sauvegarder et quitter"
+
+#. KeybindManager
+msgid "Save menu"
+msgstr "Menu de sauvegarde"
+
+#. KeybindManager
+msgid "Screens"
+msgstr "Écrans"
+
+#. KeybindManager
+msgid "Space"
+msgstr "Espace"
+
+#. KeybindManager
+msgid "Swim faster"
+msgstr "Nager plus vite"
+
+#. KeybindManager
+msgid "Swing sword"
+msgstr "Coup d'épée"
+
+#. KeybindManager
+msgid "Sword and items"
+msgstr "Épée et objets"
+
+#. KeybindManager
+msgid "Talk / interact"
+msgstr "Parler / interagir"
+
+#. KeybindManager
+msgctxt "piece"
+msgid "The actions stopped, Triforge's own twelve buttons are back: "
+msgstr "Les actions sont arrêtées, les douze boutons de Triforge sont revenus : "
+
+#. KeybindManager
+msgid "The game runs faster while it is held. How fast: Turbo speed, in Options > Controls."
+msgstr "Le jeu va plus vite tant qu'il est tenu. À quelle vitesse : Vitesse du turbo, dans Options > Commandes."
+
+#. KeybindManager
+msgctxt "piece"
+msgid "The line in Options > Controls is not under Buttons: "
+msgstr "La ligne dans Options > Commandes n'est pas sous Boutons : "
+
+#. KeybindManager
+msgid "The other mods cannot be listed on this version of Triforge."
+msgstr "Les autres mods ne peuvent pas être listés sur cette version de Triforge."
+
+#. KeybindManager
+msgid "The pause menu keeps a button. Choose another instead."
+msgstr "Le menu de pause garde un bouton. Choisis-en un autre."
+
+#. KeybindManager
+msgctxt "piece"
+msgid "The turbo's keys stopped, Triforge's own is back: "
+msgstr "Les touches du turbo sont arrêtées, celle de Triforge est revenue : "
+
+#. KeybindManager
+msgid "The wheel cannot be held. Press another."
+msgstr "La molette ne peut pas être tenue. Appuie sur un autre."
+
+#. KeybindManager
+msgid "This mod's keys cannot be changed."
+msgstr "Les touches de ce mod ne peuvent pas être changées."
+
+#. KeybindManager
+msgid "This one cannot be changed."
+msgstr "Celle-ci ne peut pas être changée."
+
+#. KeybindManager
+msgid "This one only takes keys, not the mouse."
+msgstr "Celle-ci ne prend que des touches, pas la souris."
+
+#. KeybindManager
+msgid "This one only takes the usual buttons."
+msgstr "Celle-ci ne prend que les boutons habituels."
+
+#. KeybindManager
+msgid "This version of Triforge does not let this mod read the buttons before the others."
+msgstr "Cette version de Triforge ne laisse pas ce mod lire les boutons avant les autres."
+
+#. KeybindManager
+msgid "This version of Triforge keeps its buttons to itself: its actions cannot be bound one by one."
+msgstr "Cette version de Triforge garde ses boutons pour elle : ses actions ne peuvent pas être attribuées une par une."
+
+#. KeybindManager, LinkToTheFirst, MusicPacks
+msgid "Title"
+msgstr "Titre"
+
+#. KeybindManager
+msgid "To close:"
+msgstr "Pour fermer :"
+
+#. KeybindManager
+msgid "Triforge's {0}"
+msgstr "{0} de Triforge"
+
+#. KeybindManager
+msgid "Turbo (hold)"
+msgstr "Turbo (tenir)"
+
+#. KeybindManager
+msgid "Turbo (toggle)"
+msgstr "Turbo (bascule)"
+
+#. KeybindManager
+msgid "Two to four held together: saves, then back to the game files."
+msgstr "Deux à quatre tenus ensemble : sauvegarde, puis retour aux parties."
+
+#. KeybindManager
+msgid "Unknown device"
+msgstr "Appareil inconnu"
+
+#. KeybindManager
+msgid "Use item"
+msgstr "Utiliser l'objet"
+
+#. KeybindManager
+msgid "Waiting for a press..."
+msgstr "En attente d'un appui..."
+
+#. KeybindManager
+msgid "What Link faces"
+msgstr "Ce que Link a en face"
+
+#. KeybindManager
+msgid "What each key, mouse button and controller button does, one action at a time, saving and quitting, the turbo and your mods' too. Shows which ones clash."
+msgstr "Ce que fait chaque touche, bouton de souris et bouton de manette, action par action, sauvegarder et quitter, le turbo, et ceux de tes mods aussi. Montre ceux qui se chevauchent."
+
+#. KeybindManager
+msgid "Wheel"
+msgstr "Molette"
+
+#. KeybindManager
+msgid "Wheel down"
+msgstr "Molette bas"
+
+#. KeybindManager
+msgid "Wheel up"
+msgstr "Molette haut"
+
+#. KeybindManager
+msgid "With the Pegasus Boots. Hold it to run."
+msgstr "Avec les Bottes de Pégase. Tiens-le pour courir."
+
+#. KeybindManager
+msgid "With the option to switch items with L and R."
+msgstr "Avec l'option pour changer d'objet avec L et R."
+
+#. KeybindManager
+msgid "` (left of 1)"
+msgstr "` (à gauche du 1)"
+
+#. KeybindManager
+msgid "for 2 seconds. The pause menu's button closes it too."
+msgstr "pendant 2 secondes. Le bouton du menu de pause le ferme aussi."
+
+#. KeybindManager
+msgid "or hold"
+msgstr "ou tiens"
+
+#. KeybindManager
+msgid "pause menu"
+msgstr "menu de pause"
+
+#. KeybindManager
+msgid "reset (Ctrl + R)"
+msgstr "réinitialisation (Ctrl + R)"
+
+#. KeybindManager
+msgid "save states"
+msgstr "sauvegardes instantanées"
+
+#. KeybindManager
+msgid "test aid"
+msgstr "aide aux tests"
+
+#. KeybindManager
+msgid "{0} is Triforge's {1}. Choose others."
+msgstr "{0} est {1} de Triforge. Choisis-en d'autres."
+
+#. LinkSpriteSwap
+msgctxt "piece"
+msgid " could not be fetched. Check the Internet connection of this device."
+msgstr " n'a pas pu être récupéré. Vérifie la connexion Internet de cet appareil."
+
+#. LinkSpriteSwap
+msgctxt "piece"
+msgid " is taken out of your sprites, and its file deleted."
+msgstr " est retiré de tes sprites, et son fichier supprimé."
+
+#. LinkSpriteSwap
+msgctxt "piece"
+msgid ": the site's file is not a Link sprite."
+msgstr " : le fichier du site n'est pas un sprite de Link."
+
+#. LinkSpriteSwap
+msgctxt "piece"
+msgid "A Link sprite made by "
+msgstr "Un sprite de Link fait par "
+
+#. LinkSpriteSwap
+msgid "A Link sprite of this device, in a .zspr file. A copy of it is kept with the others here, and Link wears it at once."
+msgstr "Un sprite de Link de cet appareil, dans un fichier .zspr. Une copie est gardée avec les autres ici, et Link le porte tout de suite."
+
+#. LinkSpriteSwap
+msgid "A dark violet tunic like the shadow of the hero."
+msgstr "Une tunique violet sombre comme l'ombre du héros."
+
+#. LinkSpriteSwap
+msgid "A deep red tunic for a fiery hero."
+msgstr "Une tunique rouge profond pour un héros ardent."
+
+#. LinkSpriteSwap
+msgid "A tunic of gold worthy of the Triforce."
+msgstr "Une tunique d'or digne de la Triforce."
+
+#. LinkSpriteSwap
+msgid "Add a file"
+msgstr "Ajouter un fichier"
+
+#. LinkSpriteSwap
+msgid "Add a sprite file…"
+msgstr "Ajouter un fichier de sprite…"
+
+#. LinkSpriteSwap
+msgid "Added by you"
+msgstr "Ajouté par toi"
+
+#. LinkSpriteSwap
+msgid "Allow"
+msgstr "Autoriser"
+
+#. LinkSpriteSwap
+msgid "An icy blue tunic from the frozen north."
+msgstr "Une tunique bleu glacé venue du grand nord."
+
+#. LinkSpriteSwap
+msgid "Asking alttpr.com for its sprites…"
+msgstr "Demande de ses sprites à alttpr.com…"
+
+#. LinkSpriteSwap
+msgid "Changes the look of Link: choose among the sprites of alttpr.com, or add your own .zspr files."
+msgstr "Change l'apparence de Link : choisis parmi les sprites d'alttpr.com, ou ajoute tes propres fichiers .zspr."
+
+#. LinkSpriteSwap
+msgid "Choice"
+msgstr "Choix"
+
+#. LinkSpriteSwap
+msgid "Choose a Link sprite"
+msgstr "Choisir un sprite de Link"
+
+#. LinkSpriteSwap
+msgid "Choose a file"
+msgstr "Choisir un fichier"
+
+#. LinkSpriteSwap
+msgid "Choose a file…"
+msgstr "Choisir un fichier…"
+
+#. LinkSpriteSwap
+msgid "Crimson"
+msgstr "Pourpre"
+
+#. LinkSpriteSwap
+msgid "Delete"
+msgstr "Supprimer"
+
+#. LinkSpriteSwap
+msgid "Delete this sprite?"
+msgstr "Supprimer ce sprite ?"
+
+#. LinkSpriteSwap
+msgid "From alttpr.com."
+msgstr "D'alttpr.com."
+
+#. LinkSpriteSwap
+msgctxt "piece"
+msgid "From alttpr.com: "
+msgstr "D'alttpr.com : "
+
+#. LinkSpriteSwap
+msgid "From the mod"
+msgstr "Du mod"
+
+#. LinkSpriteSwap
+msgid "Frost"
+msgstr "Givre"
+
+#. LinkSpriteSwap
+msgid "Go on"
+msgstr "Continuer"
+
+#. LinkSpriteSwap
+msgid "Go on the Internet?"
+msgstr "Aller sur Internet ?"
+
+#. LinkSpriteSwap
+msgid "Golden"
+msgstr "Doré"
+
+#. LinkSpriteSwap
+msgid "In use"
+msgstr "Utilisé"
+
+#. LinkSpriteSwap
+msgid "It could not be fetched."
+msgstr "Il n'a pas pu être récupéré."
+
+#. LinkSpriteSwap, MusicPacks
+msgid "Keep it"
+msgstr "Le garder"
+
+#. LinkSpriteSwap
+msgid "Last sprite"
+msgstr "Dernier sprite"
+
+#. LinkSpriteSwap, LinkToTheFirst
+msgid "Letter"
+msgstr "Lettre"
+
+#. LinkSpriteSwap
+msgid "Link in a new game file"
+msgstr "Link dans une nouvelle partie"
+
+#. LinkSpriteSwap
+msgid "Link sprite swap"
+msgstr "Changer l'apparence de Link"
+
+#. LinkSpriteSwap
+msgid "Local sprites"
+msgstr "Sprites locaux"
+
+#. LinkSpriteSwap, SongsOfHyrule
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#. LinkSpriteSwap
+msgid "On its way…"
+msgstr "En route…"
+
+#. LinkSpriteSwap
+msgid "Original"
+msgstr "Original"
+
+#. LinkSpriteSwap
+msgid "Page"
+msgstr "Page"
+
+#. LinkSpriteSwap
+msgid "Shadow"
+msgstr "Ombre"
+
+#. LinkSpriteSwap
+msgid "Sprite"
+msgstr "Sprite"
+
+#. LinkSpriteSwap
+msgid "Sprites"
+msgstr "Sprites"
+
+#. LinkSpriteSwap, LinkToTheFirst, MusicPacks
+msgid "Stop"
+msgstr "Arrêter"
+
+#. LinkSpriteSwap
+msgid "Stop using the Internet"
+msgstr "Ne plus utiliser Internet"
+
+#. LinkSpriteSwap
+msgid "Stop using the Internet?"
+msgstr "Ne plus utiliser Internet ?"
+
+#. LinkSpriteSwap
+msgid "The game asks alttpr.com for nothing more, until you allow it again here. The sprites you already took stay in the local ones."
+msgstr "Le jeu ne demande plus rien à alttpr.com, jusqu'à ce que tu l'autorises à nouveau ici. Les sprites déjà pris restent dans les sprites locaux."
+
+#. LinkSpriteSwap
+msgid "The sprite you chose last, or the game's own Link. A game file that has its sprite keeps it."
+msgstr "Le dernier sprite choisi, ou le Link du jeu. Une partie qui a son sprite le garde."
+
+#. LinkSpriteSwap
+msgid "To show the sprites of alttpr.com, the game asks it for their list, as your browser does when you open its page, then the site that keeps their files for those you look at. Nothing about you or your saves is sent. You can stop this whenever you like, on this page."
+msgstr "Pour montrer les sprites d'alttpr.com, le jeu lui demande leur liste, comme ton navigateur quand tu ouvres sa page, puis au site qui garde leurs fichiers pour ceux que tu regardes. Rien sur toi ou tes sauvegardes n'est envoyé. Tu peux arrêter quand tu veux, sur cette page."
+
+#. LinkSpriteSwap
+msgid "Try again"
+msgstr "Réessayer"
+
+#. LinkSpriteSwap
+msgid "Use"
+msgstr "Utiliser"
+
+#. LinkSpriteSwap
+msgid "Use this sprite"
+msgstr "Utiliser ce sprite"
+
+#. LinkSpriteSwap
+msgid "alttpr.com could not be reached. Check the Internet connection of this device."
+msgstr "alttpr.com n'a pas pu être joint. Vérifie la connexion Internet de cet appareil."
+
+#. LinkSpriteSwap
+msgid "alttpr.com did not answer with its sprites. Try again later."
+msgstr "alttpr.com n'a pas répondu avec ses sprites. Réessaie plus tard."
+
+#. LinkSpriteSwap
+msgid "alttpr.com did not answer."
+msgstr "alttpr.com n'a pas répondu."
+
+#. LinkSpriteSwap
+msgid "by {0}"
+msgstr "par {0}"
+
+#. LinkSpriteSwap
+msgid "{0} sprites of alttpr.com"
+msgstr "{0} sprites d'alttpr.com"
+
+#. LinkSpriteSwap
+msgid "{0} sprites to choose from"
+msgstr "{0} sprites au choix"
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid " It has no song named for: "
+msgstr " Il n'a pas de morceau nommé pour : "
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid " You start over with three hearts and no sword. Begin it now?"
+msgstr " Tu recommences avec trois cœurs et sans épée. La commencer maintenant ?"
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid " from the Music packs mod. That mod is not needed."
+msgstr " depuis le mod Music packs. Ce mod n'est pas nécessaire."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid " in this mod's own folder, "
+msgstr " dans le dossier de ce mod, "
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid " plays now."
+msgstr " joue maintenant."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid ", from the Music packs mod's folder"
+msgstr ", depuis le dossier du mod Music packs"
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid ". Each goes to its place by its name, or by its number in Zelda 3."
+msgstr ". Chacun va à sa place par son nom, ou par son numéro dans Zelda 3."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid ". The names are the usual ones of Zelda 3 packs: yours may have others."
+msgstr ". Les noms sont ceux habituels des packs de Zelda 3 : les tiens peuvent en avoir d'autres."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid ". The names are the usual ones of these packs: yours may have others."
+msgstr ". Les noms sont ceux habituels de ces packs : les tiens peuvent en avoir d'autres."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid ". Zelda 1's play there."
+msgstr ". Ceux de Zelda 1 y jouent."
+
+#. LinkToTheFirst
+msgid "A ROM is already in use. To change it, delete my-rom.nes in the mod's folder, then restart."
+msgstr "Une ROM est déjà utilisée. Pour la changer, supprime my-rom.nes dans le dossier du mod, puis redémarre."
+
+#. LinkToTheFirst
+msgid "A Sharper Edge"
+msgstr "Un fil plus tranchant"
+
+#. LinkToTheFirst
+msgid "A bush to burn"
+msgstr "Un buisson à brûler"
+
+#. LinkToTheFirst
+msgid "A chime and a sparkle"
+msgstr "Un carillon et un scintillement"
+
+#. LinkToTheFirst
+msgid "A chime when a secret is near, and signs on the maps where one is. All off at first."
+msgstr "Un carillon quand un secret est proche, et des signes sur les cartes là où il y en a un. Tout est coupé au début."
+
+#. LinkToTheFirst
+msgid "A chime, and a sparkle around Link, each time he comes to a screen or a dungeon room that hides something you have not opened. It does not say where. The last choice goes on sparkling, without a sound, for as long as he is there."
+msgstr "Un carillon, et un scintillement autour de Link, chaque fois qu'il arrive sur un écran ou une salle de donjon qui cache quelque chose que tu n'as pas ouvert. Ça ne dit pas où. Le dernier choix continue de scintiller, sans son, tant qu'il est là."
+
+#. LinkToTheFirst
+msgid "A door that was not free"
+msgstr "Une porte qui n'était pas gratuite"
+
+#. LinkToTheFirst
+msgid "A grave to push"
+msgstr "Une tombe à pousser"
+
+#. LinkToTheFirst
+msgid "A loaded game goes on"
+msgstr "Une partie chargée reprend"
+
+#. LinkToTheFirst
+msgid "A place for the recorder"
+msgstr "Un endroit pour la flûte"
+
+#. LinkToTheFirst
+msgid "A road under the land"
+msgstr "Une route sous la terre"
+
+#. LinkToTheFirst
+msgid "A rock to push"
+msgstr "Un rocher à pousser"
+
+#. LinkToTheFirst
+msgid "A rupee each, as in Zelda 1"
+msgstr "Un rubis chacune, comme dans Zelda 1"
+
+#. LinkToTheFirst
+msgid "A rupee each: buy or find arrows once, and each shot costs a rupee; the number beside the arrow is how many you can pay for. Counted: a shop sells 30, and you find more."
+msgstr "Un rubis chacune : achète ou trouve des flèches une fois, et chaque tir coûte un rubis ; le nombre à côté de la flèche est combien tu peux en payer. Comptées : une boutique en vend 30, et tu en trouves d'autres."
+
+#. LinkToTheFirst
+msgid "A secret to everybody"
+msgstr "Un secret pour tout le monde"
+
+#. LinkToTheFirst
+msgid "A sign on the spot itself: a bomb, a flame, arrows for what is pushed, a note for the recorder, a ! for a statue. Only where you have been, and gone once it is open. The plain grey map shows none."
+msgstr "Un signe à l'endroit même : une bombe, une flamme, des flèches pour ce qui se pousse, une note pour la flûte, un ! pour une statue. Seulement là où tu es allé, et disparaît une fois ouvert. La carte grise simple n'en montre aucun."
+
+#. LinkToTheFirst
+msgid "A statue to touch"
+msgstr "Une statue à toucher"
+
+#. LinkToTheFirst
+msgid "A wall to bomb"
+msgstr "Un mur à faire sauter"
+
+#. LinkToTheFirst
+msgid "About half as many"
+msgstr "Environ moitié moins"
+
+#. LinkToTheFirst
+msgid "Agahnim beaten"
+msgstr "Agahnim battu"
+
+#. LinkToTheFirst
+msgid "All of it"
+msgstr "Tout"
+
+#. LinkToTheFirst
+msgid "Also saved as a .wav file in this mod's Music folder. Keep these for yourself: they are Nintendo's music."
+msgstr "Aussi enregistré en fichier .wav dans le dossier Music de ce mod. Garde-les pour toi : c'est la musique de Nintendo."
+
+#. LinkToTheFirst
+msgid "And sparkles until it is open"
+msgstr "Et des scintillements jusqu'à ce qu'il soit ouvert"
+
+#. LinkToTheFirst
+msgid "Another quest awaits you! New dungeons, new secrets."
+msgstr "Une autre quête t'attend ! Nouveaux donjons, nouveaux secrets."
+
+#. LinkToTheFirst
+msgid "Around"
+msgstr "Alentours"
+
+#. LinkToTheFirst
+msgid "Arrow"
+msgstr "Flèche"
+
+#. LinkToTheFirst
+msgid "Arrow and boomerang"
+msgstr "Flèche et boomerang"
+
+#. LinkToTheFirst
+msgid "Arrows"
+msgstr "Flèches"
+
+#. LinkToTheFirst
+msgid "As dark as the night"
+msgstr "Aussi sombre que la nuit"
+
+#. LinkToTheFirst
+msgid "As loud as its music"
+msgstr "Aussi fort que sa musique"
+
+#. LinkToTheFirst
+msgid "As the others"
+msgstr "Comme les autres"
+
+#. LinkToTheFirst
+msgid "At the first screen, as in Zelda 1"
+msgstr "Au premier écran, comme dans Zelda 1"
+
+#. LinkToTheFirst
+msgid "Beat Ganon and take back his Triforce."
+msgstr "Bats Ganon et reprends-lui sa Triforce."
+
+#. LinkToTheFirst
+msgid "Beat a dungeon's boss with one heart or less."
+msgstr "Bats le boss d'un donjon avec un cœur ou moins."
+
+#. LinkToTheFirst
+msgid "Beat {0} in Level {1} without being hurt in the room."
+msgstr "Bats {0} au Niveau {1} sans être blessé dans la salle."
+
+#. LinkToTheFirst
+msgid "Begin it in this game file"
+msgstr "La commencer dans cette partie"
+
+#. LinkToTheFirst
+msgid "Beginner's Luck"
+msgstr "La chance du débutant"
+
+#. LinkToTheFirst
+msgid "Between You and Me"
+msgstr "Entre toi et moi"
+
+#. LinkToTheFirst
+msgid "Big Hearted"
+msgstr "Grand cœur"
+
+#. LinkToTheFirst
+msgid "Bigger Is Better"
+msgstr "Plus c'est grand, mieux c'est"
+
+#. LinkToTheFirst, QuickItemSelect
+msgid "Bomb"
+msgstr "Bombe"
+
+#. LinkToTheFirst
+msgid "Bomb laid"
+msgstr "Bombe posée"
+
+#. LinkToTheFirst
+msgid "Boss beaten"
+msgstr "Boss battu"
+
+#. LinkToTheFirst
+msgid "Boss fight"
+msgstr "Combat de boss"
+
+#. LinkToTheFirst
+msgid "Boss hit"
+msgstr "Boss touché"
+
+#. LinkToTheFirst
+msgid "Boss roar 1"
+msgstr "Rugissement du boss 1"
+
+#. LinkToTheFirst
+msgid "Boss roar 2"
+msgstr "Rugissement du boss 2"
+
+#. LinkToTheFirst
+msgid "Boss roar 3"
+msgstr "Rugissement du boss 3"
+
+#. LinkToTheFirst
+msgid "Bow, boomerang, bombs, candle, magic rod and recorder. Zelda 1's rocks and arrows land without a sound."
+msgstr "Arc, boomerang, bombes, bougie, baguette magique et flûte. Les rochers et les flèches de Zelda 1 tombent sans bruit."
+
+#. LinkToTheFirst
+msgid "Bracelet"
+msgstr "Bracelet"
+
+#. LinkToTheFirst
+msgid "Bright Idea"
+msgstr "Idée lumineuse"
+
+#. LinkToTheFirst
+msgid "Bringing Home the Bacon"
+msgstr "Ramener le butin"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Bunny"
+msgstr "Lapin"
+
+#. LinkToTheFirst
+msgid "Buy a candle."
+msgstr "Achète une bougie."
+
+#. LinkToTheFirst
+msgid "Buy room for more bombs from an old man."
+msgstr "Achète à un vieil homme de la place pour plus de bombes."
+
+#. LinkToTheFirst
+msgid "Buy the Blue Ring."
+msgstr "Achète l'Anneau bleu."
+
+#. LinkToTheFirst
+msgid "By a Thread"
+msgstr "À un fil"
+
+#. LinkToTheFirst
+msgid "Candle"
+msgstr "Bougie"
+
+#. LinkToTheFirst
+msgid "Carry 255 rupees, all a purse could hold in 1986."
+msgstr "Porte 255 rubis, tout ce qu'une bourse pouvait contenir en 1986."
+
+#. LinkToTheFirst, SpatialAudio
+msgid "Cave"
+msgstr "Grotte"
+
+#. LinkToTheFirst
+msgid "Cave {0}"
+msgstr "Grotte {0}"
+
+#. LinkToTheFirst
+msgid "Caves and shops"
+msgstr "Grottes et boutiques"
+
+#. LinkToTheFirst
+msgid "Choose your NES ROM (.nes)"
+msgstr "Choisir ta ROM NES (.nes)"
+
+#. LinkToTheFirst
+msgid "Choose your ROM first."
+msgstr "Choisis d'abord ta ROM."
+
+#. LinkToTheFirst
+msgid "Closer"
+msgstr "Plus près"
+
+#. LinkToTheFirst
+msgid "Coast"
+msgstr "Côte"
+
+#. LinkToTheFirst
+msgid "Counted, as in Zelda 3"
+msgstr "Comptées, comme dans Zelda 3"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Credits"
+msgstr "Générique"
+
+#. LinkToTheFirst
+msgid "Crystal maiden"
+msgstr "Jeune fille du cristal"
+
+#. LinkToTheFirst
+msgid "DUNGEON {0}"
+msgstr "DONJON {0}"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Dark World dungeon"
+msgstr "Donjon du Monde des Ténèbres"
+
+#. LinkToTheFirst
+msgid "Dark rooms"
+msgstr "Salles sombres"
+
+#. LinkToTheFirst
+msgid "Dark rooms only"
+msgstr "Salles sombres seulement"
+
+#. LinkToTheFirst
+msgid "Door"
+msgstr "Porte"
+
+#. LinkToTheFirst
+msgid "Door opens"
+msgstr "La porte s'ouvre"
+
+#. LinkToTheFirst
+msgid "Door shuts"
+msgstr "La porte se ferme"
+
+#. LinkToTheFirst
+msgid "Doors and stairs"
+msgstr "Portes et escaliers"
+
+#. LinkToTheFirst
+msgid "Doors, and the steps into and out of a cave or a dungeon, which only Zelda 1 has. Its blocks slide without a sound."
+msgstr "Les portes, et les marches pour entrer et sortir d'une grotte ou d'un donjon, que seul Zelda 1 a. Ses blocs glissent sans bruit."
+
+#. LinkToTheFirst, SpatialAudio, StartMenuBelow
+msgid "Dungeon"
+msgstr "Donjon"
+
+#. LinkToTheFirst
+msgid "Dungeon 1"
+msgstr "Donjon 1"
+
+#. LinkToTheFirst
+msgid "Dungeon 2"
+msgstr "Donjon 2"
+
+#. LinkToTheFirst
+msgid "Dungeon 3"
+msgstr "Donjon 3"
+
+#. LinkToTheFirst
+msgid "Dungeon 4"
+msgstr "Donjon 4"
+
+#. LinkToTheFirst
+msgid "Dungeon 5"
+msgstr "Donjon 5"
+
+#. LinkToTheFirst
+msgid "Dungeon 6"
+msgstr "Donjon 6"
+
+#. LinkToTheFirst
+msgid "Dungeon 7"
+msgstr "Donjon 7"
+
+#. LinkToTheFirst
+msgid "Dungeon 8"
+msgstr "Donjon 8"
+
+#. LinkToTheFirst
+msgid "Dungeon 9"
+msgstr "Donjon 9"
+
+#. LinkToTheFirst
+msgid "Dungeons"
+msgstr "Donjons"
+
+#. LinkToTheFirst
+msgid "EARLY TEST. The original NES game, played inside Triforge: the whole overworld, both quests with their nine dungeons each, and the endings. Play it in Zelda 3's look or in the classic NES look, scrolling smoothly or screen by screen, and switch at any time. Maps that fill in as you explore, optional hints, saves that go on where you stopped, achievements of its own.\n\nYou need your own NES ROM file (.nes, the original USA version works best): the mod asks for it once and copies it into its folder on your computer. No ROM and no game graphics, music or text are included, and please don't ask for them. It does not use the Internet.\n\nIt is not finished, and nobody has reported a full playthrough yet. Give it a profile of its own and start a new game file.\n\nIdeas, design and testing by cloudhaacker. All of the code by Claude, Anthropic's AI. A fan project, not made or approved by Nintendo."
+msgstr "TEST PRÉCOCE. Le jeu NES original, joué dans Triforge : tout le monde extérieur, les deux quêtes avec leurs neuf donjons chacune, et les fins. Joue-le avec l'allure de Zelda 3 ou l'allure NES d'origine, en défilement fluide ou écran par écran, et change quand tu veux. Des cartes qui se remplissent en explorant, des indices au choix, des sauvegardes qui reprennent où tu t'es arrêté, et ses propres succès.\n\nIl te faut ton propre fichier ROM NES (.nes, la version USA d'origine marche le mieux) : le mod le demande une fois et le copie dans son dossier sur ton ordinateur. Aucune ROM, aucun graphisme, musique ou texte du jeu inclus, et merci de ne pas en demander. Il n'utilise pas Internet.\n\nIl n'est pas fini, et personne n'a encore signalé de partie complète. Donne-lui un profil à part et commence une nouvelle partie.\n\nIdées, conception et tests par cloudhaacker. Tout le code par Claude, l'IA d'Anthropic. Un projet de fan, ni fait ni approuvé par Nintendo."
+
+#. LinkToTheFirst
+msgid "Early test 0.27.2"
+msgstr "Test précoce 0.27.2"
+
+#. LinkToTheFirst
+msgid "Earn the Magical Sword."
+msgstr "Obtiens l'Épée magique."
+
+#. LinkToTheFirst
+msgid "Earn the White Sword."
+msgstr "Obtiens l'Épée blanche."
+
+#. LinkToTheFirst, MusicPacks
+msgid "Ending"
+msgstr "Fin"
+
+#. LinkToTheFirst, OpenDungeons, StatTracker
+msgid "Enemies"
+msgstr "Ennemis"
+
+#. LinkToTheFirst
+msgid "Enemies at the edge of their screen"
+msgstr "Ennemis au bord de leur écran"
+
+#. LinkToTheFirst
+msgid "Enemies outdoors"
+msgstr "Ennemis dehors"
+
+#. LinkToTheFirst
+msgid "Enemy beaten"
+msgstr "Ennemi battu"
+
+#. LinkToTheFirst
+msgid "Enemy hit"
+msgstr "Ennemi touché"
+
+#. LinkToTheFirst
+msgid "Enter / A"
+msgstr "Entrée / A"
+
+#. LinkToTheFirst
+msgid "Esc / B"
+msgstr "Échap / B"
+
+#. LinkToTheFirst
+msgid "Every Last Corner"
+msgstr "Jusqu'au dernier recoin"
+
+#. LinkToTheFirst
+msgid "Every place at once"
+msgstr "Tous les endroits à la fois"
+
+#. LinkToTheFirst
+msgid "Everywhere in view"
+msgstr "Partout en vue"
+
+#. LinkToTheFirst
+msgid "Explore every screen of the overworld."
+msgstr "Explore chaque écran du monde extérieur."
+
+#. LinkToTheFirst
+msgid "Explore half of the overworld."
+msgstr "Explore la moitié du monde extérieur."
+
+#. LinkToTheFirst
+msgid "Fairy fountain"
+msgstr "Fontaine des fées"
+
+#. LinkToTheFirst
+msgid "Feed someone hungry."
+msgstr "Nourris quelqu'un qui a faim."
+
+#. LinkToTheFirst
+msgid "Feeling Blue"
+msgstr "Avoir le blues"
+
+#. LinkToTheFirst, MusicPacks
+msgid "File select"
+msgstr "Choix de partie"
+
+#. LinkToTheFirst
+msgid "Fills in as you explore"
+msgstr "Se remplit en explorant"
+
+#. LinkToTheFirst
+msgid "Fills in as you explore: the real land, seen from far away, once you have been there. Squares: a square lights up for each screen you have been on. Plain grey: only Link's place, which is all Zelda 1 shows."
+msgstr "Se remplit en explorant : la vraie terre, vue de loin, une fois que tu y es allé. Des carrés : un carré s'allume pour chaque écran où tu es passé. Gris uni : seulement la place de Link, tout ce que montre Zelda 1."
+
+#. LinkToTheFirst
+msgid "Find Princess Zelda and finish the quest."
+msgstr "Trouve la princesse Zelda et termine la quête."
+
+#. LinkToTheFirst
+msgid "Find Princess Zelda in the second quest."
+msgstr "Trouve la princesse Zelda dans la seconde quête."
+
+#. LinkToTheFirst
+msgid "Find a Moblin who pays you to keep quiet."
+msgstr "Trouve un Moblin qui te paie pour te taire."
+
+#. LinkToTheFirst
+msgid "Find a boomerang."
+msgstr "Trouve un boomerang."
+
+#. LinkToTheFirst
+msgid "Find it in the mod's options when you are ready."
+msgstr "Tu la trouveras dans les options du mod quand tu seras prêt."
+
+#. LinkToTheFirst
+msgid "Find the Book of Magic."
+msgstr "Trouve le Livre de magie."
+
+#. LinkToTheFirst
+msgid "Find the Magical Boomerang."
+msgstr "Trouve le Boomerang magique."
+
+#. LinkToTheFirst
+msgid "Find the Magical Key."
+msgstr "Trouve la Clé magique."
+
+#. LinkToTheFirst
+msgid "Find the Magical Rod."
+msgstr "Trouve la Baguette magique."
+
+#. LinkToTheFirst
+msgid "Find the Power Bracelet under a statue."
+msgstr "Trouve le Bracelet de force sous une statue."
+
+#. LinkToTheFirst
+msgid "Find the Red Candle."
+msgstr "Trouve la Bougie rouge."
+
+#. LinkToTheFirst
+msgid "Find the bow."
+msgstr "Trouve l'arc."
+
+#. LinkToTheFirst, ZeldaII
+msgid "Find the raft."
+msgstr "Trouve le radeau."
+
+#. LinkToTheFirst
+msgid "Find the recorder."
+msgstr "Trouve la flûte."
+
+#. LinkToTheFirst
+msgid "Find the silver arrows."
+msgstr "Trouve les flèches d'argent."
+
+#. LinkToTheFirst
+msgid "Find the stepladder."
+msgstr "Trouve l'échelle."
+
+#. LinkToTheFirst
+msgid "Finds"
+msgstr "Trouvailles"
+
+#. LinkToTheFirst, ZeldaII
+msgid "Fire"
+msgstr "Feu"
+
+#. LinkToTheFirst
+msgid "Fire Hazard"
+msgstr "Risque d'incendie"
+
+#. LinkToTheFirst
+msgid "Fit for a Hero"
+msgstr "Digne d'un héros"
+
+#. LinkToTheFirst
+msgid "Flat, as in Zelda 1"
+msgstr "Uniforme, comme dans Zelda 1"
+
+#. LinkToTheFirst
+msgid "Fly over, as in Zelda 1"
+msgstr "Passer au-dessus, comme dans Zelda 1"
+
+#. LinkToTheFirst
+msgid "Foes"
+msgstr "Ennemis"
+
+#. LinkToTheFirst
+msgid "Follow a little way"
+msgstr "Suivre un peu"
+
+#. LinkToTheFirst
+msgid "For both hints above. On: nothing for the candle, bombs, the bracelet or the recorder until you have found them. Off: everything, so you know where to come back to."
+msgstr "Pour les deux indices ci-dessus. Activé : rien pour la bougie, les bombes, le bracelet ou la flûte tant que tu ne les as pas trouvés. Coupé : tout, pour savoir où revenir."
+
+#. LinkToTheFirst
+msgid "For smooth scrolling, where several screens' enemies are in view at once. They may follow Link a little way off their own screen, then go home. Only on Link's screen: they appear out of smoke as he comes to it, and the others are not there yet. Screen by screen always does that."
+msgstr "Pour le défilement fluide, où les ennemis de plusieurs écrans sont en vue à la fois. Ils peuvent suivre Link un peu hors de leur écran, puis rentrer. Seulement sur l'écran de Link : ils sortent d'un nuage de fumée quand il arrive, et les autres ne sont pas encore là. Écran par écran fait toujours ainsi."
+
+#. LinkToTheFirst
+msgid "For smooth scrolling. Stay on it: they lose interest once Link is some six steps away, and spread out again. Follow a little way: they come after him, and turn back sooner the further they are from home."
+msgstr "Pour le défilement fluide. Y rester : ils perdent intérêt une fois Link à six pas environ, et se dispersent. Suivre un peu : ils le suivent, et font demi-tour plus tôt à mesure qu'ils s'éloignent de chez eux."
+
+#. LinkToTheFirst, MoonlitVoices
+msgid "Fortune teller"
+msgstr "Diseuse de bonne aventure"
+
+#. LinkToTheFirst
+msgid "Free Zelda in the NES look, screen by screen."
+msgstr "Libère Zelda avec l'allure NES, écran par écran."
+
+#. LinkToTheFirst, MoonlitVoices, StatTracker
+msgid "Ganon"
+msgstr "Ganon"
+
+#. LinkToTheFirst
+msgid "Ganon appears"
+msgstr "Ganon apparaît"
+
+#. LinkToTheFirst
+msgid "Ganon fight"
+msgstr "Combat contre Ganon"
+
+#. LinkToTheFirst
+msgid "Ganon's message"
+msgstr "Message de Ganon"
+
+#. LinkToTheFirst
+msgid "Get the Magical Shield."
+msgstr "Obtiens le Bouclier magique."
+
+#. LinkToTheFirst
+msgid "Get the Red Ring."
+msgstr "Obtiens l'Anneau rouge."
+
+#. LinkToTheFirst
+msgid "Get the letter that opens the medicine shops."
+msgstr "Obtiens la lettre qui ouvre les boutiques de potions."
+
+#. LinkToTheFirst
+msgid "Gift"
+msgstr "Cadeau"
+
+#. LinkToTheFirst
+msgid "Have eight hearts."
+msgstr "Aie huit cœurs."
+
+#. LinkToTheFirst
+msgid "Heart"
+msgstr "Cœur"
+
+#. LinkToTheFirst
+msgid "Heart or key"
+msgstr "Cœur ou clé"
+
+#. LinkToTheFirst
+msgid "Heavy Lifting"
+msgstr "Poids lourd"
+
+#. LinkToTheFirst
+msgid "Help with the hidden ways"
+msgstr "Aide pour les passages cachés"
+
+#. LinkToTheFirst
+msgid "Here We Go Again"
+msgstr "C'est reparti"
+
+#. LinkToTheFirst, OpenDungeons
+msgid "Hidden"
+msgstr "Caché"
+
+#. LinkToTheFirst
+msgid "Hints"
+msgstr "Indices"
+
+#. LinkToTheFirst
+msgid "Hit and beaten. Zelda 1's bats fly without a sound."
+msgstr "Touchés et battus. Les chauves-souris de Zelda 1 volent sans bruit."
+
+#. LinkToTheFirst
+msgid "How loud Zelda 1's sound effects are. Zelda 3's stay as they are."
+msgstr "Le volume des effets sonores de Zelda 1. Ceux de Zelda 3 restent tels quels."
+
+#. LinkToTheFirst
+msgid "How to add music.txt"
+msgstr "Comment ajouter de la musique.txt"
+
+#. LinkToTheFirst
+msgid "Hurt"
+msgstr "Blessé"
+
+#. LinkToTheFirst
+msgid "Hurt, low on hearts, his shield, and his end."
+msgstr "Blessé, peu de cœurs, son bouclier, et sa fin."
+
+#. LinkToTheFirst
+msgid "Hyrule"
+msgstr "Hyrule"
+
+#. LinkToTheFirst
+msgid "Imported world"
+msgstr "Monde importé"
+
+#. LinkToTheFirst
+msgid "Imported: 128 screens, {0} tiles that lead inside, {1} hidden ways"
+msgstr "Importé : 128 écrans, {0} cases qui mènent à l'intérieur, {1} passages cachés"
+
+#. LinkToTheFirst
+msgid "In Zelda 1 some dungeon rooms are dark until you light the candle there. Shows from the next room on."
+msgstr "Dans Zelda 1, certaines salles de donjon sont sombres jusqu'à ce que tu y allumes la bougie. S'applique à partir de la salle suivante."
+
+#. LinkToTheFirst
+msgid "In the Lion's Den"
+msgstr "Dans l'antre du lion"
+
+#. LinkToTheFirst
+msgid "Into the Dragon's Den"
+msgstr "Dans l'antre du dragon"
+
+#. LinkToTheFirst
+msgid "It Comes Back"
+msgstr "Ça revient"
+
+#. LinkToTheFirst
+msgid "It Comes Back Faster"
+msgstr "Ça revient plus vite"
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "It could not be opened from here. It is: "
+msgstr "Il n'a pas pu être ouvert d'ici. Il est : "
+
+#. LinkToTheFirst
+msgid "It is copied into this mod's folder on your computer, and nowhere else."
+msgstr "Elle est copiée dans le dossier de ce mod sur ton ordinateur, et nulle part ailleurs."
+
+#. LinkToTheFirst
+msgid "Item appears"
+msgstr "Un objet apparaît"
+
+#. LinkToTheFirst
+msgid "Item fanfare"
+msgstr "Fanfare d'objet"
+
+#. LinkToTheFirst
+msgid "Item found"
+msgstr "Objet trouvé"
+
+#. LinkToTheFirst
+msgid "Kakariko Village"
+msgstr "Village Cocorico"
+
+#. LinkToTheFirst
+msgid "Key in a lock"
+msgstr "Clé dans une serrure"
+
+#. LinkToTheFirst
+msgid "Lamp light"
+msgstr "Lumière de lampe"
+
+#. LinkToTheFirst
+msgid "Lamp light: caves and dungeons are dim, and Link, his candle and the fires light them as they do outside at night. Rain, snow and fog stay outside in any case."
+msgstr "Lumière de lampe : les grottes et les donjons sont sombres, et Link, sa bougie et les feux les éclairent comme dehors la nuit. La pluie, la neige et le brouillard restent dehors dans tous les cas."
+
+#. LinkToTheFirst
+msgid "Land"
+msgstr "Terre"
+
+#. LinkToTheFirst
+msgid "Leaping Lizard"
+msgstr "Lézard bondissant"
+
+#. LinkToTheFirst
+msgid "Leave No Bush Unburned"
+msgstr "Pas un buisson sans brûler"
+
+#. LinkToTheFirst, ZeldaII
+msgid "Let There Be Light"
+msgstr "Que la lumière soit"
+
+#. LinkToTheFirst
+msgid "Letters"
+msgstr "Lettres"
+
+#. LinkToTheFirst
+msgid "Level"
+msgstr "Niveau"
+
+#. LinkToTheFirst
+msgid "Level 9"
+msgstr "Niveau 9"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Light World dungeon"
+msgstr "Donjon du Monde de la Lumière"
+
+#. LinkToTheFirst
+msgid "Light indoors"
+msgstr "Lumière à l'intérieur"
+
+#. LinkToTheFirst
+msgid "Light up a dark dungeon room."
+msgstr "Éclaire une salle sombre d'un donjon."
+
+#. LinkToTheFirst
+msgid "Like It's 1986"
+msgstr "Comme en 1986"
+
+#. LinkToTheFirst
+msgid "Link"
+msgstr "Link"
+
+#. LinkToTheFirst
+msgid "Link dies"
+msgstr "Link meurt"
+
+#. LinkToTheFirst
+msgid "Link is hurt"
+msgstr "Link est blessé"
+
+#. LinkToTheFirst
+msgid "Link starts over with three hearts and no sword, and this file's first quest is gone, as in Zelda 1. Copy the file on the file select first if you want to keep it. It begins when you close the menu."
+msgstr "Link recommence avec trois cœurs et sans épée, et la première quête de cette partie disparaît, comme dans Zelda 1. Copie d'abord la partie sur l'écran de choix si tu veux la garder. Elle commence quand tu fermes le menu."
+
+#. LinkToTheFirst
+msgid "Listen"
+msgstr "Écouter"
+
+#. LinkToTheFirst
+msgid "Listen to the songs"
+msgstr "Écouter les morceaux"
+
+#. LinkToTheFirst
+msgid "Listen: Zelda 1"
+msgstr "Écouter : Zelda 1"
+
+#. LinkToTheFirst
+msgid "Listen: Zelda 3"
+msgstr "Écouter : Zelda 3"
+
+#. LinkToTheFirst
+msgid "Look"
+msgstr "Allure"
+
+#. LinkToTheFirst
+msgid "Look around"
+msgstr "Regarder autour"
+
+#. LinkToTheFirst
+msgid "Lost"
+msgstr "Perdu"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Lost Woods"
+msgstr "Bois Perdus"
+
+#. LinkToTheFirst
+msgid "Louder"
+msgstr "Plus fort"
+
+#. LinkToTheFirst
+msgid "Low on hearts"
+msgstr "Peu de cœurs"
+
+#. LinkToTheFirst
+msgid "Made from your ROM, on this computer."
+msgstr "Faits depuis ta ROM, sur cet ordinateur."
+
+#. LinkToTheFirst
+msgid "Magic meter"
+msgstr "Jauge de magie"
+
+#. LinkToTheFirst
+msgid "Magic rod"
+msgstr "Baguette magique"
+
+#. LinkToTheFirst
+msgid "Making Waves"
+msgstr "Faire des vagues"
+
+#. LinkToTheFirst
+msgid "Map and compass"
+msgstr "Carte et boussole"
+
+#. LinkToTheFirst
+msgid "Mapmaker"
+msgstr "Cartographe"
+
+#. LinkToTheFirst
+msgid "Maps"
+msgstr "Cartes"
+
+#. LinkToTheFirst
+msgid "Mark what you found"
+msgstr "Marquer ce que tu as trouvé"
+
+#. LinkToTheFirst
+msgid "Medicine shop"
+msgstr "Boutique de potions"
+
+#. LinkToTheFirst
+msgid "Mind the Gap"
+msgstr "Attention à la marche"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Mirror warp"
+msgstr "Passage du miroir"
+
+#. LinkToTheFirst
+msgid "Money making game"
+msgstr "Jeu d'argent"
+
+#. LinkToTheFirst
+msgid "Moonlit Halls"
+msgstr "Salles au clair de lune"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Music"
+msgstr "Musique"
+
+#. LinkToTheFirst
+msgid "Music sets"
+msgstr "Ensembles de musique"
+
+#. LinkToTheFirst
+msgid "NES"
+msgstr "NES"
+
+#. LinkToTheFirst
+msgid "NOT READY YET"
+msgstr "PAS ENCORE PRÊT"
+
+#. LinkToTheFirst
+msgid "Never"
+msgstr "Jamais"
+
+#. LinkToTheFirst
+msgid "Never Go Alone"
+msgstr "Jamais seul"
+
+#. LinkToTheFirst
+msgid "Never Locked Out"
+msgstr "Jamais à la porte"
+
+#. LinkToTheFirst
+msgid "New game files"
+msgstr "Nouvelles parties"
+
+#. LinkToTheFirst
+msgid "No ROM chosen yet."
+msgstr "Pas encore de ROM choisie."
+
+#. LinkToTheFirst
+msgid "No game file of this quest is being played."
+msgstr "Aucune partie de cette quête n'est en cours."
+
+#. LinkToTheFirst
+msgid "No map yet: only the rooms you have been in"
+msgstr "Pas encore de carte : seulement les salles où tu es entré"
+
+#. LinkToTheFirst
+msgid "No set yet. Make a folder for one in this mod's \"Music sets\" folder."
+msgstr "Pas encore d'ensemble. Crée un dossier pour en faire un dans le dossier « Music sets » de ce mod."
+
+#. LinkToTheFirst
+msgid "Not explored yet"
+msgstr "Pas encore exploré"
+
+#. LinkToTheFirst
+msgid "Not yet"
+msgstr "Pas encore"
+
+#. LinkToTheFirst, StartMenuBelow
+msgid "Nothing"
+msgstr "Rien"
+
+#. LinkToTheFirst, Regeneration
+msgid "Off"
+msgstr "Coupé"
+
+#. LinkToTheFirst
+msgid "One kind at a time, and to listen"
+msgstr "Une sorte à la fois, et pour écouter"
+
+#. LinkToTheFirst
+msgid "One place at a time"
+msgstr "Un endroit à la fois"
+
+#. LinkToTheFirst
+msgid "One set everywhere, each song at its place. Single places can still be changed after."
+msgstr "Un ensemble partout, chaque morceau à sa place. Les endroits peuvent encore être changés un par un ensuite."
+
+#. LinkToTheFirst
+msgid "Only on Link's screen, as in Zelda 1"
+msgstr "Seulement sur l'écran de Link, comme dans Zelda 1"
+
+#. LinkToTheFirst
+msgid "Only the Triforce"
+msgstr "Seulement la Triforce"
+
+#. LinkToTheFirst
+msgid "Only the mod's name"
+msgstr "Seulement le nom du mod"
+
+#. LinkToTheFirst
+msgid "Only what you can open now"
+msgstr "Seulement ce que tu peux ouvrir maintenant"
+
+#. LinkToTheFirst
+msgid "Open the music folder"
+msgstr "Ouvrir le dossier de musique"
+
+#. LinkToTheFirst
+msgid "Opened"
+msgstr "Ouvert"
+
+#. LinkToTheFirst
+msgid "Opening"
+msgstr "Introduction"
+
+#. LinkToTheFirst
+msgid "Or hold L and R together for a second while playing. Zelda 3 draws the land, the dungeons and everyone in them with what Triforge's own game has. NES is the classic look: your ROM's own graphics for all of it, Link, the enemies and the opening too."
+msgstr "Ou tiens L et R ensemble une seconde en jouant. Zelda 3 dessine la terre, les donjons et tous ceux qui y sont avec ce qu'a le jeu de Triforge. NES est l'allure d'origine : les graphismes de ta ROM pour tout, Link, les ennemis et l'introduction aussi."
+
+#. LinkToTheFirst
+msgid "Or press L and R together while playing. Smooth follows Link. Screen by screen stays still until he walks off the edge, and plays in 4:3."
+msgstr "Ou appuie sur L et R ensemble en jouant. Fluide suit Link. Écran par écran reste fixe jusqu'à ce qu'il sorte par le bord, et joue en 4:3."
+
+#. LinkToTheFirst
+msgid "Other dungeons and other secrets on the same land. It opens once you have found Zelda, as in Zelda 1, or from here for new game files."
+msgstr "D'autres donjons et d'autres secrets sur la même terre. Elle s'ouvre une fois Zelda trouvée, comme dans Zelda 1, ou d'ici pour les nouvelles parties."
+
+#. LinkToTheFirst
+msgid "Other dungeons, other secrets, tougher enemies"
+msgstr "D'autres donjons, d'autres secrets, des ennemis plus coriaces"
+
+#. LinkToTheFirst
+msgid "Outdoors, for sword beams, arrows, boomerangs and magic, the enemies' too. In Zelda 1 they fly over everything. Water, rocks, bushes, graves and statues never stop them."
+msgstr "Dehors, pour les rayons d'épée, les flèches, les boomerangs et la magie, ceux des ennemis aussi. Dans Zelda 1 ils passent au-dessus de tout. L'eau, les rochers, les buissons, les tombes et les statues ne les arrêtent jamais."
+
+#. LinkToTheFirst
+msgid "Overworld"
+msgstr "Monde extérieur"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Packs"
+msgstr "Packs"
+
+#. LinkToTheFirst
+msgid "Pay for a door you broke."
+msgstr "Paie une porte que tu as cassée."
+
+#. LinkToTheFirst
+msgid "Piece by Piece"
+msgstr "Morceau par morceau"
+
+#. LinkToTheFirst
+msgid "Plain grey, as in Zelda 1"
+msgstr "Gris uni, comme dans Zelda 1"
+
+#. LinkToTheFirst
+msgid "Play the game until one of the pack's tracks is heard, then come back."
+msgstr "Joue jusqu'à entendre un des morceaux du pack, puis reviens."
+
+#. LinkToTheFirst
+msgid "Play the second quest once more?"
+msgstr "Rejouer la seconde quête ?"
+
+#. LinkToTheFirst
+msgid "Playing with Fire"
+msgstr "Jouer avec le feu"
+
+#. LinkToTheFirst
+msgid "Press Start"
+msgstr "Appuie sur Start"
+
+#. LinkToTheFirst
+msgid "Purse Strings"
+msgstr "Cordons de la bourse"
+
+#. LinkToTheFirst
+msgid "Pyramid"
+msgstr "Pyramide"
+
+#. LinkToTheFirst
+msgid "Quest"
+msgstr "Quête"
+
+#. LinkToTheFirst
+msgid "Quest {0}"
+msgstr "Quête {0}"
+
+#. LinkToTheFirst
+msgid "Rainy night"
+msgstr "Nuit de pluie"
+
+#. LinkToTheFirst
+msgid "Recorder"
+msgstr "Flûte"
+
+#. LinkToTheFirst
+msgid "Resume"
+msgstr "Reprendre"
+
+#. LinkToTheFirst
+msgid "Room for More"
+msgstr "De la place pour plus"
+
+#. LinkToTheFirst
+msgid "Rupee"
+msgstr "Rubis"
+
+#. LinkToTheFirst
+msgid "Rupees counted"
+msgstr "Rubis comptés"
+
+#. LinkToTheFirst
+msgid "Rupees counted, letters"
+msgstr "Rubis comptés, lettres"
+
+#. LinkToTheFirst
+msgid "Rupees, hearts, keys and items, a secret, and the letters of what is said."
+msgstr "Rubis, cœurs, clés et objets, un secret, et les lettres de ce qui est dit."
+
+#. LinkToTheFirst
+msgid "Screen by screen"
+msgstr "Écran par écran"
+
+#. LinkToTheFirst
+msgid "Scrolling"
+msgstr "Défilement"
+
+#. LinkToTheFirst
+msgid "Sea"
+msgstr "Mer"
+
+#. LinkToTheFirst
+msgid "Second quest, level"
+msgstr "Seconde quête, niveau"
+
+#. LinkToTheFirst
+msgid "Secret"
+msgstr "Secret"
+
+#. LinkToTheFirst
+msgid "Secret way"
+msgstr "Passage secret"
+
+#. LinkToTheFirst
+msgid "Secrets on the map"
+msgstr "Secrets sur la carte"
+
+#. LinkToTheFirst
+msgid "Seeing Red"
+msgstr "Voir rouge"
+
+#. LinkToTheFirst
+msgid "Set Sail"
+msgstr "Mettre les voiles"
+
+#. LinkToTheFirst
+msgid "Shop"
+msgstr "Boutique"
+
+#. LinkToTheFirst
+msgid "Shops and games"
+msgstr "Boutiques et jeux"
+
+#. LinkToTheFirst
+msgid "Shown"
+msgstr "Affiché"
+
+#. LinkToTheFirst
+msgid "Shows the other rooms too"
+msgstr "Montre aussi les autres salles"
+
+#. LinkToTheFirst, MoonlitVoices
+msgid "Silent"
+msgstr "Silencieux"
+
+#. LinkToTheFirst
+msgid "Silver Lining"
+msgstr "Lueur d'argent"
+
+#. LinkToTheFirst
+msgid "Smooth"
+msgstr "Fluide"
+
+#. LinkToTheFirst
+msgid "Snake Eyes"
+msgstr "Yeux de serpent"
+
+#. LinkToTheFirst
+msgid "Softer"
+msgstr "Plus doux"
+
+#. LinkToTheFirst, MusicPacks
+msgid "Soldiers"
+msgstr "Soldats"
+
+#. LinkToTheFirst
+msgid "Someone who sells advice"
+msgstr "Quelqu'un qui vend des conseils"
+
+#. LinkToTheFirst
+msgid "Sorry About the Door"
+msgstr "Désolé pour la porte"
+
+#. LinkToTheFirst
+msgid "Sound"
+msgstr "Son"
+
+#. LinkToTheFirst
+msgid "Sound effects"
+msgstr "Effets sonores"
+
+#. LinkToTheFirst
+msgid "Sounds"
+msgstr "Sons"
+
+#. LinkToTheFirst
+msgid "Special Delivery"
+msgstr "Livraison spéciale"
+
+#. LinkToTheFirst
+msgid "Squares, as in Zelda 1"
+msgstr "Des carrés, comme dans Zelda 1"
+
+#. LinkToTheFirst
+msgid "Squares, filling in"
+msgstr "Des carrés, qui se remplissent"
+
+#. LinkToTheFirst
+msgid "Stairs"
+msgstr "Escaliers"
+
+#. LinkToTheFirst
+msgid "Stay on it"
+msgstr "Y rester"
+
+#. LinkToTheFirst
+msgid "Stop, as in Zelda 3"
+msgstr "S'arrêter, comme dans Zelda 3"
+
+#. LinkToTheFirst
+msgid "Story"
+msgstr "Histoire"
+
+#. LinkToTheFirst
+msgid "String Section"
+msgstr "Section des cordes"
+
+#. LinkToTheFirst, OpenDungeons
+msgid "Sword beam"
+msgstr "Rayon d'épée"
+
+#. LinkToTheFirst
+msgid "Take the wooden sword."
+msgstr "Prends l'épée de bois."
+
+#. LinkToTheFirst
+msgid "Taken"
+msgstr "Pris"
+
+#. LinkToTheFirst
+msgid "Thanks, Link!"
+msgstr "Merci, Link !"
+
+#. LinkToTheFirst
+msgid "The First Piece"
+msgstr "Le premier morceau"
+
+#. LinkToTheFirst
+msgid "The Way to His Heart"
+msgstr "Le chemin de son cœur"
+
+#. LinkToTheFirst
+msgid "The Whole Nine Yards"
+msgstr "Jusqu'au bout"
+
+#. LinkToTheFirst
+msgid "The Whole Picture"
+msgstr "Le tableau complet"
+
+#. LinkToTheFirst
+msgid "The compass"
+msgstr "La boussole"
+
+#. LinkToTheFirst
+msgid "The end could not be run from this file."
+msgstr "La fin n'a pas pu être lancée depuis ce fichier."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The enemies here may look wrong until Link leaves the room: "
+msgstr "Les ennemis ici peuvent avoir l'air faux jusqu'à ce que Link quitte la salle : "
+
+#. LinkToTheFirst
+msgid "The first quest"
+msgstr "La première quête"
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The folder for music sets could not be made: "
+msgstr "Le dossier des ensembles de musique n'a pas pu être créé : "
+
+#. LinkToTheFirst
+msgid "The folder is open in another window. Close this menu and open it again once your songs are there."
+msgstr "Le dossier est ouvert dans une autre fenêtre. Ferme ce menu et rouvre-le une fois tes morceaux en place."
+
+#. LinkToTheFirst
+msgid "The game goes on at {0}"
+msgstr "La partie reprend à {0}"
+
+#. LinkToTheFirst
+msgid "The game's music waits while this menu is open. You hear each song as you choose it."
+msgstr "La musique du jeu attend tant que ce menu est ouvert. Tu entends chaque morceau quand tu le choisis."
+
+#. LinkToTheFirst
+msgid "The hints were @EliParker28's idea, on YouTube."
+msgstr "Les indices sont une idée de @EliParker28, sur YouTube."
+
+#. LinkToTheFirst
+msgid "The land"
+msgstr "La terre"
+
+#. LinkToTheFirst
+msgid "The maps are not where this version should have them: try the original USA version."
+msgstr "Les cartes ne sont pas là où cette version devrait les avoir : essaie la version USA d'origine."
+
+#. LinkToTheFirst
+msgid "The music pack that is on"
+msgstr "Le pack de musique actif"
+
+#. LinkToTheFirst
+msgid "The numbers of the dungeons, the shops and the caves you have been in."
+msgstr "Les numéros des donjons, des boutiques et des grottes où tu es entré."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The opening keeps its NES look: "
+msgstr "L'introduction garde son allure NES : "
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The opening stopped: "
+msgstr "L'introduction s'est arrêtée : "
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The other mods' sounds stay on in the Music menu: "
+msgstr "Les sons des autres mods restent actifs dans le menu Musique : "
+
+#. LinkToTheFirst
+msgid "The overworld"
+msgstr "Le monde extérieur"
+
+#. LinkToTheFirst
+msgid "The power bracelet is found: rocks can be pushed"
+msgstr "Le bracelet de force est trouvé : les rochers peuvent être poussés"
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The raft leaves screen "
+msgstr "Le radeau quitte l'écran "
+
+#. LinkToTheFirst
+msgid "The rooms themselves"
+msgstr "Les salles elles-mêmes"
+
+#. LinkToTheFirst
+msgid "The rooms you have been in, with a closer view as on the land. The dungeon's map adds a square for each of the others."
+msgstr "Les salles où tu es entré, avec une vue plus proche comme sur la terre. La carte du donjon ajoute un carré pour chacune des autres."
+
+#. LinkToTheFirst
+msgid "The sea and the roars"
+msgstr "La mer et les rugissements"
+
+#. LinkToTheFirst
+msgid "The second quest"
+msgstr "La seconde quête"
+
+#. LinkToTheFirst
+msgid "The second quest begins"
+msgstr "La seconde quête commence"
+
+#. LinkToTheFirst
+msgid "The songs are being made..."
+msgstr "Les morceaux sont en préparation..."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The songs could not be made: "
+msgstr "Les morceaux n'ont pas pu être faits : "
+
+#. LinkToTheFirst
+msgid "The sounds are being made..."
+msgstr "Les sons sont en préparation..."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "The sounds could not be made: "
+msgstr "Les sons n'ont pas pu être faits : "
+
+#. LinkToTheFirst
+msgid "The swing and the beam."
+msgstr "Le coup et le rayon."
+
+#. LinkToTheFirst
+msgid "The whole dungeon"
+msgstr "Tout le donjon"
+
+#. LinkToTheFirst
+msgid "The whole land"
+msgstr "Toute la terre"
+
+#. LinkToTheFirst
+msgid "Things Link finds"
+msgstr "Ce que Link trouve"
+
+#. LinkToTheFirst
+msgid "Things Link uses"
+msgstr "Ce que Link utilise"
+
+#. LinkToTheFirst
+msgid "Third Time's the Charm"
+msgstr "Jamais deux sans trois"
+
+#. LinkToTheFirst
+msgid "This NES file is not the size expected (128 KB)."
+msgstr "Ce fichier NES n'a pas la taille attendue (128 Ko)."
+
+#. LinkToTheFirst
+msgid "This game file plays the first quest. The second one opens once you have found Zelda."
+msgstr "Cette partie joue la première quête. La seconde s'ouvre une fois Zelda trouvée."
+
+#. LinkToTheFirst
+msgid "This game file plays the second quest."
+msgstr "Cette partie joue la seconde quête."
+
+#. LinkToTheFirst
+msgid "This is not an NES file (.nes)."
+msgstr "Ce n'est pas un fichier NES (.nes)."
+
+#. LinkToTheFirst
+msgid "This mod's \"Music sets\" folder. Make a folder in it for each set of music and put the songs in that (.mp3, .ogg, .wav or .pcm). The file \"How to add music\" there explains it."
+msgstr "Le dossier « Music sets » de ce mod. Crée-y un dossier pour chaque ensemble de musique et mets-y les morceaux (.mp3, .ogg, .wav ou .pcm). Le fichier « How to add music » qui s'y trouve l'explique."
+
+#. LinkToTheFirst
+msgid "This version of the game keeps its music elsewhere: its songs can't be played yet."
+msgstr "Cette version du jeu garde sa musique ailleurs : ses morceaux ne peuvent pas encore être joués."
+
+#. LinkToTheFirst
+msgid "This version of the game keeps its sounds elsewhere: Zelda 3's play."
+msgstr "Cette version du jeu garde ses sons ailleurs : ceux de Zelda 3 jouent."
+
+#. LinkToTheFirst
+msgid "Title screen"
+msgstr "Écran titre"
+
+#. LinkToTheFirst
+msgid "Triforce room"
+msgstr "Salle de la Triforce"
+
+#. LinkToTheFirst
+msgid "Twice the Hero"
+msgstr "Deux fois héros"
+
+#. LinkToTheFirst
+msgid "Uncover 25 hidden ways."
+msgstr "Découvre 25 passages cachés."
+
+#. LinkToTheFirst
+msgid "Uncover a hidden way."
+msgstr "Découvre un passage caché."
+
+#. LinkToTheFirst
+msgid "Under the Pond"
+msgstr "Sous l'étang"
+
+#. LinkToTheFirst
+msgid "Until the candle burns"
+msgstr "Jusqu'à ce que la bougie brûle"
+
+#. LinkToTheFirst
+msgid "Untouched, Again: Aquamentus"
+msgstr "Intouché, encore : Aquamentus"
+
+#. LinkToTheFirst
+msgid "Untouched: Four Heads"
+msgstr "Intouché : Quatre têtes"
+
+#. LinkToTheFirst
+msgid "Untouched: The King of Evil"
+msgstr "Intouché : le Roi du Mal"
+
+#. LinkToTheFirst
+msgid "Unzip the ROM first. Then go back and start a NEW game file."
+msgstr "Décompresse d'abord la ROM. Puis reviens et commence une NOUVELLE partie."
+
+#. LinkToTheFirst
+msgid "Use a whole set"
+msgstr "Utiliser un ensemble entier"
+
+#. LinkToTheFirst
+msgid "Visit every room of a dungeon."
+msgstr "Visite chaque salle d'un donjon."
+
+#. LinkToTheFirst, MoonlitVoices
+msgid "Wanderer"
+msgstr "Vagabond"
+
+#. LinkToTheFirst
+msgid "Waves along the coast, and a boss that is heard rooms away, until it is beaten. Only Zelda 1 has them."
+msgstr "Les vagues le long de la côte, et un boss qu'on entend à plusieurs salles, jusqu'à ce qu'il soit battu. Seul Zelda 1 les a."
+
+#. LinkToTheFirst
+msgid "Weapons at trees and cliffs"
+msgstr "Armes contre arbres et falaises"
+
+#. LinkToTheFirst
+msgid "What X shows"
+msgstr "Ce que montre X"
+
+#. LinkToTheFirst
+msgid "What plays here"
+msgstr "Ce qui joue ici"
+
+#. LinkToTheFirst
+msgid "What plays where"
+msgstr "Ce qui joue où"
+
+#. LinkToTheFirst
+msgid "What's This Doing Here?"
+msgstr "Qu'est-ce que ça fait là ?"
+
+#. LinkToTheFirst
+msgid "When a secret is near"
+msgstr "Quand un secret est proche"
+
+#. LinkToTheFirst
+msgid "Where you saved"
+msgstr "Où tu as sauvegardé"
+
+#. LinkToTheFirst
+msgid "Where you saved: on the land, in a cave or in the same room of a dungeon. Its enemies are back. A life lost still takes you to the dungeon's door or the first screen, as in Zelda 1."
+msgstr "Où tu as sauvegardé : sur la terre, dans une grotte ou dans la même salle d'un donjon. Ses ennemis sont revenus. Une vie perdue te ramène toujours à la porte du donjon ou au premier écran, comme dans Zelda 1."
+
+#. LinkToTheFirst
+msgid "Which quest a new game file starts. A file named ZELDA always starts the second one, as in Zelda 1."
+msgstr "La quête par laquelle commence une nouvelle partie. Une partie nommée ZELDA commence toujours la seconde, comme dans Zelda 1."
+
+#. LinkToTheFirst
+msgid "Whistle While You Walk"
+msgstr "Siffler en marchant"
+
+#. LinkToTheFirst
+msgid "Who Needs a Sword?"
+msgstr "Qui a besoin d'une épée ?"
+
+#. LinkToTheFirst
+msgid "Win a piece of the Triforce in the NES look, screen by screen."
+msgstr "Gagne un morceau de la Triforce avec l'allure NES, écran par écran."
+
+#. LinkToTheFirst
+msgid "Win a piece of the Triforce in the second quest."
+msgstr "Gagne un morceau de la Triforce dans la seconde quête."
+
+#. LinkToTheFirst
+msgid "Win all eight pieces of the Triforce."
+msgstr "Gagne les huit morceaux de la Triforce."
+
+#. LinkToTheFirst
+msgid "Win at the money making game."
+msgstr "Gagne au jeu d'argent."
+
+#. LinkToTheFirst
+msgid "Win six pieces of the Triforce."
+msgstr "Gagne six morceaux de la Triforce."
+
+#. LinkToTheFirst
+msgid "Win the piece of the Triforce in Level 1 without a sword."
+msgstr "Gagne le morceau de la Triforce du Niveau 1 sans épée."
+
+#. LinkToTheFirst
+msgid "Win the piece of the Triforce in Level {0}"
+msgstr "Gagne le morceau de la Triforce du Niveau {0}"
+
+#. LinkToTheFirst
+msgid "Win the piece of the Triforce in Level {0}."
+msgstr "Gagne le morceau de la Triforce du Niveau {0}."
+
+#. LinkToTheFirst
+msgid "With the look"
+msgstr "Avec l'allure"
+
+#. LinkToTheFirst
+msgid "With the look: Zelda 1's in the NES look, Zelda 3's in the Zelda 3 look. Or the same ones always."
+msgstr "Avec l'allure : ceux de Zelda 1 avec l'allure NES, ceux de Zelda 3 avec l'allure Zelda 3. Ou toujours les mêmes."
+
+#. LinkToTheFirst
+msgid "With the map and the compass, the rooms you have not been in show too, dark until you go there. The compass marks the Triforce either way."
+msgstr "Avec la carte et la boussole, les salles où tu n'es pas allé s'affichent aussi, sombres jusqu'à ce que tu y ailles. La boussole marque la Triforce dans tous les cas."
+
+#. LinkToTheFirst
+msgid "X shows the land or the dungeon you are in as it really looks, filling in as you explore."
+msgstr "X montre la terre ou le donjon où tu es tels qu'ils sont vraiment, remplis à mesure que tu explores."
+
+#. LinkToTheFirst
+msgid "YOUR OWN MUSIC FOR LINK TO THE FIRST\n\n1. Make a new folder here, next to this file. Name it as you like: that is the set's name in the game.\n2. Put your songs in it (.mp3, .ogg, .wav or .pcm).\n3. In the game, open the mod's options, then Music. Press \"Use a whole set\", or choose a song for one\n   place at a time.\n\nFor example:\n\n    Music sets/My favorite set/Overworld.mp3\n    Music sets/My favorite set/Dungeon.mp3\n    Music sets/My favorite set/Dungeon 9.mp3\n\n\"Use a whole set\" finds each song by its name:\n\n    Title    Overworld    Cave    Dungeon    Dungeon 1 ... Dungeon 9\n\n\"Dungeon\" is for every dungeon that has no song of its own. Any other name works too, if you choose the\nsong yourself. The numbers of Zelda 3 music packs (as in name-2.pcm) are understood as well.\n\nDO YOU USE THE MUSIC PACKS MOD? You don't need it here. If you have it, its packs are in the list by\nthemselves: nothing to copy."
+msgstr "TA PROPRE MUSIQUE POUR LINK TO THE FIRST\n\n1. Crée un nouveau dossier ici, à côté de ce fichier. Nomme-le comme tu veux : c'est le nom de l'ensemble dans le jeu.\n2. Mets-y tes morceaux (.mp3, .ogg, .wav ou .pcm).\n3. Dans le jeu, ouvre les options du mod, puis Musique. Appuie sur « Utiliser un ensemble entier », ou choisis un morceau pour un\n   endroit à la fois.\n\nPar exemple :\n\n    Music sets/Mon ensemble préféré/Overworld.mp3\n    Music sets/Mon ensemble préféré/Dungeon.mp3\n    Music sets/Mon ensemble préféré/Dungeon 9.mp3\n\n« Utiliser un ensemble entier » trouve chaque morceau par son nom :\n\n    Title    Overworld    Cave    Dungeon    Dungeon 1 ... Dungeon 9\n\n« Dungeon » sert à chaque donjon qui n'a pas de morceau à lui. Tout autre nom marche aussi, si tu choisis le\nmorceau toi-même. Les numéros des packs de musique de Zelda 3 (comme dans nom-2.pcm) sont compris aussi.\n\nTU UTILISES LE MOD MUSIC PACKS ? Tu n'en as pas besoin ici. Si tu l'as, ses packs sont dans la liste\nd'eux-mêmes : rien à copier."
+
+#. LinkToTheFirst
+msgid "Yes"
+msgstr "Oui"
+
+#. LinkToTheFirst
+msgid "You are here"
+msgstr "Tu es ici"
+
+#. LinkToTheFirst
+msgid "You found Zelda: this game file can go over to the second quest."
+msgstr "Tu as trouvé Zelda : cette partie peut passer à la seconde quête."
+
+#. LinkToTheFirst
+msgid "Your NES ROM"
+msgstr "Ta ROM NES"
+
+#. LinkToTheFirst
+msgid "Your ROM is imported."
+msgstr "Ta ROM est importée."
+
+#. LinkToTheFirst
+msgid "Your music pack"
+msgstr "Ton pack de musique"
+
+#. LinkToTheFirst
+msgid "Your own music"
+msgstr "Ta propre musique"
+
+#. LinkToTheFirst
+msgid "Zelda 1"
+msgstr "Zelda 1"
+
+#. LinkToTheFirst
+msgid "Zelda 1 (its file is gone)"
+msgstr "Zelda 1 (son fichier a disparu)"
+
+#. LinkToTheFirst
+msgid "Zelda 1 has no magic, so nothing here uses it."
+msgstr "Zelda 1 n'a pas de magie, donc rien ici ne l'utilise."
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "Zelda 1 has no music in its caves. "
+msgstr "Zelda 1 n'a pas de musique dans ses grottes. "
+
+#. LinkToTheFirst
+msgid "Zelda 1's"
+msgstr "Celle de Zelda 1"
+
+#. LinkToTheFirst
+msgid "Zelda 1's or Zelda 3's"
+msgstr "Ceux de Zelda 1 ou de Zelda 3"
+
+#. LinkToTheFirst
+msgid "Zelda 1's own from your ROM or Zelda 3's, all of them or a kind at a time."
+msgstr "Ceux de Zelda 1 depuis ta ROM ou ceux de Zelda 3, tous ou une sorte à la fois."
+
+#. LinkToTheFirst
+msgid "Zelda 1's own songs from your ROM, Zelda 3's, or your own sets of music: what plays where, and a player to compare them."
+msgstr "Les airs de Zelda 1 depuis ta ROM, ceux de Zelda 3, ou tes propres ensembles de musique : ce qui joue où, et un lecteur pour les comparer."
+
+#. LinkToTheFirst
+msgid "Zelda 1's song, Zelda 3's, a song from any of your sets, or none."
+msgstr "Le morceau de Zelda 1, celui de Zelda 3, un morceau de n'importe lequel de tes ensembles, ou aucun."
+
+#. LinkToTheFirst
+msgid "Zelda 1's songs"
+msgstr "Les morceaux de Zelda 1"
+
+#. LinkToTheFirst
+msgid "Zelda 1's songs and your own"
+msgstr "Les morceaux de Zelda 1 et les tiens"
+
+#. LinkToTheFirst
+msgid "Zelda 1's songs play everywhere."
+msgstr "Les morceaux de Zelda 1 jouent partout."
+
+#. LinkToTheFirst
+msgid "Zelda 1's songs, and your own sets beside them."
+msgstr "Les morceaux de Zelda 1, et tes propres ensembles à côté."
+
+#. LinkToTheFirst
+msgid "Zelda 1's sounds"
+msgstr "Les sons de Zelda 1"
+
+#. LinkToTheFirst
+msgid "Zelda 1's title, story and treasures, run from your ROM and drawn in the look chosen above. Start goes on to the game files."
+msgstr "Le titre, l'histoire et les trésors de Zelda 1, lancés depuis ta ROM et dessinés avec l'allure choisie plus haut. Start passe aux parties."
+
+#. LinkToTheFirst
+msgid "Zelda 1: with all hearts full every sword throws its beam. Zelda 3: only the Master Sword does. The spin attack stays either way."
+msgstr "Zelda 1 : avec tous les cœurs pleins, chaque épée lance son rayon. Zelda 3 : seule l'Épée de Légende le fait. L'attaque tournoyante reste dans les deux cas."
+
+#. LinkToTheFirst
+msgid "Zelda 3"
+msgstr "Zelda 3"
+
+#. LinkToTheFirst
+msgid "Zelda 3's"
+msgstr "Ceux de Zelda 3"
+
+#. LinkToTheFirst
+msgctxt "piece"
+msgid "Zelda 3's achievements may still come up in this quest: "
+msgstr "Des succès de Zelda 3 peuvent encore arriver dans cette quête : "
+
+#. LinkToTheFirst
+msgid "Zelda 3's own song, or your music pack's track of that number if one is on. Zelda 3's own is heard in the game only."
+msgstr "Le morceau de Zelda 3, ou celui de ce numéro dans ton pack de musique s'il y en a un actif. Celui de Zelda 3 ne s'entend que dans le jeu."
+
+#. LinkToTheFirst
+msgid "Zelda 3's songs"
+msgstr "Les morceaux de Zelda 3"
+
+#. LinkToTheFirst
+msgid "Zelda 3's songs play everywhere, or your music pack's if one is on."
+msgstr "Les morceaux de Zelda 3 jouent partout, ou ceux de ton pack de musique s'il y en a un actif."
+
+#. LinkToTheFirst
+msgid "Zelda 3's {0} achievements rest while this quest is played"
+msgstr "Les {0} succès de Zelda 3 se reposent pendant cette quête"
+
+#. LinkToTheFirst
+msgid "Zelda rescued"
+msgstr "Zelda sauvée"
+
+#. LinkToTheFirst
+msgid "by cloudhaacker, with code by Claude (AI)"
+msgstr "par cloudhaacker, avec du code de Claude (IA)"
+
+#. LinkToTheFirst
+msgid "the file does not show its title as it should"
+msgstr "le fichier ne montre pas son titre comme il le devrait"
+
+#. LinkToTheFirst
+msgid "this version's title is another one"
+msgstr "le titre de cette version est un autre"
+
+#. LinkToTheFirst
+msgid "{0} achievements"
+msgstr "{0} succès"
+
+#. LinkToTheFirst
+msgid "{0} rooms"
+msgstr "{0} salles"
+
+#. LinkToTheFirst
+msgid "{0} songs"
+msgstr "{0} morceaux"
+
+#. MoonlitVoices
+msgid "Acquired"
+msgstr "Obtenu"
+
+#. MoonlitVoices, StatTracker
+msgid "Agahnim"
+msgstr "Agahnim"
+
+#. MoonlitVoices
+msgid "Aginah"
+msgstr "Aginah"
+
+#. MoonlitVoices
+msgid "Also speak item announcements and inscriptions."
+msgstr "Dit aussi les annonces d'objets et les inscriptions."
+
+#. MoonlitVoices
+msgid "Ancient tree"
+msgstr "Arbre ancien"
+
+#. MoonlitVoices
+msgid "Apothecary"
+msgstr "Apothicaire"
+
+#. MoonlitVoices
+msgid "Archer"
+msgstr "Archer"
+
+#. MoonlitVoices
+msgctxt "piece"
+msgid "Auto - "
+msgstr "Auto - "
+
+#. MoonlitVoices
+msgid "Auto-advance walking dialogue"
+msgstr "Avance auto des dialogues en marchant"
+
+#. MoonlitVoices
+msgid "Blacksmith"
+msgstr "Forgeron"
+
+#. MoonlitVoices
+msgid "Bomb merchant"
+msgstr "Marchand de bombes"
+
+#. MoonlitVoices
+msgid "Bottle merchant"
+msgstr "Marchand de flacons"
+
+#. MoonlitVoices
+msgid "Box opacity"
+msgstr "Opacité de la boîte"
+
+#. MoonlitVoices
+msgid "Brief punctuation pauses"
+msgstr "Brèves pauses sur la ponctuation"
+
+#. MoonlitVoices
+msgid "Change this speaker only. Auto restores the original assignment."
+msgstr "Ne change que ce personnage. Auto remet l'attribution d'origine."
+
+#. MoonlitVoices
+msgid "Child"
+msgstr "Enfant"
+
+#. MoonlitVoices
+msgid "Chris"
+msgstr "Chris"
+
+#. MoonlitVoices
+msgid "Classic"
+msgstr "Classique"
+
+#. MoonlitVoices
+msgid "Closed"
+msgstr "Fermé"
+
+#. MoonlitVoices
+msgid "Dialogue and character voices"
+msgstr "Dialogues et voix des personnages"
+
+#. MoonlitVoices
+msgid "Dialogue theme"
+msgstr "Thème des dialogues"
+
+#. MoonlitVoices
+msgid "Digging master"
+msgstr "Maître fouilleur"
+
+#. MoonlitVoices
+msgid "Elder's wife"
+msgstr "Femme du doyen"
+
+#. MoonlitVoices
+msgid "Errands"
+msgstr "Courses"
+
+#. MoonlitVoices
+msgid "Essence"
+msgstr "Essence"
+
+#. MoonlitVoices
+msgid "Expressive nonverbal character voices and five dialogue themes. Classic game-style default, adjustable text size, faster reveal and line scrolling, optional safe walking conversations, and Spatial Audio music ducking. Standalone US-English dialogue edition for API 14.41. No game assets included."
+msgstr "Des voix de personnages expressives, sans paroles, et cinq thèmes de dialogue. Style du jeu d'origine par défaut, taille du texte réglable, texte et défilement plus rapides, conversations en marchant au choix, et musique baissée avec Spatial Audio. Édition des dialogues en anglais américain, pour l'API 14.41. Aucune donnée du jeu incluse."
+
+#. MoonlitVoices
+msgid "Faster line scrolling"
+msgstr "Défilement des lignes plus rapide"
+
+#. MoonlitVoices
+msgid "Flute boy"
+msgstr "Garçon à la flûte"
+
+#. MoonlitVoices
+msgid "Flute boy's father"
+msgstr "Père du garçon à la flûte"
+
+#. MoonlitVoices
+msgid "Forest"
+msgstr "Forêt"
+
+#. MoonlitVoices
+msgid "Game keeper"
+msgstr "Gardien du jeu"
+
+#. MoonlitVoices
+msgid "Game timing"
+msgstr "Rythme du jeu"
+
+#. MoonlitVoices
+msgid "Gardener"
+msgstr "Jardinier"
+
+#. MoonlitVoices
+msgid "Great Fairy"
+msgstr "Grande Fée"
+
+#. MoonlitVoices
+msgid "Greetings"
+msgstr "Salutations"
+
+#. MoonlitVoices
+msgid "Guard"
+msgstr "Garde"
+
+#. MoonlitVoices
+msgid "Hear voice"
+msgstr "Écouter la voix"
+
+#. MoonlitVoices
+msgid "Inscription"
+msgstr "Inscription"
+
+#. MoonlitVoices
+msgid "Instant"
+msgstr "Immédiate"
+
+#. MoonlitVoices
+msgid "Keep moving during safe ambient dialogue. Disabled while an event book is running; choices and scripts still wait."
+msgstr "Continue d'avancer pendant les dialogues d'ambiance sans risque. Coupé pendant un événement scénarisé ; les choix et les scripts attendent toujours."
+
+#. MoonlitVoices
+msgid "Kiki"
+msgstr "Kiki"
+
+#. MoonlitVoices
+msgid "Line width"
+msgstr "Largeur de ligne"
+
+#. MoonlitVoices
+msgid "Live caption"
+msgstr "Sous-titre en direct"
+
+#. MoonlitVoices
+msgid "Lively"
+msgstr "Vif"
+
+#. MoonlitVoices
+msgid "Locksmith"
+msgstr "Serrurier"
+
+#. MoonlitVoices
+msgid "Lost smith"
+msgstr "Forgeron perdu"
+
+#. MoonlitVoices
+msgid "Lumberjack"
+msgstr "Bûcheron"
+
+#. MoonlitVoices
+msgid "Mad Batter"
+msgstr "Chauve-souris furieuse"
+
+#. MoonlitVoices
+msgid "Maiden"
+msgstr "Jeune fille"
+
+#. MoonlitVoices
+msgid "Make room for voices in music"
+msgstr "Faire de la place aux voix dans la musique"
+
+#. MoonlitVoices
+msgid "Midnight"
+msgstr "Minuit"
+
+#. MoonlitVoices
+msgid "Missing voice bank. Keeping the original sound."
+msgstr "Banque de voix manquante. Le son d'origine est gardé."
+
+#. MoonlitVoices
+msgid "Modern"
+msgstr "Moderne"
+
+#. MoonlitVoices
+msgid "Moonlit: This is your dialogue style. Press A to finish a page, then press again to continue."
+msgstr "Moonlit : voici ton style de dialogue. Appuie sur A pour finir une page, puis encore pour continuer."
+
+#. MoonlitVoices
+msgid "Narrator"
+msgstr "Narrateur"
+
+#. MoonlitVoices
+msgid "Native dialogue"
+msgstr "Dialogue du jeu"
+
+#. MoonlitVoices
+msgid "Natural"
+msgstr "Naturel"
+
+#. MoonlitVoices
+msgid "New dialogue box"
+msgstr "Nouvelle boîte de dialogue"
+
+#. MoonlitVoices
+msgid "Notice"
+msgstr "Annonce"
+
+#. MoonlitVoices
+msgid "Off by default: a completed page waits for you. Scripted decisions never auto-confirm."
+msgstr "Coupé par défaut : une page finie t'attend. Les décisions scénarisées ne se valident jamais seules."
+
+#. MoonlitVoices
+msgid "Old man"
+msgstr "Vieil homme"
+
+#. MoonlitVoices
+msgid "Older brother"
+msgstr "Frère aîné"
+
+#. MoonlitVoices
+msgid "Opacity"
+msgstr "Opacité"
+
+#. MoonlitVoices
+msgid "Original sound"
+msgstr "Son d'origine"
+
+#. MoonlitVoices
+msgid "Pace"
+msgstr "Rythme"
+
+#. MoonlitVoices
+msgid "Panel"
+msgstr "Panneau"
+
+#. MoonlitVoices
+msgid "Parchment"
+msgstr "Parchemin"
+
+#. MoonlitVoices
+msgid "Pond spirit"
+msgstr "Esprit du bassin"
+
+#. MoonlitVoices
+msgid "Preview dialogue"
+msgstr "Aperçu du dialogue"
+
+#. MoonlitVoices
+msgid "Priest"
+msgstr "Prêtre"
+
+#. MoonlitVoices
+msgid "Rabbit"
+msgstr "Lapin"
+
+#. MoonlitVoices
+msgid "Race steward"
+msgstr "Commissaire de course"
+
+#. MoonlitVoices
+msgid "Read signs and notices"
+msgstr "Lire les panneaux et les annonces"
+
+#. MoonlitVoices
+msgid "Relaxed"
+msgstr "Détendu"
+
+#. MoonlitVoices
+msgid "Reveal"
+msgstr "Apparition"
+
+#. MoonlitVoices
+msgid "Reveal speed"
+msgstr "Vitesse d'apparition"
+
+#. MoonlitVoices
+msgid "Royal"
+msgstr "Royal"
+
+#. MoonlitVoices
+msgid "Runner"
+msgstr "Coureur"
+
+#. MoonlitVoices
+msgid "Sahasrahla"
+msgstr "Sahasrahla"
+
+#. MoonlitVoices
+msgid "Scripted dialogue"
+msgstr "Dialogue scénarisé"
+
+#. MoonlitVoices
+msgid "Shopkeeper"
+msgstr "Marchand"
+
+#. MoonlitVoices
+msgid "Sign keeper"
+msgstr "Gardien des panneaux"
+
+#. MoonlitVoices
+msgid "Signpost"
+msgstr "Panneau"
+
+#. MoonlitVoices
+msgid "Silence"
+msgstr "Silence"
+
+#. MoonlitVoices
+msgid "Singer"
+msgstr "Chanteur"
+
+#. MoonlitVoices
+msgid "Speaker"
+msgstr "Orateur"
+
+#. MoonlitVoices
+msgid "Speaking pace"
+msgstr "Rythme de parole"
+
+#. MoonlitVoices
+msgid "Speech"
+msgstr "Parole"
+
+#. MoonlitVoices
+msgid "Storyteller"
+msgstr "Conteur"
+
+#. MoonlitVoices
+msgid "Talk to someone to customize their voice."
+msgstr "Parle à quelqu'un pour personnaliser sa voix."
+
+#. MoonlitVoices
+msgid "Tap A once to finish ordinary text, then again to advance. Scripted pauses and choices stay safe."
+msgstr "Appuie une fois sur A pour finir un texte ordinaire, puis encore pour avancer. Les pauses scénarisées et les choix restent protégés."
+
+#. MoonlitVoices
+msgid "Tavern guest"
+msgstr "Client de la taverne"
+
+#. MoonlitVoices
+msgctxt "piece"
+msgid "Test Play settings apply for this session only. "
+msgstr "Les réglages d'essai ne valent que pour cette session. "
+
+#. MoonlitVoices
+msgid "Text reveal"
+msgstr "Apparition du texte"
+
+#. MoonlitVoices
+msgid "Text size"
+msgstr "Taille du texte"
+
+#. MoonlitVoices
+msgid "The box grows with the text. Item-selection cutouts retain native size."
+msgstr "La boîte grandit avec le texte. Les fenêtres de choix d'objet gardent leur taille d'origine."
+
+#. MoonlitVoices
+msgid "The legend"
+msgstr "La légende"
+
+#. MoonlitVoices
+msgid "Theme"
+msgstr "Thème"
+
+#. MoonlitVoices
+msgid "Thief"
+msgstr "Voleur"
+
+#. MoonlitVoices
+msgid "Traveler"
+msgstr "Voyageur"
+
+#. MoonlitVoices
+msgid "Try your current theme, text size, speed and voice mix."
+msgstr "Essaie ton thème, ta taille de texte, ta vitesse et ton mélange de voix actuels."
+
+#. MoonlitVoices
+msgid "Uncle"
+msgstr "Oncle"
+
+#. MoonlitVoices
+msgctxt "piece"
+msgid "Using local dialogue defaults. "
+msgstr "Réglages de dialogue locaux utilisés. "
+
+#. MoonlitVoices
+msgid "Village boy"
+msgstr "Garçon du village"
+
+#. MoonlitVoices
+msgid "Villager"
+msgstr "Villageois"
+
+#. MoonlitVoices
+msgid "Voice"
+msgstr "Voix"
+
+#. MoonlitVoices
+msgid "Voice volume"
+msgstr "Volume des voix"
+
+#. MoonlitVoices
+msgid "Vowel voices"
+msgstr "Voix en voyelles"
+
+#. MoonlitVoices
+msgid "Walk while talking"
+msgstr "Marcher en parlant"
+
+#. MoonlitVoices
+msgid "Witch"
+msgstr "Sorcière"
+
+#. MoonlitVoices
+msgid "With Spatial Audio installed, actual vowel clips briefly lower the music. Adjust the amount in Juicy Mix."
+msgstr "Avec Spatial Audio installé, les vrais sons de voyelles baissent un instant la musique. Règle la quantité dans Mixage travaillé."
+
+#. MoonlitVoices
+msgid "Younger brother"
+msgstr "Frère cadet"
+
+#. MoonlitVoices
+msgid "Zelda"
+msgstr "Zelda"
+
+#. MoonlitVoices
+msgid "Zora"
+msgstr "Zora"
+
+#. MoonlitVoices
+msgid "new message"
+msgstr "nouveau message"
+
+#. MusicPacks
+msgid "\n\nYou can also drop it on the game's window."
+msgstr "\n\nTu peux aussi le déposer sur la fenêtre du jeu."
+
+#. MusicPacks
+msgctxt "piece"
+msgid " MB"
+msgstr " Mo"
+
+#. MusicPacks
+msgctxt "piece"
+msgid " MB of music are deleted from the packs' folder. This cannot be undone."
+msgstr " Mo de musique sont supprimés du dossier des packs. C'est définitif."
+
+#. MusicPacks
+msgctxt "piece"
+msgid " already. To add it again, remove that one first."
+msgstr ". Pour l'ajouter à nouveau, retire d'abord celui-là."
+
+#. MusicPacks
+msgctxt "piece"
+msgid " comes after "
+msgstr " vient après "
+
+#. MusicPacks
+msgctxt "piece"
+msgid " holds other archives. Unpack it, then add the one with the music."
+msgstr " contient d'autres archives. Décompresse-le, puis ajoute celle qui a la musique."
+
+#. MusicPacks
+msgctxt "piece"
+msgid " is added: "
+msgstr " est ajouté : "
+
+#. MusicPacks
+msgctxt "piece"
+msgid " is removed."
+msgstr " est retiré."
+
+#. MusicPacks
+msgctxt "piece"
+msgid " music pack(s): "
+msgstr " pack(s) de musique : "
+
+#. MusicPacks
+msgctxt "piece"
+msgid " was not added."
+msgstr " n'a pas été ajouté."
+
+#. MusicPacks
+msgctxt "piece"
+msgid ") are deleted. This cannot be undone."
+msgstr ") sont supprimés. C'est définitif."
+
+#. MusicPacks
+msgctxt "piece"
+msgid ". A pack holds files named like alttp_msu-1.pcm, alttp_msu-2.pcm..."
+msgstr ". Un pack contient des fichiers nommés comme alttp_msu-1.pcm, alttp_msu-2.pcm..."
+
+#. MusicPacks
+msgid "1 pack"
+msgstr "1 pack"
+
+#. MusicPacks
+msgid "1 track"
+msgstr "1 morceau"
+
+#. MusicPacks
+msgctxt "piece"
+msgid ": no music file named ...-N (N the track), skipped"
+msgstr " : aucun fichier de musique nommé ...-N (N le morceau), ignoré"
+
+#. MusicPacks
+msgid "A pack is a folder of music files whose names end with the number of the track: alttp_msu-1.pcm, alttp_msu-2.pcm... They can be .pcm (MSU-1), .opuz, .flac, .ogg, .opus, .wav or .mp3."
+msgstr "Un pack est un dossier de fichiers de musique dont le nom finit par le numéro du morceau : alttp_msu-1.pcm, alttp_msu-2.pcm... Ils peuvent être en .pcm (MSU-1), .opuz, .flac, .ogg, .opus, .wav ou .mp3."
+
+#. MusicPacks
+msgid "A track it does not have keeps the game's music."
+msgstr "Un morceau qu'il n'a pas garde la musique du jeu."
+
+#. MusicPacks
+msgid "Add a music pack (MSU-1), choose the one you hear, listen to its tracks."
+msgstr "Ajoute un pack de musique (MSU-1), choisis celui que tu entends, écoute ses morceaux."
+
+#. MusicPacks
+msgid "Add a music pack..."
+msgstr "Ajouter un pack de musique..."
+
+#. MusicPacks
+msgid "Add, choose and hear music packs"
+msgstr "Ajouter, choisir et écouter des packs de musique"
+
+#. MusicPacks
+msgctxt "piece"
+msgid "Adding "
+msgstr "Ajout de "
+
+#. MusicPacks
+msgid "An area's or a dungeon's own"
+msgstr "Celle d'une zone ou d'un donjon"
+
+#. MusicPacks
+msgid "Boss"
+msgstr "Boss"
+
+#. MusicPacks
+msgid "Changes of track"
+msgstr "Changements de morceau"
+
+#. MusicPacks
+msgid "Choose a music pack"
+msgstr "Choisir un pack de musique"
+
+#. MusicPacks
+msgid "Choose the pack as you downloaded it: a .zip, .7z or .rar file, or its folder. It is put in its place and you hear it at once."
+msgstr "Choisis le pack tel que tu l'as téléchargé : un fichier .zip, .7z ou .rar, ou son dossier. Il est mis à sa place et tu l'entends tout de suite."
+
+#. MusicPacks
+msgid "Crossfade"
+msgstr "Fondu enchaîné"
+
+#. MusicPacks
+msgid "Cut (as the game)"
+msgstr "Coupure (comme le jeu)"
+
+#. MusicPacks
+msgid "Deletes its files from the packs' folder."
+msgstr "Supprime ses fichiers du dossier des packs."
+
+#. MusicPacks
+msgid "Draws all the tracks again. They are also drawn each time the game starts."
+msgstr "Tire à nouveau tous les morceaux. Ils sont aussi tirés à chaque démarrage du jeu."
+
+#. MusicPacks
+msgid "Fade in"
+msgstr "Fondu entrant"
+
+#. MusicPacks
+msgid "Fade length"
+msgstr "Durée du fondu"
+
+#. MusicPacks
+msgid "Fade out, then in"
+msgstr "Fondu sortant, puis entrant"
+
+#. MusicPacks
+msgid "Files in the packs' folder"
+msgstr "Fichiers dans le dossier des packs"
+
+#. MusicPacks
+msgid "Hear a track"
+msgstr "Écouter un morceau"
+
+#. MusicPacks
+msgid "Hear its tracks, play the game with it, or remove it."
+msgstr "Écoute ses morceaux, joue avec, ou retire-le."
+
+#. MusicPacks
+msgid "How long the fade lasts. For a fade out then in: the two together."
+msgstr "La durée du fondu. Pour un fondu sortant puis entrant : les deux ensemble."
+
+#. MusicPacks
+msgid "How one track gives way to the next: a cut as the game does, a crossfade (both are heard for a moment), the old one fading out and then the new one fading in, or the new one fading in. With a fade, the music goes on through a door. An item found or a victory always starts at once."
+msgstr "Comment un morceau laisse la place au suivant : une coupure comme le fait le jeu, un fondu enchaîné (les deux s'entendent un instant), l'ancien qui s'efface puis le nouveau qui arrive, ou le nouveau qui arrive en fondu. Avec un fondu, la musique continue à travers une porte. Un objet trouvé ou une victoire démarre toujours aussitôt."
+
+#. MusicPacks
+msgid "Hyrule Field"
+msgstr "Plaine d'Hyrule"
+
+#. MusicPacks
+msgid "It is an MSU Deluxe pack: the areas and the dungeons have music of their own."
+msgstr "C'est un pack MSU Deluxe : les zones et les donjons ont leur propre musique."
+
+#. MusicPacks
+msgctxt "piece"
+msgid "Its folder and its "
+msgstr "Son dossier et ses "
+
+#. MusicPacks
+msgid "Kakariko"
+msgstr "Cocorico"
+
+#. MusicPacks
+msgid "Making a pack"
+msgstr "Faire un pack"
+
+#. MusicPacks
+msgid "Mode"
+msgstr "Mode"
+
+#. MusicPacks
+msgid "Music pack"
+msgstr "Pack de musique"
+
+#. MusicPacks
+msgid "Music packs"
+msgstr "Packs de musique"
+
+#. MusicPacks
+msgctxt "piece"
+msgid "No music in "
+msgstr "Pas de musique dans "
+
+#. MusicPacks
+msgid "No pack yet"
+msgstr "Pas encore de pack"
+
+#. MusicPacks
+msgctxt "piece"
+msgid "Nothing here can show a folder. Your packs are in "
+msgstr "Rien ici ne peut montrer un dossier. Tes packs sont dans "
+
+#. MusicPacks
+msgid "Nothing of it is kept."
+msgstr "Rien n'en est gardé."
+
+#. MusicPacks
+msgid "Open the packs' folder"
+msgstr "Ouvrir le dossier des packs"
+
+#. MusicPacks
+msgid "Pack"
+msgstr "Pack"
+
+#. MusicPacks
+msgid "Play the game with MSU-1 and MSU Deluxe music packs. Add a pack from the game, as you downloaded it (.zip, .7z, .rar or its folder), in Options > Audio > Music packs. Then play one pack, or shuffle the tracks of all of them. You can hear each track there, and choose how one gives way to the next: a cut as in the game, or a fade."
+msgstr "Joue avec des packs de musique MSU-1 et MSU Deluxe. Ajoute un pack depuis le jeu, tel que tu l'as téléchargé (.zip, .7z, .rar ou son dossier), dans Options > Audio > Packs de musique. Puis joue un pack, ou mélange les morceaux de tous. Tu peux y écouter chaque morceau, et choisir comment l'un laisse la place au suivant : une coupure comme dans le jeu, ou un fondu."
+
+#. MusicPacks
+msgid "Play the game with it"
+msgstr "Jouer avec"
+
+#. MusicPacks
+msgid "Prologue"
+msgstr "Prologue"
+
+#. MusicPacks
+msgid "Rain"
+msgstr "Pluie"
+
+#. MusicPacks
+msgctxt "piece"
+msgid "Remove "
+msgstr "Retirer "
+
+#. MusicPacks
+msgid "Remove it"
+msgstr "Le retirer"
+
+#. MusicPacks
+msgid "Remove it..."
+msgstr "Le retirer..."
+
+#. MusicPacks
+msgid "Shuffle (all packs)"
+msgstr "Mélange (tous les packs)"
+
+#. MusicPacks
+msgid "Shuffle again"
+msgstr "Mélanger à nouveau"
+
+#. MusicPacks
+msgid "Stop adding it"
+msgstr "Arrêter l'ajout"
+
+#. MusicPacks
+msgid "Stops the track you hear here."
+msgstr "Arrête le morceau que tu écoutes ici."
+
+#. MusicPacks
+msgid "The folder where your packs are. A folder, a .zip, a .7z or a .rar you put in it shows here by itself.\n\n"
+msgstr "Le dossier où sont tes packs. Un dossier, un .zip, un .7z ou un .rar que tu y mets s'affiche ici de lui-même.\n\n"
+
+#. MusicPacks
+msgid "The game's music"
+msgstr "La musique du jeu"
+
+#. MusicPacks
+msgid "The game's own music, one of your packs, or a shuffle: each track comes from a pack drawn at random. A track that a pack does not have keeps the game's music."
+msgstr "La musique du jeu, un de tes packs, ou un mélange : chaque morceau vient d'un pack tiré au hasard. Un morceau qu'un pack n'a pas garde la musique du jeu."
+
+#. MusicPacks
+msgctxt "piece"
+msgid "The music files that are in the packs' folder itself ("
+msgstr "Les fichiers de musique qui sont dans le dossier des packs lui-même ("
+
+#. MusicPacks
+msgid "The music you hear"
+msgstr "La musique que tu entends"
+
+#. MusicPacks
+msgctxt "piece"
+msgid "There is a pack named "
+msgstr "Il y a déjà un pack nommé "
+
+#. MusicPacks
+msgid "There is none yet: add one with the first line of this page."
+msgstr "Il n'y en a pas encore : ajoute-en un avec la première ligne de cette page."
+
+#. MusicPacks
+msgctxt "piece"
+msgid "This music pack is added: "
+msgstr "Ce pack de musique est ajouté : "
+
+#. MusicPacks
+msgid "Transition"
+msgstr "Transition"
+
+#. MusicPacks
+msgid "Victory"
+msgstr "Victoire"
+
+#. MusicPacks
+msgctxt "piece"
+msgid "You hear "
+msgstr "Tu entends "
+
+#. MusicPacks
+msgid "Your packs"
+msgstr "Tes packs"
+
+#. MusicPacks
+msgid "{0} packs"
+msgstr "{0} packs"
+
+#. MusicPacks
+msgid "{0} tracks"
+msgstr "{0} morceaux"
+
+#. OpenDungeons
+msgid "ALL"
+msgstr "TOUT"
+
+#. OpenDungeons
+msgid "All lighting effects"
+msgstr "Tous les effets de lumière"
+
+#. OpenDungeons
+msgid "Also in houses and lit rooms."
+msgstr "Aussi dans les maisons et les salles éclairées."
+
+#. OpenDungeons
+msgid "Antifairies"
+msgstr "Anti-fées"
+
+#. OpenDungeons
+msgid "Beams, ice and lightning."
+msgstr "Rayons, glace et éclairs."
+
+#. OpenDungeons
+msgid "Beardmo's Open Dungeons"
+msgstr "Donjons ouverts de Beardmo"
+
+#. OpenDungeons
+msgid "Bombs, bosses and blasts."
+msgstr "Bombes, boss et déflagrations."
+
+#. OpenDungeons
+msgid "Burning things"
+msgstr "Choses en feu"
+
+#. OpenDungeons
+msgid "Castle Tower"
+msgstr "Tour du Château"
+
+#. OpenDungeons
+msgid "Counts the small keys you have and have used. Hidden with universal keys."
+msgstr "Compte les petites clés que tu as et que tu as utilisées. Caché avec les clés universelles."
+
+#. OpenDungeons
+msgid "Cross"
+msgstr "Traverser"
+
+#. OpenDungeons
+msgid "Dark wall tops"
+msgstr "Haut des murs sombre"
+
+#. OpenDungeons
+msgid "Dungeon Map on Lower Screen"
+msgstr "Carte du donjon sur l'écran du bas"
+
+#. OpenDungeons
+msgid "Dungeon map"
+msgstr "Carte du donjon"
+
+#. OpenDungeons
+msgid "Enemies on fire and the Skull Woods entrance."
+msgstr "Les ennemis en feu et l'entrée des Bois Squelette."
+
+#. OpenDungeons
+msgid "Enemy fire"
+msgstr "Feu des ennemis"
+
+#. OpenDungeons
+msgid "Enemy magic"
+msgstr "Magie des ennemis"
+
+#. OpenDungeons
+msgid "Explosions"
+msgstr "Explosions"
+
+#. OpenDungeons
+msgid "Fairies"
+msgstr "Fées"
+
+#. OpenDungeons
+msgid "Fireballs, lasers, fire bars and breath."
+msgstr "Boules de feu, lasers, barres de feu et souffles."
+
+#. OpenDungeons
+msgid "HD Dungeon Maps"
+msgstr "Cartes HD des donjons"
+
+#. OpenDungeons
+msgid "Hide unexplored rooms"
+msgstr "Cacher les salles inexplorées"
+
+#. OpenDungeons
+msgid "How dark unlit rooms and wall tops are."
+msgstr "L'obscurité des salles non éclairées et du haut des murs."
+
+#. OpenDungeons
+msgid "In flight and where they hit."
+msgstr "En vol et là où elles touchent."
+
+#. OpenDungeons
+msgid "Its fireballs and flames."
+msgstr "Ses boules de feu et ses flammes."
+
+#. OpenDungeons
+msgid "Its lightning and orbs."
+msgstr "Ses éclairs et ses orbes."
+
+#. OpenDungeons
+msgid "Its pillars of fire and explosions."
+msgstr "Ses colonnes de feu et ses explosions."
+
+#. OpenDungeons
+msgid "Its shots and sparkles."
+msgstr "Ses tirs et ses étincelles."
+
+#. OpenDungeons
+msgid "Its shots."
+msgstr "Ses tirs."
+
+#. OpenDungeons
+msgid "Lantern"
+msgstr "Lanterne"
+
+#. OpenDungeons
+msgid "Lantern brightness"
+msgstr "Intensité de la lanterne"
+
+#. OpenDungeons
+msgid "Lantern flame"
+msgstr "Flamme de la lanterne"
+
+#. OpenDungeons
+msgid "Lantern light outdoors"
+msgstr "Lumière de la lanterne dehors"
+
+#. OpenDungeons
+msgid "Light"
+msgstr "Lumière"
+
+#. OpenDungeons
+msgid "Light through doors"
+msgstr "Lumière par les portes"
+
+#. OpenDungeons
+msgid "Lighting effects"
+msgstr "Effets de lumière"
+
+#. OpenDungeons
+msgid "Lightning never flashes the whole screen."
+msgstr "Les éclairs ne font jamais flasher tout l'écran."
+
+#. OpenDungeons
+msgid "Link, enemies and people."
+msgstr "Link, les ennemis et les habitants."
+
+#. OpenDungeons
+msgid "Lit rooms light up dark ones."
+msgstr "Les salles éclairées éclairent les salles sombres."
+
+#. OpenDungeons
+msgid "Living things block light"
+msgstr "Les êtres vivants bloquent la lumière"
+
+#. OpenDungeons
+msgid "Magical Boomerang"
+msgstr "Boomerang magique"
+
+#. OpenDungeons
+msgid "Master Sword and up."
+msgstr "Épée de Légende et au-delà."
+
+#. OpenDungeons
+msgid "Move"
+msgstr "Déplacer"
+
+#. OpenDungeons
+msgid "No screen flashes"
+msgstr "Pas de flash à l'écran"
+
+#. OpenDungeons
+msgid "No screen transitions. Restart the game to apply."
+msgstr "Pas de changement d'écran. Redémarre le jeu pour appliquer."
+
+#. OpenDungeons
+msgid "Open Dungeons"
+msgstr "Donjons ouverts"
+
+#. OpenDungeons
+msgid "Outdoors and in lit rooms."
+msgstr "Dehors et dans les salles éclairées."
+
+#. OpenDungeons
+msgid "Puts the floors on the right and the info on the left."
+msgstr "Met les étages à droite et les infos à gauche."
+
+#. OpenDungeons
+msgid "Rooms"
+msgstr "Salles"
+
+#. OpenDungeons
+msgid "Rooms stay black until you reach them."
+msgstr "Les salles restent noires jusqu'à ce que tu les atteignes."
+
+#. OpenDungeons
+msgid "Sewers"
+msgstr "Égouts"
+
+#. OpenDungeons
+msgid "Shades the tops of the walls in dungeons, caves and houses."
+msgstr "Assombrit le haut des murs dans les donjons, les grottes et les maisons."
+
+#. OpenDungeons
+msgid "Shot at full health."
+msgstr "Tiré avec toute la vie."
+
+#. OpenDungeons
+msgid "Show Randomizer Key Count"
+msgstr "Compteur de clés du Randomizer"
+
+#. OpenDungeons
+msgid "Show floor below in pits"
+msgstr "Montrer le sol sous les trous"
+
+#. OpenDungeons
+msgid "Shows the room you would fall into. Applies to the next room."
+msgstr "Montre la salle où tu tomberais. S'applique à la salle suivante."
+
+#. OpenDungeons
+msgid "Silver Arrows"
+msgstr "Flèches d'argent"
+
+#. OpenDungeons
+msgid "Small ones and the great ones."
+msgstr "Les petites et les grandes."
+
+#. OpenDungeons
+msgid "Solid objects block light"
+msgstr "Les objets solides bloquent la lumière"
+
+#. OpenDungeons
+msgid "Swap Dungeon Map Panels"
+msgstr "Inverser les panneaux de la carte"
+
+#. OpenDungeons
+msgid "Sword charge and spin"
+msgstr "Charge et attaque tournoyante"
+
+#. OpenDungeons
+msgid "The flame as Link uses it, not the lantern's beam."
+msgstr "La flamme quand Link l'utilise, pas le faisceau de la lanterne."
+
+#. OpenDungeons
+msgid "The map button shows the dungeon's real rooms. Off: the game's own map."
+msgstr "Le bouton de la carte montre les vraies salles du donjon. Coupé : la carte du jeu."
+
+#. OpenDungeons
+msgid "The map of the dungeon you are in shows here."
+msgstr "La carte du donjon où tu es s'affiche ici."
+
+#. OpenDungeons
+msgid "The red one only."
+msgstr "Le rouge seulement."
+
+#. OpenDungeons
+msgid "The ring around Link."
+msgstr "L'anneau autour de Link."
+
+#. OpenDungeons
+msgid "The sparks that fly around."
+msgstr "Les étincelles qui volent autour."
+
+#. OpenDungeons
+msgid "The sprinkled powder."
+msgstr "La poudre saupoudrée."
+
+#. OpenDungeons
+msgid "This map on the lower screen's Map tab. Off: Triforge's own."
+msgstr "Cette carte dans l'onglet Carte de l'écran du bas. Coupé : celle de Triforge."
+
+#. OpenDungeons
+msgid "Turns off everything below at once."
+msgstr "Coupe tout ce qui est en dessous d'un coup."
+
+#. OpenDungeons
+msgid "Walk through dungeons, caves and houses with no screen transitions. Boss rooms, stairs and ways outdoors still change screens.\n\nROOMS\n- Rooms stay black until you reach them, then fade in.\n- Enemies wait until you enter their room.\n- Pits show the real floor below, with its enemies.\n- The dungeon map shows the real rooms you have found, floor by floor.\n\nLIGHTING\n- Light spills through doorways, and walls, objects and enemies cast shadows.\n- Your lantern works everywhere.\n- Weapons, magic, fire and explosions light up the room.\n\nEvery effect has its own switch in the options."
+msgstr "Traverse les donjons, grottes et maisons sans changement d'écran. Les salles de boss, les escaliers et les sorties changent toujours d'écran.\n\nSALLES\n- Les salles restent noires jusqu'à ce que tu les atteignes, puis apparaissent en fondu.\n- Les ennemis attendent que tu entres dans leur salle.\n- Les trous montrent le vrai sol en dessous, avec ses ennemis.\n- La carte du donjon montre les vraies salles que tu as trouvées, étage par étage.\n\nÉCLAIRAGE\n- La lumière passe par les portes, et les murs, les objets et les ennemis projettent des ombres.\n- Ta lanterne marche partout.\n- Les armes, la magie, le feu et les explosions éclairent la salle.\n\nChaque effet a son propre interrupteur dans les options."
+
+#. OpenDungeons
+msgid "Walls, fences, pots and statues."
+msgstr "Murs, barrières, pots et statues."
+
+#. OpenDungeons
+msgid "Zoom"
+msgstr "Zoom"
+
+#. QuickItemSelect
+msgid "Activation"
+msgstr "Activation"
+
+#. QuickItemSelect
+msgid "Alphabetical"
+msgstr "Alphabétique"
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Arrows  "
+msgstr "Flèches  "
+
+#. QuickItemSelect, StatTracker
+msgid "Bombs"
+msgstr "Bombes"
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Bombs  "
+msgstr "Bombes  "
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Dungeon keys  "
+msgstr "Clés du donjon  "
+
+#. QuickItemSelect
+msgid "Enable quick select"
+msgstr "Activer le choix rapide"
+
+#. QuickItemSelect
+msgid "Enhanced Inventory detected: tap Start opens the status screen; long Start is forwarded to its original handler."
+msgstr "Inventaire amélioré détecté : un appui sur Start ouvre l'écran d'état ; un appui long sur Start va à son propre menu."
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Health  "
+msgstr "Vie  "
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Heart pieces  "
+msgstr "Quarts de cœur  "
+
+#. QuickItemSelect
+msgid "Hold Start in play: inventory   |   Start / Back to resume"
+msgstr "Tiens Start en jeu : inventaire   |   Start / Retour pour reprendre"
+
+#. QuickItemSelect
+msgid "Hold a shoulder button while playing."
+msgstr "Tiens une gâchette en jouant."
+
+#. QuickItemSelect
+msgid "L only"
+msgstr "L seulement"
+
+#. QuickItemSelect
+msgid "L or R"
+msgstr "L ou R"
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Magic  "
+msgstr "Magie  "
+
+#. QuickItemSelect
+msgid "Open with"
+msgstr "Ouvrir avec"
+
+#. QuickItemSelect
+msgid "Quick Item Select"
+msgstr "Choix rapide d'objet"
+
+#. QuickItemSelect
+msgid "Quick Item Select ready. Hold L/R while playing; release to equip."
+msgstr "Choix rapide d'objet prêt. Tiens L/R en jouant ; relâche pour équiper."
+
+#. QuickItemSelect
+msgid "Quick select"
+msgstr "Choix rapide"
+
+#. QuickItemSelect
+msgid "Quick select: no usable items."
+msgstr "Choix rapide : aucun objet utilisable."
+
+#. QuickItemSelect
+msgid "R only"
+msgstr "R seulement"
+
+#. QuickItemSelect
+msgid "Recently used"
+msgstr "Utilisés récemment"
+
+#. QuickItemSelect
+msgid "Recently used or alphabetical."
+msgstr "Utilisés récemment ou alphabétique."
+
+#. QuickItemSelect
+msgid "Release {0} to equip"
+msgstr "Relâche {0} pour équiper"
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Rupees  "
+msgstr "Rubis  "
+
+#. QuickItemSelect, StatTracker
+msgid "Sort"
+msgstr "Trier"
+
+#. QuickItemSelect
+msgctxt "piece"
+msgid "Sort  "
+msgstr "Tri  "
+
+#. QuickItemSelect
+msgid "Swap items without opening the traditional inventory. Hold L or R to bring up a compact, horizontal item carousel; scroll left or right and release to equip the highlighted item on Y. Toggle sorting between recently used and alphabetical with the mapped X button. Tap Start for the optional status screen; hold Start for the original inventory, including compatible mod pages. Gameplay pauses, music keeps playing, and the composited scene stays visible, including Open Dungeons effects. Uses the player's own game icons and menu sounds at runtime. No game assets, network access, or telemetry are bundled. Designed for single-player."
+msgstr "Change d'objet sans ouvrir l'inventaire classique. Tiens L ou R pour afficher un carrousel horizontal d'objets ; fais défiler à gauche ou à droite et relâche pour mettre l'objet choisi sur Y. Trie par usage récent ou par ordre alphabétique avec le bouton X. Appuie sur Start pour l'écran d'état (au choix) ; tiens Start pour l'inventaire d'origine, avec les pages des mods compatibles. Le jeu se met en pause, la musique continue et la scène reste visible, effets d'Open Dungeons compris. Utilise les icônes et sons de menu de ton propre jeu. Aucune donnée du jeu, accès réseau ou télémétrie inclus. Pensé pour un seul joueur."
+
+#. QuickItemSelect
+msgid "Tap Start for the status screen; hold Start for the normal inventory. Off restores the usual Start behavior."
+msgstr "Appuie sur Start pour l'écran d'état ; tiens Start pour l'inventaire normal. Coupé : Start se comporte comme d'habitude."
+
+#. QuickItemSelect
+msgid "Tap Start status screen"
+msgstr "Écran d'état avec Start"
+
+#. QuickItemSelect
+msgid "The chosen shoulder button opens quick select instead of using a bound item."
+msgstr "La gâchette choisie ouvre le choix rapide au lieu d'utiliser l'objet qui y est mis."
+
+#. QuickItemSelect
+msgid "Top button"
+msgstr "Bouton du haut"
+
+#. QuickItemSelect
+msgid "{0} more"
+msgstr "{0} de plus"
+
+#. QuickItemSelect
+msgid "{0} more >"
+msgstr "{0} de plus >"
+
+#. Regeneration
+msgid "Entering Link's house will restore all health and magic."
+msgstr "Entrer chez Link rend toute la vie et toute la magie."
+
+#. Regeneration
+msgid "Gameplay"
+msgstr "Jeu"
+
+#. Regeneration, SongsOfHyrule
+msgid "Healing"
+msgstr "Guérison"
+
+#. Regeneration
+msgid "Health"
+msgstr "Vie"
+
+#. Regeneration
+msgid "Home Sweet Home"
+msgstr "Rien ne vaut la maison"
+
+#. Regeneration, ZeldaII
+msgid "Magic"
+msgstr "Magie"
+
+#. Regeneration
+msgid "Making Link's life a litte bit easier. Hearts and magic will regenerate with time. Also visiting Link's home will completely heal him. Regeneration speed can be configured in the options or turned off completely."
+msgstr "Une vie un peu plus facile pour Link. Les cœurs et la magie reviennent avec le temps. Passer chez Link le soigne entièrement. La vitesse de régénération se règle dans les options, ou se coupe complètement."
+
+#. Regeneration
+msgid "Quick"
+msgstr "Rapide"
+
+#. Regeneration
+msgid "Regeneration"
+msgstr "Régénération"
+
+#. Regeneration
+msgid "Slow"
+msgstr "Lent"
+
+#. Regeneration
+msgid "When enabled, Link's health will slowly (1 heart piece every 24 seconds) or quickly (1 heart piece every 12 seconds) regenerate."
+msgstr "Activé, la vie de Link revient lentement (1 quart de cœur toutes les 24 secondes) ou vite (1 quart de cœur toutes les 12 secondes)."
+
+#. Regeneration
+msgid "When enabled, Link's magic will slowly (0% to 100% in about 4 minutes) or quickly (0% to 100% in about 2 minutes) regenerate."
+msgstr "Activé, la magie de Link revient lentement (de 0 % à 100 % en 4 minutes environ) ou vite (de 0 % à 100 % en 2 minutes environ)."
+
+#. SongsOfHyrule
+msgid "A flute? Our anvil song makes us tough as steel! Learn the Song of Fortitude for 500 rupees?"
+msgstr "Une flûte ? Notre chant de l'enclume nous rend durs comme l'acier ! Apprendre le Chant de robustesse pour 500 rubis ?"
+
+#. SongsOfHyrule
+msgid "Another one"
+msgstr "Une autre"
+
+#. SongsOfHyrule
+msgid "Calls the bird"
+msgstr "Appelle l'oiseau"
+
+#. SongsOfHyrule
+msgid "Close the songbook"
+msgstr "Fermer le recueil"
+
+#. SongsOfHyrule
+msgid "Fairy's Motif"
+msgstr "Motif de la fée"
+
+#. SongsOfHyrule
+msgid "Flute: lower the note"
+msgstr "Flûte : baisser la note"
+
+#. SongsOfHyrule
+msgid "Flute: raise the note"
+msgstr "Flûte : monter la note"
+
+#. SongsOfHyrule
+msgid "Fortitude"
+msgstr "Robustesse"
+
+#. SongsOfHyrule
+msgid "Fountain"
+msgstr "Fontaine"
+
+#. SongsOfHyrule
+msgid "Fountains"
+msgstr "Fontaines"
+
+#. SongsOfHyrule
+msgid "Free"
+msgstr "Gratuit"
+
+#. SongsOfHyrule
+msgid "Go"
+msgstr "Aller"
+
+#. SongsOfHyrule
+msgid "Halves harm for 60 seconds"
+msgstr "Divise les dégâts par deux pendant 60 secondes"
+
+#. SongsOfHyrule
+msgid "Hyrule's Refrain"
+msgstr "Refrain d'Hyrule"
+
+#. SongsOfHyrule
+msgid "Learn every song now, without the teachers?"
+msgstr "Apprendre tous les chants maintenant, sans les maîtres ?"
+
+#. SongsOfHyrule
+msgid "Looking for the runner? He moved out by the lumberjacks' house. That fellow bolts the moment he sees anyone. You'd have to be invisible to get near him!"
+msgstr "Tu cherches le coureur ? Il est parti vers la maison des bûcherons. Ce gars file dès qu'il voit quelqu'un. Il faudrait être invisible pour l'approcher !"
+
+#. SongsOfHyrule
+msgid "Lower / raise"
+msgstr "Baisser / monter"
+
+#. SongsOfHyrule
+msgid "Mends half your hearts"
+msgstr "Soigne la moitié de tes cœurs"
+
+#. SongsOfHyrule
+msgid "Menu"
+msgstr "Menu"
+
+#. SongsOfHyrule
+msgid "Moment"
+msgstr "Moment"
+
+#. SongsOfHyrule
+msgid "Moon"
+msgstr "Lune"
+
+#. SongsOfHyrule
+msgid "No"
+msgstr "Non"
+
+#. SongsOfHyrule
+msgid "Nobody ever caught me but you! Play my tune, and run like the wind!"
+msgstr "Personne ne m'avait jamais attrapé, sauf toi ! Joue mon air, et cours comme le vent !"
+
+#. SongsOfHyrule
+msgid "Not enough magic"
+msgstr "Pas assez de magie"
+
+#. SongsOfHyrule
+msgid "Note"
+msgstr "Note"
+
+#. SongsOfHyrule
+msgid "Oh, a flute! I know a tune that mends wounds. Learn the Song of Healing for 500 rupees?"
+msgstr "Oh, une flûte ! Je connais un air qui soigne les blessures. Apprendre le Chant de guérison pour 500 rubis ?"
+
+#. SongsOfHyrule
+msgid "On to evening"
+msgstr "Jusqu'au soir"
+
+#. SongsOfHyrule
+msgid "On to morning"
+msgstr "Jusqu'au matin"
+
+#. SongsOfHyrule
+msgid "One gift remains, a tune of the fairies. Will you offer 500 rupees to learn it?"
+msgstr "Il reste un cadeau, un air des fées. Offriras-tu 500 rubis pour l'apprendre ?"
+
+#. SongsOfHyrule
+msgid "Play the flute yourself: eight buttons are eight notes, and a song you know has its own effect.\n\n- Use the flute once its bird is free: a small screen opens and the game waits while you play.\n- Play a song you know, and Link plays it on his ocarina. Start skips to what it does.\n- Song of Flight: calls the bird, as the flute did.\n- Song of Healing: mends half your hearts in 10 seconds. The witch's assistant teaches it.\n- Song of Fortitude: halves harm for 60 seconds. The blacksmiths teach it, once your sword is tempered.\n- Swiftfoot Harmony: you walk as fast as a dash for 30 seconds. The runner teaches it, if you catch him.\n- Fairy's Motif: opens the map: choose a fairy fountain you have found with the mod on, in the world you are in, and the fairies take you to its pond. The Great Fairy of the Pond of Happiness teaches it, after her last upgrade.\n- Song of the Sun and Song of the Moon: move the time on to morning and to evening. They are here only with a mod that makes time pass: Living World, or Immersive Time and Weather. A wise man in the desert and something in the waters of the Dark World teach them.\n- Hyrule's Refrain: undoes the last 10 seconds, or the time since you came into the room. You watch Link walk back. It rests during the shops' games of chance and skill and the race. Someone in the Dark World who loved the flute teaches it.\n- The Songbook is a page of the item menu (L and R turn the pages). It keeps the notes of the songs you know.\n\nGOOD TO KNOW\n- It needs Triforge 1.0.7 or newer.\n- The new songs take magic, half as much with the half magic.\n- L lowers a note and R raises it. With the Keybind Manager you can give them other buttons, such as the triggers; L and R still work.\n- Before the bird is free, the flute works as in the original game.\n- The notes on this mod's banner are a song too, for those who can't wait for the teachers.\n- The ocarina in Link's hands and its notes are drawn by Beardmo."
+msgstr "Joue de la flûte toi-même : huit boutons, huit notes, et un air que tu connais a son propre effet.\n\n- Utilise la flûte une fois son oiseau libéré : un petit écran s'ouvre et le jeu attend pendant que tu joues.\n- Joue un chant que tu connais, et Link le joue sur son ocarina. Start passe directement à son effet.\n- Chant de l'envol : appelle l'oiseau, comme le faisait la flûte.\n- Chant de guérison : soigne la moitié de tes cœurs en 10 secondes. L'assistante de la sorcière te l'apprend.\n- Chant de robustesse : divise les dégâts par deux pendant 60 secondes. Les forgerons te l'apprennent, une fois ton épée trempée.\n- Air du pied léger : tu marches aussi vite qu'en courant pendant 30 secondes. Le coureur te l'apprend, si tu l'attrapes.\n- Motif de la fée : ouvre la carte : choisis une fontaine des fées trouvée avec le mod, dans le monde où tu es, et les fées t'emmènent à son bassin. La Grande Fée du Bassin du Bonheur te l'apprend, après sa dernière amélioration.\n- Chant du soleil et Chant de la lune : font passer le temps au matin et au soir. Ils ne sont là qu'avec un mod qui fait passer le temps : Living World, ou Immersive Time and Weather. Un sage du désert et quelque chose dans les eaux du Monde des Ténèbres te les apprennent.\n- Refrain d'Hyrule : annule les 10 dernières secondes, ou le temps depuis ton entrée dans la salle. Tu vois Link revenir sur ses pas. Il se repose pendant les jeux de hasard et d'adresse des boutiques et la course. Quelqu'un du Monde des Ténèbres qui aimait la flûte te l'apprend.\n- Le Recueil de chants est une page du menu des objets (L et R tournent les pages). Il garde les notes des chants que tu connais.\n\nBON À SAVOIR\n- Il faut Triforge 1.0.7 ou plus récent.\n- Les nouveaux chants coûtent de la magie, moitié moins avec la demi-magie.\n- L baisse une note et R la monte. Avec Keybind Manager, tu peux leur donner d'autres boutons, comme les gâchettes ; L et R marchent toujours.\n- Avant que l'oiseau soit libre, la flûte marche comme dans le jeu original.\n- Les notes de la bannière de ce mod sont aussi un chant, pour ceux qui ne peuvent pas attendre les maîtres.\n- L'ocarina dans les mains de Link et ses notes sont dessinés par Beardmo."
+
+#. SongsOfHyrule
+msgid "Played"
+msgstr "Joué"
+
+#. SongsOfHyrule
+msgid "Put away"
+msgstr "Ranger"
+
+#. SongsOfHyrule
+msgid "Quick feet for 30 seconds"
+msgstr "Pieds rapides pendant 30 secondes"
+
+#. SongsOfHyrule
+msgid "Skip"
+msgstr "Passer"
+
+#. SongsOfHyrule
+msgid "Song of Flight"
+msgstr "Chant de l'envol"
+
+#. SongsOfHyrule
+msgid "Song of Fortitude"
+msgstr "Chant de robustesse"
+
+#. SongsOfHyrule
+msgid "Song of Healing"
+msgstr "Chant de guérison"
+
+#. SongsOfHyrule
+msgid "Song of the Moon"
+msgstr "Chant de la lune"
+
+#. SongsOfHyrule
+msgid "Song of the Sun"
+msgstr "Chant du soleil"
+
+#. SongsOfHyrule
+msgid "Song timers"
+msgstr "Durées des chants"
+
+#. SongsOfHyrule
+msgid "Songbook"
+msgstr "Recueil de chants"
+
+#. SongsOfHyrule
+msgid "Songs of Hyrule"
+msgstr "Chants d'Hyrule"
+
+#. SongsOfHyrule
+msgid "State"
+msgstr "État"
+
+#. SongsOfHyrule
+msgid "Stay here"
+msgstr "Rester ici"
+
+#. SongsOfHyrule
+msgid "Sun"
+msgstr "Soleil"
+
+#. SongsOfHyrule
+msgid "Swiftfoot"
+msgstr "Pied léger"
+
+#. SongsOfHyrule
+msgid "Swiftfoot Harmony"
+msgstr "Air du pied léger"
+
+#. SongsOfHyrule
+msgid "Teach me"
+msgstr "Apprends-moi"
+
+#. SongsOfHyrule
+msgid "That flute... The desert folk had a song to call the morning. Listen!"
+msgstr "Cette flûte… Le peuple du désert avait un chant pour appeler le matin. Écoute !"
+
+#. SongsOfHyrule
+msgid "The fairies can't hear you here"
+msgstr "Les fées ne t'entendent pas ici"
+
+#. SongsOfHyrule
+msgid "The fairies only hear you outdoors"
+msgstr "Les fées ne t'entendent que dehors"
+
+#. SongsOfHyrule
+msgid "The storm drowns the song"
+msgstr "L'orage couvre le chant"
+
+#. SongsOfHyrule
+msgid "Time"
+msgstr "Temps"
+
+#. SongsOfHyrule
+msgid "Time won't turn back here"
+msgstr "Le temps ne recule pas ici"
+
+#. SongsOfHyrule
+msgid "To a fairy fountain you choose"
+msgstr "Vers une fontaine des fées de ton choix"
+
+#. SongsOfHyrule
+msgid "Too little time has passed"
+msgstr "Trop peu de temps a passé"
+
+#. SongsOfHyrule
+msgid "Undoes the last 10 seconds"
+msgstr "Annule les 10 dernières secondes"
+
+#. SongsOfHyrule
+msgid "Waaah! Where did you come from?! Nobody has ever caught me! All right, you win. Here is the tune that I run to!"
+msgstr "Waaah ! D'où tu sors ?! Personne ne m'a jamais attrapé ! Bon, tu as gagné. Voici l'air qui me fait courir !"
+
+#. SongsOfHyrule
+msgid "Which fairy fountain?"
+msgstr "Quelle fontaine des fées ?"
+
+#. SongsOfHyrule
+msgid "Yes, all of them"
+msgstr "Oui, tous"
+
+#. SongsOfHyrule
+msgid "You again?! I have no more presents for you[...] only a song! Take my song of the night, and let me sleep!"
+msgstr "Encore toi ?! Je n'ai plus de cadeaux pour toi[...] rien qu'un chant ! Prends mon chant de la nuit, et laisse-moi dormir !"
+
+#. SongsOfHyrule
+msgid "You don't have enough rupees. Come back when you have 500!"
+msgstr "Tu n'as pas assez de rubis. Reviens quand tu en auras 500 !"
+
+#. SongsOfHyrule
+msgid "You know no fairy fountain in {0} yet"
+msgstr "Tu ne connais encore aucune fontaine des fées dans {0}"
+
+#. SongsOfHyrule
+msgid "You learned every song!"
+msgstr "Tu as appris tous les chants !"
+
+#. SongsOfHyrule
+msgid "You learned the {0}"
+msgstr "Tu as appris le {0}"
+
+#. SongsOfHyrule
+msgid "You learned the {0}!"
+msgstr "Tu as appris le {0} !"
+
+#. SongsOfHyrule
+msgid "[...] [...] [...] That sound[...]\nFor a moment, I was back in\nmy grove.\nTake this melody. May it bring\na moment back to you, too."
+msgstr "[...] [...] [...] Ce son[...]\nUn instant, je me suis revu\ndans mon bosquet.\nPrends cette mélodie. Qu'elle te\nrende un instant, à toi aussi."
+
+#. SongsOfHyrule
+msgid "[...] [...] [...] The leaves rustle, as if humming a tune."
+msgstr "[...] [...] [...] Les feuilles bruissent, comme si elles fredonnaient un air."
+
+#. SongsOfHyrule
+msgid "the Dark World"
+msgstr "le Monde des Ténèbres"
+
+#. SongsOfHyrule
+msgid "the Light World"
+msgstr "le Monde de la Lumière"
+
+#. SongsOfHyrule
+msgid "{0} magic"
+msgstr "{0} de magie"
+
+#. SpatialAudio
+msgctxt "piece"
+msgid " BPM; awaiting a steady rhythm"
+msgstr " BPM ; en attente d'un rythme régulier"
+
+#. SpatialAudio
+msgctxt "piece"
+msgid " | Echo: "
+msgstr " | Écho : "
+
+#. SpatialAudio
+msgctxt "piece"
+msgid " | Heart: "
+msgstr " | Cœur : "
+
+#. SpatialAudio
+msgctxt "piece"
+msgid " | Reverb: "
+msgstr " | Réverbération : "
+
+#. SpatialAudio
+msgctxt "piece"
+msgid "Acoustics "
+msgstr "Acoustique "
+
+#. SpatialAudio
+msgid "Ambiguous/custom floors can be mapped in surfaces.json. Flying, idle and offscreen creatures stay quiet."
+msgstr "Les sols ambigus ou personnalisés peuvent être associés dans surfaces.json. Les créatures qui volent, immobiles ou hors de l'écran restent silencieuses."
+
+#. SpatialAudio
+msgid "Attenuation"
+msgstr "Atténuation"
+
+#. SpatialAudio
+msgid "Automatic"
+msgstr "Automatique"
+
+#. SpatialAudio
+msgid "Detect soundtrack tempo"
+msgstr "Détecter le tempo de la bande-son"
+
+#. SpatialAudio
+msgid "Dirt"
+msgstr "Terre"
+
+#. SpatialAudio
+msgid "Distance falloff"
+msgstr "Baisse avec la distance"
+
+#. SpatialAudio
+msgid "Dry outdoors"
+msgstr "Extérieur sec"
+
+#. SpatialAudio
+msgid "EQ amount"
+msgstr "Quantité d'égalisation"
+
+#. SpatialAudio
+msgid "Echo amount"
+msgstr "Quantité d'écho"
+
+#. SpatialAudio
+msgid "Enable juicy mix"
+msgstr "Activer le mixage travaillé"
+
+#. SpatialAudio
+msgid "Enable spatial audio"
+msgstr "Activer le son spatial"
+
+#. SpatialAudio
+msgid "Enemy footsteps"
+msgstr "Pas des ennemis"
+
+#. SpatialAudio
+msgid "Enemy hearing distance"
+msgstr "Distance d'écoute des ennemis"
+
+#. SpatialAudio
+msgid "Enemy step volume"
+msgstr "Volume des pas des ennemis"
+
+#. SpatialAudio
+msgid "Environment"
+msgstr "Environnement"
+
+#. SpatialAudio
+msgctxt "piece"
+msgid "Estimated "
+msgstr "Estimé "
+
+#. SpatialAudio
+msgid "Existing soundtrack crossfade choices stay in charge. Original cues are immediate; tempo shapes only tails and recovery."
+msgstr "Les choix de fondu enchaîné de la bande-son restent maîtres. Les sons d'origine sont immédiats ; le tempo ne façonne que les traînes et la reprise."
+
+#. SpatialAudio
+msgid "Far"
+msgstr "Loin"
+
+#. SpatialAudio
+msgid "Far distance"
+msgstr "Distance lointaine"
+
+#. SpatialAudio
+msgid "Footsteps"
+msgstr "Pas"
+
+#. SpatialAudio
+msgid "Footsteps, positioning and room acoustics"
+msgstr "Pas, position et acoustique des salles"
+
+#. SpatialAudio
+msgid "Full volume within"
+msgstr "Plein volume jusqu'à"
+
+#. SpatialAudio
+msgid "Gentle polish and musical tails"
+msgstr "Finitions douces et traînes musicales"
+
+#. SpatialAudio
+msgid "Gentle soundtrack EQ"
+msgstr "Égaliseur doux de la bande-son"
+
+#. SpatialAudio
+msgid "Grass"
+msgstr "Herbe"
+
+#. SpatialAudio
+msgid "Gravel"
+msgstr "Gravier"
+
+#. SpatialAudio
+msgid "Heart high-pass"
+msgstr "Passe-haut du cœur"
+
+#. SpatialAudio
+msgid "Heart warning volume"
+msgstr "Volume de l'alerte de cœur"
+
+#. SpatialAudio
+msgid "Ice"
+msgstr "Glace"
+
+#. SpatialAudio
+msgid "Install Moonlit Voices 1.12 for these controls."
+msgstr "Installe Moonlit Voices 1.12 pour ces réglages."
+
+#. SpatialAudio
+msgid "Juicy"
+msgstr "Travaillé"
+
+#. SpatialAudio
+msgid "Juicy Mix"
+msgstr "Mixage travaillé"
+
+#. SpatialAudio
+msgid "Juicy menu echoes"
+msgstr "Échos du menu travaillés"
+
+#. SpatialAudio
+msgid "Juicy soundtrack insert"
+msgstr "Bande-son travaillée"
+
+#. SpatialAudio
+msgid "Link footsteps"
+msgstr "Pas de Link"
+
+#. SpatialAudio
+msgid "Link step volume"
+msgstr "Volume des pas de Link"
+
+#. SpatialAudio
+msgid "Low-health warning insert"
+msgstr "Alerte de vie basse retouchée"
+
+#. SpatialAudio
+msgctxt "piece"
+msgid "Manual "
+msgstr "Manuel "
+
+#. SpatialAudio
+msgid "Manual / fallback tempo"
+msgstr "Tempo manuel / de secours"
+
+#. SpatialAudio
+msgid "Menu and reward echoes"
+msgstr "Échos du menu et des récompenses"
+
+#. SpatialAudio
+msgid "Minimum"
+msgstr "Minimum"
+
+#. SpatialAudio
+msgid "Minimum distant volume"
+msgstr "Volume minimal au loin"
+
+#. SpatialAudio
+msgid "Moonlit dialogue and voices"
+msgstr "Dialogues et voix de Moonlit"
+
+#. SpatialAudio
+msgid "Music dip under Moonlit voices"
+msgstr "Musique baissée sous les voix de Moonlit"
+
+#. SpatialAudio
+msgid "Music dip under cues"
+msgstr "Musique baissée sous les sons"
+
+#. SpatialAudio
+msgid "Music dip under impacts"
+msgstr "Musique baissée sous les chocs"
+
+#. SpatialAudio
+msgid "Music entrance length"
+msgstr "Durée d'entrée de la musique"
+
+#. SpatialAudio
+msgid "Near"
+msgstr "Près"
+
+#. SpatialAudio
+msgid "New footsteps use precise positioning. Existing game effects retain the game's own pan."
+msgstr "Les nouveaux pas ont une position précise. Les effets existants du jeu gardent leur propre panoramique."
+
+#. SpatialAudio
+msgid "Palace / large hall"
+msgstr "Palais / grande salle"
+
+#. SpatialAudio
+msgid "Panning"
+msgstr "Panoramique"
+
+#. SpatialAudio
+msgid "Preset"
+msgstr "Préréglage"
+
+#. SpatialAudio
+msgid "Retry audio buses"
+msgstr "Relancer les bus audio"
+
+#. SpatialAudio
+msgid "Reverb"
+msgstr "Réverbération"
+
+#. SpatialAudio
+msgid "Reverb amount"
+msgstr "Quantité de réverbération"
+
+#. SpatialAudio
+msgid "Reverb clarity"
+msgstr "Clarté de la réverbération"
+
+#. SpatialAudio
+msgid "Room transition"
+msgstr "Passage d'une salle à l'autre"
+
+#. SpatialAudio
+msgid "Sand"
+msgstr "Sable"
+
+#. SpatialAudio
+msgid "Small room"
+msgstr "Petite salle"
+
+#. SpatialAudio
+msgid "Smooth music entrances"
+msgstr "Entrées de musique en douceur"
+
+#. SpatialAudio
+msgid "Soften distant footsteps"
+msgstr "Adoucir les pas lointains"
+
+#. SpatialAudio
+msgid "Soundtrack mix level"
+msgstr "Niveau de la bande-son"
+
+#. SpatialAudio
+msgid "Soundtrack pack stereo width"
+msgstr "Largeur stéréo des packs de musique"
+
+#. SpatialAudio
+msgid "Spatial Audio"
+msgstr "Son spatial"
+
+#. SpatialAudio
+msgid "Spatial rooms and footsteps"
+msgstr "Salles et pas spatiaux"
+
+#. SpatialAudio
+msgid "Stereo positioning"
+msgstr "Position stéréo"
+
+#. SpatialAudio
+msgid "Stereo width"
+msgstr "Largeur stéréo"
+
+#. SpatialAudio
+msgid "Stone"
+msgstr "Pierre"
+
+#. SpatialAudio
+msgid "Terrain"
+msgstr "Terrain"
+
+#. SpatialAudio
+msgid "Terrain footsteps for Link, squelchy slimes, rattling skeletons and armored steps. New footsteps have Link-relative stereo and distance falloff; caves and halls add room reverb. Includes a gentler low-health warning, subtle cue echoes, music EQ and smooth entrances, with optional Moonlit Voices ducking. Uses API 14.41; no music or game assets included."
+msgstr "Des pas de Link selon le terrain, des slimes visqueux, des squelettes qui cliquettent et des pas en armure. Les nouveaux pas sont en stéréo autour de Link, plus faibles avec la distance ; les grottes et les salles ajoutent de l'écho. Une alerte de vie basse plus douce, de légers échos des sons, un égaliseur pour la musique et des entrées en douceur, avec la musique baissée pour Moonlit Voices au choix. Utilise l'API 14.41 ; aucune musique ni donnée du jeu incluse."
+
+#. SpatialAudio
+msgid "Terrain underfoot; creatures with character"
+msgstr "Le terrain sous les pieds ; des créatures qui ont du caractère"
+
+#. SpatialAudio
+msgid "Thin the low-health warning"
+msgstr "Alléger l'alerte de vie basse"
+
+#. SpatialAudio
+msgid "This place"
+msgstr "Ce lieu"
+
+#. SpatialAudio
+msgid "Water"
+msgstr "Eau"
+
+#. SpatialAudio
+msgid "Width"
+msgstr "Largeur"
+
+#. SpatialAudio
+msgid "Wood"
+msgstr "Bois"
+
+#. SpatialAudio
+msgid "dry fallback"
+msgstr "repli sec"
+
+#. StartMenuBelow
+msgid "Do"
+msgstr "Actions"
+
+#. StartMenuBelow
+msgid "Lift"
+msgstr "Soulever"
+
+#. StartMenuBelow
+msgid "Pieces of heart"
+msgstr "Quarts de cœur"
+
+#. StartMenuBelow
+msgid "Pull"
+msgstr "Tirer"
+
+#. StartMenuBelow
+msgid "Run"
+msgstr "Courir"
+
+#. StartMenuBelow
+msgid "Start menu"
+msgstr "Menu Start"
+
+#. StartMenuBelow
+msgid "Start menu on the lower screen"
+msgstr "Menu Start sur l'écran du bas"
+
+#. StartMenuBelow
+msgid "Swim"
+msgstr "Nager"
+
+#. StartMenuBelow
+msgid "Talk"
+msgstr "Parler"
+
+#. StartMenuBelow
+msgid "The menu the game opens with Start, always there on the lower screen of a console with two (or under the game on a phone held upright): the items, what Link can do, the pendants or the crystals, his equipment, the pieces of heart, and in a dungeon its map, compass and big key. Touch an item to put it on Y, without stopping the game. On the lower screen, touch the third tab, then choose \"Start menu\". In English and in Russian."
+msgstr "Le menu que le jeu ouvre avec Start, toujours là sur l'écran du bas d'une console qui en a deux (ou sous le jeu sur un téléphone tenu droit) : les objets, ce que Link sait faire, les pendentifs ou les cristaux, son équipement, les quarts de cœur, et dans un donjon sa carte, sa boussole et sa grande clé. Touche un objet pour le mettre sur Y, sans arrêter le jeu. Sur l'écran du bas, touche le troisième onglet, puis choisis « Menu Start ». En anglais et en russe."
+
+#. StatTracker
+msgctxt "piece"
+msgid " beaten, of "
+msgstr " battus, sur "
+
+#. StatTracker
+msgctxt "piece"
+msgid " bosses beaten, "
+msgstr " boss battus, "
+
+#. StatTracker
+msgctxt "piece"
+msgid " dashed"
+msgstr " en courant"
+
+#. StatTracker
+msgctxt "piece"
+msgid " fights"
+msgstr " combats"
+
+#. StatTracker
+msgctxt "piece"
+msgid " full meters"
+msgstr " jauges pleines"
+
+#. StatTracker
+msgctxt "piece"
+msgid " heart"
+msgstr " cœur"
+
+#. StatTracker
+msgctxt "piece"
+msgid " in the chest games"
+msgstr " aux jeux des coffres"
+
+#. StatTracker
+msgctxt "piece"
+msgid " points"
+msgstr " points"
+
+#. StatTracker
+msgctxt "piece"
+msgid " spent"
+msgstr " dépensés"
+
+#. StatTracker
+msgctxt "piece"
+msgid " spent fighting them"
+msgstr " passés à les combattre"
+
+#. StatTracker
+msgctxt "piece"
+msgid " times"
+msgstr " fois"
+
+#. StatTracker
+msgid "A boss"
+msgstr "Un boss"
+
+#. StatTracker
+msgid "A dungeon"
+msgstr "Un donjon"
+
+#. StatTracker
+msgid "Adventure"
+msgstr "Aventure"
+
+#. StatTracker
+msgid "All adventures"
+msgstr "Toutes les aventures"
+
+#. StatTracker
+msgid "All the stats"
+msgstr "Toutes les statistiques"
+
+#. StatTracker
+msgid "Anti-Fairy"
+msgstr "Anti-fée"
+
+#. StatTracker
+msgid "Armos"
+msgstr "Armos"
+
+#. StatTracker
+msgid "Armos Knights"
+msgstr "Chevaliers Armos"
+
+#. StatTracker
+msgid "Arrghus"
+msgstr "Arrghus"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Beat you "
+msgstr "T'a battu "
+
+#. StatTracker
+msgctxt "piece"
+msgid "Beaten "
+msgstr "Battu "
+
+#. StatTracker
+msgid "Bees caught"
+msgstr "Abeilles attrapées"
+
+#. StatTracker
+msgid "Blind"
+msgstr "Blind"
+
+#. StatTracker
+msgid "Blow by blow"
+msgstr "Coup par coup"
+
+#. StatTracker
+msgid "Bombos"
+msgstr "Bombos"
+
+#. StatTracker
+msgid "Bonks into walls"
+msgstr "Chocs contre les murs"
+
+#. StatTracker
+msgid "Book"
+msgstr "Livre"
+
+#. StatTracker
+msgid "Bosses"
+msgstr "Boss"
+
+#. StatTracker
+msgid "Bottle"
+msgstr "Flacon"
+
+#. StatTracker
+msgid "Bug Net"
+msgstr "Filet"
+
+#. StatTracker
+msgid "Bunny Beam"
+msgstr "Rayon lapin"
+
+#. StatTracker
+msgid "Bushes cut or lifted"
+msgstr "Buissons coupés ou soulevés"
+
+#. StatTracker
+msgid "Byrna"
+msgstr "Byrna"
+
+#. StatTracker
+msgid "Cape"
+msgstr "Cape"
+
+#. StatTracker
+msgid "Castle Barrier"
+msgstr "Barrière du château"
+
+#. StatTracker
+msgid "Caves and houses"
+msgstr "Grottes et maisons"
+
+#. StatTracker
+msgid "Chests opened"
+msgstr "Coffres ouverts"
+
+#. StatTracker
+msgid "Combat"
+msgstr "Combat"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Cost you "
+msgstr "T'a coûté "
+
+#. StatTracker
+msgid "Counted since this mod was added, not from the start of the adventure."
+msgstr "Compté depuis l'ajout de ce mod, pas depuis le début de l'aventure."
+
+#. StatTracker
+msgid "Damage dealt"
+msgstr "Dégâts infligés"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Damage dealt: "
+msgstr "Dégâts infligés : "
+
+#. StatTracker
+msgid "Damage taken"
+msgstr "Dégâts reçus"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Damage taken: "
+msgstr "Dégâts reçus : "
+
+#. StatTracker
+msgid "Deaths"
+msgstr "Morts"
+
+#. StatTracker
+msgid "Electric shocks"
+msgstr "Décharges électriques"
+
+#. StatTracker
+msgid "Elsewhere"
+msgstr "Ailleurs"
+
+#. StatTracker
+msgid "Enemies beaten"
+msgstr "Ennemis battus"
+
+#. StatTracker
+msgid "Ether"
+msgstr "Éther"
+
+#. StatTracker
+msgid "Every number of your playthrough."
+msgstr "Tous les chiffres de ta partie."
+
+#. StatTracker
+msgid "Fairies caught"
+msgstr "Fées attrapées"
+
+#. StatTracker
+msgid "Falling into pits"
+msgstr "Chutes dans les trous"
+
+#. StatTracker
+msgid "Falls into pits"
+msgstr "Chutes dans les trous"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Finished at "
+msgstr "Terminé à "
+
+#. StatTracker
+msgid "Fire Bar"
+msgstr "Barre de feu"
+
+#. StatTracker
+msgid "First adventure"
+msgstr "Première aventure"
+
+#. StatTracker
+msgid "Four-Way Shooter"
+msgstr "Tireur à quatre voies"
+
+#. StatTracker
+msgid "Grass cut"
+msgstr "Herbe coupée"
+
+#. StatTracker
+msgid "Green Archer"
+msgstr "Archer vert"
+
+#. StatTracker
+msgid "Hammer"
+msgstr "Marteau"
+
+#. StatTracker
+msgid "Hardest hit dealt"
+msgstr "Plus gros coup donné"
+
+#. StatTracker
+msgid "Hardest hit taken"
+msgstr "Plus gros coup reçu"
+
+#. StatTracker
+msgid "Hearts healed"
+msgstr "Cœurs soignés"
+
+#. StatTracker
+msgid "Helmasaur King"
+msgstr "Roi Helmasaure"
+
+#. StatTracker
+msgid "Holes dug"
+msgstr "Trous creusés"
+
+#. StatTracker
+msgctxt "piece"
+msgid "In the water "
+msgstr "Dans l'eau "
+
+#. StatTracker
+msgid "Items received"
+msgstr "Objets reçus"
+
+#. StatTracker
+msgid "Journey"
+msgstr "Voyage"
+
+#. StatTracker
+msgid "Kholdstare"
+msgstr "Kholdstare"
+
+#. StatTracker
+msgid "Lanmolas"
+msgstr "Lanmolas"
+
+#. StatTracker
+msgid "Laser Eye"
+msgstr "Œil laser"
+
+#. StatTracker
+msgid "Left behind"
+msgstr "Laissés derrière"
+
+#. StatTracker
+msgid "Link has not died so far."
+msgstr "Link n'est pas mort jusqu'ici."
+
+#. StatTracker
+msgid "Longest life"
+msgstr "Plus longue vie"
+
+#. StatTracker
+msgid "Magic spent"
+msgstr "Magie dépensée"
+
+#. StatTracker
+msgid "Mini-Moldorm"
+msgstr "Mini-Moldorm"
+
+#. StatTracker
+msgid "Mirror"
+msgstr "Miroir"
+
+#. StatTracker
+msgid "Moldorm"
+msgstr "Moldorm"
+
+#. StatTracker
+msgid "Most lethal boss"
+msgstr "Boss le plus mortel"
+
+#. StatTracker
+msgid "Most rupees held"
+msgstr "Le plus de rubis en poche"
+
+#. StatTracker
+msgid "Most time spent in"
+msgstr "Le plus de temps passé dans"
+
+#. StatTracker
+msgid "Most used item"
+msgstr "Objet le plus utilisé"
+
+#. StatTracker
+msgid "Mothula"
+msgstr "Mothula"
+
+#. StatTracker
+msgid "Never beat you"
+msgstr "Ne t'a jamais battu"
+
+#. StatTracker
+msgid "No boss has hurt you yet"
+msgstr "Aucun boss ne t'a encore blessé"
+
+#. StatTracker
+msgid "No enemy has hurt you or been beaten yet."
+msgstr "Aucun ennemi ne t'a blessé ni n'a été battu."
+
+#. StatTracker
+msgid "No enemy has hurt you yet"
+msgstr "Aucun ennemi ne t'a encore blessé"
+
+#. StatTracker
+msgid "No item used yet"
+msgstr "Aucun objet utilisé"
+
+#. StatTracker
+msgid "No item used yet."
+msgstr "Aucun objet utilisé."
+
+#. StatTracker
+msgid "None so far."
+msgstr "Aucun pour l'instant."
+
+#. StatTracker
+msgctxt "piece"
+msgid "Not beaten yet, faced "
+msgstr "Pas encore battu, affronté "
+
+#. StatTracker
+msgid "Not once so far"
+msgstr "Pas une seule fois"
+
+#. StatTracker
+msgid "Nowhere yet."
+msgstr "Nulle part pour l'instant."
+
+#. StatTracker
+msgid "On the way"
+msgstr "En route"
+
+#. StatTracker
+msgid "Open a game file, and its numbers show here."
+msgstr "Ouvre une partie, et ses chiffres s'affichent ici."
+
+#. StatTracker
+msgid "Open the stats"
+msgstr "Ouvrir les statistiques"
+
+#. StatTracker
+msgid "Overview"
+msgstr "Vue d'ensemble"
+
+#. StatTracker
+msgid "Page in the item menu"
+msgstr "Page dans le menu des objets"
+
+#. StatTracker
+msgid "Places seen outdoors"
+msgstr "Lieux vus dehors"
+
+#. StatTracker
+msgid "Potions drunk"
+msgstr "Potions bues"
+
+#. StatTracker
+msgid "Pots broken"
+msgstr "Pots cassés"
+
+#. StatTracker
+msgid "Powder"
+msgstr "Poudre"
+
+#. StatTracker
+msgid "Quake"
+msgstr "Séisme"
+
+#. StatTracker
+msgid "Records statistics during play and lists them in one menu: steps walked, damage dealt and taken, deaths by cause, worst enemy, most lethal boss, most used item, play time per world and dungeon, and more.\n\nPages:\n- Overview: the 12 main values.\n- Enemies: per enemy type, times beaten, hits and damage taken from it, deaths caused by it. Four sort orders.\n- Bosses: per boss, fights, wins, fastest win, damage taken from it, deaths caused by it.\n- Combat: deaths by cause and by place, damage dealt by weapon, damage taken by source, sword swings, spin attacks, blocks, revivals.\n- Items: uses of each item, magic spent, potions drunk.\n- Journey: steps, dashes, swimming, falls, rupees, chests, pots, bushes, time played per dungeon and world.\n\nOpening the menu: J on the keyboard, a click of the right stick, the Stats page of the item menu (L and R turn the pages), or Options > Mods. The key and the button can be changed. On a device with a lower screen, the Menus tab shows the statistics during play.\n\nStorage: the statistics are kept in the game file, separately for each file. Loading a save state or rewinding does not lower them. In a file started before the mod was installed, counting starts at installation.\n\nNew Game + (mod by Ficus117): each adventure has its own statistics. The menu shows one adventure or the total of all.\n\nGameplay is not changed. Replays and benchmarks are not counted."
+msgstr "Enregistre des statistiques en jouant et les liste dans un menu : pas faits, dégâts donnés et reçus, morts par cause, pire ennemi, boss le plus mortel, objet le plus utilisé, temps de jeu par monde et par donjon, et plus.\n\nPages :\n- Vue d'ensemble : les 12 valeurs principales.\n- Ennemis : par type d'ennemi, fois battus, coups et dégâts reçus de lui, morts qu'il a causées. Quatre ordres de tri.\n- Boss : par boss, combats, victoires, victoire la plus rapide, dégâts reçus de lui, morts qu'il a causées.\n- Combat : morts par cause et par lieu, dégâts infligés par arme, dégâts reçus par source, coups d'épée, attaques tournoyantes, parades, résurrections.\n- Objets : usages de chaque objet, magie dépensée, potions bues.\n- Voyage : pas, courses, nage, chutes, rubis, coffres, pots, buissons, temps de jeu par donjon et par monde.\n\nOuvrir le menu : J au clavier, un clic du stick droit, la page Statistiques du menu des objets (L et R tournent les pages), ou Options > Mods. La touche et le bouton peuvent être changés. Sur un appareil avec un écran du bas, l'onglet Menus montre les statistiques en jouant.\n\nStockage : les statistiques sont gardées dans la partie, à part pour chaque partie. Charger une sauvegarde instantanée ou revenir en arrière ne les fait pas baisser. Dans une partie commencée avant l'installation du mod, le compte commence à l'installation.\n\nNew Game + (mod de Ficus117) : chaque aventure a ses propres statistiques. Le menu montre une aventure ou le total de toutes.\n\nLe jeu n'est pas changé. Les replays et les tests de vitesse ne sont pas comptés."
+
+#. StatTracker
+msgid "River Zora"
+msgstr "Zora de rivière"
+
+#. StatTracker
+msgid "Rocks lifted"
+msgstr "Rochers soulevés"
+
+#. StatTracker
+msgid "Rooms seen"
+msgstr "Salles vues"
+
+#. StatTracker
+msgid "Rupees found"
+msgstr "Rubis trouvés"
+
+#. StatTracker
+msgid "Rupees spent"
+msgstr "Rubis dépensés"
+
+#. StatTracker
+msgid "Saved by a bottled fairy"
+msgstr "Sauvé par une fée en flacon"
+
+#. StatTracker
+msgid "Scroll"
+msgstr "Défiler"
+
+#. StatTracker
+msgid "Shots stopped by the shield"
+msgstr "Tirs arrêtés par le bouclier"
+
+#. StatTracker
+msgid "Signs read"
+msgstr "Panneaux lus"
+
+#. StatTracker
+msgid "Somaria"
+msgstr "Somaria"
+
+#. StatTracker
+msgid "Something else"
+msgstr "Autre chose"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Sorted "
+msgstr "Trié "
+
+#. StatTracker
+msgid "Spark"
+msgstr "Étincelle"
+
+#. StatTracker
+msgid "Spiked Roller"
+msgstr "Rouleau à pointes"
+
+#. StatTracker
+msgid "Spikes and traps"
+msgstr "Pointes et pièges"
+
+#. StatTracker
+msgid "Spin attacks"
+msgstr "Attaques tournoyantes"
+
+#. StatTracker
+msgid "Stal"
+msgstr "Stal"
+
+#. StatTracker
+msgid "Stat Tracker"
+msgstr "Statistiques"
+
+#. StatTracker
+msgid "Stats"
+msgstr "Statistiques"
+
+#. StatTracker
+msgid "Steps dashed"
+msgstr "Pas en courant"
+
+#. StatTracker
+msgid "Steps walked"
+msgstr "Pas faits"
+
+#. StatTracker
+msgid "Strokes swum"
+msgstr "Brasses nagées"
+
+#. StatTracker
+msgid "Sword beams"
+msgstr "Rayons d'épée"
+
+#. StatTracker
+msgid "Sword swings"
+msgstr "Coups d'épée"
+
+#. StatTracker
+msgid "Texts read"
+msgstr "Textes lus"
+
+#. StatTracker
+msgid "The main stats as a page of the item menu (L and R turn the pages)."
+msgstr "Les statistiques principales en page du menu des objets (L et R tournent les pages)."
+
+#. StatTracker
+msgid "Thrown"
+msgstr "Objets lancés"
+
+#. StatTracker
+msgid "Thrown things"
+msgstr "Objets lancés"
+
+#. StatTracker
+msgid "Time as a bunny"
+msgstr "Temps en lapin"
+
+#. StatTracker
+msgid "Time played"
+msgstr "Temps de jeu"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Time played: "
+msgstr "Temps de jeu : "
+
+#. StatTracker
+msgid "Times hit"
+msgstr "Fois touché"
+
+#. StatTracker
+msgid "Treasures"
+msgstr "Trésors"
+
+#. StatTracker
+msgid "Trinexx"
+msgstr "Trinexx"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Turned into one "
+msgstr "Transformé en lapin "
+
+#. StatTracker
+msgctxt "piece"
+msgid "Used "
+msgstr "Utilisé "
+
+#. StatTracker
+msgid "Vitreous"
+msgstr "Vitreous"
+
+#. StatTracker
+msgid "Walking Zora"
+msgstr "Zora marcheur"
+
+#. StatTracker
+msgid "Wall Cannon"
+msgstr "Canon mural"
+
+#. StatTracker
+msgid "What came of it"
+msgstr "Ce que ça a donné"
+
+#. StatTracker
+msgid "Where you died"
+msgstr "Où tu es mort"
+
+#. StatTracker
+msgid "Whirlpools taken"
+msgstr "Tourbillons pris"
+
+#. StatTracker
+msgctxt "piece"
+msgid "Won "
+msgstr "Gagné "
+
+#. StatTracker
+msgid "Worst enemy"
+msgstr "Pire ennemi"
+
+#. StatTracker
+msgid "You have not faced a boss yet."
+msgstr "Tu n'as pas encore affronté de boss."
+
+#. StatTracker
+msgid "Your own bombs"
+msgstr "Tes propres bombes"
+
+#. StatTracker
+msgid "and still going"
+msgstr "et ça continue"
+
+#. StatTracker
+msgid "by damage to you"
+msgstr "par dégâts reçus"
+
+#. StatTracker
+msgid "by deaths caused"
+msgstr "par morts causées"
+
+#. StatTracker
+msgid "by name"
+msgstr "par nom"
+
+#. StatTracker
+msgid "by times beaten"
+msgstr "par fois battus"
+
+#. StatTracker
+msgctxt "piece"
+msgid "cost you "
+msgstr "t'a coûté "
+
+#. StatTracker
+msgctxt "piece"
+msgid "fastest "
+msgstr "le plus rapide "
+
+#. StatTracker
+msgctxt "piece"
+msgid "hit you "
+msgstr "t'a touché "
+
+#. StatTracker
+msgctxt "piece"
+msgid "killed you "
+msgstr "t'a tué "
+
+#. StatTracker
+msgid "under 1%"
+msgstr "moins de 1 %"
+
+#. StatTracker
+msgid "without dying"
+msgstr "sans mourir"
+
+#. TurtleRockFluteWarp
+msgid "Adds the GBA-version-exclusive ninth flute warp destination at Turtle Rock Peak. By default, this appears alongside the original eight destinations on the flute map upon opening Turtle Rock's entrance. The warp can also be set to always available via the mod settings page."
+msgstr "Ajoute la neuvième destination de la flûte, propre à la version GBA, au sommet du Rocher de la Tortue. Par défaut, elle apparaît avec les huit destinations d'origine sur la carte de la flûte une fois l'entrée du Rocher de la Tortue ouverte. Elle peut aussi être toujours disponible, dans la page des réglages du mod."
+
+#. TurtleRockFluteWarp
+msgid "Always available"
+msgstr "Toujours disponible"
+
+#. TurtleRockFluteWarp
+msgid "GBA behavior"
+msgstr "Comme sur GBA"
+
+#. TurtleRockFluteWarp
+msgid "GBA behavior unlocks the warp when Turtle Rock opens."
+msgstr "Comme sur GBA : la destination s'ouvre quand le Rocher de la Tortue s'ouvre."
+
+#. TurtleRockFluteWarp
+msgid "Turtle Rock Flute Warp"
+msgstr "Téléportation du Rocher de la Tortue"
+
+#. TurtleRockFluteWarp
+msgid "Warp availability"
+msgstr "Disponibilité"
+
+#. Vertonung
+msgid "German AI voice-over for the text boxes. No audio is included: you generate it yourself, on your own PC, from your own game (Linux, Vulkan GPU; see the website). Deutsche KI-Vertonung der Textboxen; die Sprache erzeugst du selbst (Anleitung: Website und Content/ANLEITUNG.txt)."
+msgstr "Doublage allemand par IA des boîtes de texte. Aucun son inclus : tu le génères toi-même, sur ton PC, depuis ton propre jeu (Linux, carte graphique Vulkan ; voir le site). Deutsche KI-Vertonung der Textboxen; die Sprache erzeugst du selbst (Anleitung: Website und Content/ANLEITUNG.txt)."
+
+#. ZeldaII
+msgid "A Great Heart"
+msgstr "Un grand cœur"
+
+#. ZeldaII
+msgid "A Second Breath"
+msgstr "Un second souffle"
+
+#. ZeldaII
+msgid "Across the Sea"
+msgstr "Par-delà la mer"
+
+#. ZeldaII
+msgid "Attack"
+msgstr "Attaque"
+
+#. ZeldaII
+msgid "Burning Blade"
+msgstr "Lame ardente"
+
+#. ZeldaII
+msgid "Choose a game file first"
+msgstr "Choisis d'abord une partie"
+
+#. ZeldaII
+msgid "Choose another ROM"
+msgstr "Choisir une autre ROM"
+
+#. ZeldaII
+msgid "Choose the ROM"
+msgstr "Choisir la ROM"
+
+#. ZeldaII
+msgid "Deep Wells"
+msgstr "Puits profonds"
+
+#. ZeldaII
+msgid "Enter one of the palaces."
+msgstr "Entre dans l'un des palais."
+
+#. ZeldaII
+msgid "Enter the Great Palace."
+msgstr "Entre dans le Grand Palais."
+
+#. ZeldaII
+msgid "Every Door"
+msgstr "Toutes les portes"
+
+#. ZeldaII
+msgid "Fill the height"
+msgstr "Remplir la hauteur"
+
+#. ZeldaII
+msgid "Find all eight items."
+msgstr "Trouve les huit objets."
+
+#. ZeldaII
+msgid "Find the boots."
+msgstr "Trouve les bottes."
+
+#. ZeldaII
+msgid "Find the candle."
+msgstr "Trouve la bougie."
+
+#. ZeldaII
+msgid "Find the cross."
+msgstr "Trouve la croix."
+
+#. ZeldaII
+msgid "Find the flute."
+msgstr "Trouve la flûte."
+
+#. ZeldaII
+msgid "Find the hammer."
+msgstr "Trouve le marteau."
+
+#. ZeldaII
+msgid "Find the handy glove."
+msgstr "Trouve le gant."
+
+#. ZeldaII
+msgid "Find the magical key."
+msgstr "Trouve la clé magique."
+
+#. ZeldaII
+msgid "From Above"
+msgstr "D'en haut"
+
+#. ZeldaII
+msgid "From Below"
+msgstr "D'en bas"
+
+#. ZeldaII
+msgid "Good Day, Stranger"
+msgstr "Bonjour, étranger"
+
+#. ZeldaII
+msgid "Have eight heart containers."
+msgstr "Aie huit réceptacles de cœur."
+
+#. ZeldaII
+msgid "Have eight magic containers."
+msgstr "Aie huit réceptacles de magie."
+
+#. ZeldaII
+msgid "Have five Link dolls."
+msgstr "Aie cinq poupées de Link."
+
+#. ZeldaII
+msgid "Jump"
+msgstr "Saut"
+
+#. ZeldaII
+msgid "Learn all eight spells."
+msgstr "Apprends les huit sorts."
+
+#. ZeldaII
+msgid "Learn the Fairy spell."
+msgstr "Apprends le sort Fée."
+
+#. ZeldaII
+msgid "Learn the Fire spell."
+msgstr "Apprends le sort Feu."
+
+#. ZeldaII
+msgid "Learn the Jump spell."
+msgstr "Apprends le sort Saut."
+
+#. ZeldaII
+msgid "Learn the Life spell."
+msgstr "Apprends le sort Vie."
+
+#. ZeldaII
+msgid "Learn the Reflect spell."
+msgstr "Apprends le sort Reflet."
+
+#. ZeldaII
+msgid "Learn the Shield spell."
+msgstr "Apprends le sort Bouclier."
+
+#. ZeldaII
+msgid "Learn the Spell spell."
+msgstr "Apprends le sort Sort."
+
+#. ZeldaII
+msgid "Learn the Thunder spell."
+msgstr "Apprends le sort Tonnerre."
+
+#. ZeldaII
+msgid "Learn the downward thrust."
+msgstr "Apprends le coup vers le bas."
+
+#. ZeldaII
+msgid "Learn the upward thrust."
+msgstr "Apprends le coup vers le haut."
+
+#. ZeldaII
+msgid "Leave the palace where Zelda sleeps."
+msgstr "Quitte le palais où dort Zelda."
+
+#. ZeldaII
+msgid "Life"
+msgstr "Vie"
+
+#. ZeldaII
+msgid "Magician of Hyrule"
+msgstr "Magicien d'Hyrule"
+
+#. ZeldaII
+msgid "Master of Life"
+msgstr "Maître de la vie"
+
+#. ZeldaII
+msgid "Master of Magic"
+msgstr "Maître de la magie"
+
+#. ZeldaII
+msgid "Master of the Sword"
+msgstr "Maître de l'épée"
+
+#. ZeldaII
+msgid "Moving Mountains"
+msgstr "Déplacer des montagnes"
+
+#. ZeldaII
+msgid "New pictures"
+msgstr "Nouveaux graphismes"
+
+#. ZeldaII
+msgid "OK"
+msgstr "OK"
+
+#. ZeldaII
+msgid "Off: every point of the game is a whole number of the screen's, with a border."
+msgstr "Coupé : chaque point du jeu fait un nombre entier de points de l'écran, avec une bordure."
+
+#. ZeldaII
+msgid "Over the Wall"
+msgstr "Par-dessus le mur"
+
+#. ZeldaII
+msgid "Picture"
+msgstr "Image"
+
+#. ZeldaII
+msgid "Press a button to choose the ROM"
+msgstr "Appuie sur un bouton pour choisir la ROM"
+
+#. ZeldaII
+msgid "Reach Death Mountain."
+msgstr "Atteins la Montagne de la Mort."
+
+#. ZeldaII
+msgid "Reach attack level 8."
+msgstr "Atteins le niveau d'attaque 8."
+
+#. ZeldaII
+msgid "Reach eastern Hyrule."
+msgstr "Atteins l'est d'Hyrule."
+
+#. ZeldaII
+msgid "Reach life level 8."
+msgstr "Atteins le niveau de vie 8."
+
+#. ZeldaII
+msgid "Reach magic level 8."
+msgstr "Atteins le niveau de magie 8."
+
+#. ZeldaII
+msgid "Red Tunic"
+msgstr "Tunique rouge"
+
+#. ZeldaII
+msgid "Reflect"
+msgstr "Reflet"
+
+#. ZeldaII
+msgid "Return to Sender"
+msgstr "Retour à l'envoyeur"
+
+#. ZeldaII
+msgid "Saves"
+msgstr "Sauvegardes"
+
+#. ZeldaII
+msgid "Say the Word"
+msgstr "Dis le mot"
+
+#. ZeldaII
+msgid "Seeing the Unseen"
+msgstr "Voir l'invisible"
+
+#. ZeldaII
+msgid "Set the six crystals in the statues of the palaces."
+msgstr "Pose les six cristaux dans les statues des palais."
+
+#. ZeldaII
+msgid "Six Statues"
+msgstr "Six statues"
+
+#. ZeldaII
+msgid "Spare Lives"
+msgstr "Vies de rechange"
+
+#. ZeldaII
+msgid "Spell"
+msgstr "Sort"
+
+#. ZeldaII
+msgid "Spells"
+msgstr "Sorts"
+
+#. ZeldaII
+msgid "Stone Breaker"
+msgstr "Briseur de pierre"
+
+#. ZeldaII
+msgid "The First Stone"
+msgstr "La première pierre"
+
+#. ZeldaII
+msgid "The Full Bag"
+msgstr "Le sac plein"
+
+#. ZeldaII
+msgid "The Other Shore"
+msgstr "L'autre rive"
+
+#. ZeldaII
+msgid "The Princess Wakes"
+msgstr "La princesse s'éveille"
+
+#. ZeldaII
+msgid "The ROM could not be copied: {0}"
+msgstr "La ROM n'a pas pu être copiée : {0}"
+
+#. ZeldaII
+msgid "The Sky Answers"
+msgstr "Le ciel répond"
+
+#. ZeldaII
+msgid "The Sleeping Princess"
+msgstr "La princesse endormie"
+
+#. ZeldaII
+msgid "The Valley of Death"
+msgstr "La Vallée de la Mort"
+
+#. ZeldaII
+msgid "The land painted anew. Off: the pictures of 1987."
+msgstr "Les terres repeintes. Coupé : les graphismes de 1987."
+
+#. ZeldaII
+msgid "The level goes on past both sides of the original screen, as wide as the picture's shape in the Video options."
+msgstr "Le niveau continue au-delà des deux côtés de l'écran d'origine, aussi large que la forme de l'image dans les options Vidéo."
+
+#. ZeldaII
+msgid "This NES ROM is cut short: a part of it is missing."
+msgstr "Cette ROM NES est tronquée : il en manque une partie."
+
+#. ZeldaII
+msgid "This file is not an NES ROM."
+msgstr "Ce fichier n'est pas une ROM NES."
+
+#. ZeldaII
+msgid "This is not Zelda II, or a version it cannot be played from."
+msgstr "Ce n'est pas Zelda II, ou une version depuis laquelle il ne peut pas être joué."
+
+#. ZeldaII
+msgid "This profile's three game files are taken. Put the mod in a profile of its own."
+msgstr "Les trois parties de ce profil sont prises. Mets le mod dans un profil à part."
+
+#. ZeldaII
+msgid "Through the Keyhole"
+msgstr "Par le trou de la serrure"
+
+#. ZeldaII
+msgid "Thunder"
+msgstr "Tonnerre"
+
+#. ZeldaII
+msgid "Visit a town."
+msgstr "Visite une ville."
+
+#. ZeldaII
+msgid "Wake the Spider"
+msgstr "Réveiller l'araignée"
+
+#. ZeldaII
+msgid "Walking on Water"
+msgstr "Marcher sur l'eau"
+
+#. ZeldaII
+msgid "Wide picture"
+msgstr "Image large"
+
+#. ZeldaII
+msgid "Win the third Triforce and wake Zelda."
+msgstr "Gagne la troisième Triforce et réveille Zelda."
+
+#. ZeldaII
+msgid "Zelda II needs your own ROM of the game: a .nes file. It is copied into the mod's folder on this device and goes nowhere else."
+msgstr "Zelda II a besoin de ta propre ROM du jeu : un fichier .nes. Elle est copiée dans le dossier du mod sur cet appareil et ne va nulle part ailleurs."
+
+#. ZeldaII
+msgid "Zelda II: The Adventure of Link (1987) in Triforge, played from your own .nes file: in wide screen, with its land painted anew or as it was, with save states, going back in time, achievements and the lower screen. It is not an emulator: the game's logic runs as C#. Put it in a profile of its own: that profile plays Zelda II. No ROM and nothing of the game is in the mod."
+msgstr "Zelda II: The Adventure of Link (1987) dans Triforge, joué depuis ton propre fichier .nes : en grand écran, avec ses terres repeintes ou telles qu'avant, des sauvegardes instantanées, le retour en arrière, des succès et l'écran du bas. Ce n'est pas un émulateur : la logique du jeu tourne en C#. Mets-le dans un profil à part : ce profil joue à Zelda II. Aucune ROM ni rien du jeu dans le mod."

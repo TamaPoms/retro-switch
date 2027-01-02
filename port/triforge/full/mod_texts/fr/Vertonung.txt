@@ -1,0 +1,1 @@
+3|Doublage allemand par IA des boîtes de texte. Aucun son inclus : tu le génères toi-même, sur ton PC, depuis ton propre jeu (Linux, carte graphique Vulkan ; voir le site). Deutsche KI-Vertonung der Textboxen; die Sprache erzeugst du selbst (Anleitung: Website und Content/ANLEITUNG.txt).

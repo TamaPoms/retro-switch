@@ -1,0 +1,14 @@
+0|Régénération
+1|Une vie un peu plus facile pour Link. Les cœurs et la magie reviennent avec le temps. Passer chez Link le soigne entièrement. La vitesse de régénération se règle dans les options, ou se coupe complètement.
+2|Réglages
+4|Guérison
+5|Magie
+10|Jeu
+11|Vie
+12|Coupé
+13|Lent
+14|Rapide
+15|Activé, la vie de Link revient lentement (1 quart de cœur toutes les 24 secondes) ou vite (1 quart de cœur toutes les 12 secondes).
+16|Activé, la magie de Link revient lentement (de 0 % à 100 % en 4 minutes environ) ou vite (de 0 % à 100 % en 2 minutes environ).
+17|Rien ne vaut la maison
+18|Entrer chez Link rend toute la vie et toute la magie.

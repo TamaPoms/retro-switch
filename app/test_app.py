@@ -1881,12 +1881,19 @@ def main():
     finally:
         ports.download = dl0
     mview = {m['id']: m for m in triforge_mods.view()}
+    words_sent = os.path.isfile(os.path.join(pcard, 'switch', 'Triforge', 'ModLanguages', 'fr.po'))
     check(sorted(os.listdir(tmods)) == ['Randomizer', 'Randomizer-3.0.0.tfmod', 'RandomizerPlus-1.0.tfmod'] and mrefused
           and open(os.path.join(tmods, 'Randomizer-3.0.0.tfmod'), 'rb').read() == good
           and mview['Randomizer']['installed'] == '3.0.0' and mview['Randomizer']['about'] == 'Beta. Items shuffled.'
           and mview['LinkToTheFirst']['needs_rom'] and not mview['Randomizer']['needs_rom']
-          and not os.path.exists(os.path.join(triforge_mods.home(), 'downloads', 'LinkToTheFirst-0.27.2.tfmod')),
-          "Triforge's mods: the newest version checked and sent to the profile's Mods, the older one taken off; a bad download refused")
+          and not os.path.exists(os.path.join(triforge_mods.home(), 'downloads', 'LinkToTheFirst-0.27.2.tfmod')) and words_sent,
+          "Triforge's mods: the newest version checked and sent to the profile's Mods, the older one taken off, their French beside; "
+          "a bad download refused")
+    import rs_i18n
+    tfr = triforge_mods._french()
+    check(rs_i18n.lang() == 'fr' and mview['Randomizer']['name'] == 'Randomizer' and tfr.get('Cheats', {}).get('name') == 'Triches'
+          and all(v.get('fr') and v.get('en') for v in tfr.values()),
+          "Triforge's mods: their names and descriptions in French, the English kept while a description stays as translated")
     triforge_mods.remove(s, 'Randomizer', pjob)
     nes = os.path.join(tmp, 'zelda1.nes')
     open(nes, 'wb').write(b'NES\x1a' + b'\0' * 12)

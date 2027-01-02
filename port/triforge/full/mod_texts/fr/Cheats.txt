@@ -1,0 +1,257 @@
+0|Activé
+1|Triches
+2|Tout est coupé tant que tu ne l'actives pas
+3|L'interrupteur principal. Coupé : aucune triche ne marche, et tes choix ci-dessous sont gardés pour quand tu le rallumes.
+4|Vie et provisions
+5|Jamais blessé
+6|Ennemis, pointes, pièges, bombes et trous n'enlèvent aucun cœur.
+7|Magie sans fin
+8|La barre verte reste pleine.
+9|Bombes sans fin
+10|Les bombes ne s'épuisent jamais.
+11|Flèches sans fin
+12|Les flèches ne s'épuisent jamais. Il te faut toujours un arc.
+13|Bourse pleine
+14|Le compteur de rubis remonte au maximum quand tu dépenses.
+15|Petites clés sans fin
+16|Dans un donjon, il te reste toujours une petite clé.
+17|Tout remplir
+18|Cœurs, magie, bombes et flèches au maximum, une fois.
+19|Déplacements
+20|Traverser les murs
+21|Les murs, l'eau, les trous et les portes fermées ne t'arrêtent plus. Coupe-le pour utiliser les portes, les escaliers et ramasser des choses ; quitter une carte là où il n'y a pas de sortie peut te bloquer : utilise Voyage pour revenir.
+22|Vitesse de marche
+23|Normal
+24|La vitesse à laquelle Link marche et nage.
+25|Course immédiate
+26|Les Bottes de Pégase courent sans attendre.
+27|Jamais lapin
+28|Link reste lui-même dans le Monde des Ténèbres sans la Perle de Lune.
+29|Pas de recul
+30|Les ennemis ne repoussent plus Link.
+31|Combat
+32|Puissance des coups
+33|Un seul coup
+34|La force de tes coups. Un seul coup bat tout ennemi que ton arme peut blesser. Les boss prennent au plus 4 fois les dégâts à la place. Agahnim et Ganon se battent comme d'habitude.
+35|Rayons d'épée toujours
+36|Chaque épée tire son rayon, quels que soient tes cœurs.
+37|Attaque tournoyante immédiate
+38|Tiens le bouton de l'épée : l'attaque tournoyante est prête tout de suite.
+39|Les ennemis laissent toujours quelque chose
+40|Chaque ennemi qui peut laisser un prix en laisse un.
+41|Tout le monde figé
+42|Ennemis et habitants restent immobiles et ne blessent personne, mais tu ne peux pas non plus les frapper ni ramasser quoi que ce soit. Cesse quand tu charges une partie.
+43|Battre tous les ennemis à l'écran
+44|Tous sauf les boss, d'un coup.
+45|Objets et lieux
+46|Objets et équipement
+47|Choisis chaque objet, épée, bouclier, tunique, flacon et cœur, ou prends-les tous.
+48|Donjons, pendentifs et cristaux
+49|Cartes, boussoles, grandes clés et les prix de l'histoire.
+50|Voyage
+51|Va dans un donjon ou un village de l'un ou l'autre monde, ou reviens à un endroit marqué. S'ouvre une fois Zelda à l'abri au Sanctuaire, et tant que personne ne marche avec Link.
+52|Ce menu
+53|Changer ce qui l'ouvre
+54|Donne-lui n'importe quelle touche ou bouton libre, ou deux tenus ensemble. Utile quand un autre mod utilise le même. Ce menu est toujours aussi dans Options > Mods > Triches.
+55|Couper toutes les triches
+56|Tous les interrupteurs ci-dessus remis sur coupé. Ce que tu t'es donné reste.
+57|Tout le monde peut tricher
+58|Tu héberges cette partie : laisse aussi les joueurs qui t'ont rejoint utiliser les triches.
+59|Les triches ne marchent pas dans\nHyrule Below.\nProfite de l'ascension !
+60|~ Ce que tu as choisi ici est gardé pour quand tu quittes la tour.
+61|Tu as rejoint la partie de quelqu'un d'autre : seul l'hôte peut tricher, sauf s'il l'autorise à tous.
+63|1 triche est active.
+64|Aucune triche n'est active.
+65|~Les triches sont coupées.
+66|~ Charge une partie pour utiliser les objets et les lieux.
+67|~ Des triches ont été utilisées dans cette partie. Les succès comptent toujours : coupe-les dans les options si tu n'en veux pas.
+68|Gardé avec ta partie quand tu sauvegardes
+69|Les meilleures épées, les gants, les palmes, le grappin, le marteau, la flûte et le miroir s'ouvrent une fois Zelda à l'abri au Sanctuaire : avec eux, l'évasion ne pourrait pas continuer.
+70|Donne-moi tout
+71|Chaque objet et chaque équipement au mieux, 20 cœurs, un quart de magie, de plus grands sacs, une fée dans chaque flacon vide. L'histoire continue comme avant : ses scènes, ses boss et ses cadeaux t'attendent toujours, et aucun ne t'enlève quelque chose de mieux.
+72|Tous les objets
+73|Chaque objet du menu des objets, sauf les flacons.
+74|Tout l'équipement
+75|Épée d'or, Bouclier miroir, tunique rouge, Moufles de titan, bottes, palmes et Perle de Lune.
+76|Équipement
+77|Épée
+78|Aucun
+79|Épée du guerrier
+80|Épée de Légende
+81|Épée trempée
+82|Épée d'or
+83|Bouclier
+84|Bouclier du guerrier
+85|Bouclier de feu
+86|Bouclier miroir
+87|Tunique
+88|Vert
+89|Bleu
+90|Rouge
+91|Gants
+92|Gant de puissance
+93|Moufles de titan
+94|Bottes de Pégase
+95|Palmes de Zora
+96|Perle de Lune
+97|Cœurs, magie et compteurs
+98|Cœurs
+99|Le nombre de cœurs de Link.
+100|Consommation de magie
+101|Moitié
+102|Quart
+103|Ce que coûtent les objets magiques.
+104|100 rubis
+105|Plus d'argent.
+106|Cœurs, magie, bombes et flèches au maximum.
+107|Objets
+108|Arc
+109|Arc et flèches
+110|Flèches d'argent
+111|Boomerang
+112|Grappin
+113|Champignon ou poudre
+114|Champignon
+115|Poudre magique
+116|Baguette de feu
+117|Baguette de glace
+118|Médaillon Bombos
+119|Médaillon Éther
+120|Médaillon Séisme
+121|Lampe
+122|Marteau magique
+123|Pelle ou flûte
+124|Pelle
+125|Flûte
+126|Flûte qui appelle l'oiseau
+127|Filet
+128|Livre de Mudora
+129|Canne de Somaria
+130|Canne de Byrna
+131|Cape magique
+132|Miroir magique
+133|Flacons
+135|Ce que contient le flacon.
+136|Tant que les forgerons ont ton épée, attends qu'ils te la rendent.
+137|Chaque carte, boussole et grande clé
+138|Pour chaque donjon du jeu.
+139|Petites clés
+140|Les petites clés de ce donjon que tu as.
+141|Grande clé
+142|Carte
+143|Boussole
+144|Pendentifs
+145|Les pendentifs et les cristaux font avancer l'histoire : avec trois pendentifs, l'Épée de Légende peut être tirée ; avec sept cristaux, la Tour de Ganon s'ouvre. Un boss pas encore battu te donne toujours le sien comme d'habitude. Ils s'ouvrent une fois Zelda à l'abri.
+146|Cristaux
+147|Choisis un lieu : le menu se ferme et Link est en route
+148|Ton endroit
+149|Marquer cet endroit
+150|À l'extérieur seulement. Gardé avec ta partie quand tu sauvegardes.
+151|Aller à l'endroit marqué
+152|Marque d'abord un endroit.
+154|Monde de la Lumière
+155|Monde des Ténèbres
+156|Sans la Perle de Lune, Link y est un lapin. Le Miroir magique le ramène.
+157|Pas de flacon
+158|Vide
+159|Potion rouge
+160|Potion verte
+161|Potion bleue
+162|Fée
+163|Abeille
+164|Bonne abeille
+165|Vitesse
+166|Puissance
+171|Un menu de triches qui s'ouvre en jouant (K, ou la gâchette gauche). Jamais blessé, magie, bombes, flèches, rubis et clés sans fin, traverser les murs, courir plus vite, battre les ennemis d'un coup, choisir chaque objet, flacon, cœur, pendentif et cristal, et aller dans n'importe quel donjon ou village des deux mondes. Tout est coupé tant que tu ne l'actives pas. L'histoire continue de marcher quand tu prends des objets en avance : les personnages restent où ils doivent être, et aucun cadeau de l'histoire n'en remplace un meilleur. Ce que tu te donnes est gardé à la sauvegarde. En ligne, seul l'hôte peut tricher, sauf s'il l'autorise à tous. Dans Hyrule Below, la tour des cent étages, les triches se reposent : profite de l'ascension !
+172|Touche
+173|Manette
+174|Boutons
+175|Touches
+176|Ouvrir les triches
+177|le menu des objets
+184|Le jeu le voit aussi : Link peut donc agir quand tu appuies dessus.
+185|Le jeu ne s'en sert que si tu as activé les objets sur L et R.
+186|le menu de pause
+187|la sauvegarde et le chargement
+188|ses raccourcis
+191|Gâchette gauche
+192|Gâchette droite
+193|Bouton L
+194|Bouton R
+195|Clic du stick gauche
+196|Clic du stick droit
+197|Retour
+198|Guide
+199|Start
+200|Effacé. Le menu est toujours aussi dans Options > Mods > Triches.
+201|Retour à K et à la gâchette gauche.
+202|Appuie sur le bouton voulu, ou tiens-en deux ensemble. Attends un instant pour annuler.
+203|Appuie sur la touche voulue, ou tiens-en deux ensemble. Échap annule.
+204|Rien n'a changé.
+207|Ouvrir ce menu avec
+208|Choisis une ligne, puis appuie sur ce que tu veux. Prends quelque chose qu'aucun autre de tes mods n'utilise.
+209|Clavier
+210|Remettre K et la gâchette gauche
+211|~Appuie maintenant… 
+212|Choisir
+214|Changer
+216|Effacer
+218|Pas de triches dans Hyrule Below
+219|Profite de l'ascension !
+220|Endroit marqué
+221|Maison de Link
+222|Au sud du Château d'Hyrule.
+223|Sanctuaire
+224|Au nord du Château d'Hyrule.
+225|Château d'Hyrule
+226|La grande porte du château.
+227|Village Cocorico
+228|La maison du doyen.
+229|Palais de l'Est
+230|Le premier donjon : le Pendentif du Courage.
+231|Palais du Désert
+232|Le deuxième donjon : le Pendentif de la Force.
+233|Tour d'Héra
+234|Le troisième donjon, sur la Montagne de la Mort : le Pendentif de la Sagesse.
+235|Montagne de la Mort
+236|La caverne du vieil homme.
+237|Tour du Château d'Hyrule
+238|La tour d'Agahnim.
+239|Pyramide du Pouvoir
+240|Le centre du Monde des Ténèbres.
+241|Palais des Ténèbres
+242|Cristal 1, à l'est.
+243|Palais des Marais
+244|Cristal 2, au sud.
+245|Bois Squelette
+246|Cristal 3, au nord-ouest.
+247|Village des Voleurs
+248|Cristal 4, dans le Village des Parias.
+249|Palais de Glace
+250|Cristal 5, sur l'île du lac.
+251|Marais de la Désolation
+252|Cristal 6, dans le marais du sud-ouest.
+253|Rocher de la Tortue
+254|Cristal 7, au sommet de la Montagne de la Mort sombre.
+255|Tour de Ganon
+256|Sur la Montagne de la Mort sombre, au-dessus de tout.
+258|1 ennemi battu
+259|Aucun ennemi ici
+261|1 cœur
+264|Haut
+265|Bas
+266|Gauche
+267|Droite
+269|Lieu
++{0} cheats are on.|{0} triches sont actives.
++Marked in {0}|Marqué : {0}
++Opens with: {0} on the keyboard, {1} on a controller.|S'ouvre avec : {0} au clavier, {1} à la manette.
++{0} is Triforge's own key ({1}). Try another one.|{0} est une touche de Triforge ({1}). Essaie une autre.
++{0} already opens the game's {1}. Try another one.|{0} ouvre déjà {1} du jeu. Essaie une autre.
++{0} opens the pause menu. Try another one.|{0} ouvre le menu de pause. Essaie une autre.
++{0} is a button you play with. Hold it together with another one, or try another one.|{0} est un bouton de jeu. Tiens-le avec un autre, ou essaie un autre.
++{0} now opens the cheats.|{0} ouvre maintenant les triches.
++Cheats  ›  {0}|Triches  ›  {0}
++{0} enemies beaten|{0} ennemis battus
++{0} hearts|{0} cœurs
++Bottle {0}|Flacon {0}

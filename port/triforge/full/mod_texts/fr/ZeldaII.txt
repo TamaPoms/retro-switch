@@ -1,0 +1,100 @@
+1|OK
+2|Sauvegardes
+3|Nouveaux graphismes
+4|Les terres repeintes. Coupé : les graphismes de 1987.
+5|Image large
+6|Le niveau continue au-delà des deux côtés de l'écran d'origine, aussi large que la forme de l'image dans les options Vidéo.
+7|Remplir la hauteur
+8|Coupé : chaque point du jeu fait un nombre entier de points de l'écran, avec une bordure.
+9|Image
+10|Zelda II a besoin de ta propre ROM du jeu : un fichier .nes. Elle est copiée dans le dossier du mod sur cet appareil et ne va nulle part ailleurs.
+11|Choisir la ROM
+12|Choisir une autre ROM
+13|Les trois parties de ce profil sont prises. Mets le mod dans un profil à part.
+14|Retour
+15|Appuie sur un bouton pour choisir la ROM
+16|Sorts
+17|Attaque
+18|Magie
+19|Vie
+20|Choisis d'abord une partie
+21|Ce fichier n'est pas une ROM NES.
+22|Cette ROM NES est tronquée : il en manque une partie.
+23|Ce n'est pas Zelda II, ou une version depuis laquelle il ne peut pas être joué.
+24|La ROM n'a pas pu être copiée : {0}
+25|Bouclier
+26|Saut
+27|Fée
+28|Feu
+29|Reflet
+30|Sort
+31|Tonnerre
+32|La princesse endormie
+33|Quitte le palais où dort Zelda.
+34|Bonjour, étranger
+35|Visite une ville.
+36|La première pierre
+37|Entre dans l'un des palais.
+38|Six statues
+39|Pose les six cristaux dans les statues des palais.
+40|La Vallée de la Mort
+41|Entre dans le Grand Palais.
+42|La princesse s'éveille
+43|Gagne la troisième Triforce et réveille Zelda.
+44|Tunique rouge
+45|Apprends le sort Bouclier.
+46|Par-dessus le mur
+47|Apprends le sort Saut.
+48|Un second souffle
+49|Apprends le sort Vie.
+50|Par le trou de la serrure
+51|Apprends le sort Fée.
+52|Lame ardente
+53|Apprends le sort Feu.
+54|Retour à l'envoyeur
+55|Apprends le sort Reflet.
+56|Dis le mot
+57|Apprends le sort Sort.
+58|Le ciel répond
+59|Apprends le sort Tonnerre.
+60|Magicien d'Hyrule
+61|Apprends les huit sorts.
+62|Que la lumière soit
+63|Trouve la bougie.
+64|Briseur de pierre
+65|Trouve le gant.
+66|Par-delà la mer
+67|Trouve le radeau.
+68|Marcher sur l'eau
+69|Trouve les bottes.
+70|Réveiller l'araignée
+71|Trouve la flûte.
+72|Voir l'invisible
+73|Trouve la croix.
+74|Déplacer des montagnes
+75|Trouve le marteau.
+76|Toutes les portes
+77|Trouve la clé magique.
+78|Le sac plein
+79|Trouve les huit objets.
+80|D'en haut
+81|Apprends le coup vers le bas.
+82|D'en bas
+83|Apprends le coup vers le haut.
+84|Maître de l'épée
+85|Atteins le niveau d'attaque 8.
+86|Maître de la magie
+87|Atteins le niveau de magie 8.
+88|Maître de la vie
+89|Atteins le niveau de vie 8.
+90|Un grand cœur
+91|Aie huit réceptacles de cœur.
+92|Puits profonds
+93|Aie huit réceptacles de magie.
+94|L'autre rive
+95|Atteins l'est d'Hyrule.
+96|Montagne de la Mort
+97|Atteins la Montagne de la Mort.
+98|Vies de rechange
+99|Aie cinq poupées de Link.
+101|Zelda II: The Adventure of Link (1987) dans Triforge, joué depuis ton propre fichier .nes : en grand écran, avec ses terres repeintes ou telles qu'avant, des sauvegardes instantanées, le retour en arrière, des succès et l'écran du bas. Ce n'est pas un émulateur : la logique du jeu tourne en C#. Mets-le dans un profil à part : ce profil joue à Zelda II. Aucune ROM ni rien du jeu dans le mod.

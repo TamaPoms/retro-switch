@@ -1,0 +1,7 @@
+3|Téléportation du Rocher de la Tortue
+4|Ajoute la neuvième destination de la flûte, propre à la version GBA, au sommet du Rocher de la Tortue. Par défaut, elle apparaît avec les huit destinations d'origine sur la carte de la flûte une fois l'entrée du Rocher de la Tortue ouverte. Elle peut aussi être toujours disponible, dans la page des réglages du mod.
+5|Réglages
+6|Disponibilité
+7|Comme sur GBA
+8|Toujours disponible
+9|Comme sur GBA : la destination s'ouvre quand le Rocher de la Tortue s'ouvre.

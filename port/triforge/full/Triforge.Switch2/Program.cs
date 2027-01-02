@@ -36,6 +36,10 @@ internal static class SwitchProgram
             if (code != "en" && File.Exists(po))
                 args.AddRange(new[] { "--language", po });
             Console.WriteLine($"Triforge: menus in {(args.Contains("--language") ? code : "en")}");
+            // the mods' texts in that language too (Retro Switch's translation, ModWords): the one built in, then the card's
+            // (ModLanguages/<code>.po beside the game, sent by Retro Switch with the mods: newer than the build's)
+            if (code != "en")
+                Presentation.Ui.ModWords.Load(Path.Combine(AppContext.BaseDirectory, "ModLanguages", code + ".po"), Root + "ModLanguages/" + code + ".po");
             LaunchArgs.Use(args);
             SystemCulture.Settle(LaunchArgs.Get("TF_CULTURE"));
             Presentation.Input.SdlLibrary.KnownTo(typeof(TriforgeEngine).Assembly);

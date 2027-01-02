@@ -35,6 +35,7 @@ B=$WORK/triforge
 sed -i 's:<TargetFramework>net9.0</TargetFramework>:<TargetFramework>net10.0</TargetFramework>:' "$B/src/Directory.Build.props"
 # the code warmup (Host/CodeWarmup.cs) off: it readies every method for a JIT the console hasn't (AOT or interpreted there),
 # on 4 threads, and a mod naming an assembly that isn't there stopped the game from it (Program.cs sets TRIFORGE_NO_WARMUP)
+python3 "$HERE/ui_words.py" "$B/src"
 warm="$B/src/Triforge/Host/CodeWarmup.cs"
 grep -q 'if (OperatingSystem.IsAndroid())   // (its code is made ready when the app is built)' "$warm"
 sed -i 's:if (OperatingSystem.IsAndroid())   // (its code is made ready when the app is built):if (OperatingSystem.IsAndroid() || Environment.GetEnvironmentVariable("TRIFORGE_NO_WARMUP") != null):' "$warm"

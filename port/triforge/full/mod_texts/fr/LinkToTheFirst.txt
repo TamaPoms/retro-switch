@@ -1,0 +1,452 @@
+0|Pris
+1|Une route sous la terre
+2|Boutique de potions
+3|Jeu d'argent
+4|Un secret pour tout le monde
+5|Une porte qui n'était pas gratuite
+6|Quelqu'un qui vend des conseils
+7|Boutique
+8|Grotte
+10|PAS ENCORE PRÊT
+11|Lettre
+12|Cadeau
+21|~Les ennemis ici peuvent avoir l'air faux jusqu'à ce que Link quitte la salle : 
+64|Jamais seul
+65|Prends l'épée de bois.
+66|Un fil plus tranchant
+67|Obtiens l'Épée blanche.
+68|Digne d'un héros
+69|Obtiens l'Épée magique.
+71|Morceau par morceau
+72|Gagne six morceaux de la Triforce.
+73|Le tableau complet
+74|Gagne les huit morceaux de la Triforce.
+75|Ramener le butin
+76|Bats Ganon et reprends-lui sa Triforce.
+77|Merci, Link !
+78|Trouve la princesse Zelda et termine la quête.
+79|C'est reparti
+80|Gagne un morceau de la Triforce dans la seconde quête.
+81|Deux fois héros
+82|Trouve la princesse Zelda dans la seconde quête.
+83|Ça revient
+84|Trouve un boomerang.
+85|Ça revient plus vite
+86|Trouve le Boomerang magique.
+87|Section des cordes
+88|Trouve l'arc.
+89|Mettre les voiles
+90|Trouve le radeau.
+91|Attention à la marche
+92|Trouve l'échelle.
+93|Siffler en marchant
+94|Trouve la flûte.
+95|Faire des vagues
+96|Trouve la Baguette magique.
+97|Poids lourd
+98|Trouve le Bracelet de force sous une statue.
+99|Livraison spéciale
+100|Obtiens la lettre qui ouvre les boutiques de potions.
+101|Idée lumineuse
+102|Achète une bougie.
+103|Jouer avec le feu
+104|Trouve la Bougie rouge.
+105|Jamais à la porte
+106|Trouve la Clé magique.
+107|Risque d'incendie
+108|Trouve le Livre de magie.
+109|Lueur d'argent
+110|Trouve les flèches d'argent.
+111|Voir rouge
+112|Obtiens l'Anneau rouge.
+113|Avoir le blues
+114|Achète l'Anneau bleu.
+115|Plus c'est grand, mieux c'est
+116|Obtiens le Bouclier magique.
+117|De la place pour plus
+118|Achète à un vieil homme de la place pour plus de bombes.
+119|Grand cœur
+120|Aie huit cœurs.
+121|Cordons de la bourse
+122|Porte 255 rubis, tout ce qu'une bourse pouvait contenir en 1986.
+123|Vagabond
+124|Explore la moitié du monde extérieur.
+125|Cartographe
+126|Explore chaque écran du monde extérieur.
+127|Qu'est-ce que ça fait là ?
+128|Découvre un passage caché.
+129|Pas un buisson sans brûler
+130|Découvre 25 passages cachés.
+131|Entre toi et moi
+132|Trouve un Moblin qui te paie pour te taire.
+133|La chance du débutant
+134|Gagne au jeu d'argent.
+135|Désolé pour la porte
+136|Paie une porte que tu as cassée.
+137|Jusqu'au dernier recoin
+138|Visite chaque salle d'un donjon.
+139|Le chemin de son cœur
+140|Nourris quelqu'un qui a faim.
+141|Que la lumière soit
+142|Éclaire une salle sombre d'un donjon.
+143|Intouché, encore : Aquamentus
+144|Intouché : Quatre têtes
+145|Intouché : le Roi du Mal
+149|À un fil
+150|Bats le boss d'un donjon avec un cœur ou moins.
+151|Qui a besoin d'une épée ?
+152|Gagne le morceau de la Triforce du Niveau 1 sans épée.
+153|Jusqu'au bout
+154|Libère Zelda avec l'allure NES, écran par écran.
+155|Comme en 1986
+156|Gagne un morceau de la Triforce avec l'allure NES, écran par écran.
+159|Tout
+166|Ganon
+167|Le premier morceau
+168|Salles au clair de lune
+169|Jamais deux sans trois
+170|Yeux de serpent
+171|Lézard bondissant
+172|Dans l'antre du dragon
+173|Sous l'étang
+174|Dans l'antre du lion
+175|Flûte
+178|~Le radeau quitte l'écran 
+179|Côte
+180|Indices
+181|Aide pour les passages cachés
+182|Quand un secret est proche
+183|Rien
+184|Un carillon et un scintillement
+185|Et des scintillements jusqu'à ce qu'il soit ouvert
+186|Un carillon, et un scintillement autour de Link, chaque fois qu'il arrive sur un écran ou une salle de donjon qui cache quelque chose que tu n'as pas ouvert. Ça ne dit pas où. Le dernier choix continue de scintiller, sans son, tant qu'il est là.
+187|Secrets sur la carte
+188|Un signe à l'endroit même : une bombe, une flamme, des flèches pour ce qui se pousse, une note pour la flûte, un ! pour une statue. Seulement là où tu es allé, et disparaît une fois ouvert. La carte grise simple n'en montre aucun.
+189|Seulement ce que tu peux ouvrir maintenant
+190|Pour les deux indices ci-dessus. Activé : rien pour la bougie, les bombes, le bracelet ou la flûte tant que tu ne les as pas trouvés. Coupé : tout, pour savoir où revenir.
+191|Les indices sont une idée de @EliParker28, sur YouTube.
+192|Un mur à faire sauter
+193|Un buisson à brûler
+194|Un rocher à pousser
+195|Une tombe à pousser
+196|Une statue à toucher
+197|Un endroit pour la flûte
+200|TEST PRÉCOCE. Le jeu NES original, joué dans Triforge : tout le monde extérieur, les deux quêtes avec leurs neuf donjons chacune, et les fins. Joue-le avec l'allure de Zelda 3 ou l'allure NES d'origine, en défilement fluide ou écran par écran, et change quand tu veux. Des cartes qui se remplissent en explorant, des indices au choix, des sauvegardes qui reprennent où tu t'es arrêté, et ses propres succès.\n\nIl te faut ton propre fichier ROM NES (.nes, la version USA d'origine marche le mieux) : le mod le demande une fois et le copie dans son dossier sur ton ordinateur. Aucune ROM, aucun graphisme, musique ou texte du jeu inclus, et merci de ne pas en demander. Il n'utilise pas Internet.\n\nIl n'est pas fini, et personne n'a encore signalé de partie complète. Donne-lui un profil à part et commence une nouvelle partie.\n\nIdées, conception et tests par cloudhaacker. Tout le code par Claude, l'IA d'Anthropic. Un projet de fan, ni fait ni approuvé par Nintendo.
+201|Monde extérieur
+202|Monde importé
+203|Ta ROM NES
+204|Test précoce 0.27.2
+205|Défilement
+206|Fluide
+207|Écran par écran
+208|Ou appuie sur L et R ensemble en jouant. Fluide suit Link. Écran par écran reste fixe jusqu'à ce qu'il sorte par le bord, et joue en 4:3.
+209|Ennemis dehors
+210|Partout en vue
+211|Environ moitié moins
+212|Seulement sur l'écran de Link, comme dans Zelda 1
+213|Pour le défilement fluide, où les ennemis de plusieurs écrans sont en vue à la fois. Ils peuvent suivre Link un peu hors de leur écran, puis rentrer. Seulement sur l'écran de Link : ils sortent d'un nuage de fumée quand il arrive, et les autres ne sont pas encore là. Écran par écran fait toujours ainsi.
+214|Allure
+215|Zelda 3
+216|NES
+217|Ou tiens L et R ensemble une seconde en jouant. Zelda 3 dessine la terre, les donjons et tous ceux qui y sont avec ce qu'a le jeu de Triforge. NES est l'allure d'origine : les graphismes de ta ROM pour tout, Link, les ennemis et l'introduction aussi.
+218|Introduction
+219|Celle de Zelda 1
+220|Seulement le nom du mod
+221|Le titre, l'histoire et les trésors de Zelda 1, lancés depuis ta ROM et dessinés avec l'allure choisie plus haut. Start passe aux parties.
+222|Une partie chargée reprend
+223|Où tu as sauvegardé
+224|Au premier écran, comme dans Zelda 1
+225|Où tu as sauvegardé : sur la terre, dans une grotte ou dans la même salle d'un donjon. Ses ennemis sont revenus. Une vie perdue te ramène toujours à la porte du donjon ou au premier écran, comme dans Zelda 1.
+226|Choisir ta ROM NES (.nes)
+227|Elle est copiée dans le dossier de ce mod sur ton ordinateur, et nulle part ailleurs.
+228|Rayon d'épée
+229|Zelda 1
+230|Zelda 1 : avec tous les cœurs pleins, chaque épée lance son rayon. Zelda 3 : seule l'Épée de Légende le fait. L'attaque tournoyante reste dans les deux cas.
+231|Ennemis au bord de leur écran
+232|Y rester
+233|Suivre un peu
+234|Pour le défilement fluide. Y rester : ils perdent intérêt une fois Link à six pas environ, et se dispersent. Suivre un peu : ils le suivent, et font demi-tour plus tôt à mesure qu'ils s'éloignent de chez eux.
+235|Flèches
+236|Un rubis chacune, comme dans Zelda 1
+237|Comptées, comme dans Zelda 3
+238|Un rubis chacune : achète ou trouve des flèches une fois, et chaque tir coûte un rubis ; le nombre à côté de la flèche est combien tu peux en payer. Comptées : une boutique en vend 30, et tu en trouves d'autres.
+239|Armes contre arbres et falaises
+240|Passer au-dessus, comme dans Zelda 1
+241|S'arrêter, comme dans Zelda 3
+242|Dehors, pour les rayons d'épée, les flèches, les boomerangs et la magie, ceux des ennemis aussi. Dans Zelda 1 ils passent au-dessus de tout. L'eau, les rochers, les buissons, les tombes et les statues ne les arrêtent jamais.
+243|Jauge de magie
+244|Caché
+245|Affiché
+246|Zelda 1 n'a pas de magie, donc rien ici ne l'utilise.
+247|Salles sombres
+248|Jusqu'à ce que la bougie brûle
+249|Jamais
+250|Dans Zelda 1, certaines salles de donjon sont sombres jusqu'à ce que tu y allumes la bougie. S'applique à partir de la salle suivante.
+251|Lumière à l'intérieur
+252|Lumière de lampe
+253|Aussi sombre que la nuit
+254|Salles sombres seulement
+255|Uniforme, comme dans Zelda 1
+256|Lumière de lampe : les grottes et les donjons sont sombres, et Link, sa bougie et les feux les éclairent comme dehors la nuit. La pluie, la neige et le brouillard restent dehors dans tous les cas.
+257|Cartes
+258|X montre la terre ou le donjon où tu es tels qu'ils sont vraiment, remplis à mesure que tu explores.
+259|Un carillon quand un secret est proche, et des signes sur les cartes là où il y en a un. Tout est coupé au début.
+260|Musique
+261|Les airs de Zelda 1 depuis ta ROM, ceux de Zelda 3, ou tes propres ensembles de musique : ce qui joue où, et un lecteur pour les comparer.
+262|Effets sonores
+263|Ceux de Zelda 1 depuis ta ROM ou ceux de Zelda 3, tous ou une sorte à la fois.
+264|La seconde quête
+265|D'autres donjons et d'autres secrets sur la même terre. Elle s'ouvre une fois Zelda trouvée, comme dans Zelda 1, ou d'ici pour les nouvelles parties.
+266|Décompresse d'abord la ROM. Puis reviens et commence une NOUVELLE partie.
+267|Ce que montre X
+268|La terre
+269|Se remplit en explorant
+270|Tout
+271|Des carrés, qui se remplissent
+272|Gris uni, comme dans Zelda 1
+273|Se remplit en explorant : la vraie terre, vue de loin, une fois que tu y es allé. Des carrés : un carré s'allume pour chaque écran où tu es passé. Gris uni : seulement la place de Link, tout ce que montre Zelda 1.
+274|Marquer ce que tu as trouvé
+275|Les numéros des donjons, des boutiques et des grottes où tu es entré.
+276|Donjons
+277|Les salles elles-mêmes
+278|Des carrés, comme dans Zelda 1
+279|Les salles où tu es entré, avec une vue plus proche comme sur la terre. La carte du donjon ajoute un carré pour chacune des autres.
+280|La boussole
+281|Montre aussi les autres salles
+282|Seulement la Triforce
+283|Avec la carte et la boussole, les salles où tu n'es pas allé s'affichent aussi, sombres jusqu'à ce que tu y ailles. La boussole marque la Triforce dans tous les cas.
+285|Ennemis
+286|Le monde extérieur
+287|Ta ROM est importée.
+293|Reprendre
+294|Quête
+296|Perdu
+297|La fin n'a pas pu être lancée depuis ce fichier.
+309|Donjon
+310|Niveau
+311|Seconde quête, niveau
+316|D'autres donjons, d'autres secrets, des ennemis plus coriaces
+317|La commencer dans cette partie
+318|Link recommence avec trois cœurs et sans épée, et la première quête de cette partie disparaît, comme dans Zelda 1. Copie d'abord la partie sur l'écran de choix si tu veux la garder. Elle commence quand tu fermes le menu.
+319|Nouvelles parties
+320|La première quête
+321|La quête par laquelle commence une nouvelle partie. Une partie nommée ZELDA commence toujours la seconde, comme dans Zelda 1.
+322|Une autre quête t'attend ! Nouveaux donjons, nouveaux secrets.
+323|Rejouer la seconde quête ?
+324|~ Tu recommences avec trois cœurs et sans épée. La commencer maintenant ?
+325|Oui
+326|Pas encore
+327|La seconde quête commence
+328|Pas encore de ROM choisie.
+329|Ouvert
+330|Bracelet
+331|Une ROM est déjà utilisée. Pour la changer, supprime my-rom.nes dans le dossier du mod, puis redémarre.
+332|Choisis d'abord ta ROM.
+333|Cette partie joue la première quête. La seconde s'ouvre une fois Zelda trouvée.
+334|Tu as trouvé Zelda : cette partie peut passer à la seconde quête.
+335|Cette partie joue la seconde quête.
+336|Aucune partie de cette quête n'est en cours.
+337|Tu la trouveras dans les options du mod quand tu seras prêt.
+338|Hyrule
+339|Pas encore exploré
+340|Tu es ici
+341|Échap / B
+342|Retour
+343|Regarder autour
+344|Entrée / A
+345|Plus près
+346|Toute la terre
+347|Carte et boussole
+348|Carte
+349|Boussole
+350|Pas encore de carte : seulement les salles où tu es entré
+351|Tout le donjon
+352|Ensembles de musique
+353|Packs
+354|Comment ajouter de la musique.txt
+355|TA PROPRE MUSIQUE POUR LINK TO THE FIRST\n\n1. Crée un nouveau dossier ici, à côté de ce fichier. Nomme-le comme tu veux : c'est le nom de l'ensemble dans le jeu.\n2. Mets-y tes morceaux (.mp3, .ogg, .wav ou .pcm).\n3. Dans le jeu, ouvre les options du mod, puis Musique. Appuie sur « Utiliser un ensemble entier », ou choisis un morceau pour un\n   endroit à la fois.\n\nPar exemple :\n\n    Music sets/Mon ensemble préféré/Overworld.mp3\n    Music sets/Mon ensemble préféré/Dungeon.mp3\n    Music sets/Mon ensemble préféré/Dungeon 9.mp3\n\n« Utiliser un ensemble entier » trouve chaque morceau par son nom :\n\n    Title    Overworld    Cave    Dungeon    Dungeon 1 ... Dungeon 9\n\n« Dungeon » sert à chaque donjon qui n'a pas de morceau à lui. Tout autre nom marche aussi, si tu choisis le\nmorceau toi-même. Les numéros des packs de musique de Zelda 3 (comme dans nom-2.pcm) sont compris aussi.\n\nTU UTILISES LE MOD MUSIC PACKS ? Tu n'en as pas besoin ici. Si tu l'as, ses packs sont dans la liste\nd'eux-mêmes : rien à copier.
+356|~Le dossier des ensembles de musique n'a pas pu être créé : 
+357|Le dossier est ouvert dans une autre fenêtre. Ferme ce menu et rouvre-le une fois tes morceaux en place.
+358|~Il n'a pas pu être ouvert d'ici. Il est : 
+359|Titre
+360|Terre
+363|~L'introduction s'est arrêtée : 
+364|le fichier ne montre pas son titre comme il le devrait
+365|le titre de cette version est un autre
+366|~L'introduction garde son allure NES : 
+367|par cloudhaacker, avec du code de Claude (IA)
+368|Appuie sur Start
+369|Les morceaux sont en préparation...
+371|Cette version du jeu garde sa musique ailleurs : ses morceaux ne peuvent pas encore être joués.
+372|Faits depuis ta ROM, sur cet ordinateur.
+373|~Les morceaux n'ont pas pu être faits : 
+374|Niveau 9
+375|Objet trouvé
+376|Ganon apparaît
+377|Zelda sauvée
+378|Fin
+379|~Les sons des autres mods restent actifs dans le menu Musique : 
+380|Silencieux
+382|Zelda 1 (son fichier a disparu)
+383|Ce qui joue où
+384|Écouter les morceaux
+385|Les morceaux de Zelda 1, et tes propres ensembles à côté.
+386|Utiliser un ensemble entier
+387|Un ensemble partout, chaque morceau à sa place. Les endroits peuvent encore être changés un par un ensuite.
+388|Ta propre musique
+389|Ouvrir le dossier de musique
+390|Le dossier « Music sets » de ce mod. Crée-y un dossier pour chaque ensemble de musique et mets-y les morceaux (.mp3, .ogg, .wav ou .pcm). Le fichier « How to add music » qui s'y trouve l'explique.
+391|Un endroit à la fois
+392|~Zelda 1 n'a pas de musique dans ses grottes. 
+393|Le morceau de Zelda 1, celui de Zelda 3, un morceau de n'importe lequel de tes ensembles, ou aucun.
+394|La musique du jeu attend tant que ce menu est ouvert. Tu entends chaque morceau quand tu le choisis.
+395|Tous les endroits à la fois
+396|Les morceaux de Zelda 1
+397|Les morceaux de Zelda 3
+399|~, depuis le dossier du mod Music packs
+400|~. Chacun va à sa place par son nom, ou par son numéro dans Zelda 3.
+401|Pas encore d'ensemble. Crée un dossier pour en faire un dans le dossier « Music sets » de ce mod.
+402|Ce qui joue ici
+403|Le morceau de Zelda 3, ou celui de ce numéro dans ton pack de musique s'il y en a un actif. Celui de Zelda 3 ne s'entend que dans le jeu.
+404|Le pack de musique actif
+405|Écouter
+406|Les morceaux de Zelda 1 et les tiens
+407|Arrêter
+408|Aussi enregistré en fichier .wav dans le dossier Music de ce mod. Garde-les pour toi : c'est la musique de Nintendo.
+409|~. Les noms sont ceux habituels des packs de Zelda 3 : les tiens peuvent en avoir d'autres.
+410|Ton pack de musique
+411|Joue jusqu'à entendre un des morceaux du pack, puis reviens.
+412|~. Les noms sont ceux habituels de ces packs : les tiens peuvent en avoir d'autres.
+413|Écran titre
+414|Grottes et boutiques
+415|Donjon 1
+416|Donjon 2
+417|Donjon 3
+418|Donjon 4
+419|Donjon 5
+420|Donjon 6
+421|Donjon 7
+422|Donjon 8
+423|Donjon 9
+424|Nuit de pluie
+425|Lapin
+426|Bois Perdus
+427|Histoire
+428|Village Cocorico
+429|Passage du miroir
+430|Monde des Ténèbres
+431|Épée de Légende
+432|Choix de partie
+433|Soldats
+434|Montagne de la Mort
+435|Boutiques et jeux
+436|Fanfare d'objet
+437|Château d'Hyrule
+438|Donjon du Monde de la Lumière
+439|Boss battu
+440|Sanctuaire
+441|Combat de boss
+442|Donjon du Monde des Ténèbres
+443|Diseuse de bonne aventure
+444|Passage secret
+445|Jeune fille du cristal
+446|Fontaine des fées
+447|Pyramide
+448|Agahnim battu
+449|Message de Ganon
+450|Combat contre Ganon
+451|Salle de la Triforce
+452|Générique
+470|Ce n'est pas un fichier NES (.nes).
+471|Ce fichier NES n'a pas la taille attendue (128 Ko).
+472|Les cartes ne sont pas là où cette version devrait les avoir : essaie la version USA d'origine.
+495|Le bracelet de force est trouvé : les rochers peuvent être poussés
+496|Les sons sont en préparation...
+497|Sons
+498|Cette version du jeu garde ses sons ailleurs : ceux de Zelda 3 jouent.
+499|~Les sons n'ont pas pu être faits : 
+500|Son
+501|Alentours
+502|Ceux de Zelda 1 ou de Zelda 3
+503|Avec l'allure : ceux de Zelda 1 avec l'allure NES, ceux de Zelda 3 avec l'allure Zelda 3. Ou toujours les mêmes.
+504|Les sons de Zelda 1
+505|Plus doux
+506|Aussi fort que sa musique
+507|Plus fort
+508|Le volume des effets sonores de Zelda 1. Ceux de Zelda 3 restent tels quels.
+509|Une sorte à la fois, et pour écouter
+510|Comme les autres
+511|Ceux de Zelda 3
+512|Coupé
+513|Écouter : Zelda 1
+514|Escaliers
+515|Écouter : Zelda 3
+516|Épée
+517|Flèche et boomerang
+518|Bombe posée
+519|Bombe
+520|Feu
+521|Baguette magique
+522|Bouclier
+523|Link est blessé
+524|Peu de cœurs
+525|Link meurt
+526|Ennemi touché
+527|Ennemi battu
+528|Boss touché
+529|Rugissement du boss 1
+530|Rugissement du boss 2
+531|Rugissement du boss 3
+532|Rubis
+533|Cœur ou clé
+534|Rubis comptés, lettres
+535|Un objet apparaît
+536|Secret
+537|Porte
+538|Mer
+539|Le coup et le rayon.
+540|Objets
+541|Ce que Link utilise
+542|Arc, boomerang, bombes, bougie, baguette magique et flûte. Les rochers et les flèches de Zelda 1 tombent sans bruit.
+543|Flèche
+544|Boomerang
+545|Bougie
+546|Link
+547|Blessé, peu de cœurs, son bouclier, et sa fin.
+548|Blessé
+549|Ennemis
+550|Touchés et battus. Les chauves-souris de Zelda 1 volent sans bruit.
+551|Trouvailles
+552|Ce que Link trouve
+553|Rubis, cœurs, clés et objets, un secret, et les lettres de ce qui est dit.
+554|Rubis comptés
+555|Cœur
+557|Lettres
+558|Portes et escaliers
+559|Les portes, et les marches pour entrer et sortir d'une grotte ou d'un donjon, que seul Zelda 1 a. Ses blocs glissent sans bruit.
+560|La porte s'ouvre
+561|La porte se ferme
+562|Clé dans une serrure
+563|La mer et les rugissements
+564|Les vagues le long de la côte, et un boss qu'on entend à plusieurs salles, jusqu'à ce qu'il soit battu. Seul Zelda 1 les a.
+565|Avec l'allure
+585|~ dans le dossier de ce mod, 
+586|~ depuis le mod Music packs. Ce mod n'est pas nécessaire.
+587|Les morceaux de Zelda 1 jouent partout.
+588|Les morceaux de Zelda 3 jouent partout, ou ceux de ton pack de musique s'il y en a un actif.
+589|~ joue maintenant.
+590|~ Il n'a pas de morceau nommé pour : 
+591|~. Ceux de Zelda 1 y jouent.
++DUNGEON {0}|DONJON {0}
++Cave {0}|Grotte {0}
++Win the piece of the Triforce in Level {0}|Gagne le morceau de la Triforce du Niveau {0}
++Win the piece of the Triforce in Level {0}.|Gagne le morceau de la Triforce du Niveau {0}.
++Beat {0} in Level {1} without being hurt in the room.|Bats {0} au Niveau {1} sans être blessé dans la salle.
++{0} achievements|{0} succès
++Zelda 3's {0} achievements rest while this quest is played|Les {0} succès de Zelda 3 se reposent pendant cette quête
++Imported: 128 screens, {0} tiles that lead inside, {1} hidden ways|Importé : 128 écrans, {0} cases qui mènent à l'intérieur, {1} passages cachés
++The game goes on at {0}|La partie reprend à {0}
++{0} rooms|{0} salles
++Quest {0}|Quête {0}
++{0} songs|{0} morceaux
++~Zelda 3's achievements may still come up in this quest: |Des succès de Zelda 3 peuvent encore arriver dans cette quête : 

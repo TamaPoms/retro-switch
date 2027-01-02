@@ -1,0 +1,99 @@
+104|La carte du donjon où tu es s'affiche ici.
+106|Carte
+127|Égouts
+128|Château d'Hyrule
+129|Palais de l'Est
+130|Palais du Désert
+131|Tour du Château
+132|Palais des Marais
+133|Palais des Ténèbres
+134|Marais de la Désolation
+135|Bois Squelette
+136|Palais de Glace
+137|Tour d'Héra
+138|Village des Voleurs
+139|Rocher de la Tortue
+140|Tour de Ganon
+143|TOUT
+144|Traverser
+145|Déplacer
+146|Zoom
+147|Fermer
+148|Donjons ouverts de Beardmo
+150|Traverse les donjons, grottes et maisons sans changement d'écran. Les salles de boss, les escaliers et les sorties changent toujours d'écran.\n\nSALLES\n- Les salles restent noires jusqu'à ce que tu les atteignes, puis apparaissent en fondu.\n- Les ennemis attendent que tu entres dans leur salle.\n- Les trous montrent le vrai sol en dessous, avec ses ennemis.\n- La carte du donjon montre les vraies salles que tu as trouvées, étage par étage.\n\nÉCLAIRAGE\n- La lumière passe par les portes, et les murs, les objets et les ennemis projettent des ombres.\n- Ta lanterne marche partout.\n- Les armes, la magie, le feu et les explosions éclairent la salle.\n\nChaque effet a son propre interrupteur dans les options.
+152|Réglages
+153|Carte du donjon
+156|Caché
+157|Obscurité
+158|Lanterne
+159|Salles
+160|Donjons ouverts
+161|Pas de changement d'écran. Redémarre le jeu pour appliquer.
+162|Cacher les salles inexplorées
+163|Les salles restent noires jusqu'à ce que tu les atteignes.
+164|Haut des murs sombre
+165|Assombrit le haut des murs dans les donjons, les grottes et les maisons.
+166|Montrer le sol sous les trous
+167|Montre la salle où tu tomberais. S'applique à la salle suivante.
+168|Cartes HD des donjons
+169|Le bouton de la carte montre les vraies salles du donjon. Coupé : la carte du jeu.
+170|Inverser les panneaux de la carte
+171|Met les étages à droite et les infos à gauche.
+172|Compteur de clés du Randomizer
+173|Compte les petites clés que tu as et que tu as utilisées. Caché avec les clés universelles.
+174|Carte du donjon sur l'écran du bas
+175|Cette carte dans l'onglet Carte de l'écran du bas. Coupé : celle de Triforge.
+176|Lumière
+177|L'obscurité des salles non éclairées et du haut des murs.
+178|Lumière par les portes
+179|Les salles éclairées éclairent les salles sombres.
+180|Les objets solides bloquent la lumière
+181|Murs, barrières, pots et statues.
+182|Les êtres vivants bloquent la lumière
+183|Link, les ennemis et les habitants.
+184|Lumière de la lanterne dehors
+185|Aussi dans les maisons et les salles éclairées.
+186|Intensité de la lanterne
+187|Dehors et dans les salles éclairées.
+188|Pas de flash à l'écran
+189|Les éclairs ne font jamais flasher tout l'écran.
+190|Effets de lumière
+191|Tous les effets de lumière
+192|Coupe tout ce qui est en dessous d'un coup.
+193|Baguette de feu
+194|Ses boules de feu et ses flammes.
+195|Baguette de glace
+196|Ses tirs et ses étincelles.
+197|Médaillon Bombos
+198|Ses colonnes de feu et ses explosions.
+199|Médaillon Éther
+200|Ses éclairs et ses orbes.
+201|Poudre magique
+202|La poudre saupoudrée.
+203|Canne de Somaria
+204|Ses tirs.
+205|Canne de Byrna
+206|L'anneau autour de Link.
+207|Flamme de la lanterne
+208|La flamme quand Link l'utilise, pas le faisceau de la lanterne.
+209|Flèches d'argent
+210|En vol et là où elles touchent.
+211|Boomerang magique
+212|Le rouge seulement.
+213|Rayon d'épée
+214|Tiré avec toute la vie.
+215|Charge et attaque tournoyante
+216|Épée de Légende et au-delà.
+217|Explosions
+218|Bombes, boss et déflagrations.
+219|Choses en feu
+220|Les ennemis en feu et l'entrée des Bois Squelette.
+221|Feu des ennemis
+222|Boules de feu, lasers, barres de feu et souffles.
+223|Magie des ennemis
+224|Rayons, glace et éclairs.
+225|Anti-fées
+226|Les étincelles qui volent autour.
+227|Fées
+228|Les petites et les grandes.
+278|Ennemis

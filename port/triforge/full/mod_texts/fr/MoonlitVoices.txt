@@ -1,0 +1,121 @@
+6|Classique
+7|Minuit
+8|Forêt
+9|Royal
+10|Parchemin
+16|Fermé
+17|Dialogue scénarisé
+18|Dialogue du jeu
+19|Sous-titre en direct
+20|Thème
+24|Des voix de personnages expressives, sans paroles, et cinq thèmes de dialogue. Style du jeu d'origine par défaut, taille du texte réglable, texte et défilement plus rapides, conversations en marchant au choix, et musique baissée avec Spatial Audio. Édition des dialogues en anglais américain, pour l'API 14.41. Aucune donnée du jeu incluse.
+25|Opacité
+26|Volume
+27|Rythme
+28|Parole
+29|Panneau
+30|Banque de voix manquante. Le son d'origine est gardé.
+31|Apparition
+33|Dialogues et voix des personnages
+34|Nouvelle boîte de dialogue
+35|Marcher en parlant
+36|Continue d'avancer pendant les dialogues d'ambiance sans risque. Coupé pendant un événement scénarisé ; les choix et les scripts attendent toujours.
+37|Opacité de la boîte
+38|Thème des dialogues
+39|Taille du texte
+40|La boîte grandit avec le texte. Les fenêtres de choix d'objet gardent leur taille d'origine.
+41|Apparition du texte
+42|Moderne
+43|Immédiate
+44|Rythme du jeu
+45|Appuie une fois sur A pour finir un texte ordinaire, puis encore pour avancer. Les pauses scénarisées et les choix restent protégés.
+46|Vitesse d'apparition
+47|Brèves pauses sur la ponctuation
+48|Défilement des lignes plus rapide
+49|Avance auto des dialogues en marchant
+50|Coupé par défaut : une page finie t'attend. Les décisions scénarisées ne se valident jamais seules.
+51|Faire de la place aux voix dans la musique
+52|Avec Spatial Audio installé, les vrais sons de voyelles baissent un instant la musique. Règle la quantité dans Mixage travaillé.
+53|Aperçu du dialogue
+54|Essaie ton thème, ta taille de texte, ta vitesse et ton mélange de voix actuels.
+55|Voix en voyelles
+56|Silencieux
+57|Son d'origine
+58|Volume des voix
+59|Rythme de parole
+60|Détendu
+61|Naturel
+62|Vif
+63|Lire les panneaux et les annonces
+64|Dit aussi les annonces d'objets et les inscriptions.
+65|Voix
+66|~Auto - 
+67|Ne change que ce personnage. Auto remet l'attribution d'origine.
+68|Écouter la voix
+69|Parle à quelqu'un pour personnaliser sa voix.
+70|nouveau message
+76|Courses
+77|Salutations
+78|~Réglages de dialogue locaux utilisés. 
+79|~Les réglages d'essai ne valent que pour cette session. 
+96|Narrateur
+97|Choisir
+98|Oncle
+99|Garde
+100|Prêtre
+101|Zelda
+102|Femme du doyen
+103|Sahasrahla
+104|Panneau
+105|Sorcière
+106|Apothicaire
+107|Obtenu
+108|Annonce
+109|Voyageur
+110|Archer
+111|Esprit du bassin
+112|Grande Fée
+113|Vieil homme
+114|Père du garçon à la flûte
+115|Coureur
+116|Inscription
+117|Chris
+118|Commissaire de course
+119|Marchand de flacons
+120|Vagabond
+121|Forgeron
+122|Forgeron perdu
+123|Garçon à la flûte
+124|Diseuse de bonne aventure
+125|Conteur
+126|Enfant
+127|Silence
+128|Gardien des panneaux
+129|Serrurier
+130|Chauve-souris furieuse
+131|La légende
+132|Marchand de bombes
+133|Kiki
+134|Jeune fille
+135|Aginah
+136|Arbre ancien
+137|Bûcheron
+138|Frère aîné
+139|Frère cadet
+140|Agahnim
+141|Zora
+142|Garçon du village
+143|Lapin
+144|Marchand
+145|Gardien du jeu
+146|Ganon
+147|Voleur
+148|Essence
+149|Client de la taverne
+150|Chanteur
+151|Villageois
+152|Jardinier
+153|Maître fouilleur
+154|Orateur
+159|Largeur de ligne
+160|Moonlit : voici ton style de dialogue. Appuie sur A pour finir une page, puis encore pour continuer.

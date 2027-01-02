@@ -1096,7 +1096,6 @@
  "Aucun mod.": "No mods.",
  "Catalogue illisible : ": "Can't read the catalogue: ",
  "Fichier introuvable : {0}": "File not found: {0}",
- "Le catalogue officiel de Triforge. Un mod envoyé est installé par le jeu à son prochain démarrage, puis se règle dans ses options (Mods). Pas encore essayés sur la Switch 2 : leur code y tourne interprété, donc plus lentement que sur PC. Ceux marqués « ROM NES » te demandent ta propre ROM la première fois : envoie-la avec « ROM NES… », puis choisis-la dans « Téléchargements ». Ce qui passe par Internet (Archipelago, alttpr.com) ne marche pas : la console reste hors ligne ; le Randomizer a aussi son propre générateur, qui s’en passe.": "Triforge's official catalogue. The game installs a mod you send at its next start; you then set it up in its options (Mods). Not tried on the Switch 2 yet: their code runs interpreted there, so slower than on a PC. Those marked “NES ROM” ask for your own ROM the first time: send it with “NES ROM…”, then pick it in “Downloads”. Anything that goes through the Internet (Archipelago, alttpr.com) won't work: the console stays offline; the Randomizer also has its own generator, which doesn't need it.",
  "Le mod {0} est retiré de la console\n": "The {0} mod is off the console\n",
  "Le mod {0} {1} est sur la console : Triforge l'installe à son prochain démarrage (Options, Mods)\n": "The {0} {1} mod is on the console: Triforge installs it at its next start (Options, Mods)\n",
  "Lecture du catalogue…": "Reading the catalogue…",
@@ -1120,5 +1119,7 @@
  "par ": "by ",
  "{0} est sur la console : quand le mod la demande, choisis-la dans « Téléchargements »\n": "{0} is on the console: when the mod asks for it, pick it in “Downloads”\n",
  "{0} n'est pas une ROM NES (.nes avec son en-tête iNES)": "{0} is not a NES ROM (.nes with its iNES header)",
- "{0} a besoin du mod {1} : il est envoyé aussi\n": "{0} needs the {1} mod: it is sent too\n"
+ "{0} a besoin du mod {1} : il est envoyé aussi\n": "{0} needs the {1} mod: it is sent too\n",
+ "Mods en français : ": "Mods in French: ",
+ "Le catalogue officiel de Triforge. Un mod envoyé est installé par le jeu à son prochain démarrage, puis se règle dans ses options (Mods). Pas encore essayés sur la Switch 2 : leur code y tourne interprété, donc plus lentement que sur PC. Leurs textes s'affichent en français (traduction de Retro Switch, envoyée avec chaque mod ; les plus gros arrivent au fur et à mesure). Ceux marqués « ROM NES » te demandent ta propre ROM la première fois : envoie-la avec « ROM NES… », puis choisis-la dans « Téléchargements ». Ce qui passe par Internet (Archipelago, alttpr.com) ne marche pas : la console reste hors ligne ; le Randomizer a aussi son propre générateur, qui s’en passe.": "Triforge's official catalogue. The game installs a mod you send at its next start; you then set it up in its options (Mods). Not tried on the Switch 2 yet: their code runs interpreted there, so slower than on a PC. Their texts show in French (Retro Switch's translation, sent with each mod; the largest ones are coming bit by bit). Those marked “NES ROM” ask for your own ROM the first time: send it with “NES ROM…”, then pick it in “Downloads”. Anything that goes through the Internet (Archipelago, alttpr.com) won't work: the console stays offline; the Randomizer also has its own generator, which doesn't need it."
 }
