@@ -1,6 +1,8 @@
 # The real Triforge on the Switch 2 (port/triforge/full/): its program with MonoGame (SDL2, OpenGL, OpenAL), on the runtime
-# triforge.yml keeps (the release « rt-triforge-<key> »). First the MonoGame test (MgTest), published as « triforge-mgtest-… »
-# for a try on the console (the PC app does not offer it).
+# triforge.yml keeps (the release « rt-triforge-<key> »):
+#   content: MonoGame's pipeline on Windows (its shaders are compiled there), the game's Content.mgcb
+#   full: the game program, published as « triforge-full-… » (the PC app does not offer it yet)
+#   mgtest: the MonoGame test (MgTest), published as « triforge-mgtest-… »
 name: Triforge complet (Switch 2)
 on:
   workflow_dispatch:
@@ -10,7 +12,81 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
+  content:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: The game at its pin
+        run: |
+          HERE=port/triforge . port/triforge/pins.sh
+          git init -q tf && git -C tf fetch -q --depth 1 "$TRIFORGE_REPO" "$TRIFORGE_REF" && git -C tf checkout -q FETCH_HEAD
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: MonoGame's pipeline
+        run: |
+          cd tf && dotnet tool restore
+          cd src/Triforge/Content
+          dotnet mgcb /@:Content.mgcb /platform:DesktopGL /outputDir:../../../../content-out /intermediateDir:../../../../content-obj /workingDir:.
+          cd ../../../.. && find content-out -type f | head -40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: triforge-content
+          path: content-out/
+  full:
+    needs: content
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pins
+        id: pins
+        run: |
+          HERE=port/triforge . port/triforge/pins.sh
+          echo "key=$RUNTIME_KEY" >> "$GITHUB_OUTPUT"
+          echo "pkforge=$PKFORGE_REF" >> "$GITHUB_OUTPUT"
+          echo "repo=$PKFORGE_REPO" >> "$GITHUB_OUTPUT"
+      - name: Room
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+          sudo mkdir -p /mnt/tf && sudo chown "$USER" /mnt/tf
+      - uses: actions/download-artifact@v4
+        with:
+          name: triforge-content
+          path: /mnt/tf/content
+      - name: Runtime (kept by triforge.yml)
+        run: |
+          gh release download "rt-triforge-${{ steps.pins.outputs.key }}" --repo "$GITHUB_REPOSITORY" -p triforge-runtime.tar.zst -D /mnt/tf/rt-out
+          mkdir -p /mnt/tf/rt && zstd -dc /mnt/tf/rt-out/triforge-runtime.tar.zst | tar -x -C /mnt/tf/rt
+      - name: PKForge's image
+        run: |
+          git init -q /mnt/tf/pkforge
+          git -C /mnt/tf/pkforge fetch -q --depth 1 "${{ steps.pins.outputs.repo }}" "${{ steps.pins.outputs.pkforge }}"
+          git -C /mnt/tf/pkforge checkout -q FETCH_HEAD
+          for i in 1 2 3 4 5; do docker build -q -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain && exit 0; sleep 120; done
+          exit 1
+      - name: The game program
+        run: |
+          docker run --rm -v "$PWD:/r" -v /mnt/tf:/w -e WORK=/w/full -e OUT=/r/dist -e RUNTIME=/w/rt -e CONTENT=/w/content pkforge-switch2 bash /r/port/triforge/full/build_full.sh
+          sudo chown -R "$USER" dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: triforge-full-switch2
+          path: dist/
+          if-no-files-found: ignore
+      - name: Release
+        run: |
+          tag="triforge-full-$(cat dist/version)-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/triforge-full-switch2.zip --repo "$GITHUB_REPOSITORY" --prerelease --title "Triforge complet pour Switch 2 ($(cat dist/version), essai)" \
+            --notes "Le programme du jeu Triforge (Lejiww, MIT), ses menus et ses effets, pour la Switch 2 par port/triforge/full, sur MonoGame et le .NET 10 de PKForge for Switch 2 (GPL-3.0). Aucune donnée du jeu. Essai : pas encore lancé sur console."
+  mgtest:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:

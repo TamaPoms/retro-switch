@@ -1,0 +1,76 @@
+#!/bin/bash
+# The real Triforge for the Switch 2: the game program of src/Triforge (Triforge.Switch2/), in PKForge for Switch 2's image on the
+# runtime of ../build_runtime.sh, with MonoGame's content built on Windows (.github/workflows/triforge-full.yml, at $CONTENT):
+#   Triforge at TRIFORGE_REF (../pins.sh), net10.0 (the console's .NET), unchanged otherwise
+#   the host made MonoGame's by host.py; native_stubs.c for the SDL2 and OpenAL functions the game names that the libraries lack
+# Out: $OUT/triforge-full-switch2.zip, for the card (switch/Triforge/Triforge.nro) and the PC (prepare/Triforge.RomData.exe).
+# No game data: the ROM and zelda3_assets.* stay with the player (checked at the end).
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+T=$(dirname "$HERE")
+(HERE=$T; . "$T/pins.sh"; declare -p TRIFORGE_REPO TRIFORGE_REF PKFORGE_REPO PKFORGE_REF) > /tmp/full-pins.sh
+. /tmp/full-pins.sh
+WORK=${WORK:-/tmp/full-work}
+OUT=${OUT:-$PWD/dist}
+RUNTIME=${RUNTIME:?the folder where triforge-runtime.tar.zst was unpacked}
+CONTENT=${CONTENT:?the folder of the content built by MonoGame's pipeline}
+export PKF_DEPS=$RUNTIME/deps PKF_RUNTIME_DIR=$RUNTIME/deps/dotnet_runtime10 PKF_RUNTIME_TFM=net10.0
+rm -rf "$WORK" && mkdir -p "$WORK" "$OUT"
+cd "$WORK"
+
+dkp-pacman -S --needed --noconfirm switch-sdl2 switch-openal-soft > /dev/null
+lib=$DEVKITPRO/portlibs/switch/lib
+
+fetch() {  # fetch <dir> <url> <commit>
+    git init -q "$1"
+    git -C "$1" fetch -q --depth 1 "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD
+}
+fetch triforge "$TRIFORGE_REPO" "$TRIFORGE_REF"
+fetch pkforge "$PKFORGE_REPO" "$PKFORGE_REF"
+short=$(git -C triforge rev-parse --short HEAD)
+version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' triforge/src/Directory.Build.props | head -1)
+
+# The tree build.sh works in: the repository root (LICENSE, switch2/) with the game's src/ in it.
+B=$WORK/triforge
+sed -i 's:<TargetFramework>net9.0</TargetFramework>:<TargetFramework>net10.0</TargetFramework>:' "$B/src/Directory.Build.props"
+cp -r "$HERE/Triforge.Switch2" "$B/src/"
+mkdir -p "$B/src/Triforge.Switch2/ContentBuilt"
+cp -r "$CONTENT"/. "$B/src/Triforge.Switch2/ContentBuilt/"
+find "$B/src/Triforge.Switch2/ContentBuilt" -type f | head -40
+mkdir -p "$B/switch2"
+cp -r pkforge/switch2/host pkforge/switch2/pkfhost pkforge/switch2/licenses "$B/switch2/"
+cp "$B/LICENSE" "$B/switch2/licenses/Triforge-LICENSE.txt"
+cp "$B/THIRD-PARTY-NOTICES.txt" "$B/switch2/licenses/Triforge-NOTICES.txt"
+cp pkforge/LICENSE "$B/switch2/licenses/PKForge-Switch2-GPL-3.0.txt"
+
+h=$B/switch2/host
+python3 "$HERE/host.py" "$h" Triforge
+# MonoGame's library, as the game's build restored it (its names are what mg_syms.h looks up)
+dotnet restore "$B/src/Triforge.Switch2/Triforge.Switch2.csproj" > "$OUT/restore.log"
+mg=$(find "$HOME/.nuget/packages/monogame.framework.desktopgl" -path '*lib/net8.0/MonoGame.Framework.dll' | sort | tail -1)
+echo "MonoGame: $mg"
+python3 "$HERE/mg_syms.py" "$mg" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/mg_syms.h"
+python3 "$HERE/native_stubs.py" "$B/src" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/native_stubs.c"
+
+(cd "$B" && PKF_APP_PROJECT=src/Triforge.Switch2/Triforge.Switch2.csproj sh switch2/host/build.sh aot) 2>&1 | tee "$OUT/full-build.log" | tail -n 60
+test -s "$h/Triforge.nro"
+du -sh "$h/build/romfs"; ls "$h/build/romfs" | head -40
+
+# The converter, one Windows .exe that needs no .NET on the PC (as ../build_ci.sh makes it).
+dotnet publish "$B/src/Triforge.RomData/Triforge.RomData.csproj" -c Release -r win-x64 --self-contained true \
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o "$WORK/romdata" > "$OUT/romdata.log"
+
+pkg=$WORK/pkg
+dir=$pkg/switch/Triforge
+mkdir -p "$dir" "$pkg/prepare"
+cp "$h/Triforge.nro" "$dir/"
+cp "$WORK/romdata/Triforge.RomData.exe" "$pkg/prepare/"
+cp "$B/LICENSE" "$pkg/LICENSE-Triforge.txt"
+cp pkforge/LICENSE "$pkg/LICENSE-host-GPL-3.0.txt"
+printf 'Triforge %s (%s, %s), the game program, for the Switch 2 by Retro Switch (port/triforge/full), on PKForge for Switch 2 %s\n' \
+    "$version" "$short" "$TRIFORGE_REPO" "${PKFORGE_REF:0:7}" > "$dir/VERSION.txt"
+bad=$(find "$pkg" -type f \( -iname '*.sfc' -o -iname '*.smc' -o -name 'zelda3_assets*' -o -name 'sram.*' \))
+[ -z "$bad" ] || { echo "GAME DATA IN THE PACKAGE:"; echo "$bad"; exit 1; }
+(cd "$pkg" && rm -f "$OUT/triforge-full-switch2.zip" && python3 -m zipfile -c "$OUT/triforge-full-switch2.zip" switch prepare LICENSE-Triforge.txt LICENSE-host-GPL-3.0.txt)
+echo "$version-$short" > "$OUT/version"
+ls -l "$OUT"

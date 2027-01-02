@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Triforge on the Switch 2: the game program of src/Triforge (its sources, as the Android app takes them), drawn by MonoGame
+    for the computers (DesktopGL: SDL2, OpenGL, OpenAL, linked into the .nro by ../host.py). Put by build_full.sh in the game's
+    src/ folder, beside src/Triforge, and started by Program.cs without the launcher: the profile and the game's data on the card.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- the game's own name: its libraries open their internals to it, and the mods built against it find it -->
+    <AssemblyName>Triforge</AssemblyName>
+    <RootNamespace>Triforge.Switch2</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseAppHost>false</UseAppHost>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CA1416;CA1422;CS8632</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="..\Triforge\**\*.cs" Exclude="..\Triforge\bin\**;..\Triforge\obj\**;..\Triforge\Content\**;..\Triforge\Program.cs" LinkBase="Game" />
+    <EmbeddedResource Include="..\Triforge\Benchmarks\*.tfbench" LogicalName="benchmarks/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Triforge\Icon.ico" LogicalName="Icon.ico" />
+    <EmbeddedResource Include="..\Triforge\Icon.bmp" LogicalName="Icon.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Triforge.Api\Triforge.Api.csproj" />
+  </ItemGroup>
+  <!-- the files the game opens as files, beside it (build.sh puts the publish folder's folders in the romfs) -->
+  <ItemGroup>
+    <Content Include="..\Triforge\Branding\**\*" Link="Branding\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Triforge\Languages\*.po" Link="Languages\%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Triforge\Content\Shaders\Hqx\**\*" Link="Content\Shaders\Hqx\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Triforge\Content\Map\**\*" Link="Content\Map\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Triforge\Content\Water\**\*" Link="Content\Water\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Triforge\Content\Sounds\**\*" Link="Content\Sounds\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <!-- the content MonoGame's pipeline built (shaders, fonts), on Windows: .github/workflows/triforge-full.yml -->
+    <Content Include="ContentBuilt\**\*" Link="Content\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

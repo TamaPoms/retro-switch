@@ -50,8 +50,16 @@ change('build.sh', [
      '        esac\n'
      '    done'),
     ('printf \'%s\\n\' libSystem.Native libSystem.IO.Compression.Native libSystem.Globalization.Native pkfhost \\',
-     'printf \'%s\\n\' libSystem.Native libSystem.IO.Compression.Native libSystem.Globalization.Native pkfhost openal libdl.so.2!dlopen libdl.so.2!dlsym libdl.so.2!dlerror libdl.so.2!dlclose libc!uname \\'),
+     'printf \'%s\\n\' libSystem.Native libSystem.IO.Compression.Native libSystem.Globalization.Native pkfhost SDL2 openal libdl.so.2!dlopen libdl.so.2!dlsym libdl.so.2!dlerror libdl.so.2!dlclose libc!uname \\'),
     ('aot_args=full,static,', 'aot_args=full,interp,static,'),
+    # (the game's files beside it: Content/, Branding/, Languages/... from the publish folder into the romfs root, where
+    # MonoGame and the game look for them: AppContext.BaseDirectory is "/")
+    ('if [ "$mode" = aot ]; then',
+     'for d in "$build"/publish/*/; do\n'
+     '    case "$(basename "$d")" in runtimes|app|refs) ;; *) cp -r "$d" "$build/romfs/" ;; esac\n'
+     'done\n'
+     'cp "$build"/publish/*.txt "$build/romfs/" 2>/dev/null || true\n'
+     'if [ "$mode" = aot ]; then'),
     ('ls -l "$here/PKForge.nro"', f'ls -l "$here/{name}.nro"'),
 ])
 shutil.copy(os.path.join(here, 'mg_shim.c'), os.path.join(h, 'source', 'mg_shim.c'))
