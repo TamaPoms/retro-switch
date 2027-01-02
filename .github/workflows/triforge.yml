@@ -10,6 +10,7 @@ on:
     paths: ['port/triforge/**', '!port/triforge/full/**', '.github/workflows/triforge.yml']
 permissions:
   contents: write
+  packages: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,7 +41,17 @@ jobs:
           git init -q /mnt/tf/pkforge
           git -C /mnt/tf/pkforge fetch -q --depth 1 "${{ steps.pins.outputs.repo }}" "${{ steps.pins.outputs.pkforge }}"
           git -C /mnt/tf/pkforge checkout -q FETCH_HEAD
-          for i in 1 2 3 4 5; do docker build -q -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain && exit 0; sleep 120; done
+          # (kept in this repository's packages once built: its installer of the ounce devkit often fails on the runners)
+          img=ghcr.io/tamapoms/retro-switch-pkforge:$(echo "${{ steps.pins.outputs.pkforge }}" | cut -c1-12)
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if docker pull -q "$img"; then docker tag "$img" pkforge-switch2; exit 0; fi
+          for i in 1 2 3 4 5; do
+            if docker build -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain > /mnt/tf/image.log 2>&1; then
+              docker tag pkforge-switch2 "$img" && docker push -q "$img" || true
+              exit 0
+            fi
+            tail -n 25 /mnt/tf/image.log; sleep 120
+          done
           exit 1
       - name: Runtime (built)
         if: steps.pins.outputs.have == '0'

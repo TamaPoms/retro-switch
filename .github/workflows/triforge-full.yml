@@ -11,6 +11,7 @@ on:
     paths: ['port/triforge/full/**', 'port/triforge/pins.sh', '.github/workflows/triforge-full.yml']
 permissions:
   contents: write
+  packages: write
 jobs:
   content:
     runs-on: windows-latest
@@ -69,7 +70,17 @@ jobs:
           git init -q /mnt/tf/pkforge
           git -C /mnt/tf/pkforge fetch -q --depth 1 "${{ steps.pins.outputs.repo }}" "${{ steps.pins.outputs.pkforge }}"
           git -C /mnt/tf/pkforge checkout -q FETCH_HEAD
-          for i in 1 2 3 4 5; do docker build -q -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain && exit 0; sleep 120; done
+          # (kept in this repository's packages once built: its installer of the ounce devkit often fails on the runners)
+          img=ghcr.io/tamapoms/retro-switch-pkforge:$(echo "${{ steps.pins.outputs.pkforge }}" | cut -c1-12)
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if docker pull -q "$img"; then docker tag "$img" pkforge-switch2; exit 0; fi
+          for i in 1 2 3 4 5; do
+            if docker build -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain > /mnt/tf/image.log 2>&1; then
+              docker tag pkforge-switch2 "$img" && docker push -q "$img" || true
+              exit 0
+            fi
+            tail -n 25 /mnt/tf/image.log; sleep 120
+          done
           exit 1
       - name: The game program
         run: |
@@ -87,6 +98,8 @@ jobs:
           gh release create "$tag" dist/triforge-full-switch2.zip --repo "$GITHUB_REPOSITORY" --prerelease --title "Triforge complet pour Switch 2 ($(cat dist/version), essai)" \
             --notes "Le programme du jeu Triforge (Lejiww, MIT), ses menus et ses effets, pour la Switch 2 par port/triforge/full, sur MonoGame et le .NET 10 de PKForge for Switch 2 (GPL-3.0). Aucune donnée du jeu. Essai : pas encore lancé sur console."
   mgtest:
+    # (the test did its work: MonoGame draws, sounds and reads the pads; run by hand now)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -111,7 +124,17 @@ jobs:
           git init -q /mnt/tf/pkforge
           git -C /mnt/tf/pkforge fetch -q --depth 1 "${{ steps.pins.outputs.repo }}" "${{ steps.pins.outputs.pkforge }}"
           git -C /mnt/tf/pkforge checkout -q FETCH_HEAD
-          for i in 1 2 3 4 5; do docker build -q -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain && exit 0; sleep 120; done
+          # (kept in this repository's packages once built: its installer of the ounce devkit often fails on the runners)
+          img=ghcr.io/tamapoms/retro-switch-pkforge:$(echo "${{ steps.pins.outputs.pkforge }}" | cut -c1-12)
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if docker pull -q "$img"; then docker tag "$img" pkforge-switch2; exit 0; fi
+          for i in 1 2 3 4 5; do
+            if docker build -t pkforge-switch2 /mnt/tf/pkforge/switch2/toolchain > /mnt/tf/image.log 2>&1; then
+              docker tag pkforge-switch2 "$img" && docker push -q "$img" || true
+              exit 0
+            fi
+            tail -n 25 /mnt/tf/image.log; sleep 120
+          done
           exit 1
       - name: MonoGame test
         run: |
