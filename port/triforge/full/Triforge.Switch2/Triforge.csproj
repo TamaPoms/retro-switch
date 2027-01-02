@@ -8,6 +8,7 @@
     <OutputType>Exe</OutputType>
     <!-- the game's own name: its libraries open their internals to it, and the mods built against it find it -->
     <AssemblyName>Triforge</AssemblyName>
+    <!-- (the file is named Triforge.csproj too: build.sh starts the assembly named as the project) -->
     <RootNamespace>Triforge.Switch2</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

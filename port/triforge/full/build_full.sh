@@ -46,13 +46,13 @@ cp pkforge/LICENSE "$B/switch2/licenses/PKForge-Switch2-GPL-3.0.txt"
 h=$B/switch2/host
 python3 "$HERE/host.py" "$h" Triforge
 # MonoGame's library, as the game's build restored it (its names are what mg_syms.h looks up)
-dotnet restore "$B/src/Triforge.Switch2/Triforge.Switch2.csproj" > "$OUT/restore.log"
+dotnet restore "$B/src/Triforge.Switch2/Triforge.csproj" > "$OUT/restore.log"
 mg=$(find "$HOME/.nuget/packages/monogame.framework.desktopgl" -path '*lib/net8.0/MonoGame.Framework.dll' | sort | tail -1)
 echo "MonoGame: $mg"
 python3 "$HERE/mg_syms.py" "$mg" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/mg_syms.h"
 python3 "$HERE/native_stubs.py" "$B/src" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/native_stubs.c"
 
-if ! (cd "$B" && PKF_APP_PROJECT=src/Triforge.Switch2/Triforge.Switch2.csproj sh switch2/host/build.sh aot) > "$OUT/build.log" 2>&1; then
+if ! (cd "$B" && PKF_APP_PROJECT=src/Triforge.Switch2/Triforge.csproj sh switch2/host/build.sh aot) > "$OUT/build.log" 2>&1; then
     tail -n 30 "$OUT/build.log"
     for f in "$h"/build/*.log; do echo "== $f"; grep -E -i "error|fail|undefined|exception" "$f" | head -n 40; tail -n 15 "$f"; done
     exit 1
