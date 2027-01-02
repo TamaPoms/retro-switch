@@ -201,3 +201,11 @@ int __wrap_SystemNative_GetPwUidR(unsigned uid, struct mg_passwd* pwd, char* buf
     pwd->shell = shell;
     return 0;
 }
+
+// The machine's name (Environment.MachineName): gethostname fails here, and Triforge's LAN play reads it at start (the fourth try).
+int __wrap_SystemNative_GetHostName(char* name, int length) {
+    if (!name || length < 8)
+        return -1;
+    strcpy(name, "switch2");
+    return 0;
+}
