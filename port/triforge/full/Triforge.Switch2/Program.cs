@@ -26,11 +26,19 @@ internal static class SwitchProgram
                 Environment.SetEnvironmentVariable(name, Root + folder);
             }
             Directory.CreateDirectory(Root + "Profile");
-            string[] args = { "--profile", Root + "Profile", "--assets", Root + "zelda3_assets.dat" };
+            var args = new System.Collections.Generic.List<string> { "--profile", Root + "Profile", "--assets", Root + "zelda3_assets.dat" };
+            // The menus' language: French, unless language.txt beside the game names another (en: English, or de, es, ru...)
+            string code = "fr";
+            try { code = File.ReadAllText(Root + "language.txt").Trim().ToLowerInvariant(); }
+            catch (IOException) { }
+            string po = Path.Combine(AppContext.BaseDirectory, "Languages", code + ".po");
+            if (code != "en" && File.Exists(po))
+                args.AddRange(new[] { "--language", po });
+            Console.WriteLine($"Triforge: menus in {(args.Contains("--language") ? code : "en")}");
             LaunchArgs.Use(args);
             SystemCulture.Settle(LaunchArgs.Get("TF_CULTURE"));
             Presentation.Input.SdlLibrary.KnownTo(typeof(TriforgeEngine).Assembly);
-            ProgramRun.Read(args);
+            ProgramRun.Read(args.ToArray());
             CrashReport.Watch();
             // (the file as given, if the game's own reading of the path missed it)
             if (!File.Exists(ZeldaGame.GameFolders.AssetsFile) && File.Exists(Root + "zelda3_assets.dat"))
