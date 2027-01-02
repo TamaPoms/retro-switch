@@ -183,3 +183,21 @@ int __wrap_dlclose(void* handle) {
     (void)handle;
     return 0;
 }
+
+// Who the player is: .NET asks the system's accounts (getpwuid_r), which the Switch does not have, and Environment.UserName
+// threw (Triforge's bug log reads it first thing: the third try). libSystem.Native's call for it is sent here (--wrap).
+struct mg_passwd { char* name; char* password; unsigned uid; unsigned gid; char* info; char* home; char* shell; };
+
+int __wrap_SystemNative_GetPwUidR(unsigned uid, struct mg_passwd* pwd, char* buf, int buflen) {
+    (void)buf;
+    (void)buflen;
+    static char name[] = "player", none[] = "", home[] = "sdmc:/switch/Triforge/home", shell[] = "/bin/sh";
+    pwd->name = name;
+    pwd->password = none;
+    pwd->uid = uid;
+    pwd->gid = 0;
+    pwd->info = none;
+    pwd->home = home;
+    pwd->shell = shell;
+    return 0;
+}

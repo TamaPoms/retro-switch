@@ -37,7 +37,7 @@ change('Makefile', [
     ('APP_VERSION	:=	0.5.2', 'APP_VERSION	:=	1.0.0'),
     ('			$(PKF_DEPS)/skia/out/libnx/switch/libSkiaSharp.a \\\n', ''),
     ('			-lEGL \\\n', '			$(shell $(PREFIX)pkg-config --libs sdl2) -lopenal -lEGL -lglapi -ldrm_nouveau \\\n'),
-    ('-Wl,--wrap=fchmod', '-Wl,--wrap=fchmod -Wl,--wrap=dlopen -Wl,--wrap=dlsym -Wl,--wrap=dlerror -Wl,--wrap=dlclose -Wl,--wrap=uname'),
+    ('-Wl,--wrap=fchmod', '-Wl,--wrap=fchmod -Wl,--wrap=dlopen -Wl,--wrap=dlsym -Wl,--wrap=dlerror -Wl,--wrap=dlclose -Wl,--wrap=uname -Wl,--wrap=SystemNative_GetPwUidR'),
     (' --icon=$(CURDIR)/icon.jpg', ''),
 ])
 change('build.sh', [
