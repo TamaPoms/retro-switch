@@ -14,6 +14,8 @@
     <UseAppHost>false</UseAppHost>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- the game is written for C# 13 (.NET 9): C# 14 casts an array to a read-only span where it cast it to a span -->
+    <LangVersion>13.0</LangVersion>
     <NoWarn>$(NoWarn);CA1416;CA1422;CS8632</NoWarn>
   </PropertyGroup>
   <ItemGroup>
