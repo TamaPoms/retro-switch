@@ -17,6 +17,14 @@ internal static class SwitchProgram
         Console.WriteLine("Triforge for the Switch 2: start");
         try
         {
+            // The folders .NET gives as the user's (the game's own data, settings, caches, temporary files) come from HOME and
+            // XDG_*, which nothing sets here: .NET then made "/.local/share" in the romfs, which cannot be written (the first try)
+            foreach (var (name, folder) in new[] { ("HOME", "home"), ("XDG_DATA_HOME", "home/data"), ("XDG_CONFIG_HOME", "home/config"),
+                                                   ("XDG_CACHE_HOME", "home/cache"), ("TMPDIR", "home/tmp") })
+            {
+                Directory.CreateDirectory(Root + folder);
+                Environment.SetEnvironmentVariable(name, Root + folder);
+            }
             Directory.CreateDirectory(Root + "Profile");
             string[] args = { "--profile", Root + "Profile", "--assets", Root + "zelda3_assets.dat" };
             LaunchArgs.Use(args);
