@@ -52,7 +52,12 @@ echo "MonoGame: $mg"
 python3 "$HERE/mg_syms.py" "$mg" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/mg_syms.h"
 python3 "$HERE/native_stubs.py" "$B/src" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/native_stubs.c"
 
-(cd "$B" && PKF_APP_PROJECT=src/Triforge.Switch2/Triforge.Switch2.csproj sh switch2/host/build.sh aot) 2>&1 | tee "$OUT/full-build.log" | tail -n 60
+if ! (cd "$B" && PKF_APP_PROJECT=src/Triforge.Switch2/Triforge.Switch2.csproj sh switch2/host/build.sh aot) > "$OUT/build.log" 2>&1; then
+    tail -n 30 "$OUT/build.log"
+    for f in "$h"/build/*.log; do echo "== $f"; grep -E -i "error|fail|undefined|exception" "$f" | head -n 40; tail -n 15 "$f"; done
+    exit 1
+fi
+tail -n 20 "$OUT/build.log"
 test -s "$h/Triforge.nro"
 du -sh "$h/build/romfs"; ls "$h/build/romfs" | head -40
 

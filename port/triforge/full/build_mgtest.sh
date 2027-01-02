@@ -34,7 +34,12 @@ h=$B/switch2/host
 python3 "$HERE/host.py" "$h" MgTest
 python3 "$HERE/mg_syms.py" "$B/lib/MonoGame.Framework.dll" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/mg_syms.h"
 
-(cd "$B" && PKF_APP_PROJECT=MgTest/MgTest.csproj sh switch2/host/build.sh aot) 2>&1 | tee "$OUT/mgtest-build.log" | tail -n 40
+if ! (cd "$B" && PKF_APP_PROJECT=MgTest/MgTest.csproj sh switch2/host/build.sh aot) > "$OUT/build.log" 2>&1; then
+    tail -n 30 "$OUT/build.log"
+    for f in "$h"/build/*.log; do echo "== $f"; grep -E -i "error|fail|undefined|exception" "$f" | head -n 40; tail -n 15 "$f"; done
+    exit 1
+fi
+tail -n 20 "$OUT/build.log"
 test -s "$h/MgTest.nro"
 mkdir -p "$WORK/pkg/switch/MgTest"
 cp "$h/MgTest.nro" "$WORK/pkg/switch/MgTest/"
