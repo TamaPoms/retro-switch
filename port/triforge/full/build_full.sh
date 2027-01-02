@@ -13,7 +13,7 @@ T=$(dirname "$HERE")
 WORK=${WORK:-/tmp/full-work}
 OUT=${OUT:-$PWD/dist}
 RUNTIME=${RUNTIME:?the folder where triforge-runtime.tar.zst was unpacked}
-CONTENT=${CONTENT:?the folder of the content built by MonoGame's pipeline}
+CONTENT=${CONTENT:?the folder of the content built by the MonoGame pipeline}
 export PKF_DEPS=$RUNTIME/deps PKF_RUNTIME_DIR=$RUNTIME/deps/dotnet_runtime10 PKF_RUNTIME_TFM=net10.0
 rm -rf "$WORK" && mkdir -p "$WORK" "$OUT"
 cd "$WORK"
