@@ -48,7 +48,22 @@ change('build.sh', [
      '            MonoGame.Framework.dll|LiteNetLib.dll|Concentus.dll|Concentus.Oggfile.dll|NLayer.dll|NVorbis.dll|SharpCompress.dll) keep="$keep --action link $(basename "$dll" .dll)" ;;\n'
      '            *) keep="$keep --action copy $(basename "$dll" .dll)" ;;\n'
      '        esac\n'
-     '    done'),
+     '    done\n'
+     # (the catalogue's mods, RS_MOD_DLLS (mod_dlls.py): roots of the trimming, so that what they use of the framework and of
+     # MonoGame stays; not kept themselves: the game loads them from its Mods folder)
+     '    mods_a=""; mods_d=""; mods_n=""\n'
+     '    for dll in "${RS_MOD_DLLS:-/nonexistent}"/*/*.dll; do\n'
+     '        [ -f "$dll" ] || continue\n'
+     '        n=$(basename "$dll" .dll)\n'
+     '        if [ -f "$build/publish/$n.dll" ] || [ -f "$framework/$n.dll" ] || [ -f "$corelib/$n.dll" ]; then continue; fi\n'
+     '        case " $mods_n " in *" $n "*) continue ;; esac\n'
+     '        mods_a="$mods_a -a $dll"; mods_n="$mods_n $n"\n'
+     '        case " $mods_d " in *" -d $(dirname "$dll") "*) ;; *) mods_d="$mods_d -d $(dirname "$dll")" ;; esac\n'
+     '    done\n'
+     '    echo "mods kept in view by the trimming:$mods_n"'),
+    ('-a "$build/publish/$root.dll" -out "$build/linked" > "$build/illink.log" 2>&1',
+     '-a "$build/publish/$root.dll" $mods_a $mods_d --skip-unresolved true -out "$build/linked" > "$build/illink.log" 2>&1\n'
+     '    for n in $mods_n; do rm -f "$build/linked/$n.dll" "$build/linked/$n.pdb"; done'),
     ('printf \'%s\\n\' libSystem.Native libSystem.IO.Compression.Native libSystem.Globalization.Native pkfhost \\',
      'printf \'%s\\n\' libSystem.Native libSystem.IO.Compression.Native libSystem.Globalization.Native pkfhost SDL2 openal libdl.so.2!dlopen libdl.so.2!dlsym libdl.so.2!dlerror libdl.so.2!dlclose libc!uname \\'),
     ('aot_args=full,static,', 'aot_args=full,interp,static,'),

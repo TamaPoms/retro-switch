@@ -32,6 +32,7 @@ import self_update  # noqa: E402
 import gametdb  # noqa: E402
 import rs_i18n  # noqa: E402
 import music  # noqa: E402
+import triforge_mods  # noqa: E402
 from rs_i18n import t as _L  # noqa: E402  (the messages in the language chosen)
 core = be.core
 
@@ -53,6 +54,7 @@ class Bridge(QObject):
     cheatsChanged = Signal()      # the Switch 2 games' cheat codes (switch_cheats.py)
     selfUpdateChanged = Signal()  # a newer Retro Switch on GitHub (self_update.py)
     musicChanged = Signal()       # the menu's music (music.py)
+    tfModsChanged = Signal()      # Triforge's mods: its catalogue, those on the card (triforge_mods.py)
     collectionsChanged = Signal()  # the menu's collections, read from the card
     _line = Signal(str)
     _prog = Signal('QVariantMap')
@@ -806,6 +808,53 @@ class Bridge(QObject):
         path = path_of(url)
         p = ports.PORT[pid]
         self._steps(_L('Portage : {0}, ton jeu', p['game']), [lambda job: ports.add_game(self.s, pid, path, job)])
+
+    # ---- Triforge's mods (triforge_mods.py): its catalogue, put on the card where the game installs them
+    @Property('QVariantMap', notify=tfModsChanged)
+    def tfMods(self):
+        return getattr(self, '_tfmods', None) or {'list': [], 'loading': False, 'error': ''}
+
+    @Slot(bool)
+    def loadTfMods(self, fresh):
+        st = dict(self.tfMods)
+        if st['loading']:
+            return
+        st.update(loading=True, error='')
+        self._tfmods = st
+        self.tfModsChanged.emit()
+
+        def go():
+            st = dict(self._tfmods)
+            try:
+                st['list'] = triforge_mods.view(fresh)
+            except Exception as e:
+                st['error'] = str(e)
+            st['loading'] = False
+            self._tfmods = st
+            self.tfModsChanged.emit()
+        threading.Thread(target=go, daemon=True).start()
+
+    def _tfmods_again(self):
+        st = dict(self.tfMods)
+        try:
+            st['list'] = triforge_mods.view()
+        except Exception:
+            pass
+        self._tfmods = st
+        self.tfModsChanged.emit()
+
+    @Slot(str)
+    def installTfMod(self, mid):
+        self._steps(_L('Triforge : mod {0}', mid), [lambda job: (triforge_mods.install(self.s, mid, job), self._tfmods_again())])
+
+    @Slot('QVariant')
+    def sendTfRom(self, url):
+        path = path_of(url)
+        self._steps(_L('Triforge : ROM NES'), [lambda job: triforge_mods.send_rom(self.s, path, job)])
+
+    @Slot(str)
+    def removeTfMod(self, mid):
+        self._steps(_L('Triforge : mod {0} retiré', mid), [lambda job: (triforge_mods.remove(self.s, mid, job), self._tfmods_again())])
 
     @Slot(str, 'QVariant')
     def installAppFile(self, appid, url):

@@ -308,6 +308,7 @@ ApplicationWindow {
         nameFilters: [app.tr("Images", app.lang) + " (*.png *.jpg *.jpeg *.webp)"]
         onAccepted: { app.setPortImage(retroSys, selectedFile); logOpen = true }
     }
+    FileDialog { id: tfRomDlg; title: app.tr("Ta ROM NES pour les mods de Triforge", app.lang); nameFilters: [app.tr("ROM NES (*.nes)", app.lang)]; onAccepted: app.sendTfRom(selectedFile) }
     FolderDialog { id: portDirDlg; title: curPort ? app.tr("Le dossier de ton jeu pour ", app.lang) + curPort.program + " : " + curPort.needs : ""; onAccepted: app.addPortGame(retroSys, selectedFolder) }
     FolderDialog { id: mugenDirDlg; title: app.tr("Un pack M.U.G.E.N (son dossier : chars/, stages/…, ou un personnage)", app.lang); onAccepted: app.addMugenPack(selectedFolder) }
     FileDialog {
@@ -918,6 +919,79 @@ ApplicationWindow {
                 Item { Layout.fillWidth: true }
                 Btn { text: app.tr("Annuler", app.lang); onClicked: portImgPop.close() }
                 Btn { text: app.tr("Télécharger", app.lang); enabled: portImgUrl.text.trim().length > 0; onClicked: portImgPop.go() }
+            }
+        }
+    }
+    // Triforge's mods: its catalogue (Lejiww/Triforge-mods), each onto the card where the game installs it at its start
+    Popup {
+        id: tfModsPop
+        objectName: "tfModsPop"
+        function openIt() { app.loadTfMods(false); open() }
+        anchors.centerIn: Overlay.overlay
+        width: 720; height: 620
+        modal: true
+        padding: 20
+        background: Rectangle { color: c.side; radius: 16; border.color: c.line }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+            Text { text: app.tr("Mods de Triforge", app.lang); color: c.text; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Dim {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: app.tr("Le catalogue officiel de Triforge. Un mod envoyé est installé par le jeu à son prochain démarrage, puis se règle dans ses options (Mods). Pas encore essayés sur la Switch 2 : leur code y tourne interprété, donc plus lentement que sur PC. Ceux marqués « ROM NES » te demandent ta propre ROM la première fois : envoie-la avec « ROM NES… », puis choisis-la dans « Téléchargements ». Ce qui passe par Internet (Archipelago, alttpr.com) ne marche pas : la console reste hors ligne ; le Randomizer a aussi son propre générateur, qui s’en passe.", app.lang)
+            }
+            Dim { Layout.fillWidth: true; visible: app.tfMods.loading; text: app.tr("Lecture du catalogue…", app.lang) }
+            Dim { Layout.fillWidth: true; visible: app.tfMods.error !== ""; wrapMode: Text.WordWrap; color: c.missing; text: app.tr("Catalogue illisible : ", app.lang) + app.tfMods.error }
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 6
+                model: app.tfMods.list
+                ScrollBar.vertical: ScrollBar {}
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view.width - 12; height: col.implicitHeight + 20; radius: 10; color: c.card
+                    ColumnLayout {
+                        id: col
+                        x: 12; y: 10; width: parent.width - 24 - acts.width - 10
+                        spacing: 3
+                        Text {
+                            Layout.fillWidth: true; elide: Text.ElideRight
+                            text: modelData.name + "  " + modelData.version + (modelData.needs_rom ? app.tr("  · ROM NES", app.lang) : "")
+                            color: c.text; font.pixelSize: 14; font.weight: Font.DemiBold
+                        }
+                        Dim { Layout.fillWidth: true; font.pixelSize: 12; text: app.tr("par ", app.lang) + modelData.author + " · " + (modelData.size / 1e6).toFixed(1) + app.tr(" Mo", app.lang) + (modelData.installed ? app.tr(" · sur la console : ", app.lang) + modelData.installed : "") }
+                        Dim { Layout.fillWidth: true; font.pixelSize: 12; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight; text: modelData.about }
+                    }
+                    Column {
+                        id: acts
+                        anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+                        Btn {
+                            width: 150
+                            text: !modelData.installed ? app.tr("Installer", app.lang) : modelData.installed !== modelData.version ? app.tr("Mettre à jour", app.lang) : app.tr("Réinstaller", app.lang)
+                            primary: !modelData.installed
+                            alert: modelData.installed && modelData.installed !== modelData.version ? "update" : ""
+                            onClicked: { app.installTfMod(modelData.id); logOpen = true }
+                        }
+                        Btn { width: 150; visible: modelData.installed !== ""; text: app.tr("Retirer", app.lang); onClicked: { app.removeTfMod(modelData.id); logOpen = true } }
+                        Btn { width: 150; visible: modelData.website !== ""; text: app.tr("Sa page", app.lang); onClicked: app.openUrl(modelData.website) }
+                    }
+                }
+                Dim { anchors.centerIn: parent; visible: !app.tfMods.loading && app.tfMods.list.length === 0 && app.tfMods.error === ""; text: app.tr("Aucun mod.", app.lang) }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Btn { text: app.tr("Actualiser", app.lang); enabled: !app.tfMods.loading; onClicked: app.loadTfMods(true) }
+                Btn {
+                    text: app.tr("ROM NES…", app.lang)
+                    onClicked: tfRomDlg.open()
+                    ToolTip.text: app.tr("Ta ROM NES (.nes) sur la console, dans le dossier « Téléchargements » que le jeu montre quand un mod la demande", app.lang)
+                    ToolTip.visible: hovered; ToolTip.delay: 400
+                }
+                Item { Layout.fillWidth: true }
+                Btn { text: app.tr("Fermer", app.lang); onClicked: tfModsPop.close() }
             }
         }
     }
@@ -1532,6 +1606,13 @@ ApplicationWindow {
                                 text: curPort && curPort.image ? app.tr("Changer l'image…", app.lang) : app.tr("Image…", app.lang)
                                 onClicked: { portImgUrl.text = ""; portImgPop.open(); portImgUrl.forceActiveFocus() }
                                 ToolTip.text: app.tr("Une image à toi pour ce jeu dans l'onglet Portages du menu (une jaquette, par exemple) : mise à la bonne taille et envoyée sur la console", app.lang)
+                                ToolTip.visible: hovered; ToolTip.delay: 400
+                            }
+                            Btn {
+                                visible: !!curPort && curPort.id === "triforge"
+                                text: app.tr("Mods…", app.lang)
+                                onClicked: tfModsPop.openIt()
+                                ToolTip.text: app.tr("Les mods du catalogue de Triforge (Randomizer, Link to the First…) : choisis, ils vont sur la console", app.lang)
                                 ToolTip.visible: hovered; ToolTip.delay: 400
                             }
                             Btn { text: app.tr("Page du projet", app.lang); onClicked: app.openUrl(curPort.url) }

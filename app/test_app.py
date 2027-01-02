@@ -1847,6 +1847,58 @@ def main():
           and trefused and card_text('switch/Triforge/zelda3_assets.dat') == 'FRANCE!!' and card_text('switch/Triforge/other.log') is None,
           "Triforge: the package on the card without its PC files; the French ROM made into zelda3_assets.dat by the package's "
           "converter, sent beside the .nro; another ROM refused")
+    # Triforge's mods (triforge_mods.py): the catalogue read, the newest version downloaded and checked, sent to the profile's Mods
+    # with the other versions of that mod taken off; one refused when its download isn't the catalogue's; one taken off the card
+    import hashlib
+    import triforge_mods
+    tmods = os.path.join(pcard, 'switch', 'Triforge', 'Profile', 'Mods')
+    os.makedirs(os.path.join(tmods, 'Randomizer'), exist_ok=True)
+    open(os.path.join(tmods, 'Randomizer-2.9.0.tfmod'), 'wb').write(b'old')
+    open(os.path.join(tmods, 'Randomizer', 'mod.dll'), 'wb').write(b'dll')
+    open(os.path.join(tmods, 'RandomizerPlus-1.0.tfmod'), 'wb').write(b'other')
+    good = b'PK-new-randomizer'
+    cat = {'format': 1, 'mods': [
+        {'id': 'Randomizer', 'name': 'Randomizer', 'author': 'Lejiww', 'description': 'Beta. Items shuffled.\n\nMore.', 'website': 'https://x',
+         'versions': [{'version': '3.0.0', 'url': 'https://x/r3.tfmod', 'sha256': hashlib.sha256(good).hexdigest(), 'size': len(good)},
+                      {'version': '2.9.0', 'url': 'https://x/r29.tfmod', 'sha256': '0', 'size': 3}]},
+        {'id': 'LinkToTheFirst', 'name': 'Link to the First', 'author': 'c', 'description': 'You need your own NES ROM file (.nes).',
+         'versions': [{'version': '0.27.2', 'url': 'https://x/l.tfmod', 'sha256': 'f' * 64, 'size': 5}]}]}
+    with open(os.path.join(triforge_mods.home(), 'index.json'), 'w') as f:
+        json.dump(cat, f)
+    dl0 = ports.download
+
+    def fake_dl(url, dest):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        open(dest, 'wb').write(good if url.endswith('r3.tfmod') else b'bad')
+    ports.download = fake_dl
+    try:
+        triforge_mods.install(s, 'Randomizer', pjob)
+        try:
+            triforge_mods.install(s, 'LinkToTheFirst', pjob)
+            mrefused = False
+        except RuntimeError:
+            mrefused = True
+    finally:
+        ports.download = dl0
+    mview = {m['id']: m for m in triforge_mods.view()}
+    check(sorted(os.listdir(tmods)) == ['Randomizer', 'Randomizer-3.0.0.tfmod', 'RandomizerPlus-1.0.tfmod'] and mrefused
+          and open(os.path.join(tmods, 'Randomizer-3.0.0.tfmod'), 'rb').read() == good
+          and mview['Randomizer']['installed'] == '3.0.0' and mview['Randomizer']['about'] == 'Beta. Items shuffled.'
+          and mview['LinkToTheFirst']['needs_rom'] and not mview['Randomizer']['needs_rom']
+          and not os.path.exists(os.path.join(triforge_mods.home(), 'downloads', 'LinkToTheFirst-0.27.2.tfmod')),
+          "Triforge's mods: the newest version checked and sent to the profile's Mods, the older one taken off; a bad download refused")
+    triforge_mods.remove(s, 'Randomizer', pjob)
+    nes = os.path.join(tmp, 'zelda1.nes')
+    open(nes, 'wb').write(b'NES\x1a' + b'\0' * 12)
+    triforge_mods.send_rom(s, nes, pjob)
+    try:
+        triforge_mods.send_rom(s, trom, pjob)
+        nrefused = False
+    except RuntimeError:
+        nrefused = True
+    check(os.listdir(tmods) == ['RandomizerPlus-1.0.tfmod'] and 'Randomizer' not in triforge_mods._installed()
+          and os.path.isfile(os.path.join(pcard, 'switch', 'Triforge', 'home', 'Downloads', 'zelda1.nes')) and nrefused,
+          "Triforge's mods: one taken off the card (its package and its folder); a NES ROM sent where the game's file screen opens")
     shutil.rmtree(os.path.join(pcard, 'kaihen'), ignore_errors=True)
     # the homebrews not on the card, or with a newer release (updates.py): read on the card and on GitHub, known at once once installed
     import updates

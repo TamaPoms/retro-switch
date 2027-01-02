@@ -52,11 +52,14 @@ echo "MonoGame: $mg"
 python3 "$HERE/mg_syms.py" "$mg" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/mg_syms.h"
 python3 "$HERE/native_stubs.py" "$B/src" "$lib/libSDL2.a" "$lib/libopenal.a" aarch64-none-elf-nm > "$h/source/native_stubs.c"
 
+# the catalogue's mods: what they use of the framework and of MonoGame kept by the trimming (mod_dlls.py); without them, still a game
+if python3 "$HERE/mod_dlls.py" "$B/mod-dlls"; then export RS_MOD_DLLS="$B/mod-dlls"; cat "$B/mod-dlls/mods.txt"; else echo "the catalogue's mods left out"; fi
 if ! (cd "$B" && PKF_APP_PROJECT=src/Triforge.Switch2/Triforge.csproj sh switch2/host/build.sh aot) > "$OUT/build.log" 2>&1; then
     tail -n 30 "$OUT/build.log"
     for f in "$h"/build/*.log; do echo "== $f"; grep -E -i "error|fail|undefined|exception" "$f" | head -n 40; tail -n 15 "$f"; done
     exit 1
 fi
+grep "mods kept in view" "$OUT/build.log" || true
 tail -n 20 "$OUT/build.log"
 test -s "$h/Triforge.nro"
 du -sh "$h/build/romfs"; ls "$h/build/romfs" | head -40

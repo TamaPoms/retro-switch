@@ -5943,3 +5943,191 @@ msgstr "À quel point le jeu va plus vite avec le bouton d'avance rapide. Deux, 
 #. the options, tab CONTROLS, "Vibration"
 msgid "The controller or the phone shakes when a mod asks for it, such as a fish biting. The game itself has no vibration."
 msgstr "La manette ou le téléphone vibre quand un mod le demande, comme un poisson qui mord. Le jeu lui-même n'a pas de vibration."
+
+#. the launcher; the player's files: beside Use this folder ({0}: how many files it holds)
+msgid "{0} files"
+msgstr "{0} fichiers"
+
+#. the launcher; RetroAchievements: what an achievement gives
+msgid "{0} points"
+msgstr "{0} points"
+
+#. the launcher; the options: the header of a group
+msgid "Water"
+msgstr "L'eau"
+
+#. the launcher; the options: the header of a group
+msgid "The map"
+msgstr "La carte"
+
+#. the launcher; the color picker's buttons; the options: the reset line's question; the HUD's pieces moved: the keys' help, a piece picked up
+msgid "Cancel"
+msgstr "Annuler"
+
+#. the launcher; the player's files: a folder
+msgid "Downloads"
+msgstr "Téléchargements"
+
+#. the launcher; the buttons (options, Controls, Change buttons)
+msgid "Up"
+msgstr "Haut"
+
+#. the launcher; the inspector
+msgid "Empty"
+msgstr "Vide"
+
+#. the launcher; the options: after a change of the window or the screen; the buttons (options, Controls, Change buttons)
+msgid "Go back"
+msgstr "Revenir"
+
+#. the launcher; the options: the header of a group
+msgid "The world"
+msgstr "Le monde"
+
+#. the launcher; the player's files: their own folder
+msgid "Home"
+msgstr "Dossier personnel"
+
+#. the launcher; a benchmark's results: a tab
+msgid "Settings"
+msgstr "Réglages"
+
+#. the launcher; a player who is out and looks around: what A does ({0}: the name of a player)
+msgid "Back to {0}"
+msgstr "Retour à {0}"
+
+#. the launcher; the options: turning the debug mode on
+msgid "Turn on"
+msgstr "Activer"
+
+#. the launcher; the achievements: one not unlocked yet; the achievements' filter
+msgid "Locked"
+msgstr "Verrouillé"
+
+#. the launcher; the achievements: a filter with nothing in it
+msgid "None here."
+msgstr "Aucun ici."
+
+#. the launcher; the achievements' filter
+msgid "All"
+msgstr "Tous"
+
+#. the launcher; the achievements' filter; the achievements: one unlocked
+msgid "Earned"
+msgstr "Obtenu"
+
+#. the launcher; a mod's page
+msgid "No other mod"
+msgstr "Aucun autre mod"
+
+#. the launcher; a mod's page: the mods it needs
+msgid "Needs"
+msgstr "Nécessite"
+
+#. the launcher; a mod's page
+msgid "License"
+msgstr "Licence"
+
+#. the launcher; the inspector
+msgid "Graphics"
+msgstr "Graphismes"
+
+#. the launcher; the options: the header of a group
+msgid "Comfort"
+msgstr "Confort"
+
+#. the launcher; the player's files: the row that chooses the folder open
+msgid "Use this folder"
+msgstr "Utiliser ce dossier"
+
+#. the launcher; the options, tab VIDEO, "Menu style"
+msgid "Night sky"
+msgstr "Ciel nocturne"
+
+#. the launcher; the players' map: a page; the options, tab VIDEO, "Menu style"
+msgid "Dark World"
+msgstr "Monde des Ténèbres"
+
+#. the launcher; the options, tab VIDEO, "Menu style"
+msgid "Forest"
+msgstr "Forêt"
+
+#. the launcher; the options, tab VIDEO, "Menu style"
+msgid "Classic"
+msgstr "Classique"
+
+#. the launcher; the options, tab VIDEO, "Menu letters"
+msgid "Triforge"
+msgstr "Triforge"
+
+#. the launcher; the options, tab VIDEO, "Menu letters"
+msgid "Plain"
+msgstr "Simples"
+
+#. the launcher; the options, tab VIDEO, "Menu letters"
+msgid "The game's"
+msgstr "Celles du jeu"
+
+#. the launcher; the options: the header of a group
+msgid "Playing"
+msgstr "En jeu"
+
+#. the launcher; the options, tab VIDEO, "Moving backgrounds"
+msgid "Moving backgrounds"
+msgstr "Fonds animés"
+
+#. the launcher; the options, tab VIDEO, "Additional effects in cards"
+msgid "Additional effects in cards"
+msgstr "Effets en plus dans les cartes"
+
+#. the launcher; what a player plays with
+msgid "Touch screen"
+msgstr "Écran tactile"
+
+#. the launcher; the options' tabs
+msgid "HD EFFECTS"
+msgstr "EFFETS HD"
+
+#. the launcher; the options' tabs
+msgid "GAME FILE"
+msgstr "PARTIE"
+
+#. the launcher; the options' help ({0}: the choice)
+msgid "Original game: {0}"
+msgstr "Jeu original : {0}"
+
+#. the launcher; the touch screen's buttons (options, Touch)
+msgid "Not shown"
+msgstr "Masqué"
+
+#. the launcher; the question where the controller's buttons are
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#. the launcher; the touch screen's buttons moved (options, Touch)
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#. the launcher; a benchmark's results: a button
+msgid "Copy"
+msgstr "Copier"
+
+#. the launcher; the options: the header of a group
+msgid "The game"
+msgstr "Le jeu"
+
+#. the launcher; the colors of Link's clothes: the button that closes them; a bug reported from the pause menu: a button; the speed test's results: a button
+msgid "Done"
+msgstr "Terminé"
+
+#. the launcher; what the player says of a bug
+msgid "Space"
+msgstr "Espace"
+
+#. the launcher; the keys' help
+msgid "Page"
+msgstr "Page"
+
+#. the launcher; the player's files
+msgid "This file is too big."
+msgstr "Ce fichier est trop gros."
