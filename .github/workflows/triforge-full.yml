@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['port/triforge/full/**', 'port/triforge/pins.sh', '.github/workflows/triforge-full.yml']
+    # (the mods' French goes to the card with the app: a change of it alone does not make the game again)
+    paths: ['port/triforge/full/**', '!port/triforge/full/mod_texts/**', '!port/triforge/full/Triforge.Switch2/ModLanguages/**', 'port/triforge/pins.sh', '.github/workflows/triforge-full.yml']
 permissions:
   contents: write
   packages: write

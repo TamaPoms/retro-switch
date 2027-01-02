@@ -1,0 +1,349 @@
+1|~Boutique 
+2|Vendu
+3|~ - Boss
+4|LA GRAINE DU SERVEUR
+5|Cette partie
+6|Multimonde
+7|Battu
+9|CODE DE LA GRAINE
+10|D'un autre joueur
+11|Fée de la cascade
+12|Fée de la pyramide
+13|~ - Gauche
+14|~ - Droite
+15|Commencé
+16|Acheté
+17|Vu
+28|Un monde chacun, tes objets dans les mondes des autres
+29|Joué avec les autres sur le serveur de Triforge, selon les règles d'Archipelago. Pour rejoindre une partie d'Archipelago : Partie en ligne.
+30|Ce que tu veux de ton propre monde : chacun choisit le sien, avant que les mondes soient faits. La solution et la course sont comme le veut le premier joueur.
+31|Jouez d'abord ensemble (Multijoueur sur l'écran titre) : l'hôte fait alors faire les mondes pour les joueurs présents.
+32|Faire un multimonde
+33|Donner ma graine aux joueurs
+34|~ (toi)
+35|Le multimonde
+36|Pas encore : l'hôte le fait.
+37|Les mondes sont en cours de création sur cet appareil.
+38|Tu n'es pas un de ses joueurs : il a été fait avant ton arrivée.
+39|Cette partie joue ton monde.
+40|~ : a fini
+41|~ : joue maintenant
+42|~ : ne joue pas maintenant
+43|Oncle de Link
+44|Tour d'Héra - Cage du sous-sol
+45|Palais du Désert - Torche
+46|Tour de Ganon - Torche de Bob
+47|Une nouvelle partie demande sa graine au démarrage (ou le jeu original) ; elle la garde pour de bon.
+48|Aucune partie n'est encore jouée.
+49|Le jeu original (commencé sans graine).
+50|le dossier Seeds du mod
+51|~Ennemis et pots comme dans le jeu original (la solution seule ne dit pas où ils sont
+52|~, sauf pour les boss).
+53|Fait pour les joueurs qui utilisent les glitchs du jeu original : sans eux, il peut ne pas être possible de le finir.
+54|Palais des Ténèbres
+55|Sous-sol de la Tour de Ganon
+56|Milieu de la Tour de Ganon
+57|Sommet de la Tour de Ganon
+59|ni les changements du jeu ni une solution dans le fichier
+60|Flacon (abeille)
+63|~Objets de départ :
+66|Jeu
+67|Au choix
+68|Épée du guerrier
+69|Bouclier rouge
+70|Bouclier bleu
+71|un monde joué avec d'autres, par sa seule solution (son .aplttp est nécessaire)
+72|Épée progressive
+73|Tous les donjons
+74|Chasse à la Triforce
+75|Placement avancé
+76|Placement basique
+77|Son fichier n'est plus là.
+78|Son fichier n'a pas pu être lu.
+79|Son fichier ne les dit pas.
+80|Les graines faites avant que les deux randomizers soient dans le jeu n'ont pas ce fichier.
+81|Une course : son contenu reste caché.
+82|Son fichier ne dit pas où sont les choses.
+83|ce fichier est celui du serveur : prends le .aplttp du joueur, ou le .zip entier
+84|pas une graine
+85|aucun monde d'A Link to the Past dans ce .zip
+86|trop de joueurs dans ce fichier
+87|pas un fichier d'Archipelago
+88|rien à changer dans le jeu dans ce fichier
+90|pas un jeu randomisé
+91|le fichier est abîmé
+92|le fichier n'est pas celui d'une graine
+94|pas un jeu fait par alttpr.com ou Archipelago
+95|pas la solution d'une graine
+96|il faut ton jeu japonais 1.0, celui pour lequel il a été fait : ajoute-le dans le lanceur
+97|Importée
+98|pas une graine, ou le fichier est abîmé
+99|le fichier ne dit ni ses objets ni ce qu'il change dans le jeu : prends le fichier de la graine
+100|les objets ne sont pas tous dans le fichier
+101|~Pas encore pris en charge : 
+102|quelque chose que demande cette course
+103|Une course : ce qu'elle contient reste caché, même dans les fichiers de ce jeu.
+104|~Objets de départ : 
+105|Équipé
+106|Palais de l'Est - Prix
+108|Amélioration
+109|Il faut ton jeu japonais
+110|le fichier est vide
+111|Portes
+112|Clés, cartes, boussoles
+113|Prix et médaillons
+114|Indices et paroles des gens
+115|Ennemis et boss
+117|alttpr.com n'a pas de graine avec ce code. Les majuscules et les minuscules n'y sont pas les mêmes.
+118|alttpr.com n'a pas répondu avec une graine. Réessaie plus tard.
+119|mode inversé sans son sanctuaire sombre
+120|A Link to the Past bêta
+121|fait par une bêta d'Archipelago plus récente que celles que cette version du mod connaît
+122|Helmasaure
+124|le patch est abîmé
+128|Anti-rubis
+129|Fée
+130|Pomme
+131|Arc progressif (autre)
+132|Amélioration de flèches (+5)
+133|Amélioration de flèches (+10)
+134|Amélioration de flèches (70)
+135|Amélioration de bombes (+5)
+136|Amélioration de bombes (+10)
+137|Amélioration de bombes (50)
+138|Horloge rouge
+139|Horloge bleue
+140|Horloge verte
+141|Étoile de pouvoir
+144|Piège à abeilles
+145|Bonne abeille
+146|Pot de magie
+170|Tombe du roi
+176|Coffre de la vanne
+191|Grotte en spirale
+193|Grotte du mimic
+196|Taverne de Cocorico
+204|Maison aux poules
+205|Grotte d'Aginah
+312|Rochers de Pégase
+317|Grotte de la Baguette de glace
+325|Enfant malade
+326|Vieil homme
+327|Grotte du Rocher aux lunettes
+328|Grotte 45
+329|Corniche du cimetière
+330|Grotte en damier
+331|Piquets du marteau
+334|Bibliothèque
+335|Chauve-souris magique
+386|~Égouts - 
+387|~Château d'Hyrule - 
+388|~Palais de l'Est - 
+389|~Palais du Désert - 
+390|~Tour d'Héra - 
+391|~Tour du Château - 
+392|~Palais des Ténèbres - 
+393|~Palais des Marais - 
+394|~Bois Squelette - 
+395|~Village des Voleurs - 
+396|~Palais de Glace - 
+397|~Marais de la Désolation - 
+398|~Rocher de la Tortue - 
+399|~Tour de Ganon - 
+400|le fichier .bps est abîmé
+401|ce .bps est fait pour une autre ROM que la japonaise 1.0
+411|quelque chose dans un pot que le mod ne connaît pas
+412|aucun objet dans le fichier
+413|un prix de donjon dont le fichier ne dit rien
+414|Indice du sanctuaire sombre
+415|Grotte de l'épée du vieil homme
+416|Ce n'est pas l'adresse d'un serveur.
+417|Connecté
+418|Le serveur a dit quelque chose d'inconnu ici.
++Small Key Ring ({0})|Trousseau de petites clés ({0})
++Crystal ({0})|Cristal ({0})
++~ - Big Key Chest| - Coffre de la grande clé
++~ - Big Chest| - Grand coffre
++~ - Map Chest| - Coffre de la carte
++~ - Compass Chest| - Coffre de la boussole
++~ - Prize| - Prix
++~ - Top Left| - Haut gauche
++~ - Top Right| - Haut droite
++~ - Bottom Left| - Bas gauche
++~ - Bottom Right| - Bas droite
++~ - Far Left| - Tout à gauche
++~ - Far Right| - Tout à droite
++~ - Middle Left| - Milieu gauche
++~ - Middle Right| - Milieu droite
++~ - Top| - Haut
++~ - Bottom| - Bas
++~ - Middle| - Milieu
++~ - NPC| - Personnage
++~ - Entrance| - Entrée
++~ - Secret Room| - Salle secrète
++~ - Dark Basement| - Sous-sol sombre
++~ - Dark Maze| - Labyrinthe sombre
++~ - The Arena| - L'arène
++~ - Ledge| - Corniche
++~ - Bridge| - Pont
++~ - Harmless Hellway| - Couloir infernal inoffensif
++~ - Stalfos Basement| - Sous-sol des Stalfos
++~ - Shooter Room| - Salle des tireurs
++~ - Main Lobby| - Hall principal
++~ - Bridge Chest| - Coffre du pont
++~ - Spike Chest| - Coffre aux pointes
++~ - Freezor Chest| - Coffre du Freezor
++~ - Pot Prison| - Prison aux pots
++~ - Pinball Room| - Salle du flipper
++~ - Bridge Room| - Salle du pont
++~ - Ambush Chest| - Coffre de l'embuscade
++~ - Attic| - Grenier
++~ - Blind's Cell| - Cellule de Blind
++~ - Chain Chomps| - Chomps enchaînés
++~ - Roller Room| - Salle des rouleaux
++~ - Eye Bridge| - Pont de l'œil
++~ - Crystaroller Room| - Salle du Crystaroller
++~ - Flooded Room| - Salle inondée
++~ - Waterfall Room| - Salle de la cascade
++~ - West Chest| - Coffre ouest
++~ - Firesnake Room| - Salle du serpent de feu
++~ - Hope Room| - Salle de l'espoir
++~ - Bob's Chest| - Coffre de Bob
++~ - Tile Room| - Salle des dalles
++~ - Compass Room| - Salle de la boussole
++~ - Big Key Room| - Salle de la grande clé
++~ - Mini Helmasaur Room| - Salle des mini-Helmasaures
++~ - Pre-Moldorm Chest| - Coffre avant Moldorm
++~ - Moldorm Chest| - Coffre de Moldorm
++~ - Zelda's Cell| - Cellule de Zelda
++~ - Cannonball Chest| - Coffre des boulets
++~ - Spike Room| - Salle aux pointes
++~ - Iced T Room| - Salle du T gelé
++~ - Boomerang Chest| - Coffre du boomerang
++~ - Dark Cross| - Croix sombre
++~ - Randomizer Room| - Salle du Randomizer
++~ - DMs Room| - Salle des DM
++~Pyramid Fairy - |Fée de la pyramide - 
++~Waterfall Fairy - |Fée de la cascade - 
++~Sahasrahla's Hut - |Cabane de Sahasrahla - 
++~Kakariko Well - |Puits de Cocorico - 
++~Mire Shed - |Cabane du marais - 
++~Superbunny Cave - |Grotte du super lapin - 
++~Blind's Hideout - |Repaire de Blind - 
++~Hype Cave - |Grotte Hype - 
++~Paradox Cave Lower - |Grotte du paradoxe, bas - 
++~Paradox Cave Upper - |Grotte du paradoxe, haut - 
++~Mini Moldorm Cave - |Grotte des mini-Moldorms - 
++~Hookshot Cave - |Grotte du grappin - 
+419|Renvoyé
+420|Récupéré
+421|Ce serveur contient maintenant une autre partie que celle où cette partie a été jouée.
+422|Version
+424|Ce serveur ne contient pas la partie de cette graine. Vérifie l'adresse : le numéro d'une salle change quand le site la réveille.
+425|Ce joueur joue à un autre jeu.
+426|Ce serveur demande une version d'Archipelago plus récente que celle que connaît ce mod (0.6.8).
+427|Cette salle a un mot de passe.
+428|Ce n'est pas le mot de passe de la salle.
+433|un objet
+434|la console
+435|le serveur
+436|Indice
+440|Compte à rebours
+452|Tutoriel
+453|Toi
+463|Boomerangs
+465|Ce qui répond à cette adresse n'est pas un serveur d'Archipelago.
+466|Aucun serveur n'a ce nom. Vérifie l'adresse, et la connexion Internet de cet appareil.
+467|Aucune partie n'est jouée à cette adresse. Le site d'Archipelago endort une salle après deux heures : ouvrir sa page la réveille.
+468|Le serveur ne répond pas. Vérifie l'adresse, et la connexion Internet de cet appareil.
+469|Le serveur a fermé la connexion.
+470|Le serveur a envoyé beaucoup trop.
+471|La connexion est tombée.
+530|~Quotidienne, 
+532|Personnages
+533|il est trop gros
+534|il n'est plus là
+536|Objets trouvés, connexion
+537|Cette course garde la vitesse du jeu.
+538|Cette course les joue en entier.
+539|Cette course s'en passe.
+540|Cette course dit ce qui est compté.
+542|Pas de changement rapide
+543|Cette course s'en passe
+544|Aucun pot n'est mélangé
+545|alttpr.com n'a pas répondu avec ses personnages. Réessaie plus tard.
+547|Morceaux
+548|cristaux de plus
+549|boss de plus des donjons des cristaux battus
+550|~, et Agahnim battu dans la Tour de Ganon
+551|Ganon ne peut pas être blessé
+552|~ : l'objectif est le piédestal de l'Épée de Légende.
+553|~ : l'objectif est celui de Murahdahla, avec les morceaux de la Triforce.
+554|~ dans cette graine.
+555|~ avant que le piédestal de l'Épée de Légende soit tiré.
+556|~ avant qu'Agahnim soit battu dans la Tour de Ganon.
+557|CRÉATION DES MONDES
+558|AUCUNE GRAINE FAITE
+559|MULTIMONDE PRÊT
+560|LA GRAINE DE L'HÔTE
+561|un autre monde
+563|~ · envoyé une fois que tu les auras rejoints
+564|LES MONDES DIFFÈRENT
+565|~ ont fini ! Les autres ont ce qui restait dans ton monde.
+566|~ a fini, et donne aux autres ce qui restait là.
+567|une boutique
+568|Noms
+569|La connexion est tombée. Ce que tu trouves est envoyé une fois qu'elle revient.
+570|~Pas connecté : 
+571|ton propre monde
+572|~ · rejoins la partie en ligne pour l'envoyer
+573|~ · envoyé une fois la connexion revenue
+574|~Voici une[2]petite clé pour
+575|~Voici un[2]trousseau de clés pour
+576|~Oh, regarde ! C'est[2]la grande clé de
+577|~Tu as trouvé[2]la carte de
+578|~Tu as trouvé[2]la boussole de
+579|ce donjon
+580|Carquois
+581|Petit cœur
+582|Flèches (10)
+583|La grotte du vieil homme
+584|Une grotte au choix
+585|Rubis (300)
+586|il ne contient pas de personnage
+587|c'est un .zspr d'un type plus récent
+588|ce n'est pas l'image de Link
+589|ses couleurs ne sont pas celles de Link
+590|c'est un .apsprite d'un type plus récent
+591|il est abîmé
+600|Deux boomerangs
+601|Champignon, poudre
+602|Pelle et flûte
+604|Autre
+605|[Position 00][Speed 00]>Maison de [Name][2]  Chapelle sombre[Choose2]
+606|[Position 00][Speed 00]>Maison de [Name][2]  Chapelle sombre[3]  Grotte de la montagne[Choose3]
+607|attention\ncanards sauvages repérés\ncachés dans les statues\n\njoueurs de flûte, méfiez-vous
+608|Petite clé
+609|Trousseau de clés
+610|Objets de donjon
+611|Multimondes
+612|un multimonde pour les joueurs présents, chacun avec les réglages qu'il a choisis
+613|Objet reçu
+614|Messages du multimonde
+615|Compteurs de la graine
+620|Révélé
+621|Cocotte
+622|Mélange des entrées
+623|Comptes
++{0} ran out of hearts.|{0} n'a plus de cœurs.
++{0} are here|{0} sont là
++{0} is here|{0} est là
++{0} reached your goal!|{0} a atteint ton objectif !
++{0} reached the goal!|{0} a atteint l'objectif !
++{0} got what was left of yours in the other worlds|{0} a reçu ce qui restait des siens dans les autres mondes
++{0} got the rest of the items from the other worlds|{0} a reçu le reste des objets des autres mondes
++{0} found your {1}|{0} a trouvé ton {1}
++{0} found {1} for {2}|{0} a trouvé {1} pour {2}
++{0} asked the console for {1}|{0} a demandé {1} à la console
++{0} character|{0} personnage
++{0} game|{0} partie

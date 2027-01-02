@@ -1,0 +1,830 @@
+0|Customizer
+1|1 cristal
+3|Aléatoire
+4|De 0 à 7, tiré par la graine. Un panneau sur place dit combien.
+5|Placement
+6|Glitchs requis
+7|Les glitchs que la graine peut te demander.
+8|Aucun glitch n'est jamais nécessaire.
+9|Glitchs du monde extérieur
+10|Clips aux bottes, clips au miroir, réveil du lapin, super lapin, lapin qui surfe, marche sur l'eau.
+11|Glitchs majeurs hybrides
+12|Ceux-là, et des clips d'un donjon à un autre.
+13|Glitchs majeurs
+14|Ceux-là, et les fausses flûtes, les sauts d'écran et les clips sans bottes.
+15|Sans logique
+16|Tout peut être n'importe où : la graine peut ne pas pouvoir être finie.
+17|Placement des objets
+18|Jusqu'où va la graine dans ce qu'elle demande.
+19|Basique
+20|Pour une première graine : rien dans un endroit que seuls les experts atteignent, pas de combat difficile sans le bon équipement.
+21|Avancé
+22|Tout ce qui est possible sans glitch. Les torches des salles sombres peuvent être allumées avec la Baguette de feu.
+23|Mélange des objets de donjon
+24|Les objets propres aux donjons qui peuvent être n'importe où dans le monde.
+25|Standard
+26|Ils restent tous dans leur donjon.
+27|Les cartes et les boussoles sont n'importe où.
+28|Cartes/Boussoles/Petites clés
+29|Les petites clés aussi.
+30|Keysanity
+31|Les grandes clés aussi.
+32|Pots
+33|Chacun de ces pots contient quelque chose de la graine, comme un coffre, et ce qu'il contenait est ailleurs. Une étoile s'allume sur ceux qui restent. Sans glitch seulement.
+34|Les pots gardent ce que le jeu y a mis.
+35|Les 19 pots qui cachent une petite clé de donjon.
+36|Grottes et maisons
+37|Les 144 pots des grottes et des maisons, dans tout le monde.
+38|Les 658 pots des donjons, ceux avec une clé aussi.
+39|Tous sauf les vides
+40|Les 612 pots de tout le monde qui cachent quelque chose.
+41|Les 802 pots de tout le monde, les vides aussi : certains ne contiennent alors rien.
+42|Accessibilité
+43|Ce que la graine te promet de pouvoir atteindre.
+44|Inventaire à 100 %
+45|Chaque objet pour Link ; une clé peut être enfermée derrière sa propre porte.
+46|Lieux à 100 %
+47|Les 216 lieux, quelle que soit la façon dont tu utilises tes clés.
+48|Finissable seulement
+49|Seulement que le jeu peut être fini.
+50|Objectif
+51|Ce qui fait gagner la partie.
+52|Vaincre Ganon
+53|Bats Agahnim au sommet de la Tour de Ganon, puis Ganon.
+54|Ganon rapide
+55|Bats Ganon : son trou dans la Pyramide est déjà ouvert.
+56|Tous les donjons
+57|Finis chaque donjon, les deux tours aussi, puis bats Ganon.
+58|Piédestal de l'Épée de Légende
+59|Apporte les trois pendentifs au piédestal : la Triforce y est.
+61|Morceaux de Triforce
+62|Trouve 20 des 30 morceaux de la Triforce, et va voir Murahdahla au château.
+63|Chasse de Ganon
+64|Trouve 40 des 50 morceaux de la Triforce : Ganon peut alors être blessé.
+65|Complétionniste
+66|Trouve chaque objet et finis chaque donjon, puis bats Ganon.
+67|Ouverture de la tour
+68|Les cristaux qui ouvrent la Tour de Ganon.
+69|Ganon vulnérable
+70|Les cristaux que Ganon demande avant de pouvoir être blessé.
+71|État du monde
+72|Où et comment le jeu commence.
+73|La pluie, l'oncle de Link, Zelda à sauver : puis le monde s'ouvre.
+74|Zelda est déjà à l'abri : commence de la maison de Link ou du sanctuaire.
+75|Inversé
+76|Link vit dans le Monde des Ténèbres, et est un lapin dans le Monde de la Lumière sans la Perle de Lune.
+77|Rétro
+78|Ouvert, avec un arc qui tire des rubis, des clés qui ouvrent n'importe quel donjon et sont vendues en boutique, et des grottes où choisir un objet.
+79|Mélange des entrées
+80|Où mènent les portes du monde extérieur.
+81|Chaque porte mène où elle a toujours mené.
+82|Simple
+83|Les donjons s'échangent entre eux, les grottes entre grottes.
+84|Restreint
+85|Comme Simple, et les grottes à plusieurs portes sont mélangées aussi.
+86|Complet
+87|Tout mélangé, chaque monde à part.
+88|Croisé
+89|Comme Complet, et une porte peut mener à l'autre monde.
+90|Folie
+91|Comme Croisé, et en sortant on peut arriver ailleurs.
+92|Mélange des boss
+93|Quel boss attend dans chaque donjon.
+94|Chacun dans son propre donjon.
+95|Les mêmes boss dans un autre ordre, les trois de la Tour de Ganon aussi.
+96|Comme Simple, et la graine tire lesquels viennent deux fois.
+97|N'importe quel boss n'importe où : l'un peut venir souvent, un autre jamais.
+98|Mélange des ennemis
+99|Quels ennemis vivent où.
+100|Chacun à sa place.
+101|Mélangé
+102|Tous tirés à nouveau. Les voleurs peuvent être tués.
+103|Comme Mélangé, et les buissons cachent d'autres ennemis, les dalles volantes suivent d'autres trajets.
+104|Les dalles télépathiques disent où sont certains objets.
+105|Activé
+106|Elles donnent des indices.
+107|Elles n'aident pas.
+108|Difficulté
+109|Épées
+110|Où sont les épées.
+111|Aléatoire
+112|N'importe où. En Standard, ton oncle a toujours de quoi se battre.
+113|Assurée
+114|Link en commence avec une, les autres sont n'importe où.
+115|Original
+116|Là où le jeu original les a.
+117|Sans épée
+118|Il n'y en a aucune : le marteau fait ce que seule une épée pourrait faire.
+119|Réserve d'objets
+120|Ce que le monde contient pour t'aider.
+121|Autant que le jeu original.
+122|Difficile
+123|Moins de cœurs et d'améliorations.
+124|Expert
+125|Très peu de cœurs et d'améliorations.
+126|Crowd Control
+127|Fait pour les streams où le public participe.
+128|Fonctionnement des objets
+129|Ce que font les objets.
+130|Autant que dans le jeu original.
+131|Potions plus faibles, une cape qui coûte plus, pas de fée au filet, flèches d'argent contre Ganon seulement.
+132|Encore plus faibles, et plus rien n'étourdit.
+133|Dégâts des ennemis
+134|La force des coups des ennemis.
+135|Par défaut
+136|Comme dans le jeu original.
+137|Mélangés entre les ennemis. Les armures protègent toujours.
+138|Tirés aussi pour chaque armure : une meilleure peut être pire.
+139|Vie des ennemis
+140|La résistance des ennemis.
+141|Facile
+142|1 ou 2 coups de la première épée.
+143|1 à 8 coups de la première épée.
+144|1 à 15 coups de la première épée.
+145|Graine
+146|Solutions
+147|Si la liste de l'emplacement de tout peut être lue.
+148|Depuis la liste des graines, quand tu la demandes.
+149|Désactivé
+150|Jamais : seuls les réglages sont montrés.
+151|À la création seulement
+152|Une fois, juste après la création de la graine.
+153|Mystère
+154|Jamais, et les réglages sont cachés aussi.
+155|Course
+156|Une graine faite pour la course : rien dans son fichier ne dit ce qu'elle contient.
+157|Nom
+158|Le nom de la graine, dans son fichier et dans la liste des graines.
+159|Notes
+160|Ce que tu veux dire à ceux qui la jouent. Tous ceux qui ont le fichier peuvent le lire.
+161|Objets de l'écran des parties
+162|Les siens
+163|Choisis
+164|Les cinq objets qu'une partie montre, pour distinguer une graine d'une autre. Ceux de la graine, ou cinq que tu choisis.
+165|1 changement
+167|Choisis ce qu'il y a à chaque endroit, ce avec quoi Link commence, combien il y a de chaque objet, les glitchs un par un, et plus. Les entrées ne sont pas mélangées avec.
+168|Mélange des pots
+169|Dans chaque salle, ce que cachent ses pots est mélangé entre eux. Pour trouver quoi que ce soit dans les pots : Pots, sous Placement.
+170|Pseudo-bottes
+171|Link court dès le début. Ce qui demande les vraies bottes les demande toujours.
+172|Changement rapide permis
+173|L et R changent l'objet en main, pour ceux qui l'ont activé.
+176|Monde
+177|Tour
+178|Glitchs
+179|Effets
+180|Entrées
+181|Débutant
+184|Super rapide
+185|Cauchemar
+188|Apparence
+189|Donjon d'origine
+190|Dans leur propre donjon.
+191|Propres donjons
+192|Dans n'importe quel donjon de ton monde.
+193|Propre monde
+194|N'importe où dans ton monde.
+195|N'importe quel monde
+196|N'importe où, dans les mondes des autres joueurs aussi.
+197|Autre monde
+198|Dans les mondes des autres joueurs.
+199|Au départ
+200|Link les a dès le début.
+201|Bats Ganon une fois qu'il peut être blessé, sans sa tour.
+202|Bats le boss de chaque donjon, les deux Agahnim aussi, puis Ganon.
+203|Piédestal
+204|Tire la Triforce du piédestal de l'Épée de Légende.
+205|Piédestal et Ganon
+206|Tire le piédestal, puis bats Ganon.
+207|Chasse à la Triforce
+208|Trouve les morceaux de la Triforce dans tous les mondes, et va voir Murahdahla au château.
+209|Chasse à la Triforce locale
+210|Comme Chasse à la Triforce, tous les morceaux dans ton propre monde.
+211|Chasse à la Triforce et Ganon
+212|Trouve les morceaux de la Triforce dans tous les mondes, puis bats Ganon.
+213|Chasse à la Triforce et Ganon locale
+214|Comme Chasse à la Triforce et Ganon, tous les morceaux dans ton propre monde.
+215|Cristaux pour la Tour
+216|Cristaux pour Ganon
+217|Trou de la Pyramide ouvert
+218|Si le trou de Ganon dans la Pyramide est ouvert dès le début.
+219|La chute d'Agahnim l'ouvre.
+220|Il est ouvert dès le début.
+221|Ouvert quand l'objectif est Ganon sans sa tour.
+222|Auto
+223|Comme l'objectif, mais fermé quand le trou est ailleurs.
+224|Morceaux de Triforce requis
+225|Les morceaux de la Triforce à trouver.
+226|Mode des morceaux de Triforce
+227|Comment est dit le nombre de morceaux dans le monde.
+228|Tant de plus que requis.
+229|Pourcentage
++{0} Crystals|{0} cristaux
++{0} changes|{0} changements
+230|Un pourcentage de ceux requis.
+231|Disponibles
+232|Le nombre lui-même.
+233|Morceaux de Triforce disponibles
+234|Les morceaux dans le monde.
+235|Morceaux de Triforce en plus
+236|Les morceaux dans le monde au-delà de ceux requis.
+237|Pourcentage de morceaux de Triforce
+238|Les morceaux dans le monde, pour 100 requis.
+239|Sans glitch
+240|Glitchs mineurs
+241|Fausses palmes, marche sur l'eau, super lapin.
+242|Ceux-là, les clips aux bottes et les clips au miroir.
+243|Bottes de départ pour les glitchs
+244|Link commence avec les Bottes de Pégase, dont ces glitchs ont besoin.
+245|Logique des salles sombres
+246|Ce que la graine peut demander dans une salle sombre.
+247|La lampe.
+248|Torches
+249|La lampe, ou un moyen d'y allumer les torches.
+250|Rien : une salle sombre peut devoir être traversée dans le noir.
+251|Arc rétro
+252|L'arc tire des rubis, une fois un carquois acheté en boutique.
+253|Grottes rétro
+254|Certaines petites grottes font choisir un objet : l'une contient une épée, les autres un réceptacle de cœur ou une potion.
+255|Les dalles télépathiques et quelques personnes disent où sont certains objets et portes.
+256|Elles donnent des indices, et quelques blagues.
+257|Indices seulement.
+258|Arnaques
+259|Qui te vend un objet sans dire lequel.
+260|Roi Zora
+261|Marchand de flacons
+262|Les deux.
+263|Chance totale du Beemizer
+264|La chance que des rubis, bombes ou flèches deviennent une abeille.
+265|Chance de piège du Beemizer
+266|La chance qu'une telle abeille soit un essaim en colère, pas une pour un flacon.
+267|Donjons simple
+268|Les donjons entiers s'échangent entre eux.
+269|Donjons complet
+270|Les portes des donjons sont mélangées, chaque monde à part.
+271|Donjons croisé
+272|Comme Donjons complet, et un donjon peut relier les deux mondes.
+273|Comme Simple, et toutes les grottes sont mélangées ensemble.
+274|Comme Complet, et une grotte peut relier les deux mondes.
+275|Graine du mélange des entrées
+276|Un nombre ou un nom : les joueurs qui écrivent le même ont les mêmes portes.
+277|Mélange des petites clés
+278|les petites clés
+279|Universelles
+280|Une clé ouvre n'importe quel donjon, et est vendue en boutique.
+281|Mélange des grandes clés
+282|les grandes clés
+283|Mélange des cartes
+284|les cartes
+285|Mélange des boussoles
+286|les boussoles
+287|Mélange des clés lâchées
+288|Les clés cachées dans les pots et portées par les ennemis sont aussi des lieux : un autre objet peut y être.
+289|Pas d'objet de donjon sur le boss
+290|Le boss d'un donjon ne porte jamais une de ses clés, sa carte ou sa boussole.
+291|Compteurs de donjon
+292|Combien d'objets du donjon tu as, à l'écran.
+293|Au ramassage
+294|Une fois sa boussole obtenue.
+295|Une fois sa boussole obtenue, quand les boussoles sont mélangées.
+296|Les mêmes boss dans un autre ordre.
+297|Comme Basique, et la graine tire lesquels viennent deux fois.
+298|Chaos
+299|Singularité
+300|Un boss partout où il va, un second aux places restantes.
+301|Médaillon du Marais de la Désolation
+302|Ce qui ouvre le Marais de la Désolation.
+303|Médaillon du Rocher de la Tortue
+304|Ce qui ouvre le Rocher de la Tortue.
+305|Deux fois plus d'améliorations.
+306|Au plus 14 cœurs, la Cotte bleue, l'Épée trempée, le Bouclier rouge.
+307|Au plus 8 cœurs, l'Épée de Légende, le Bouclier bleu, pas de cotte.
+308|Le marteau blesse Ganon et lit les stèles, les médaillons marchent sans épée.
+309|Objets progressifs
+310|Si les épées, boucliers, cottes, gants et arcs viennent dans leur ordre.
+311|Le meilleur peut venir en premier.
+312|Aléatoire groupé
+313|La graine le tire pour chaque sorte.
+314|Toujours un de mieux que celui que tu as.
+315|Il n'y a pas d'épée : le marteau fait ce que seule une épée pourrait faire.
+316|Départ sans bombes
+317|Link ne porte pas de bombe avant de trouver une amélioration de bombes.
+318|Mélange des prix
+319|Ce que donnent les ennemis, les arbres et le sol est mélangé.
+320|Ennemis, arbres tirés, trous creusés.
+321|Choc
+322|Arbres percutés en courant.
+323|Les deux
+324|Chaque ennemi est tiré à nouveau. En Standard, pas au Château d'Hyrule.
+325|Moins que dans le jeu original.
+326|Plus que dans le jeu original.
+327|Bien plus que dans le jeu original.
+328|De rien à 4 cœurs. Les cottes protègent toujours.
+329|De rien à 8 cœurs. Une meilleure cotte peut être pire.
+330|Voleurs tuables
+331|Les voleurs peuvent être tués.
+332|Mélange des buissons
+333|Quels ennemis se cachent dans les buissons, et à quelle fréquence, est tiré à nouveau.
+334|Ce que cachent les pots d'une salle est mélangé entre eux.
+335|Mélange des dalles
+336|Les dalles volantes suivent d'autres trajets.
+337|Boutiques
+338|Places de boutique disponibles
+339|Combien de places des boutiques vendent un objet de la graine, le tien ou celui d'un autre joueur.
+340|Mélanger les stocks des boutiques
+341|Ce que vendent les boutiques est mélangé entre toutes les boutiques.
+342|Stocks de boutique aléatoires
+343|Si les boutiques vendent d'autres marchandises que celles du jeu original.
+344|Celles du jeu original.
+345|Aléatoires par type de boutique
+346|D'autres marchandises, les mêmes dans toutes les boutiques d'une sorte.
+347|Aléatoires pour chacune
+348|D'autres marchandises dans chaque boutique.
+349|Inclure la cabane de la sorcière
+350|La boutique de la sorcière est mélangée comme les autres.
+351|Prix aléatoires
+352|Les prix sont tirés à nouveau.
+353|Types de coût aléatoires
+354|Certaines marchandises coûtent des cœurs, des flèches ou des bombes au lieu de rubis.
+355|Modificateur de prix
+356|Les prix tirés à nouveau font cette part de ce qu'ils seraient.
+357|Mélanger les améliorations de capacité
+358|Si les améliorations pour porter plus de bombes et de flèches font partie des objets.
+359|Elles s'achètent à l'étang.
+360|Elles le sont, une par une.
+361|Activé, combinées
+362|Une pour les bombes et une pour les flèches, chacune jusqu'au maximum.
+363|Chrono
+364|Jouer contre la montre.
+365|Pas de chrono.
+366|Chronométré
+367|Les horloges trouvées enlèvent ou ajoutent du temps : le temps le plus bas gagne.
+368|Chronométré, un coup tue
+369|Les horloges trouvées donnent du temps. À zéro, un coup tue Link.
+370|Un coup tue toujours Link.
+371|Compte à rebours
+372|Les horloges trouvées donnent du temps. À zéro, la partie est perdue.
+373|Affichage
+374|Le temps est affiché, et ne change rien.
+375|Temps de départ du compte à rebours
+376|Le temps à l'horloge au départ.
+377|~ min
+378|Temps de l'horloge rouge
+379|Ce que donne, ou enlève, une horloge rouge.
+380|Temps de l'horloge bleue
+381|Ce que donne, ou enlève, une horloge bleue.
+382|Temps de l'horloge verte
+383|Ce que donne, ou enlève, une horloge verte.
+384|Chaque lieu et chaque objet.
+385|Chaque objet qui compte ; une clé peut être enfermée derrière sa propre porte.
+386|Minimal
+387|Seulement ce dont ton objectif a besoin.
+388|Équilibrage de la progression
+389|À quel point la graine avance ce dont tu as besoin, pour que personne n'attende. 0 : pas du tout.
+390|Inventaire de départ
+391|Ce que Link a dès le début.
+392|Inventaire de départ pris à la réserve
+393|Ce que Link a dès le début, retiré du monde.
+394|Objets locaux
+395|Les objets qui restent dans ton propre monde.
+396|Objets non locaux
+397|Les objets qui vont dans les mondes des autres joueurs.
+398|Lieux exclus
+399|Les lieux qui ne contiennent rien d'important.
+400|Lieux prioritaires
+401|Les lieux qui contiennent quelque chose d'important.
+402|Indices de départ
+403|Les objets dont l'emplacement est dit dès le début.
+404|Indices de lieux de départ
+405|Les lieux dont l'objet est dit dès le début.
+406|Liens d'objets
+407|Des objets partagés avec d'autres joueurs : trouvés par un, possédés par tous.
+408|Objets plando
+409|Des objets placés par toi.
+410|Connexions plando
+411|Des portes reliées par toi.
+412|Textes plando
+413|Des textes du jeu écrits par toi.
+414|Options liées
+415|Des réglages changés ensemble, par hasard.
+416|Déclencheurs
+417|Des réglages changés quand un autre est tiré.
+418|En ligne
+419|Death Link
+420|Quand tu meurs, tous ceux qui l'ont activé meurent aussi, et inversement.
+421|Permettre de récupérer les vérifications pour les autres joueurs
+422|Quand un joueur a fini, ses objets dans ton monde lui sont envoyés et les coffres s'ouvrent.
+423|Ce que dit la liste de la graine, quand tu la demandes.
+424|Rien : seuls les réglages sont montrés.
+425|Lieux
+426|Où est chaque chose.
+427|Parcours
+428|Et quoi obtenir, dans l'ordre, pour la finir.
+429|Chemins
+430|Et le chemin jusqu'à chacun de ces endroits.
+431|Nom du joueur
+432|Joueur
+433|Qui la joue, pour les autres. {number} est un numéro propre quand plusieurs ont le même nom.
+434|Palette du monde extérieur
+435|Palette des souterrains
+436|Palette du menu
+437|Palette de l'épée
+438|Palette du bouclier
+439|Rythme du bip des cœurs
+440|Couleur des cœurs
+441|Changement rapide L/R
+442|Vitesse du menu
+443|Jouer la musique
+444|Réduire les flashs à l'écran
+445|Affichage de la chasse à la Triforce
+448|Grandes clés
+449|Choix principaux
+450|Lieux
+451|Détails
+452|Mots
+453|Pour un stream
+454|Objets affichés
+455|Celui du thème
+456|Or
+457|Orange
+458|Rose
+459|Violet
+460|Indigo
+461|Ciel
+462|Sarcelle
+463|Citron vert
+464|Argent
+465|Magenta
+466|Noir
+467|Simple
+468|Plein
+469|Ruban
+470|Souligné
+471|Onglet
+472|Crochets
+473|Losanges
+474|Tableau
+475|Prix
+476|Cartes
+477|Anneaux
+484|Tracker
+485|Scène
+486|Où vont le jeu, ta caméra et le tracker.
+487|Thème
+488|Les couleurs, les lettres, les cadres : tout à la fois. Une chose à la fois : l'onglet Détails.
+489|Couleur
+490|Le même thème dans une autre couleur.
+491|Quand un objet est trouvé
+492|Ce que fait sa case.
+493|Rebond
+494|Blocs
+495|Chaque bloc où tu veux, aussi grand que tu veux : déplace-les, ajoutes-en, enlèves-en.
+496|Comme la scène les a
+497|Là où tu les mets
+498|Gauche et droite inversées
+499|Ce qui était à gauche passe à droite.
+500|Le jeu remplit sa place
+501|Le jeu montre plus ou moins du monde sur ses côtés pour remplir la place qu'il a. Coupé : la forme choisie dans les options du jeu, avec des bandes.
+502|Affiché autour du jeu
+503|Quand le tracker est là, une fois que tu l'affiches autour du jeu.
+504|Pendant que tu joues
+505|Toujours
+506|Sur l'écran titre et le choix de la partie aussi : pour commencer un stream, ou le finir.
+507|Dans le changement rapide
+508|Le bouton « Changer le tracker » (options du jeu, Commandes) passe d'un tracker au suivant, autour du jeu.
+509|Cases des objets
+510|La forme de la case de chaque objet.
+511|Cadre du jeu et de la caméra
+512|Ce qui est dessiné autour du jeu et des caméras.
+513|Cadre des blocs
+514|Ce qui est dessiné autour des objets, des donjons et des autres.
+515|Blocs opaques
+516|La part cachée de ce qui est derrière les blocs. À 0, il ne reste que ce qui est dedans.
+517|Titres
+518|Comment le titre d'un bloc est dessiné.
+519|Lettres des titres
+520|Avec quoi les titres des blocs sont écrits.
+521|Horloge
+522|Comment le temps est écrit.
+523|Dixièmes de seconde
+524|L'horloge les montre.
+525|Ce qui est montré de chaque donjon.
+526|Ordre des objets
+527|Quel objet va où.
+528|Comme le menu du jeu
+529|Comme la plupart des trackers
+530|Sortes
+531|Par sorte
+532|Seulement ce qui ouvre le chemin
+533|Les objets qui mènent à d'autres endroits, et l'épée.
+534|Chaque trouvaille dans la liste
+535|Les rubis, les bombes et les flèches aussi. Coupé : les objets qui comptent.
+536|Sa case est dans le tracker.
+537|Ton nom
+538|À côté de ta caméra. Vide : le nom de ta partie.
+539|Tes mots
+540|Dans les scènes qui ont une place pour eux. Un / commence une autre ligne.
+541|Couleur de la place de la caméra
+542|Ton logiciel de stream peut retirer une couleur de la fenêtre du jeu (un filtre « color key » ou « chroma key ») et y montrer ta caméra. Tu peux aussi bien mettre ta caméra par-dessus.
+543|Cœurs et menu
+544|Couleurs
+545|Personnage
+546|À l'écran
+547|Internet
+548|Celles du jeu.
+549|Bon
+550|D'autres couleurs, aussi claires ou sombres qu'avant.
+551|Toutes tournées dans le même sens.
+552|Étourdi
+553|Elles tournent en s'éclaircissant.
+554|Malade
+555|Des verts et jaunes pâles.
+556|Nausée
+557|Chacune tirée à part.
+558|Niveaux de gris
+559|Négatif
+560|Ce qui était clair est sombre.
+561|Noir total
+562|Noir : on n'en voit rien.
+563|Confort
+564|Rythme du bip des cœurs
+565|Le son qui dit que Link a peu de cœurs.
+566|Jamais entendu.
+567|Quatre fois moins souvent.
+568|Deux fois moins souvent.
+569|Comme dans les options du jeu.
+570|Double
+571|Deux fois plus souvent.
+572|Couleur des cœurs
+573|La couleur des cœurs de Link en haut de l'écran.
+574|Jaune
+575|Vitesse du menu
+576|La vitesse à laquelle le menu des objets descend et remonte.
+577|Triple
+578|Quadruple
+579|Changement rapide L/R
+580|L et R changent l'objet en main. Les deux à la fois : l'autre objet de sa place (les deux boomerangs, la pelle et la flûte...).
+581|Réduire les flashs à l'écran
+582|Pas d'éclairs, pas d'écran blanc, pas de palais qui clignote : les médaillons de Link, l'orage, Agahnim, le piédestal. Tout le reste est pareil.
+583|Fanfares courtes
+584|Un cristal ou un pendentif n'attend pas la fin de sa musique.
+585|le monde extérieur
+586|les donjons et les grottes
+587|Objets et cœurs
+588|le haut de l'écran et le menu des objets
+589|L'épée de Link
+590|Le bouclier de Link
+591|La musique du jeu. Ses sons restent dans tous les cas.
+592|Effets sonores mélangés
+593|Chaque son du jeu à la place d'un autre, tiré par la graine.
+594|Le cri de Link
+595|Ce qu'on entend quand Link est blessé : ton propre son (.wav, .ogg, .mp3, ou un .brr fait pour les randomizers).
+596|Celui du jeu
+597|Qui est joué à la place de Link, seulement dans ce qu'on voit : des fichiers d'alttpr.com (.zspr, .spr) ou d'Archipelago (.apsprite).
+598|Un tiré par la graine
+599|Changements en route
+600|Le personnage change pour un autre des tiens, tiré à chaque fois, quand ce qui est Activé ci-dessous arrive.
+601|Quand Link est blessé
+602|En entrant
+603|En sortant
+604|En donnant un coup d'épée
+605|En obtenant un objet
+606|En fonçant dans un mur
+607|Compteur d'objets
+608|En haut à droite, les lieux ouverts et combien en a la graine.
+609|Compteur de Triforce
+610|Les morceaux de la Triforce trouvés, dans les graines qui en demandent.
+611|Ceux trouvés et ceux demandés.
+612|Cacher l'objectif
+613|Rien avant le premier.
+614|Cacher le nombre demandé
+615|Ceux trouvés, jamais combien sont demandés.
+616|Cacher les deux
+617|Compteurs de donjon
+618|Les lieux ouverts dans le donjon où est Link, et combien il en a.
+619|Comme dit la graine
+620|Toujours, une fois la boussole trouvée, ou jamais : le réglage de la graine.
+621|Avec la boussole
+622|Une fois sa boussole trouvée.
+623|Messages des autres joueurs
+624|Dans une partie jouée avec d'autres, en bas à gauche.
+625|Les miens
+626|Les miens seulement
+627|Ce que tu trouves pour les autres, ce qu'ils trouvent pour toi, ce qui est dit, et les indices.
+628|Tous
+629|Aussi ce que les autres trouvent les uns pour les autres, et qui arrive et qui part.
+630|Seulement les objets qui te sont donnés.
+631|Étoiles sur les pots
+632|Dans une graine qui mélange les pots, une étoile s'allume sur chaque pot pas encore ouvert.
+633|Passer les textes
+634|Personnages, panneaux, objets trouvés : leurs textes sont passés. Ceux qui demandent quelque chose s'affichent toujours, et une graine d'ALttPR ou d'Archipelago montre les siens.
+635|Tracker automatique
+636|La carte de ce qui reste, tenue par le jeu : les lieux ouverts, les objets aperçus, les prix vus. Il ne lit jamais la graine : « ? » est ce que tu n'as pas encore vu. La gâchette gauche ou la touche Tab l'ouvre (Changer les boutons, dans les options de Triforge, lui en donne un autre).
+637|Demander des graines à alttpr.com
+638|Pour importer une graine par son lien, le jeu la demande à alttpr.com. Seul le code de la graine est envoyé, et seulement quand tu en importes une.
+639|Prendre des personnages sur alttpr.com
+640|Pour choisir parmi les personnages d'alttpr.com, le jeu lui demande leur liste, et au site qui garde leurs fichiers pour ceux que tu regardes. Rien sur toi ou tes graines n'est envoyé.
+641|Se connecter aux parties en ligne
+642|Départ avec
+643|Réserve d'objets
+644|Paquets de prix
+645|Règles
+646|Spécial
+647|Tour de Ganon
+648|~ - Prix
+650|Flacon de la cascade
+651|Flacon de la pyramide
+652|Lâchés
+654|Ce que Link a au début de la partie.
+655|Permis
+656|~La graine peut te le demander. 
+657|Potion rouge
+658|Potion verte
+659|Potion bleue
+660|Abeille dorée
+661|Cotte
+662|Cotte verte
+663|Cotte bleue
+664|Cotte rouge
+665|Flèches d'argent seules
+666|Arc et flèches d'argent
+667|Magique
+668|Filet à insectes
+670|Flacon 1
+672|Flacon 2
+674|Flacon 3
+676|Flacon 4
+677|Moufle de titan
+678|Palmes
+679|Ocarina
+680|Flûte (active)
+681|Pendentif du Courage
+682|Pendentif de la Sagesse
+683|Pendentif de la Force
+684|Cristal
+686|Le nombre de cœurs de Link au départ.
+687|Rubis
+688|Le nombre de rubis de Link au départ.
+689|Peu de bombes
+690|Beaucoup de bombes
+691|Dernier
+692|Arbres tirés
+693|Crabes
+694|La plupart
+695|Le dernier
+696|Autres prix
+697|Un ennemi étourdi
+698|Un poisson sauvé
+699|Ce qu'il laisse.
++{0} Medallion|Médaillon {0}
++Crystal {0}|Cristal {0}
+700|Les ennemis de ce paquet laissent ses huit prix l'un après l'autre.
+701|Les corrections que reçoit le jeu pour les glitchs. Le placement des objets ne change pas avec.
+702|Combien la graine en place au hasard.
+703|Lâchés au hasard
+704|Combien sont tirés pour les prix laissés sur Aléatoire.
+705|Clip aux bottes
+706|Avec les bottes, passer à travers les murs dehors.
+707|Réveil du lapin
+708|Aller quelque part en lapin, et redevenir Link avec une fée.
+709|Lapin qui surfe
+710|Marcher sur l'eau en lapin.
+711|Réveil en donjon
+712|Réveil du lapin dans un donjon, pour prendre ses objets en Link.
+713|Fausses palmes
+714|Nager sans les palmes.
+715|Clip au miroir
+716|Sortir des limites avec le portail du miroir.
+717|Saut au miroir
+718|Défiler vers un autre endroit avec le miroir.
+719|Transition par bord d'écran
+720|Quitter un écran depuis l'extérieur de celui-ci.
+721|Clip à une image, dehors
+722|Passer à travers les murs dehors, à l'image près. Très dur.
+723|Clip à une image, dedans
+724|Clip à une image d'une salle à une autre des donjons. Très dur.
+725|YBA, dehors
+726|Se téléporter dehors avec un flacon.
+727|Super lapin
+728|Un lapin qui peut ouvrir et prendre.
+729|Clip à pleine vitesse
+730|Passer à travers les bords à pleine vitesse dehors.
+731|Marche sur l'eau
+732|Marcher sur l'eau avec les bottes.
+733|Corrections
+734|Les corrections du jeu
+735|Pendentifs et cristaux
+736|D'un monde à l'autre
+737|Les pendentifs peuvent être dans les donjons du Monde des Ténèbres, les cristaux dans ceux du Monde de la Lumière.
+738|Mélanger les pendentifs
+739|Sinon, chacun est là où le jeu original l'a.
+740|Mélanger les cristaux
+741|Objets de donjon
+742|Cartes n'importe où
+743|Celles placées au hasard peuvent être hors de leur donjon.
+744|Boussoles n'importe où
+745|Petites clés n'importe où
+746|Grandes clés n'importe où
+747|Les boss peuvent les porter
+748|Sinon, un boss ne laisse jamais de carte, de boussole ou de clé.
+749|Les cartes disent les prix
+750|La carte du monde montre un pendentif ou un cristal seulement une fois la carte de son donjon trouvée.
+751|Dire à qui ils sont
+752|Un texte dit le donjon de ce qui est trouvé hors de celui-ci.
+753|Les compter dans le menu
+754|Le menu des objets montre les clés, les cartes et les boussoles de chaque donjon.
+755|Compter les objets d'un donjon
+756|Combien d'objets ont été pris dans le donjon où est Link. Un chrono prend sa place.
+757|Toujours
+758|Avec la boussole
+759|Clés pour tout donjon
+760|Chaque petite clé ouvre les portes de n'importe quel donjon.
+761|Arc à rubis
+762|L'arc tire des rubis ; des rubis bleus remplacent les flèches trouvées.
+763|Salles sombres sans lumière
+764|La graine peut te demander de les traverser sans la lampe.
+765|Ton oncle connaît les bottes
+766|En Standard, il dit où elles sont.
+767|Morceaux de Triforce à trouver
+768|Avec les objectifs qui en demandent. Mets-en autant ou plus dans la réserve d'objets.
+769|Ce que fait l'horloge à l'écran.
+770|Chronomètre
+771|Il compte le temps qui passe.
+773|Compte à rebours, un coup tue
+774|À 0, n'importe quel coup tue Link.
+776|Compte à rebours qui continue
+777|À 0, il continue en dessous.
+779|Compte à rebours qui s'arrête
+780|À 0, il s'arrête.
+781|Il commence à
+782|En secondes.
+783|Une horloge verte
+784|Les secondes qu'elle ajoute au chrono (en dessous de 0 : elle les enlève).
+785|Une horloge bleue
+786|Une horloge rouge
+787|Limites
+788|Un anti-rubis enlève
+789|Les rubis qu'il enlève à Link.
+790|Combien Link peut en avoir. Les suivants sont des rubis.
+791|Comme d'habitude
+792|Réceptacles de cœur
+793|Cottes
+794|Boucliers
+795|Arcs
+796|Île flottante
+797|Tour d'Héra
+799|Palais des Ténèbres
+800|Palais des Marais - Prix
+801|Village des Voleurs
+803|Cœurs, bombes, flèches
+804|Objectif et horloges
+806|Un seul niveau
+807|Améliorations
+809|Petites clés
+810|Grandes clés
+811|Boussoles
+812|Groupes
+813|Autres
+814|Poisson-chat
+815|Souche
+816|Jeu de fouille
+817|Grotte Hype
+818|Grotte des piquets
+819|Brasserie
+820|Maison en C
+821|Jeu des coffres
+822|Corniche de la grotte aux ressorts
+823|Cabane du marais
+824|Grotte du super lapin
+825|Grotte aux pointes
+826|Grotte du grappin
+827|Grottes au choix
+828|Partout
+829|Tous à la fois.
+830|Au choix
+831|Épée du vieil homme
+841|~Aléatoire (
+842|une liste
+843|plusieurs valeurs
+844|Vrai
+845|Faux
+848|Rien
+849|OUI
+850|ACTIVÉ
+851|NON
+852|COUPÉ
+853|ceci ne s'aligne pas avec ce qui est au-dessus
+854|trop de choses les unes dans les autres
+855|une liste doit commencer sur sa propre ligne
+856|une clé doit commencer sur sa propre ligne
+857|deux clés sur une ligne
+858|trop de choses répétées avec "*"
+867|une clé et ":" sont attendus ici
+868|une liste ne peut pas être une clé
+869|"<<" n'est pas connu
+870|une clé doit être sur une ligne à elle
+871|les guillemets ne sont pas fermés
+872|le numéro d'un caractère est attendu après la barre oblique inverse
+874|une clé doit être sur une ligne
+875|rien d'autre ne peut être écrit après | ou >
+876|le texte commence à la ligne suivante

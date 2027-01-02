@@ -1,0 +1,266 @@
+0|Le jeu
+1|Caméra
+2|Lieux ouverts
+3|Dernière trouvaille
+4|Monde de la Lumière
+5|Monde des Ténèbres
+6|Les deux cartes
+7|Mes mots
+8|Mon nom
+9|Chiffres
+10|Place pour le chat
+11|La partie d'un autre joueur
+12|Seconde caméra
+13|Place vide
+14|L'autre partie
+15|Chat
+16|Potion
+17|Ta dernière trouvaille
+19|Triforce
+21|Poudre magique
+22|Baguette de feu
+23|Baguette de glace
+24|Filet
+25|Bottes de Pégase
+26|Perle de Lune
+27|Château
+28|Tour du château
+29|Tour de Ganon
+30|Épée trempée
+31|Fée de la pyramide
+32|Moufles de titan
+33|Palais des Marais
+34|Grotte du mimic
+35|Bois Perdus
+36|Course du dimanche
+37|Images seules
+38|Dalles
+39|Emplacements
+40|Pièces
+41|Hexagones
+42|Gemmes
+43|Ombres
+44|Brillant
+45|Timbres
+46|Fenêtres
+47|Bulles
+48|Liste avec noms
+49|Contours
+50|Pixels
+51|Médailles
+52|Signets
+53|Segments allumés
+54|Horloge à volets
+55|Petites lampes
+56|Contour
+57|Lumineux
+58|Une case par chiffre
+59|Château royal
+60|Salle au trésor
+61|Cartes du destin
+62|Vitrail
+63|Chanson de taverne
+64|Bosquet perdu
+65|Soleil du désert
+66|Palais de glace
+67|Lac profond
+68|Vieux donjon
+69|Nuit au clair de lune
+70|Vert de poche
+71|Terminal
+72|Écran ambre
+73|Synthwave
+74|Arcade
+75|Console grise
+76|Vieil ordinateur
+77|Film muet
+78|Sombre uni
+79|Clair uni
+80|Verre dépoli
+81|Carbone
+82|Circuit imprimé
+83|Facile à lire
+84|Sans fond
+85|Marathon
+86|Ligue
+87|Vert et rouge
+88|BD
+89|Bonbon
+90|Fête d'hiver
+91|Hanté
+92|Cahier
+93|Plan
+94|Avis de recherche
+95|Galerie d'art
+96|Coin douillet
+97|Papier
+98|Trait fin
+99|Double trait
+100|Coins
+101|Doré
+102|Pierres
+103|Néon
+104|Photo et scotch
+105|Pellicule
+106|Vieille télé
+107|Feuilles
+108|Circuit
+109|Acier et boulons
+110|Barre latérale
+111|Coins coupés
+112|Cuir cousu
+113|Petites étoiles
+114|Corde
+115|Bulle
+138|Flash
+139|Halo
+140|Étincelles
+141|Éclat
+142|La case s'allume, et c'est tout.
+143|Elle grandit et revient.
+144|Elle clignote en blanc.
+145|Un cercle de lumière s'étend autour.
+146|Des étincelles en jaillissent.
+147|Une lumière la traverse.
+148|Ta caméra, le temps, les objets et les donjons à gauche ; le jeu en grand.
+149|Scène
+150|Un grand cadre autour du jeu, tout le reste dans la marge.
+151|Comme les marathons caritatifs : un titre, la caméra, le temps, et une barre en bas.
+152|Deux ailes
+153|Le jeu au milieu, à la forme de celui de la console ; une aile de chaque côté.
+154|Théâtre
+155|Pour un jeu large : un plateau dessous, une colonne à côté.
+156|Caméra dans le coin
+157|Le jeu partout, la caméra et le tracker par-dessus ses coins.
+158|Caméra ronde
+159|La caméra dans un cercle, les objets dans une colonne étroite.
+160|Salle des cartes
+161|Les deux mondes toujours là, avec les lieux que tu peux atteindre.
+162|Course à deux
+163|Ta partie et celle d'un autre joueur, côte à côte, comme les montrent les tournois.
+164|Deux à la table
+165|Deux caméras, pour un invité ou un commentateur.
+166|Avec le chat
+167|Place pour le chat sous ta caméra, le tracker de l'autre côté.
+168|Grande caméra
+169|Moitié pour toi, moitié pour le jeu.
+170|Très large
+171|Pour un écran 21:9.
+172|Vertical
+173|Pour les courtes vidéos verticales.
+174|Bientôt
+175|Avant de jouer : la graine, ses réglages, tes mots.
+176|Discussion
+177|Toi d'abord, le jeu en petit.
+178|De retour dans un instant
+179|Pendant ton absence : où tu en es.
+180|La fin
+181|Le temps, ce qui a été trouvé et quand.
+182|À côté du jeu
+183|Le tracker en colonne, le jeu garde le reste.
+184|Des deux côtés
+185|Les objets à gauche, les donjons à droite.
+186|Plateau
+187|Tout sur une ligne sous le jeu.
+188|Atlas
+189|Les deux mondes à côté du jeu, les objets dessous.
+190|Cockpit
+191|Tout ce qu'il y a, autour du jeu.
+192|Par-dessus le jeu
+193|Quelques petits blocs sur les coins de l'image.
+194|Une ligne fine en bas de l'image, et rien d'autre.
+195|Discret
+196|Le temps et l'objectif, dans un coin.
+197|Tableau complet
+198|Objets, donjons, temps et objectif dans une fenêtre.
+199|Objets seuls
+200|Juste les objets, dans un carré.
+201|Tableau vertical
+202|Une fenêtre étroite, tout du haut en bas.
+203|Bande
+204|Une ou deux lignes, pour le bas d'une scène.
+205|Deux mondes
+206|Les deux cartes, en grand.
+207|Donjons seuls
+208|Ce qui reste dans chacun.
+209|Temps seul
+210|L'horloge de ta partie.
+211|Journal
+212|Ce que tu as trouvé, le plus récent d'abord.
+213|Pour streamer
+214|Moments d'un stream
+215|Pour jouer
+216|Fenêtre à lui
+220|Polices
+221|Changer le tracker
+222|Le suivant de tes trackers autour du jeu, puis aucun.
+223|Tracker de Triforge
+225|Pour jouer : les objets et les donjons en colonne.
+226|Mon stream
+227|Ta caméra, le temps et le tracker à côté du jeu.
+228|Une vieille carte pour un stream calme.
+229|Un titre, une caméra et une barre en bas, comme les marathons caritatifs.
+230|Soirée de course
+231|Deux parties côte à côte.
+232|Des lumières et un horizon.
+233|Verre clair
+234|Le jeu partout, le reste par-dessus.
+235|Les deux mondes toujours là.
+236|De la place pour le chat.
+237|Vieille console
+238|Quatre verts.
+239|Presque rien, en bas de l'image.
+240|Avant de jouer.
+241|Le stream commence bientôt/Installe-toi
+242|Pendant ton absence.
+243|Le temps, et ce qui a été trouvé.
+244|Merci d'avoir regardé
+245|Pour un second écran, ou un logiciel de stream.
+246|Sur un fond transparent, pour un logiciel de stream.
+247|Tour d'Agahnim
+252|Morceaux de Triforce
+253|L'épée du piédestal
+254|Chaque donjon, puis Ganon
+255|Les donjons, puis Ganon
+256|Les boss, puis Ganon
+257|Chaque lieu, puis Ganon
+258|Le piédestal, puis Ganon
+261|Nulle part
+262|Barrage
+264|Boutique du bouclier rouge
+265|Flèche seule
+266|Petite clé (universelle)
+267|Bombes (10)
+268|Arc d'argent
+269|(Château d'Hyrule)
+270|(Évasion)
+271|Battre Agahnim 1
+272|Battre Agahnim 2
+275|Murahdahla
+286|en vente
+287|Boutique de potions
+293|grand coffre
+294|Point de la flûte
+295|Trésor englouti
+296|Coffre violet
+297|Corniche de Zora
+298|Vagabond
+299|Île du Lac Hylia
+300|Course du labyrinthe
+301|Corniche du désert
+302|Stèle de Bombos
+303|Stèle d'Éther
+304|Rocher aux lunettes
+305|Grotte aux ressorts
+317|pont de l'œil
+318|première partie
+320|seconde partie, est
+322|seconde partie, ouest
+324|dernière partie
+327|(haut)
+331|Grotte du paradoxe
+334|Chute des égouts
+335|Boutique du Monde des Ténèbres
+336|Boutique du Village des Parias
+338|Ouvrir le tracker
+339|La carte de ce qui reste de la graine que tu joues.

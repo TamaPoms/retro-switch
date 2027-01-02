@@ -5105,6 +5105,7818 @@ msgstr "{0} de plus"
 msgid "{0} more >"
 msgstr "{0} de plus >"
 
+#. R.Board
+msgid "(Escape)"
+msgstr "(Évasion)"
+
+#. R.Board
+msgid "(Hyrule Castle)"
+msgstr "(Château d'Hyrule)"
+
+#. R.Board
+msgid "(top)"
+msgstr "(haut)"
+
+#. R.Board
+msgid "A circle of light spreads round it."
+msgstr "Un cercle de lumière s'étend autour."
+
+#. R.Board
+msgid "A few small blocks over the corners of the picture."
+msgstr "Quelques petits blocs sur les coins de l'image."
+
+#. R.Board
+msgid "A large frame round the game, all the rest in the margin."
+msgstr "Un grand cadre autour du jeu, tout le reste dans la marge."
+
+#. R.Board
+msgid "A light goes across it."
+msgstr "Une lumière la traverse."
+
+#. R.Board
+msgid "A thin line at the foot of the picture, and nothing else."
+msgstr "Une ligne fine en bas de l'image, et rien d'autre."
+
+#. R.Board
+msgid "A thin window, all of it from top to bottom."
+msgstr "Une fenêtre étroite, tout du haut en bas."
+
+#. R.Board
+msgid "A title, a camera and a bar at the foot, as the charity marathons."
+msgstr "Un titre, une caméra et une barre en bas, comme les marathons caritatifs."
+
+#. R.Board
+msgid "Agahnims Tower"
+msgstr "Tour d'Agahnim"
+
+#. R.Board
+msgid "All there is, round the game."
+msgstr "Tout ce qu'il y a, autour du jeu."
+
+#. R.Board
+msgid "Almost nothing, at the foot of the picture."
+msgstr "Presque rien, en bas de l'image."
+
+#. R.Board
+msgid "Amber screen"
+msgstr "Écran ambre"
+
+#. R.Board
+msgid "An old map for a calm stream."
+msgstr "Une vieille carte pour un stream calme."
+
+#. R.Board
+msgid "Another player's game"
+msgstr "La partie d'un autre joueur"
+
+#. R.Board
+msgid "Arcade"
+msgstr "Arcade"
+
+#. R.Board
+msgid "Art gallery"
+msgstr "Galerie d'art"
+
+#. R.Board
+msgid "As the charity marathons do: a title, the camera, the time, and a bar at the foot."
+msgstr "Comme les marathons caritatifs : un titre, la caméra, le temps, et une barre en bas."
+
+#. R.Board
+msgid "Atlas"
+msgstr "Atlas"
+
+#. R.Board
+msgid "Back in a moment"
+msgstr "De retour dans un instant"
+
+#. R.Board
+msgid "Beat Agahnim 1"
+msgstr "Battre Agahnim 1"
+
+#. R.Board
+msgid "Beat Agahnim 2"
+msgstr "Battre Agahnim 2"
+
+#. R.Board
+msgid "Before you play."
+msgstr "Avant de jouer."
+
+#. R.Board
+msgid "Before you play: the seed, its settings, your words."
+msgstr "Avant de jouer : la graine, ses réglages, tes mots."
+
+#. R.Board
+msgid "Beside the game"
+msgstr "À côté du jeu"
+
+#. R.Board
+msgid "Big camera"
+msgstr "Grande caméra"
+
+#. R.Board
+msgid "Blueprint"
+msgstr "Plan"
+
+#. R.Board
+msgid "Bombos Tablet"
+msgstr "Stèle de Bombos"
+
+#. R.Board
+msgid "Bombs (10)"
+msgstr "Bombes (10)"
+
+#. R.Board
+msgid "Bookmarks"
+msgstr "Signets"
+
+#. R.Board
+msgid "Bosses, then Ganon"
+msgstr "Les boss, puis Ganon"
+
+#. R.Board
+msgid "Both maps"
+msgstr "Les deux cartes"
+
+#. R.Board
+msgid "Both maps, large."
+msgstr "Les deux cartes, en grand."
+
+#. R.Board
+msgid "Both sides"
+msgstr "Des deux côtés"
+
+#. R.Board
+msgid "Both worlds always there, with the places you can reach."
+msgstr "Les deux mondes toujours là, avec les lieux que tu peux atteindre."
+
+#. R.Board
+msgid "Both worlds always there."
+msgstr "Les deux mondes toujours là."
+
+#. R.Board
+msgid "Both worlds beside the game, the items under them."
+msgstr "Les deux mondes à côté du jeu, les objets dessous."
+
+#. R.Board
+msgid "Bubble"
+msgstr "Bulle"
+
+#. R.Board
+msgid "Bubbles"
+msgstr "Bulles"
+
+#. R.Board
+msgid "Bug net"
+msgstr "Filet"
+
+#. R.Board
+msgid "Bumper Cave"
+msgstr "Grotte aux ressorts"
+
+#. R.Board
+msgid "Camera"
+msgstr "Caméra"
+
+#. R.Board
+msgid "Camera in the corner"
+msgstr "Caméra dans le coin"
+
+#. R.Board
+msgid "Candy"
+msgstr "Bonbon"
+
+#. R.Board
+msgid "Carbon"
+msgstr "Carbone"
+
+#. R.Board
+msgid "Cards of fate"
+msgstr "Cartes du destin"
+
+#. R.Board
+msgid "Castle"
+msgstr "Château"
+
+#. R.Board
+msgid "Castle tower"
+msgstr "Tour du château"
+
+#. R.Board
+msgid "Change the tracker"
+msgstr "Changer le tracker"
+
+#. R.Board
+msgid "Chat"
+msgstr "Chat"
+
+#. R.Board
+msgid "Circuit"
+msgstr "Circuit"
+
+#. R.Board
+msgid "Circuit board"
+msgstr "Circuit imprimé"
+
+#. R.Board
+msgid "Clear glass"
+msgstr "Verre clair"
+
+#. R.Board
+msgid "Cockpit"
+msgstr "Cockpit"
+
+#. R.Board
+msgid "Coins"
+msgstr "Pièces"
+
+#. R.Board
+msgid "Comic"
+msgstr "BD"
+
+#. R.Board
+msgid "Corners"
+msgstr "Coins"
+
+#. R.Board
+msgid "Cozy corner"
+msgstr "Coin douillet"
+
+#. R.Board
+msgid "Cut corners"
+msgstr "Coins coupés"
+
+#. R.Board
+msgid "Dam"
+msgstr "Barrage"
+
+#. R.Board
+msgid "Dark World Shop"
+msgstr "Boutique du Monde des Ténèbres"
+
+#. R.Board
+msgid "Dark world"
+msgstr "Monde des Ténèbres"
+
+#. R.Board
+msgid "Deep lake"
+msgstr "Lac profond"
+
+#. R.Board
+msgid "Desert Ledge"
+msgstr "Corniche du désert"
+
+#. R.Board
+msgid "Desert sun"
+msgstr "Soleil du désert"
+
+#. R.Board
+msgid "Double line"
+msgstr "Double trait"
+
+#. R.Board
+msgid "Dungeons alone"
+msgstr "Donjons seuls"
+
+#. R.Board
+msgid "Dungeons, then Ganon"
+msgstr "Les donjons, puis Ganon"
+
+#. R.Board
+msgid "Easy to read"
+msgstr "Facile à lire"
+
+#. R.Board
+msgid "Empty place"
+msgstr "Place vide"
+
+#. R.Board
+msgid "Ether Tablet"
+msgstr "Stèle d'Éther"
+
+#. R.Board
+msgid "Every dungeon, then Ganon"
+msgstr "Chaque donjon, puis Ganon"
+
+#. R.Board
+msgid "Every place, then Ganon"
+msgstr "Chaque lieu, puis Ganon"
+
+#. R.Board
+msgid "Everything in one line under the game."
+msgstr "Tout sur une ligne sous le jeu."
+
+#. R.Board
+msgid "Film"
+msgstr "Pellicule"
+
+#. R.Board
+msgid "Fire rod"
+msgstr "Baguette de feu"
+
+#. R.Board
+msgid "Flash"
+msgstr "Flash"
+
+#. R.Board
+msgid "Flip clock"
+msgstr "Horloge à volets"
+
+#. R.Board
+msgid "Flute Spot"
+msgstr "Point de la flûte"
+
+#. R.Board
+msgid "Fonts"
+msgstr "Polices"
+
+#. R.Board
+msgid "For a 21:9 screen."
+msgstr "Pour un écran 21:9."
+
+#. R.Board
+msgid "For a second screen, or a streaming program."
+msgstr "Pour un second écran, ou un logiciel de stream."
+
+#. R.Board
+msgid "For a wide game: a tray under it, a column beside it."
+msgstr "Pour un jeu large : un plateau dessous, une colonne à côté."
+
+#. R.Board
+msgid "For the short upright videos."
+msgstr "Pour les courtes vidéos verticales."
+
+#. R.Board
+msgid "Four greens."
+msgstr "Quatre verts."
+
+#. R.Board
+msgid "Frosted glass"
+msgstr "Verre dépoli"
+
+#. R.Board
+msgid "Full board"
+msgstr "Tableau complet"
+
+#. R.Board
+msgid "Ganon's tower"
+msgstr "Tour de Ganon"
+
+#. R.Board
+msgid "Gems"
+msgstr "Gemmes"
+
+#. R.Board
+msgid "Gilded"
+msgstr "Doré"
+
+#. R.Board
+msgid "Glowing"
+msgstr "Lumineux"
+
+#. R.Board
+msgid "Gray console"
+msgstr "Console grise"
+
+#. R.Board
+msgid "Green and red"
+msgstr "Vert et rouge"
+
+#. R.Board
+msgid "Half for you, half for the game."
+msgstr "Moitié pour toi, moitié pour le jeu."
+
+#. R.Board
+msgid "Halo"
+msgstr "Halo"
+
+#. R.Board
+msgid "Haunted"
+msgstr "Hanté"
+
+#. R.Board
+msgid "Hexagons"
+msgstr "Hexagones"
+
+#. R.Board
+msgid "Hobo"
+msgstr "Vagabond"
+
+#. R.Board
+msgid "Ice palace"
+msgstr "Palais de glace"
+
+#. R.Board
+msgid "Ice rod"
+msgstr "Baguette de glace"
+
+#. R.Board
+msgid "It blinks white."
+msgstr "Elle clignote en blanc."
+
+#. R.Board
+msgid "It grows and comes back."
+msgstr "Elle grandit et revient."
+
+#. R.Board
+msgid "Items alone"
+msgstr "Objets seuls"
+
+#. R.Board
+msgid "Items, dungeons, time and goal in one window."
+msgstr "Objets, donjons, temps et objectif dans une fenêtre."
+
+#. R.Board
+msgid "Journal"
+msgstr "Journal"
+
+#. R.Board
+msgid "Just the items, in a square."
+msgstr "Juste les objets, dans un carré."
+
+#. R.Board
+msgid "Lake Hylia Island"
+msgstr "Île du Lac Hylia"
+
+#. R.Board
+msgid "Last find"
+msgstr "Dernière trouvaille"
+
+#. R.Board
+msgid "League"
+msgstr "Ligue"
+
+#. R.Board
+msgid "Leaves"
+msgstr "Feuilles"
+
+#. R.Board
+msgid "Light world"
+msgstr "Monde de la Lumière"
+
+#. R.Board
+msgid "Lights and a horizon."
+msgstr "Des lumières et un horizon."
+
+#. R.Board
+msgid "List with names"
+msgstr "Liste avec noms"
+
+#. R.Board
+msgid "Lit segments"
+msgstr "Segments allumés"
+
+#. R.Board
+msgid "Little lamps"
+msgstr "Petites lampes"
+
+#. R.Board
+msgid "Little stars"
+msgstr "Petites étoiles"
+
+#. R.Board
+msgid "Lost grove"
+msgstr "Bosquet perdu"
+
+#. R.Board
+msgid "Lost woods"
+msgstr "Bois Perdus"
+
+#. R.Board
+msgid "Magic powder"
+msgstr "Poudre magique"
+
+#. R.Board
+msgid "Map room"
+msgstr "Salle des cartes"
+
+#. R.Board
+msgid "Marathon"
+msgstr "Marathon"
+
+#. R.Board
+msgid "Maze Race"
+msgstr "Course du labyrinthe"
+
+#. R.Board
+msgid "Medals"
+msgstr "Médailles"
+
+#. R.Board
+msgid "Mimic cave"
+msgstr "Grotte du mimic"
+
+#. R.Board
+msgid "Moments of a stream"
+msgstr "Moments d'un stream"
+
+#. R.Board
+msgid "Moon pearl"
+msgstr "Perle de Lune"
+
+#. R.Board
+msgid "Moonlit night"
+msgstr "Nuit au clair de lune"
+
+#. R.Board
+msgid "Murahdahla"
+msgstr "Murahdahla"
+
+#. R.Board
+msgid "My name"
+msgstr "Mon nom"
+
+#. R.Board
+msgid "My stream"
+msgstr "Mon stream"
+
+#. R.Board
+msgid "My words"
+msgstr "Mes mots"
+
+#. R.Board
+msgid "Neon"
+msgstr "Néon"
+
+#. R.Board
+msgid "No ground"
+msgstr "Sans fond"
+
+#. R.Board
+msgid "Notebook"
+msgstr "Cahier"
+
+#. R.Board
+msgid "Nowhere"
+msgstr "Nulle part"
+
+#. R.Board
+msgid "Numbers"
+msgstr "Chiffres"
+
+#. R.Board
+msgid "Old computer"
+msgstr "Vieil ordinateur"
+
+#. R.Board
+msgid "Old console"
+msgstr "Vieille console"
+
+#. R.Board
+msgid "Old dungeon"
+msgstr "Vieux donjon"
+
+#. R.Board
+msgid "Old television"
+msgstr "Vieille télé"
+
+#. R.Board
+msgid "On a transparent ground, for a streaming program."
+msgstr "Sur un fond transparent, pour un logiciel de stream."
+
+#. R.Board
+msgid "One box a number"
+msgstr "Une case par chiffre"
+
+#. R.Board
+msgid "One or two lines, for the foot of a scene."
+msgstr "Une ou deux lignes, pour le bas d'une scène."
+
+#. R.Board
+msgid "Open the tracker"
+msgstr "Ouvrir le tracker"
+
+#. R.Board
+msgid "Outlined"
+msgstr "Contour"
+
+#. R.Board
+msgid "Outlines"
+msgstr "Contours"
+
+#. R.Board
+msgid "Over the game"
+msgstr "Par-dessus le jeu"
+
+#. R.Board
+msgid "Paper"
+msgstr "Papier"
+
+#. R.Board
+msgid "Paradox Cave"
+msgstr "Grotte du paradoxe"
+
+#. R.Board
+msgid "Pegasus boots"
+msgstr "Bottes de Pégase"
+
+#. R.Board
+msgid "Photo and tape"
+msgstr "Photo et scotch"
+
+#. R.Board
+msgid "Pictures alone"
+msgstr "Images seules"
+
+#. R.Board
+msgid "Pixels"
+msgstr "Pixels"
+
+#. R.Board
+msgid "Places opened"
+msgstr "Lieux ouverts"
+
+#. R.Board
+msgid "Plain dark"
+msgstr "Sombre uni"
+
+#. R.Board
+msgid "Plain light"
+msgstr "Clair uni"
+
+#. R.Board
+msgid "Pocket green"
+msgstr "Vert de poche"
+
+#. R.Board
+msgid "Potion"
+msgstr "Potion"
+
+#. R.Board
+msgid "Potion Shop"
+msgstr "Boutique de potions"
+
+#. R.Board
+msgid "Purple Chest"
+msgstr "Coffre violet"
+
+#. R.Board
+msgid "Pyramid fairy"
+msgstr "Fée de la pyramide"
+
+#. R.Board
+msgid "Quiet"
+msgstr "Discret"
+
+#. R.Board
+msgid "Race for two"
+msgstr "Course à deux"
+
+#. R.Board
+msgid "Race night"
+msgstr "Soirée de course"
+
+#. R.Board
+msgid "Red Shield Shop"
+msgstr "Boutique du bouclier rouge"
+
+#. R.Board
+msgid "Room for the chat"
+msgstr "Place pour le chat"
+
+#. R.Board
+msgid "Room for the chat under your camera, the tracker at the other side."
+msgstr "Place pour le chat sous ta caméra, le tracker de l'autre côté."
+
+#. R.Board
+msgid "Room for the chat."
+msgstr "De la place pour le chat."
+
+#. R.Board
+msgid "Rope"
+msgstr "Corde"
+
+#. R.Board
+msgid "Round camera"
+msgstr "Caméra ronde"
+
+#. R.Board
+msgid "Royal castle"
+msgstr "Château royal"
+
+#. R.Board
+msgid "Second camera"
+msgstr "Seconde caméra"
+
+#. R.Board
+msgid "Sewer Drop"
+msgstr "Chute des égouts"
+
+#. R.Board
+msgid "Shadows"
+msgstr "Ombres"
+
+#. R.Board
+msgid "Shine"
+msgstr "Éclat"
+
+#. R.Board
+msgid "Shining"
+msgstr "Brillant"
+
+#. R.Board
+msgid "Side bar"
+msgstr "Barre latérale"
+
+#. R.Board
+msgid "Silent film"
+msgstr "Film muet"
+
+#. R.Board
+msgid "Silver Bow"
+msgstr "Arc d'argent"
+
+#. R.Board
+msgid "Single Arrow"
+msgstr "Flèche seule"
+
+#. R.Board
+msgid "Slots"
+msgstr "Emplacements"
+
+#. R.Board
+msgid "Small Key (Universal)"
+msgstr "Petite clé (universelle)"
+
+#. R.Board
+msgid "Sparks"
+msgstr "Étincelles"
+
+#. R.Board
+msgid "Sparks fly out of it."
+msgstr "Des étincelles en jaillissent."
+
+#. R.Board
+msgid "Spectacle Rock"
+msgstr "Rocher aux lunettes"
+
+#. R.Board
+msgid "Stage"
+msgstr "Scène"
+
+#. R.Board
+msgid "Stained glass"
+msgstr "Vitrail"
+
+#. R.Board
+msgid "Stamps"
+msgstr "Timbres"
+
+#. R.Board
+msgid "Starting soon"
+msgstr "Bientôt"
+
+#. R.Board
+msgid "Steel and bolts"
+msgstr "Acier et boulons"
+
+#. R.Board
+msgid "Stitched leather"
+msgstr "Cuir cousu"
+
+#. R.Board
+msgid "Stones"
+msgstr "Pierres"
+
+#. R.Board
+msgid "Strip"
+msgstr "Bande"
+
+#. R.Board
+msgid "Sunday race"
+msgstr "Course du dimanche"
+
+#. R.Board
+msgid "Sunken Treasure"
+msgstr "Trésor englouti"
+
+#. R.Board
+msgid "Swamp palace"
+msgstr "Palais des Marais"
+
+#. R.Board
+msgid "Synthwave"
+msgstr "Synthwave"
+
+#. R.Board
+msgid "Talking"
+msgstr "Discussion"
+
+#. R.Board
+msgid "Tavern song"
+msgstr "Chanson de taverne"
+
+#. R.Board
+msgid "Tempered sword"
+msgstr "Épée trempée"
+
+#. R.Board
+msgid "Terminal"
+msgstr "Terminal"
+
+#. R.Board
+msgid "Thank you for watching"
+msgstr "Merci d'avoir regardé"
+
+#. R.Board
+msgid "The camera in a circle, the items in a thin column."
+msgstr "La caméra dans un cercle, les objets dans une colonne étroite."
+
+#. R.Board
+msgid "The case lights up, and that is all."
+msgstr "La case s'allume, et c'est tout."
+
+#. R.Board
+msgid "The clock of your game."
+msgstr "L'horloge de ta partie."
+
+#. R.Board
+msgid "The end"
+msgstr "La fin"
+
+#. R.Board
+msgid "The game"
+msgstr "Le jeu"
+
+#. R.Board
+msgid "The game everywhere, the camera and the tracker over its corners."
+msgstr "Le jeu partout, la caméra et le tracker par-dessus ses coins."
+
+#. R.Board
+msgid "The game everywhere, the rest over it."
+msgstr "Le jeu partout, le reste par-dessus."
+
+#. R.Board
+msgid "The game in the middle, in the shape of the console's; a wing at each side."
+msgstr "Le jeu au milieu, à la forme de celui de la console ; une aile de chaque côté."
+
+#. R.Board
+msgid "The items at the left, the dungeons at the right."
+msgstr "Les objets à gauche, les donjons à droite."
+
+#. R.Board
+msgid "The map of what is left of the seed you play."
+msgstr "La carte de ce qui reste de la graine que tu joues."
+
+#. R.Board
+msgid "The next of your trackers round the game, then none."
+msgstr "Le suivant de tes trackers autour du jeu, puis aucun."
+
+#. R.Board
+msgid "The other game"
+msgstr "L'autre partie"
+
+#. R.Board
+msgid "The pedestal's sword"
+msgstr "L'épée du piédestal"
+
+#. R.Board
+msgid "The pedestal, then Ganon"
+msgstr "Le piédestal, puis Ganon"
+
+#. R.Board
+msgid "The stream starts soon/Get comfortable"
+msgstr "Le stream commence bientôt/Installe-toi"
+
+#. R.Board
+msgid "The time and the goal, in a corner."
+msgstr "Le temps et l'objectif, dans un coin."
+
+#. R.Board
+msgid "The time, and what was found."
+msgstr "Le temps, et ce qui a été trouvé."
+
+#. R.Board
+msgid "The time, what was found and when."
+msgstr "Le temps, ce qui a été trouvé et quand."
+
+#. R.Board
+msgid "The tracker in a column, the game keeps the rest."
+msgstr "Le tracker en colonne, le jeu garde le reste."
+
+#. R.Board
+msgid "Theatre"
+msgstr "Théâtre"
+
+#. R.Board
+msgid "Thin line"
+msgstr "Trait fin"
+
+#. R.Board
+msgid "Tiles"
+msgstr "Dalles"
+
+#. R.Board
+msgid "Time alone"
+msgstr "Temps seul"
+
+#. R.Board
+msgid "Titan's mitts"
+msgstr "Moufles de titan"
+
+#. R.Board
+msgid "To play"
+msgstr "Pour jouer"
+
+#. R.Board
+msgid "To play: the items and the dungeons in a column."
+msgstr "Pour jouer : les objets et les donjons en colonne."
+
+#. R.Board
+msgid "To stream"
+msgstr "Pour streamer"
+
+#. R.Board
+msgid "Tray"
+msgstr "Plateau"
+
+#. R.Board
+msgid "Treasure room"
+msgstr "Salle au trésor"
+
+#. R.Board
+msgid "Triforce"
+msgstr "Triforce"
+
+#. R.Board
+msgid "Triforce pieces"
+msgstr "Morceaux de Triforce"
+
+#. R.Board
+msgid "Triforge tracker"
+msgstr "Tracker de Triforge"
+
+#. R.Board
+msgid "Two at the table"
+msgstr "Deux à la table"
+
+#. R.Board
+msgid "Two cameras, for a guest or a commentator."
+msgstr "Deux caméras, pour un invité ou un commentateur."
+
+#. R.Board
+msgid "Two games side by side."
+msgstr "Deux parties côte à côte."
+
+#. R.Board
+msgid "Two wings"
+msgstr "Deux ailes"
+
+#. R.Board
+msgid "Two worlds"
+msgstr "Deux mondes"
+
+#. R.Board
+msgid "Upright"
+msgstr "Vertical"
+
+#. R.Board
+msgid "Upright board"
+msgstr "Tableau vertical"
+
+#. R.Board
+msgid "Very wide"
+msgstr "Très large"
+
+#. R.Board
+msgid "Village of Outcasts Shop"
+msgstr "Boutique du Village des Parias"
+
+#. R.Board
+msgid "Wanted poster"
+msgstr "Avis de recherche"
+
+#. R.Board
+msgid "What is left in each."
+msgstr "Ce qui reste dans chacun."
+
+#. R.Board
+msgid "What you found, the newest first."
+msgstr "Ce que tu as trouvé, le plus récent d'abord."
+
+#. R.Board
+msgid "While you are away."
+msgstr "Pendant ton absence."
+
+#. R.Board
+msgid "While you are away: how far you are."
+msgstr "Pendant ton absence : où tu en es."
+
+#. R.Board
+msgid "Window of its own"
+msgstr "Fenêtre à lui"
+
+#. R.Board
+msgid "Windows"
+msgstr "Fenêtres"
+
+#. R.Board
+msgid "Winter party"
+msgstr "Fête d'hiver"
+
+#. R.Board
+msgid "With the chat"
+msgstr "Avec le chat"
+
+#. R.Board
+msgid "You first, the game small."
+msgstr "Toi d'abord, le jeu en petit."
+
+#. R.Board
+msgid "Your camera, the time and the tracker beside the game."
+msgstr "Ta caméra, le temps et le tracker à côté du jeu."
+
+#. R.Board
+msgid "Your camera, the time, the items and the dungeons at the left; the game large."
+msgstr "Ta caméra, le temps, les objets et les donjons à gauche ; le jeu en grand."
+
+#. R.Board
+msgid "Your game and another player's, side by side, as the tournaments show them."
+msgstr "Ta partie et celle d'un autre joueur, côte à côte, comme les montrent les tournois."
+
+#. R.Board
+msgid "Your last find"
+msgstr "Ta dernière trouvaille"
+
+#. R.Board
+msgid "Zora's Ledge"
+msgstr "Corniche de Zora"
+
+#. R.Board
+msgid "big chest"
+msgstr "grand coffre"
+
+#. R.Board
+msgid "eye bridge"
+msgstr "pont de l'œil"
+
+#. R.Board
+msgid "first part"
+msgstr "première partie"
+
+#. R.Board
+msgid "for sale"
+msgstr "en vente"
+
+#. R.Board
+msgid "last part"
+msgstr "dernière partie"
+
+#. R.Board
+msgid "second part, east"
+msgstr "seconde partie, est"
+
+#. R.Board
+msgid "second part, west"
+msgstr "seconde partie, ouest"
+
+#. R.Main
+msgctxt "piece"
+msgid " (you)"
+msgstr " (toi)"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Ambush Chest"
+msgstr " - Coffre de l'embuscade"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Attic"
+msgstr " - Grenier"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Big Chest"
+msgstr " - Grand coffre"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Big Key Chest"
+msgstr " - Coffre de la grande clé"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Big Key Room"
+msgstr " - Salle de la grande clé"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Blind's Cell"
+msgstr " - Cellule de Blind"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Bob's Chest"
+msgstr " - Coffre de Bob"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Boomerang Chest"
+msgstr " - Coffre du boomerang"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Boss"
+msgstr " - Boss"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Bottom"
+msgstr " - Bas"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Bottom Left"
+msgstr " - Bas gauche"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Bottom Right"
+msgstr " - Bas droite"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Bridge"
+msgstr " - Pont"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Bridge Chest"
+msgstr " - Coffre du pont"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Bridge Room"
+msgstr " - Salle du pont"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Cannonball Chest"
+msgstr " - Coffre des boulets"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Chain Chomps"
+msgstr " - Chomps enchaînés"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Compass Chest"
+msgstr " - Coffre de la boussole"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Compass Room"
+msgstr " - Salle de la boussole"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Crystaroller Room"
+msgstr " - Salle du Crystaroller"
+
+#. R.Main
+msgctxt "piece"
+msgid " - DMs Room"
+msgstr " - Salle des DM"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Dark Basement"
+msgstr " - Sous-sol sombre"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Dark Cross"
+msgstr " - Croix sombre"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Dark Maze"
+msgstr " - Labyrinthe sombre"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Entrance"
+msgstr " - Entrée"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Eye Bridge"
+msgstr " - Pont de l'œil"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Far Left"
+msgstr " - Tout à gauche"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Far Right"
+msgstr " - Tout à droite"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Firesnake Room"
+msgstr " - Salle du serpent de feu"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Flooded Room"
+msgstr " - Salle inondée"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Freezor Chest"
+msgstr " - Coffre du Freezor"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Harmless Hellway"
+msgstr " - Couloir infernal inoffensif"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Hope Room"
+msgstr " - Salle de l'espoir"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Iced T Room"
+msgstr " - Salle du T gelé"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Ledge"
+msgstr " - Corniche"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Left"
+msgstr " - Gauche"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Main Lobby"
+msgstr " - Hall principal"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Map Chest"
+msgstr " - Coffre de la carte"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Middle"
+msgstr " - Milieu"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Middle Left"
+msgstr " - Milieu gauche"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Middle Right"
+msgstr " - Milieu droite"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Mini Helmasaur Room"
+msgstr " - Salle des mini-Helmasaures"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Moldorm Chest"
+msgstr " - Coffre de Moldorm"
+
+#. R.Main
+msgctxt "piece"
+msgid " - NPC"
+msgstr " - Personnage"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Pinball Room"
+msgstr " - Salle du flipper"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Pot Prison"
+msgstr " - Prison aux pots"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Pre-Moldorm Chest"
+msgstr " - Coffre avant Moldorm"
+
+#. R.Main, R.Options
+msgctxt "piece"
+msgid " - Prize"
+msgstr " - Prix"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Randomizer Room"
+msgstr " - Salle du Randomizer"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Right"
+msgstr " - Droite"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Roller Room"
+msgstr " - Salle des rouleaux"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Secret Room"
+msgstr " - Salle secrète"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Shooter Room"
+msgstr " - Salle des tireurs"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Spike Chest"
+msgstr " - Coffre aux pointes"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Spike Room"
+msgstr " - Salle aux pointes"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Stalfos Basement"
+msgstr " - Sous-sol des Stalfos"
+
+#. R.Main
+msgctxt "piece"
+msgid " - The Arena"
+msgstr " - L'arène"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Tile Room"
+msgstr " - Salle des dalles"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Top"
+msgstr " - Haut"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Top Left"
+msgstr " - Haut gauche"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Top Right"
+msgstr " - Haut droite"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Waterfall Room"
+msgstr " - Salle de la cascade"
+
+#. R.Main
+msgctxt "piece"
+msgid " - West Chest"
+msgstr " - Coffre ouest"
+
+#. R.Main
+msgctxt "piece"
+msgid " - Zelda's Cell"
+msgstr " - Cellule de Zelda"
+
+#. R.Main
+msgctxt "piece"
+msgid " before Agahnim is beaten in Ganon's Tower."
+msgstr " avant qu'Agahnim soit battu dans la Tour de Ganon."
+
+#. R.Main
+msgctxt "piece"
+msgid " before the Master Sword's pedestal is pulled."
+msgstr " avant que le piédestal de l'Épée de Légende soit tiré."
+
+#. R.Main
+msgctxt "piece"
+msgid " has finished, and gives the others what was left there."
+msgstr " a fini, et donne aux autres ce qui restait là."
+
+#. R.Main
+msgctxt "piece"
+msgid " have finished! The others have what was left in your world."
+msgstr " ont fini ! Les autres ont ce qui restait dans ton monde."
+
+#. R.Main
+msgctxt "piece"
+msgid " in this seed."
+msgstr " dans cette graine."
+
+#. R.Main
+msgctxt "piece"
+msgid " · join the online game to send it"
+msgstr " · rejoins la partie en ligne pour l'envoyer"
+
+#. R.Main
+msgctxt "piece"
+msgid " · sent once the connection is back"
+msgstr " · envoyé une fois la connexion revenue"
+
+#. R.Main
+msgctxt "piece"
+msgid " · sent once you are back with them"
+msgstr " · envoyé une fois que tu les auras rejoints"
+
+#. R.Main
+msgctxt "piece"
+msgid ", and Agahnim beaten in Ganon's Tower"
+msgstr ", et Agahnim battu dans la Tour de Ganon"
+
+#. R.Main
+msgctxt "piece"
+msgid ", but for the bosses)."
+msgstr ", sauf pour les boss)."
+
+#. R.Main
+msgctxt "piece"
+msgid ": has finished"
+msgstr " : a fini"
+
+#. R.Main
+msgctxt "piece"
+msgid ": not playing now"
+msgstr " : ne joue pas maintenant"
+
+#. R.Main
+msgctxt "piece"
+msgid ": playing now"
+msgstr " : joue maintenant"
+
+#. R.Main
+msgctxt "piece"
+msgid ": the goal is Murahdahla's, with the pieces of the Triforce."
+msgstr " : l'objectif est celui de Murahdahla, avec les morceaux de la Triforce."
+
+#. R.Main
+msgctxt "piece"
+msgid ": the goal is the Master Sword's pedestal."
+msgstr " : l'objectif est le piédestal de l'Épée de Légende."
+
+#. R.Main
+msgid "A Link to the Past Beta"
+msgstr "A Link to the Past bêta"
+
+#. R.Main
+msgid "A cave of choice"
+msgstr "Une grotte au choix"
+
+#. R.Main
+msgid "A new game file asks for its seed when it starts (or the original game); it keeps it for good."
+msgstr "Une nouvelle partie demande sa graine au démarrage (ou le jeu original) ; elle la garde pour de bon."
+
+#. R.Main
+msgid "A race: its contents stay hidden."
+msgstr "Une course : son contenu reste caché."
+
+#. R.Main
+msgid "A race: what it holds stays hidden, even in this game's files."
+msgstr "Une course : ce qu'elle contient reste caché, même dans les fichiers de ce jeu."
+
+#. R.Main
+msgid "A world each, your items in the others' worlds"
+msgstr "Un monde chacun, tes objets dans les mondes des autres"
+
+#. R.Main
+msgid "Advanced placement"
+msgstr "Placement avancé"
+
+#. R.Main
+msgid "Aginah's Cave"
+msgstr "Grotte d'Aginah"
+
+#. R.Main
+msgid "All dungeons"
+msgstr "Tous les donjons"
+
+#. R.Main
+msgid "Apple"
+msgstr "Pomme"
+
+#. R.Main
+msgid "Arrow Upgrade (+10)"
+msgstr "Amélioration de flèches (+10)"
+
+#. R.Main
+msgid "Arrow Upgrade (+5)"
+msgstr "Amélioration de flèches (+5)"
+
+#. R.Main
+msgid "Arrow Upgrade (70)"
+msgstr "Amélioration de flèches (70)"
+
+#. R.Main
+msgid "Arrows (10)"
+msgstr "Flèches (10)"
+
+#. R.Main
+msgid "Basic placement"
+msgstr "Placement basique"
+
+#. R.Main
+msgid "Beaten"
+msgstr "Battu"
+
+#. R.Main
+msgid "Bee Trap"
+msgstr "Piège à abeilles"
+
+#. R.Main
+msgctxt "piece"
+msgid "Blind's Hideout - "
+msgstr "Repaire de Blind - "
+
+#. R.Main
+msgid "Blue Clock"
+msgstr "Horloge bleue"
+
+#. R.Main
+msgid "Blue Shield"
+msgstr "Bouclier bleu"
+
+#. R.Main
+msgid "Bomb Upgrade (+10)"
+msgstr "Amélioration de bombes (+10)"
+
+#. R.Main
+msgid "Bomb Upgrade (+5)"
+msgstr "Amélioration de bombes (+5)"
+
+#. R.Main
+msgid "Bomb Upgrade (50)"
+msgstr "Amélioration de bombes (50)"
+
+#. R.Main
+msgid "Boomerangs"
+msgstr "Boomerangs"
+
+#. R.Main
+msgid "Bottle (Bee)"
+msgstr "Flacon (abeille)"
+
+#. R.Main
+msgid "Bought"
+msgstr "Acheté"
+
+#. R.Main
+msgid "Bounced"
+msgstr "Renvoyé"
+
+#. R.Main
+msgctxt "piece"
+msgid "Castle Tower - "
+msgstr "Tour du Château - "
+
+#. R.Main
+msgid "Cave 45"
+msgstr "Grotte 45"
+
+#. R.Main
+msgid "Characters"
+msgstr "Personnages"
+
+#. R.Main
+msgid "Checkerboard Cave"
+msgstr "Grotte en damier"
+
+#. R.Main
+msgid "Chicken House"
+msgstr "Maison aux poules"
+
+#. R.Main
+msgid "Connected"
+msgstr "Connecté"
+
+#. R.Main
+msgid "Countdown"
+msgstr "Compte à rebours"
+
+#. R.Main
+msgid "Counts"
+msgstr "Comptes"
+
+#. R.Main
+msgid "Crystal ({0})"
+msgstr "Cristal ({0})"
+
+#. R.Main
+msgid "Cucco"
+msgstr "Cocotte"
+
+#. R.Main
+msgctxt "piece"
+msgid "Daily, "
+msgstr "Quotidienne, "
+
+#. R.Main
+msgid "Dark Sanctuary Hint"
+msgstr "Indice du sanctuaire sombre"
+
+#. R.Main
+msgctxt "piece"
+msgid "Desert Palace - "
+msgstr "Palais du Désert - "
+
+#. R.Main
+msgid "Desert Palace - Torch"
+msgstr "Palais du Désert - Torche"
+
+#. R.Main
+msgid "Doors"
+msgstr "Portes"
+
+#. R.Main
+msgid "Dungeon items"
+msgstr "Objets de donjon"
+
+#. R.Main
+msgctxt "piece"
+msgid "Eastern Palace - "
+msgstr "Palais de l'Est - "
+
+#. R.Main
+msgid "Eastern Palace - Prize"
+msgstr "Palais de l'Est - Prix"
+
+#. R.Main
+msgid "Enemies and bosses"
+msgstr "Ennemis et boss"
+
+#. R.Main
+msgctxt "piece"
+msgid "Enemies and pots as in the original game (the spoiler alone does not say where they are"
+msgstr "Ennemis et pots comme dans le jeu original (la solution seule ne dit pas où ils sont"
+
+#. R.Main
+msgid "Entrance shuffle"
+msgstr "Mélange des entrées"
+
+#. R.Main
+msgid "Equipped"
+msgstr "Équipé"
+
+#. R.Main
+msgid "Faerie"
+msgstr "Fée"
+
+#. R.Main
+msgid "Fighter Sword"
+msgstr "Épée du guerrier"
+
+#. R.Main
+msgid "Floodgate Chest"
+msgstr "Coffre de la vanne"
+
+#. R.Main
+msgid "From another player"
+msgstr "D'un autre joueur"
+
+#. R.Main
+msgid "Game"
+msgstr "Jeu"
+
+#. R.Main
+msgid "Ganon cannot be hurt"
+msgstr "Ganon ne peut pas être blessé"
+
+#. R.Main
+msgctxt "piece"
+msgid "Ganon's Tower - "
+msgstr "Tour de Ganon - "
+
+#. R.Main
+msgid "Ganon's Tower - Bob's Torch"
+msgstr "Tour de Ganon - Torche de Bob"
+
+#. R.Main
+msgid "Ganons Tower Basement"
+msgstr "Sous-sol de la Tour de Ganon"
+
+#. R.Main
+msgid "Ganons Tower Middle"
+msgstr "Milieu de la Tour de Ganon"
+
+#. R.Main
+msgid "Ganons Tower Top"
+msgstr "Sommet de la Tour de Ganon"
+
+#. R.Main
+msgid "Give my seed to the players"
+msgstr "Donner ma graine aux joueurs"
+
+#. R.Main
+msgid "Good Bee"
+msgstr "Bonne abeille"
+
+#. R.Main
+msgid "Graveyard Ledge"
+msgstr "Corniche du cimetière"
+
+#. R.Main
+msgid "Green Clock"
+msgstr "Horloge verte"
+
+#. R.Main
+msgid "Hammer Pegs"
+msgstr "Piquets du marteau"
+
+#. R.Main
+msgid "Helmasaur"
+msgstr "Helmasaure"
+
+#. R.Main
+msgid "Hint"
+msgstr "Indice"
+
+#. R.Main
+msgid "Hints and people's words"
+msgstr "Indices et paroles des gens"
+
+#. R.Main
+msgctxt "piece"
+msgid "Hookshot Cave - "
+msgstr "Grotte du grappin - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Hype Cave - "
+msgstr "Grotte Hype - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Hyrule Castle - "
+msgstr "Château d'Hyrule - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Ice Palace - "
+msgstr "Palais de Glace - "
+
+#. R.Main
+msgid "Ice Rod Cave"
+msgstr "Grotte de la Baguette de glace"
+
+#. R.Main
+msgid "Imported"
+msgstr "Importée"
+
+#. R.Main
+msgid "Item received"
+msgstr "Objet reçu"
+
+#. R.Main
+msgid "Items found, connection"
+msgstr "Objets trouvés, connexion"
+
+#. R.Main
+msgid "Its file could not be read."
+msgstr "Son fichier n'a pas pu être lu."
+
+#. R.Main
+msgid "Its file does not say them."
+msgstr "Son fichier ne les dit pas."
+
+#. R.Main
+msgid "Its file does not tell where things are."
+msgstr "Son fichier ne dit pas où sont les choses."
+
+#. R.Main
+msgid "Its file is no longer there."
+msgstr "Son fichier n'est plus là."
+
+#. R.Main
+msgid "Kakariko Tavern"
+msgstr "Taverne de Cocorico"
+
+#. R.Main
+msgctxt "piece"
+msgid "Kakariko Well - "
+msgstr "Puits de Cocorico - "
+
+#. R.Main
+msgid "Key ring"
+msgstr "Trousseau de clés"
+
+#. R.Main
+msgid "Keys, maps, compasses"
+msgstr "Clés, cartes, boussoles"
+
+#. R.Main
+msgid "King's Tomb"
+msgstr "Tombe du roi"
+
+#. R.Main
+msgid "Library"
+msgstr "Bibliothèque"
+
+#. R.Main
+msgid "Link's Uncle"
+msgstr "Oncle de Link"
+
+#. R.Main
+msgid "MAKING THE WORLDS"
+msgstr "CRÉATION DES MONDES"
+
+#. R.Main
+msgid "MULTIWORLD READY"
+msgstr "MULTIMONDE PRÊT"
+
+#. R.Main
+msgid "Made for players who use the original game's glitches: without them, it may not be possible to finish it."
+msgstr "Fait pour les joueurs qui utilisent les glitchs du jeu original : sans eux, il peut ne pas être possible de le finir."
+
+#. R.Main
+msgid "Magic Bat"
+msgstr "Chauve-souris magique"
+
+#. R.Main
+msgid "Magic Jar"
+msgstr "Pot de magie"
+
+#. R.Main
+msgid "Make a multiworld"
+msgstr "Faire un multimonde"
+
+#. R.Main
+msgid "Messages of the multiworld"
+msgstr "Messages du multimonde"
+
+#. R.Main
+msgid "Mimic Cave"
+msgstr "Grotte du mimic"
+
+#. R.Main
+msgctxt "piece"
+msgid "Mini Moldorm Cave - "
+msgstr "Grotte des mini-Moldorms - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Mire Shed - "
+msgstr "Cabane du marais - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Misery Mire - "
+msgstr "Marais de la Désolation - "
+
+#. R.Main
+msgid "Multiworld"
+msgstr "Multimonde"
+
+#. R.Main
+msgid "Multiworlds"
+msgstr "Multimondes"
+
+#. R.Main
+msgid "Mushroom, powder"
+msgstr "Champignon, poudre"
+
+#. R.Main
+msgid "NO SEED MADE"
+msgstr "AUCUNE GRAINE FAITE"
+
+#. R.Main
+msgid "Names"
+msgstr "Noms"
+
+#. R.Main
+msgid "Needs your Japanese game"
+msgstr "Il faut ton jeu japonais"
+
+#. R.Main
+msgid "No game file is played yet."
+msgstr "Aucune partie n'est encore jouée."
+
+#. R.Main
+msgid "No game is being played at this address. Archipelago's site puts a room to sleep after two hours: opening its page wakes it up."
+msgstr "Aucune partie n'est jouée à cette adresse. Le site d'Archipelago endort une salle après deux heures : ouvrir sa page la réveille."
+
+#. R.Main
+msgid "No pot is shuffled"
+msgstr "Aucun pot n'est mélangé"
+
+#. R.Main
+msgid "No quick swap"
+msgstr "Pas de changement rapide"
+
+#. R.Main
+msgid "No server has this name. Check the address, and the Internet connection of this device."
+msgstr "Aucun serveur n'a ce nom. Vérifie l'adresse, et la connexion Internet de cet appareil."
+
+#. R.Main
+msgid "None yet: the host makes it."
+msgstr "Pas encore : l'hôte le fait."
+
+#. R.Main
+msgctxt "piece"
+msgid "Not connected: "
+msgstr "Pas connecté : "
+
+#. R.Main
+msgctxt "piece"
+msgid "Not supported yet: "
+msgstr "Pas encore pris en charge : "
+
+#. R.Main
+msgctxt "piece"
+msgid "Oh look! it's[2]the big key of"
+msgstr "Oh, regarde ! C'est[2]la grande clé de"
+
+#. R.Main
+msgid "Old Man"
+msgstr "Vieil homme"
+
+#. R.Main
+msgid "Old Man Sword Cave"
+msgstr "Grotte de l'épée du vieil homme"
+
+#. R.Main
+msgid "Other"
+msgstr "Autre"
+
+#. R.Main
+msgid "Palace Of Darkness"
+msgstr "Palais des Ténèbres"
+
+#. R.Main
+msgctxt "piece"
+msgid "Palace of Darkness - "
+msgstr "Palais des Ténèbres - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Paradox Cave Lower - "
+msgstr "Grotte du paradoxe, bas - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Paradox Cave Upper - "
+msgstr "Grotte du paradoxe, haut - "
+
+#. R.Main
+msgid "Pegasus Rocks"
+msgstr "Rochers de Pégase"
+
+#. R.Main
+msgid "Pieces"
+msgstr "Morceaux"
+
+#. R.Main
+msgid "Play together first (Multiplayer on the title screen): the host then has the worlds made for the players there."
+msgstr "Jouez d'abord ensemble (Multijoueur sur l'écran titre) : l'hôte fait alors faire les mondes pour les joueurs présents."
+
+#. R.Main
+msgid "Played with the others on Triforge's own server, by Archipelago's rules. To join a game of Archipelago: Online game."
+msgstr "Joué avec les autres sur le serveur de Triforge, selon les règles d'Archipelago. Pour rejoindre une partie d'Archipelago : Partie en ligne."
+
+#. R.Main
+msgid "Power Star"
+msgstr "Étoile de pouvoir"
+
+#. R.Main
+msgid "Prizes and medallions"
+msgstr "Prix et médaillons"
+
+#. R.Main
+msgid "Progressive Bow (Alt)"
+msgstr "Arc progressif (autre)"
+
+#. R.Main
+msgid "Progressive Sword"
+msgstr "Épée progressive"
+
+#. R.Main
+msgid "Pyramid Fairy"
+msgstr "Fée de la pyramide"
+
+#. R.Main
+msgctxt "piece"
+msgid "Pyramid Fairy - "
+msgstr "Fée de la pyramide - "
+
+#. R.Main
+msgid "Quiver"
+msgstr "Carquois"
+
+#. R.Main
+msgid "Red Clock"
+msgstr "Horloge rouge"
+
+#. R.Main
+msgid "Red Shield"
+msgstr "Bouclier rouge"
+
+#. R.Main
+msgid "Retrieved"
+msgstr "Récupéré"
+
+#. R.Main
+msgid "Revealed"
+msgstr "Révélé"
+
+#. R.Main
+msgid "Rupees (300)"
+msgstr "Rubis (300)"
+
+#. R.Main
+msgid "Rupoor"
+msgstr "Anti-rubis"
+
+#. R.Main
+msgid "SEED CODE"
+msgstr "CODE DE LA GRAINE"
+
+#. R.Main
+msgctxt "piece"
+msgid "Sahasrahla's Hut - "
+msgstr "Cabane de Sahasrahla - "
+
+#. R.Main
+msgid "Seed's counters"
+msgstr "Compteurs de la graine"
+
+#. R.Main
+msgid "Seeds made before the two randomizers were in the game have no such file."
+msgstr "Les graines faites avant que les deux randomizers soient dans le jeu n'ont pas ce fichier."
+
+#. R.Main
+msgid "Seen"
+msgstr "Vu"
+
+#. R.Main
+msgctxt "piece"
+msgid "Sewers - "
+msgstr "Égouts - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Shop "
+msgstr "Boutique "
+
+#. R.Main
+msgid "Shovel and flute"
+msgstr "Pelle et flûte"
+
+#. R.Main
+msgid "Sick Kid"
+msgstr "Enfant malade"
+
+#. R.Main
+msgctxt "piece"
+msgid "Skull Woods - "
+msgstr "Bois Squelette - "
+
+#. R.Main
+msgid "Small Heart"
+msgstr "Petit cœur"
+
+#. R.Main
+msgid "Small Key Ring ({0})"
+msgstr "Trousseau de petites clés ({0})"
+
+#. R.Main
+msgid "Small key"
+msgstr "Petite clé"
+
+#. R.Main
+msgid "Sold"
+msgstr "Vendu"
+
+#. R.Main
+msgid "Spectacle Rock Cave"
+msgstr "Grotte du Rocher aux lunettes"
+
+#. R.Main
+msgid "Spiral Cave"
+msgstr "Grotte en spirale"
+
+#. R.Main
+msgid "Started"
+msgstr "Commencé"
+
+#. R.Main
+msgctxt "piece"
+msgid "Starting Items:"
+msgstr "Objets de départ :"
+
+#. R.Main
+msgctxt "piece"
+msgid "Starting items: "
+msgstr "Objets de départ : "
+
+#. R.Main
+msgctxt "piece"
+msgid "Superbunny Cave - "
+msgstr "Grotte du super lapin - "
+
+#. R.Main
+msgctxt "piece"
+msgid "Swamp Palace - "
+msgstr "Palais des Marais - "
+
+#. R.Main
+msgid "THE HOST'S SEED"
+msgstr "LA GRAINE DE L'HÔTE"
+
+#. R.Main
+msgid "THE SERVER'S SEED"
+msgstr "LA GRAINE DU SERVEUR"
+
+#. R.Main
+msgid "THE WORLDS DIFFER"
+msgstr "LES MONDES DIFFÈRENT"
+
+#. R.Main
+msgid "Take Any"
+msgstr "Au choix"
+
+#. R.Main
+msgid "The connection dropped."
+msgstr "La connexion est tombée."
+
+#. R.Main
+msgid "The connection dropped. What you find is sent once it is back."
+msgstr "La connexion est tombée. Ce que tu trouves est envoyé une fois qu'elle revient."
+
+#. R.Main
+msgid "The multiworld"
+msgstr "Le multimonde"
+
+#. R.Main
+msgid "The old man's cave"
+msgstr "La grotte du vieil homme"
+
+#. R.Main
+msgid "The original game (started without a seed)."
+msgstr "Le jeu original (commencé sans graine)."
+
+#. R.Main
+msgid "The server closed the connection."
+msgstr "Le serveur a fermé la connexion."
+
+#. R.Main
+msgid "The server does not answer. Check the address, and the Internet connection of this device."
+msgstr "Le serveur ne répond pas. Vérifie l'adresse, et la connexion Internet de cet appareil."
+
+#. R.Main
+msgid "The server said something that is not known here."
+msgstr "Le serveur a dit quelque chose d'inconnu ici."
+
+#. R.Main
+msgid "The server sent far too much."
+msgstr "Le serveur a envoyé beaucoup trop."
+
+#. R.Main
+msgid "The worlds are being made on this device."
+msgstr "Les mondes sont en cours de création sur cet appareil."
+
+#. R.Main
+msgctxt "piece"
+msgid "Thieves' Town - "
+msgstr "Village des Voleurs - "
+
+#. R.Main
+msgid "This game file"
+msgstr "Cette partie"
+
+#. R.Main
+msgid "This game file plays your world."
+msgstr "Cette partie joue ton monde."
+
+#. R.Main
+msgctxt "piece"
+msgid "This is a[2]key ring to"
+msgstr "Voici un[2]trousseau de clés pour"
+
+#. R.Main
+msgctxt "piece"
+msgid "This is a[2]small key to"
+msgstr "Voici une[2]petite clé pour"
+
+#. R.Main
+msgid "This is not the address of a server."
+msgstr "Ce n'est pas l'adresse d'un serveur."
+
+#. R.Main
+msgid "This is not the room's password."
+msgstr "Ce n'est pas le mot de passe de la salle."
+
+#. R.Main
+msgid "This player plays another game."
+msgstr "Ce joueur joue à un autre jeu."
+
+#. R.Main
+msgid "This race does without it"
+msgstr "Cette course s'en passe"
+
+#. R.Main
+msgid "This race does without it."
+msgstr "Cette course s'en passe."
+
+#. R.Main
+msgid "This race keeps the game's own speed."
+msgstr "Cette course garde la vitesse du jeu."
+
+#. R.Main
+msgid "This race plays them whole."
+msgstr "Cette course les joue en entier."
+
+#. R.Main
+msgid "This race says what is counted."
+msgstr "Cette course dit ce qui est compté."
+
+#. R.Main
+msgid "This room has a password."
+msgstr "Cette salle a un mot de passe."
+
+#. R.Main
+msgid "This server asks for a newer version of Archipelago than the one this mod knows (0.6.8)."
+msgstr "Ce serveur demande une version d'Archipelago plus récente que celle que connaît ce mod (0.6.8)."
+
+#. R.Main
+msgid "This server does not hold the game of this seed. Check the address: a room's number changes when the site wakes it up."
+msgstr "Ce serveur ne contient pas la partie de cette graine. Vérifie l'adresse : le numéro d'une salle change quand le site la réveille."
+
+#. R.Main
+msgid "This server now holds another game than the one this game file was played in."
+msgstr "Ce serveur contient maintenant une autre partie que celle où cette partie a été jouée."
+
+#. R.Main
+msgctxt "piece"
+msgid "Tower of Hera - "
+msgstr "Tour d'Héra - "
+
+#. R.Main
+msgid "Tower of Hera - Basement Cage"
+msgstr "Tour d'Héra - Cage du sous-sol"
+
+#. R.Main
+msgid "Triforce hunt"
+msgstr "Chasse à la Triforce"
+
+#. R.Main
+msgctxt "piece"
+msgid "Turtle Rock - "
+msgstr "Rocher de la Tortue - "
+
+#. R.Main
+msgid "Tutorial"
+msgstr "Tutoriel"
+
+#. R.Main
+msgid "Two boomerangs"
+msgstr "Deux boomerangs"
+
+#. R.Main
+msgid "Upgrade"
+msgstr "Amélioration"
+
+#. R.Main
+msgid "Version"
+msgstr "Version"
+
+#. R.Main
+msgid "Waterfall Fairy"
+msgstr "Fée de la cascade"
+
+#. R.Main
+msgctxt "piece"
+msgid "Waterfall Fairy - "
+msgstr "Fée de la cascade - "
+
+#. R.Main
+msgid "What answers at this address is no server of Archipelago."
+msgstr "Ce qui répond à cette adresse n'est pas un serveur d'Archipelago."
+
+#. R.Main
+msgid "What you want of your own world: everyone chooses theirs, before the worlds are made. The spoiler and the race are as the first player wants them."
+msgstr "Ce que tu veux de ton propre monde : chacun choisit le sien, avant que les mondes soient faits. La solution et la course sont comme le veut le premier joueur."
+
+#. R.Main
+msgid "You"
+msgstr "Toi"
+
+#. R.Main
+msgid "You are not one of its players: it was made before you came."
+msgstr "Tu n'es pas un de ses joueurs : il a été fait avant ton arrivée."
+
+#. R.Main
+msgctxt "piece"
+msgid "You have found[2]the compass of"
+msgstr "Tu as trouvé[2]la boussole de"
+
+#. R.Main
+msgctxt "piece"
+msgid "You have found[2]the map of"
+msgstr "Tu as trouvé[2]la carte de"
+
+#. R.Main
+msgid "[Position 00][Speed 00]>[Name]'s house[2]  Dark Chapel[3]  Mountain Cave[Choose3]"
+msgstr "[Position 00][Speed 00]>Maison de [Name][2]  Chapelle sombre[3]  Grotte de la montagne[Choose3]"
+
+#. R.Main
+msgid "[Position 00][Speed 00]>[Name]'s house[2]  Dark Chapel[Choose2]"
+msgstr "[Position 00][Speed 00]>Maison de [Name][2]  Chapelle sombre[Choose2]"
+
+#. R.Main
+msgid "a dungeon's prize the file says nothing of"
+msgstr "un prix de donjon dont le fichier ne dit rien"
+
+#. R.Main
+msgid "a multiworld for the players here, each with the settings they chose"
+msgstr "un multimonde pour les joueurs présents, chacun avec les réglages qu'il a choisis"
+
+#. R.Main
+msgid "a shop"
+msgstr "une boutique"
+
+#. R.Main
+msgid "a world played with others, by its spoiler alone (its .aplttp is needed)"
+msgstr "un monde joué avec d'autres, par sa seule solution (son .aplttp est nécessaire)"
+
+#. R.Main
+msgid "alttpr.com did not answer with a seed. Try again later."
+msgstr "alttpr.com n'a pas répondu avec une graine. Réessaie plus tard."
+
+#. R.Main
+msgid "alttpr.com did not answer with its characters. Try again later."
+msgstr "alttpr.com n'a pas répondu avec ses personnages. Réessaie plus tard."
+
+#. R.Main
+msgid "alttpr.com has no seed with this code. Capital and small letters are not the same in it."
+msgstr "alttpr.com n'a pas de graine avec ce code. Les majuscules et les minuscules n'y sont pas les mêmes."
+
+#. R.Main
+msgid "an item"
+msgstr "un objet"
+
+#. R.Main
+msgid "another world"
+msgstr "un autre monde"
+
+#. R.Main
+msgid "attention\nferal ducks sighted\nhiding in statues\n\nflute players beware"
+msgstr "attention\ncanards sauvages repérés\ncachés dans les statues\n\njoueurs de flûte, méfiez-vous"
+
+#. R.Main
+msgid "inverted mode without its dark sanctuary"
+msgstr "mode inversé sans son sanctuaire sombre"
+
+#. R.Main
+msgid "it holds no character"
+msgstr "il ne contient pas de personnage"
+
+#. R.Main
+msgid "it is a newer kind of .apsprite"
+msgstr "c'est un .apsprite d'un type plus récent"
+
+#. R.Main
+msgid "it is a newer kind of .zspr"
+msgstr "c'est un .zspr d'un type plus récent"
+
+#. R.Main
+msgid "it is damaged"
+msgstr "il est abîmé"
+
+#. R.Main
+msgid "it is no longer there"
+msgstr "il n'est plus là"
+
+#. R.Main
+msgid "it is not the picture of Link"
+msgstr "ce n'est pas l'image de Link"
+
+#. R.Main
+msgid "it is too large"
+msgstr "il est trop gros"
+
+#. R.Main
+msgid "it needs your Japanese 1.0 game, the one it was made for: add it in the launcher"
+msgstr "il faut ton jeu japonais 1.0, celui pour lequel il a été fait : ajoute-le dans le lanceur"
+
+#. R.Main
+msgid "its colors are not Link's"
+msgstr "ses couleurs ne sont pas celles de Link"
+
+#. R.Main
+msgid "made by a newer beta of Archipelago than this version of the mod knows"
+msgstr "fait par une bêta d'Archipelago plus récente que celles que cette version du mod connaît"
+
+#. R.Main
+msgid "more bosses of the crystals' dungeons beaten"
+msgstr "boss de plus des donjons des cristaux battus"
+
+#. R.Main
+msgid "more crystals"
+msgstr "cristaux de plus"
+
+#. R.Main
+msgid "neither the game's changes nor a spoiler in the file"
+msgstr "ni les changements du jeu ni une solution dans le fichier"
+
+#. R.Main
+msgid "no items in the file"
+msgstr "aucun objet dans le fichier"
+
+#. R.Main
+msgid "no world of A Link to the Past in this .zip"
+msgstr "aucun monde d'A Link to the Past dans ce .zip"
+
+#. R.Main
+msgid "not a file of Archipelago"
+msgstr "pas un fichier d'Archipelago"
+
+#. R.Main
+msgid "not a game made by alttpr.com or Archipelago"
+msgstr "pas un jeu fait par alttpr.com ou Archipelago"
+
+#. R.Main
+msgid "not a randomized game"
+msgstr "pas un jeu randomisé"
+
+#. R.Main
+msgid "not a seed"
+msgstr "pas une graine"
+
+#. R.Main
+msgid "not a seed's spoiler"
+msgstr "pas la solution d'une graine"
+
+#. R.Main
+msgid "not a seed, or the file is damaged"
+msgstr "pas une graine, ou le fichier est abîmé"
+
+#. R.Main
+msgid "nothing to change in the game in this file"
+msgstr "rien à changer dans le jeu dans ce fichier"
+
+#. R.Main
+msgid "something in a pot the mod does not know"
+msgstr "quelque chose dans un pot que le mod ne connaît pas"
+
+#. R.Main
+msgid "something this race asks for"
+msgstr "quelque chose que demande cette course"
+
+#. R.Main
+msgid "the .bps file is damaged"
+msgstr "le fichier .bps est abîmé"
+
+#. R.Main
+msgid "the console"
+msgstr "la console"
+
+#. R.Main
+msgid "the file is damaged"
+msgstr "le fichier est abîmé"
+
+#. R.Main
+msgid "the file is empty"
+msgstr "le fichier est vide"
+
+#. R.Main
+msgid "the file is not a seed's"
+msgstr "le fichier n'est pas celui d'une graine"
+
+#. R.Main
+msgid "the file says neither its items nor what it changes in the game: take the seed's own file"
+msgstr "le fichier ne dit ni ses objets ni ce qu'il change dans le jeu : prends le fichier de la graine"
+
+#. R.Main
+msgid "the items are not all in the file"
+msgstr "les objets ne sont pas tous dans le fichier"
+
+#. R.Main
+msgid "the mod's Seeds folder"
+msgstr "le dossier Seeds du mod"
+
+#. R.Main
+msgid "the patch is damaged"
+msgstr "le patch est abîmé"
+
+#. R.Main
+msgid "the server"
+msgstr "le serveur"
+
+#. R.Main
+msgid "this .bps is made for another ROM than the Japanese 1.0"
+msgstr "ce .bps est fait pour une autre ROM que la japonaise 1.0"
+
+#. R.Main
+msgid "this dungeon"
+msgstr "ce donjon"
+
+#. R.Main
+msgid "this file is the server's: take the player's .aplttp, or the whole .zip"
+msgstr "ce fichier est celui du serveur : prends le .aplttp du joueur, ou le .zip entier"
+
+#. R.Main
+msgid "too many players in this file"
+msgstr "trop de joueurs dans ce fichier"
+
+#. R.Main
+msgid "your own world"
+msgstr "ton propre monde"
+
+#. R.Main
+msgid "{0} are here"
+msgstr "{0} sont là"
+
+#. R.Main
+msgid "{0} asked the console for {1}"
+msgstr "{0} a demandé {1} à la console"
+
+#. R.Main
+msgid "{0} character"
+msgstr "{0} personnage"
+
+#. R.Main
+msgid "{0} found your {1}"
+msgstr "{0} a trouvé ton {1}"
+
+#. R.Main
+msgid "{0} found {1} for {2}"
+msgstr "{0} a trouvé {1} pour {2}"
+
+#. R.Main
+msgid "{0} game"
+msgstr "{0} partie"
+
+#. R.Main
+msgid "{0} got the rest of the items from the other worlds"
+msgstr "{0} a reçu le reste des objets des autres mondes"
+
+#. R.Main
+msgid "{0} got what was left of yours in the other worlds"
+msgstr "{0} a reçu ce qui restait des siens dans les autres mondes"
+
+#. R.Main
+msgid "{0} is here"
+msgstr "{0} est là"
+
+#. R.Main
+msgid "{0} ran out of hearts."
+msgstr "{0} n'a plus de cœurs."
+
+#. R.Main
+msgid "{0} reached the goal!"
+msgstr "{0} a atteint l'objectif !"
+
+#. R.Main
+msgid "{0} reached your goal!"
+msgstr "{0} a atteint ton objectif !"
+
+#. R.Options
+msgctxt "piece"
+msgid " min"
+msgstr " min"
+
+#. R.Options
+msgid "\"<<\" is not known"
+msgstr "\"<<\" n'est pas connu"
+
+#. R.Options
+msgid "1 Crystal"
+msgstr "1 cristal"
+
+#. R.Options
+msgid "1 change"
+msgstr "1 changement"
+
+#. R.Options
+msgid "1 or 2 hits of the first sword."
+msgstr "1 ou 2 coups de la première épée."
+
+#. R.Options
+msgid "1 to 15 hits of the first sword."
+msgstr "1 à 15 coups de la première épée."
+
+#. R.Options
+msgid "1 to 8 hits of the first sword."
+msgstr "1 à 8 coups de la première épée."
+
+#. R.Options
+msgid "100% Inventory"
+msgstr "Inventaire à 100 %"
+
+#. R.Options
+msgid "100% Locations"
+msgstr "Lieux à 100 %"
+
+#. R.Options
+msgid "A blue clock"
+msgstr "Une horloge bleue"
+
+#. R.Options
+msgid "A bunny that can open and take."
+msgstr "Un lapin qui peut ouvrir et prendre."
+
+#. R.Options
+msgid "A crystal or a pendant does not wait for the end of its music."
+msgstr "Un cristal ou un pendentif n'attend pas la fin de sa musique."
+
+#. R.Options
+msgid "A dungeon's boss never holds one of its keys, its map or its compass."
+msgstr "Le boss d'un donjon ne porte jamais une de ses clés, sa carte ou sa boussole."
+
+#. R.Options
+msgid "A fish saved"
+msgstr "Un poisson sauvé"
+
+#. R.Options
+msgid "A green clock"
+msgstr "Une horloge verte"
+
+#. R.Options
+msgid "A key opens any dungeon, and is sold in shops."
+msgstr "Une clé ouvre n'importe quel donjon, et est vendue en boutique."
+
+#. R.Options
+msgid "A number or a name: the players who write the same get the same doors."
+msgstr "Un nombre ou un nom : les joueurs qui écrivent le même ont les mêmes portes."
+
+#. R.Options
+msgid "A percentage of those required."
+msgstr "Un pourcentage de ceux requis."
+
+#. R.Options
+msgid "A red clock"
+msgstr "Une horloge rouge"
+
+#. R.Options
+msgid "A rupoor takes"
+msgstr "Un anti-rubis enlève"
+
+#. R.Options
+msgid "A seed made to be raced: nothing in its file tells what it holds."
+msgstr "Une graine faite pour la course : rien dans son fichier ne dit ce qu'elle contient."
+
+#. R.Options
+msgid "A stunned enemy"
+msgstr "Un ennemi étourdi"
+
+#. R.Options
+msgid "A text says the dungeon of what is found out of it."
+msgstr "Un texte dit le donjon de ce qui est trouvé hors de celui-ci."
+
+#. R.Options
+msgid "Accessibility"
+msgstr "Accessibilité"
+
+#. R.Options
+msgid "Across the worlds"
+msgstr "D'un monde à l'autre"
+
+#. R.Options
+msgid "Advanced"
+msgstr "Avancé"
+
+#. R.Options
+msgid "Agahnim's fall opens it."
+msgstr "La chute d'Agahnim l'ouvre."
+
+#. R.Options
+msgid "All 216 locations, however you use your keys."
+msgstr "Les 216 lieux, quelle que soit la façon dont tu utilises tes clés."
+
+#. R.Options
+msgid "All But Empty"
+msgstr "Tous sauf les vides"
+
+#. R.Options
+msgid "All Dungeons"
+msgstr "Tous les donjons"
+
+#. R.Options
+msgid "All drawn again. Thieves can be killed."
+msgstr "Tous tirés à nouveau. Les voleurs peuvent être tués."
+
+#. R.Options
+msgid "All mixed, each world apart."
+msgstr "Tout mélangé, chaque monde à part."
+
+#. R.Options
+msgid "All of them"
+msgstr "Tous"
+
+#. R.Options
+msgid "All of them at once."
+msgstr "Tous à la fois."
+
+#. R.Options
+msgid "All of them stay in their dungeon."
+msgstr "Ils restent tous dans leur donjon."
+
+#. R.Options
+msgid "All of them turned the same way."
+msgstr "Toutes tournées dans le même sens."
+
+#. R.Options
+msgid "Allow Collection of checks for other players"
+msgstr "Permettre de récupérer les vérifications pour les autres joueurs"
+
+#. R.Options
+msgid "Allow Quick Swap"
+msgstr "Changement rapide permis"
+
+#. R.Options
+msgid "Allowed"
+msgstr "Permis"
+
+#. R.Options
+msgid "Also what the others find for each other, and who comes and goes."
+msgstr "Aussi ce que les autres trouvent les uns pour les autres, et qui arrive et qui part."
+
+#. R.Options
+msgid "Always"
+msgstr "Toujours"
+
+#. R.Options
+msgid "Always On"
+msgstr "Toujours"
+
+#. R.Options
+msgid "Always one better than the one you have."
+msgstr "Toujours un de mieux que celui que tu as."
+
+#. R.Options
+msgid "Always, once the compass is found, or never: the seed's own setting."
+msgstr "Toujours, une fois la boussole trouvée, ou jamais : le réglage de la graine."
+
+#. R.Options
+msgid "And the way to each of those places."
+msgstr "Et le chemin jusqu'à chacun de ces endroits."
+
+#. R.Options
+msgid "And what to get, in its order, to finish it."
+msgstr "Et quoi obtenir, dans l'ordre, pour la finir."
+
+#. R.Options
+msgid "Any World"
+msgstr "N'importe quel monde"
+
+#. R.Options
+msgid "Any boss anywhere: one may come often, another never."
+msgstr "N'importe quel boss n'importe où : l'un peut venir souvent, un autre jamais."
+
+#. R.Options
+msgid "Anything may be anywhere: the seed may not be possible to finish."
+msgstr "Tout peut être n'importe où : la graine peut ne pas pouvoir être finie."
+
+#. R.Options
+msgid "Anywhere in your world."
+msgstr "N'importe où dans ton monde."
+
+#. R.Options
+msgid "Anywhere, the other players' worlds too."
+msgstr "N'importe où, dans les mondes des autres joueurs aussi."
+
+#. R.Options
+msgid "Anywhere. In Standard, your uncle always has something to fight with."
+msgstr "N'importe où. En Standard, ton oncle a toujours de quoi se battre."
+
+#. R.Options
+msgid "As Basic, and the seed draws which three come twice."
+msgstr "Comme Basique, et la graine tire lesquels viennent deux fois."
+
+#. R.Options
+msgid "As Crossed, and coming out may lead elsewhere."
+msgstr "Comme Croisé, et en sortant on peut arriver ailleurs."
+
+#. R.Options
+msgid "As Dungeons Full, and a dungeon may link the two worlds."
+msgstr "Comme Donjons complet, et un donjon peut relier les deux mondes."
+
+#. R.Options
+msgid "As Full, and a cave may link the two worlds."
+msgstr "Comme Complet, et une grotte peut relier les deux mondes."
+
+#. R.Options
+msgid "As Full, and a door may lead to the other world."
+msgstr "Comme Complet, et une porte peut mener à l'autre monde."
+
+#. R.Options
+msgid "As Ganon Triforce Hunt, all the pieces in your own world."
+msgstr "Comme Chasse à la Triforce et Ganon, tous les morceaux dans ton propre monde."
+
+#. R.Options
+msgid "As Goal, but closed when the hole is elsewhere."
+msgstr "Comme l'objectif, mais fermé quand le trou est ailleurs."
+
+#. R.Options
+msgid "As Shuffled, and the bushes hide other enemies, the flying tiles follow other patterns."
+msgstr "Comme Mélangé, et les buissons cachent d'autres ennemis, les dalles volantes suivent d'autres trajets."
+
+#. R.Options
+msgid "As Simple, and all the caves are mixed together."
+msgstr "Comme Simple, et toutes les grottes sont mélangées ensemble."
+
+#. R.Options
+msgid "As Simple, and the caves with several doors are mixed too."
+msgstr "Comme Simple, et les grottes à plusieurs portes sont mélangées aussi."
+
+#. R.Options
+msgid "As Simple, and the seed draws which three come twice."
+msgstr "Comme Simple, et la graine tire lesquels viennent deux fois."
+
+#. R.Options
+msgid "As Triforce Hunt, all the pieces in your own world."
+msgstr "Comme Chasse à la Triforce, tous les morceaux dans ton propre monde."
+
+#. R.Options
+msgid "As in the original game."
+msgstr "Comme dans le jeu original."
+
+#. R.Options
+msgid "As most trackers"
+msgstr "Comme la plupart des trackers"
+
+#. R.Options
+msgid "As much as in the original game."
+msgstr "Autant que dans le jeu original."
+
+#. R.Options
+msgid "As much as the original game."
+msgstr "Autant que le jeu original."
+
+#. R.Options
+msgid "As the game's menu"
+msgstr "Comme le menu du jeu"
+
+#. R.Options
+msgid "As the game's own options have it."
+msgstr "Comme dans les options du jeu."
+
+#. R.Options
+msgid "As the scene has them"
+msgstr "Comme la scène les a"
+
+#. R.Options
+msgid "As the seed says"
+msgstr "Comme dit la graine"
+
+#. R.Options
+msgid "As usual"
+msgstr "Comme d'habitude"
+
+#. R.Options
+msgid "Ask alttpr.com for seeds"
+msgstr "Demander des graines à alttpr.com"
+
+#. R.Options
+msgid "Assured"
+msgstr "Assurée"
+
+#. R.Options
+msgid "At 0, any hit kills Link."
+msgstr "À 0, n'importe quel coup tue Link."
+
+#. R.Options
+msgid "At 0, it goes on below."
+msgstr "À 0, il continue en dessous."
+
+#. R.Options
+msgid "At 0, it stops."
+msgstr "À 0, il s'arrête."
+
+#. R.Options
+msgid "At most 14 hearts, the Blue Mail, the Tempered Sword, the Red Shield."
+msgstr "Au plus 14 cœurs, la Cotte bleue, l'Épée trempée, le Bouclier rouge."
+
+#. R.Options
+msgid "At most 8 hearts, the Master Sword, the Blue Shield, no mail."
+msgstr "Au plus 8 cœurs, l'Épée de Légende, le Bouclier bleu, pas de cotte."
+
+#. R.Options
+msgid "At the top right, the places opened and how many the seed has."
+msgstr "En haut à droite, les lieux ouverts et combien en a la graine."
+
+#. R.Options
+msgid "Auto"
+msgstr "Auto"
+
+#. R.Options
+msgid "Automatic tracker"
+msgstr "Tracker automatique"
+
+#. R.Options
+msgid "Available"
+msgstr "Disponibles"
+
+#. R.Options
+msgid "Available Shop Slots"
+msgstr "Places de boutique disponibles"
+
+#. R.Options
+msgid "Basic"
+msgstr "Basique"
+
+#. R.Options
+msgid "Beat Agahnim on top of Ganon's Tower, then Ganon."
+msgstr "Bats Agahnim au sommet de la Tour de Ganon, puis Ganon."
+
+#. R.Options
+msgid "Beat Ganon once he can be hurt, without his tower."
+msgstr "Bats Ganon une fois qu'il peut être blessé, sans sa tour."
+
+#. R.Options
+msgid "Beat Ganon: his hole in the Pyramid is already open."
+msgstr "Bats Ganon : son trou dans la Pyramide est déjà ouvert."
+
+#. R.Options
+msgid "Beat the boss of every dungeon, both Agahnims too, then Ganon."
+msgstr "Bats le boss de chaque donjon, les deux Agahnim aussi, puis Ganon."
+
+#. R.Options
+msgid "Beatable Only"
+msgstr "Finissable seulement"
+
+#. R.Options
+msgid "Beemizer Total Chance"
+msgstr "Chance totale du Beemizer"
+
+#. R.Options
+msgid "Beemizer Trap Chance"
+msgstr "Chance de piège du Beemizer"
+
+#. R.Options
+msgid "Beginner"
+msgstr "Débutant"
+
+#. R.Options
+msgid "Beside your camera. Empty: the name of your game file."
+msgstr "À côté de ta caméra. Vide : le nom de ta partie."
+
+#. R.Options
+msgid "Big Key Shuffle"
+msgstr "Mélange des grandes clés"
+
+#. R.Options
+msgid "Big Keys"
+msgstr "Grandes clés"
+
+#. R.Options
+msgid "Big keys"
+msgstr "Grandes clés"
+
+#. R.Options
+msgid "Big keys anywhere"
+msgstr "Grandes clés n'importe où"
+
+#. R.Options
+msgid "Black"
+msgstr "Noir"
+
+#. R.Options
+msgid "Black: nothing of it is seen."
+msgstr "Noir : on n'en voit rien."
+
+#. R.Options
+msgid "Blackout"
+msgstr "Noir total"
+
+#. R.Options
+msgid "Blocks"
+msgstr "Blocs"
+
+#. R.Options
+msgid "Blue Clock Time"
+msgstr "Temps de l'horloge bleue"
+
+#. R.Options
+msgid "Blue Mail"
+msgstr "Cotte bleue"
+
+#. R.Options
+msgid "Blue Potion"
+msgstr "Potion bleue"
+
+#. R.Options
+msgid "Bombless Start"
+msgstr "Départ sans bombes"
+
+#. R.Options
+msgid "Bonk"
+msgstr "Choc"
+
+#. R.Options
+msgid "Boots Clip"
+msgstr "Clip aux bottes"
+
+#. R.Options
+msgid "Boots clips, mirror clips, bunny revival, super bunny, surfing bunny, water walk."
+msgstr "Clips aux bottes, clips au miroir, réveil du lapin, super lapin, lapin qui surfe, marche sur l'eau."
+
+#. R.Options
+msgid "Boss Shuffle"
+msgstr "Mélange des boss"
+
+#. R.Options
+msgid "Bosses may hold them"
+msgstr "Les boss peuvent les porter"
+
+#. R.Options
+msgid "Both"
+msgstr "Les deux"
+
+#. R.Options
+msgid "Both of them."
+msgstr "Les deux."
+
+#. R.Options
+msgid "Bottle 1"
+msgstr "Flacon 1"
+
+#. R.Options
+msgid "Bottle 2"
+msgstr "Flacon 2"
+
+#. R.Options
+msgid "Bottle 3"
+msgstr "Flacon 3"
+
+#. R.Options
+msgid "Bottle 4"
+msgstr "Flacon 4"
+
+#. R.Options
+msgid "Bottle Merchant"
+msgstr "Marchand de flacons"
+
+#. R.Options
+msgid "Bounce"
+msgstr "Rebond"
+
+#. R.Options
+msgid "Bow and Silver Arrows"
+msgstr "Arc et flèches d'argent"
+
+#. R.Options
+msgid "Bows"
+msgstr "Arcs"
+
+#. R.Options
+msgid "Brackets"
+msgstr "Crochets"
+
+#. R.Options
+msgid "Brewery"
+msgstr "Brasserie"
+
+#. R.Options
+msgid "Bring the three pendants to the pedestal: the Triforce is there."
+msgstr "Apporte les trois pendentifs au piédestal : la Triforce y est."
+
+#. R.Options
+msgid "Bug Catching Net"
+msgstr "Filet à insectes"
+
+#. R.Options
+msgid "Bumper Cave Ledge"
+msgstr "Corniche de la grotte aux ressorts"
+
+#. R.Options
+msgid "Bunny Revive"
+msgstr "Réveil du lapin"
+
+#. R.Options
+msgid "Bunny Revive in a dungeon, to take its items as Link."
+msgstr "Réveil du lapin dans un donjon, pour prendre ses objets en Link."
+
+#. R.Options
+msgid "Bunny Surf"
+msgstr "Lapin qui surfe"
+
+#. R.Options
+msgid "Bush Shuffle"
+msgstr "Mélange des buissons"
+
+#. R.Options
+msgid "By kind"
+msgstr "Par sorte"
+
+#. R.Options
+msgid "C-Shaped House"
+msgstr "Maison en C"
+
+#. R.Options
+msgid "Cards"
+msgstr "Cartes"
+
+#. R.Options
+msgid "Catfish"
+msgstr "Poisson-chat"
+
+#. R.Options
+msgid "Caves and Houses"
+msgstr "Grottes et maisons"
+
+#. R.Options
+msgid "Changes on the way"
+msgstr "Changements en route"
+
+#. R.Options
+msgid "Chaos"
+msgstr "Chaos"
+
+#. R.Options
+msgid "Character"
+msgstr "Personnage"
+
+#. R.Options
+msgid "Chest Game"
+msgstr "Jeu des coffres"
+
+#. R.Options
+msgid "Choose what lies in each place, what Link starts with, how many of each item there are, the glitches one by one, and more. The entrances are not shuffled with it."
+msgstr "Choisis ce qu'il y a à chaque endroit, ce avec quoi Link commence, combien il y a de chaque objet, les glitchs un par un, et plus. Les entrées ne sont pas mélangées avec."
+
+#. R.Options
+msgid "Chosen"
+msgstr "Choisis"
+
+#. R.Options
+msgid "Clock"
+msgstr "Horloge"
+
+#. R.Options
+msgid "Color"
+msgstr "Couleur"
+
+#. R.Options
+msgid "Color of the camera's place"
+msgstr "Couleur de la place de la caméra"
+
+#. R.Options
+msgid "Colors"
+msgstr "Couleurs"
+
+#. R.Options
+msgid "Comfort"
+msgstr "Confort"
+
+#. R.Options
+msgid "Compass Shuffle"
+msgstr "Mélange des boussoles"
+
+#. R.Options
+msgid "Compasses"
+msgstr "Boussoles"
+
+#. R.Options
+msgid "Compasses anywhere"
+msgstr "Boussoles n'importe où"
+
+#. R.Options
+msgid "Completionist"
+msgstr "Complétionniste"
+
+#. R.Options
+msgid "Connect to online games"
+msgstr "Se connecter aux parties en ligne"
+
+#. R.Options
+msgid "Count a dungeon's items"
+msgstr "Compter les objets d'un donjon"
+
+#. R.Options
+msgid "Count them in the menu"
+msgstr "Les compter dans le menu"
+
+#. R.Options
+msgid "Countdown Continue"
+msgstr "Compte à rebours qui continue"
+
+#. R.Options
+msgid "Countdown OHKO"
+msgstr "Compte à rebours, un coup tue"
+
+#. R.Options
+msgid "Countdown Start Time"
+msgstr "Temps de départ du compte à rebours"
+
+#. R.Options
+msgid "Countdown Stop"
+msgstr "Compte à rebours qui s'arrête"
+
+#. R.Options
+msgid "Crabs"
+msgstr "Crabes"
+
+#. R.Options
+msgid "Crossed"
+msgstr "Croisé"
+
+#. R.Options
+msgid "Crowd Control"
+msgstr "Crowd Control"
+
+#. R.Options
+msgid "Crystal"
+msgstr "Cristal"
+
+#. R.Options
+msgid "Crystal {0}"
+msgstr "Cristal {0}"
+
+#. R.Options
+msgid "Crystals for GT"
+msgstr "Cristaux pour la Tour"
+
+#. R.Options
+msgid "Crystals for Ganon"
+msgstr "Cristaux pour Ganon"
+
+#. R.Options
+msgid "Customizer"
+msgstr "Customizer"
+
+#. R.Options
+msgid "Dark Palace"
+msgstr "Palais des Ténèbres"
+
+#. R.Options
+msgid "Dark Room Logic"
+msgstr "Logique des salles sombres"
+
+#. R.Options
+msgid "Dark rooms without a light"
+msgstr "Salles sombres sans lumière"
+
+#. R.Options
+msgid "Dashing into a wall"
+msgstr "En fonçant dans un mur"
+
+#. R.Options
+msgid "Death Link"
+msgstr "Death Link"
+
+#. R.Options
+msgid "Default"
+msgstr "Par défaut"
+
+#. R.Options
+msgid "Defeat Ganon"
+msgstr "Vaincre Ganon"
+
+#. R.Options
+msgid "Design"
+msgstr "Thème"
+
+#. R.Options
+msgid "Details"
+msgstr "Détails"
+
+#. R.Options
+msgid "Diamonds"
+msgstr "Losanges"
+
+#. R.Options
+msgid "Different World"
+msgstr "Autre monde"
+
+#. R.Options
+msgid "Difficulty"
+msgstr "Difficulté"
+
+#. R.Options
+msgid "Digging Game"
+msgstr "Jeu de fouille"
+
+#. R.Options
+msgid "Disabled"
+msgstr "Désactivé"
+
+#. R.Options
+msgid "Display"
+msgstr "Affichage"
+
+#. R.Options
+msgid "Display Method for Triforce Hunt"
+msgstr "Affichage de la chasse à la Triforce"
+
+#. R.Options
+msgid "Dizzy"
+msgstr "Étourdi"
+
+#. R.Options
+msgid "Doors linked by you."
+msgstr "Des portes reliées par toi."
+
+#. R.Options
+msgid "Double"
+msgstr "Double"
+
+#. R.Options
+msgid "Drawn for each mail too: a better one may make it worse."
+msgstr "Tirés aussi pour chaque armure : une meilleure peut être pire."
+
+#. R.Options
+msgid "Drops"
+msgstr "Lâchés"
+
+#. R.Options
+msgid "Drops at Random"
+msgstr "Lâchés au hasard"
+
+#. R.Options
+msgid "Dungeon Counters"
+msgstr "Compteurs de donjon"
+
+#. R.Options
+msgid "Dungeon Item Shuffle"
+msgstr "Mélange des objets de donjon"
+
+#. R.Options
+msgid "Dungeon Items"
+msgstr "Objets de donjon"
+
+#. R.Options
+msgid "Dungeon Revive"
+msgstr "Réveil en donjon"
+
+#. R.Options
+msgid "Dungeon counters"
+msgstr "Compteurs de donjon"
+
+#. R.Options
+msgid "Dungeons Crossed"
+msgstr "Donjons croisé"
+
+#. R.Options
+msgid "Dungeons Full"
+msgstr "Donjons complet"
+
+#. R.Options
+msgid "Dungeons Simple"
+msgstr "Donjons simple"
+
+#. R.Options
+msgid "Dungeons swap among themselves, caves among caves."
+msgstr "Les donjons s'échangent entre eux, les grottes entre grottes."
+
+#. R.Options
+msgid "Each block where you want it, as large as you want: move them, add some, take some away."
+msgstr "Chaque bloc où tu veux, aussi grand que tu veux : déplace-les, ajoutes-en, enlèves-en."
+
+#. R.Options
+msgid "Each in its own dungeon."
+msgstr "Chacun dans son propre donjon."
+
+#. R.Options
+msgid "Each in its own place."
+msgstr "Chacun à sa place."
+
+#. R.Options
+msgid "Each of these pots holds something of the seed, as a chest does, and what it held is somewhere else. A star turns on those left. Without glitches only."
+msgstr "Chacun de ces pots contient quelque chose de la graine, comme un coffre, et ce qu'il contenait est ailleurs. Une étoile s'allume sur ceux qui restent. Sans glitch seulement."
+
+#. R.Options
+msgid "Each one drawn alone."
+msgstr "Chacune tirée à part."
+
+#. R.Options
+msgid "Easy"
+msgstr "Facile"
+
+#. R.Options
+msgid "Effects"
+msgstr "Effets"
+
+#. R.Options
+msgid "Enemies, trees pulled, holes dug."
+msgstr "Ennemis, arbres tirés, trous creusés."
+
+#. R.Options
+msgid "Enemy Damage"
+msgstr "Dégâts des ennemis"
+
+#. R.Options
+msgid "Enemy Health"
+msgstr "Vie des ennemis"
+
+#. R.Options
+msgid "Enemy Shuffle"
+msgstr "Mélange des ennemis"
+
+#. R.Options
+msgid "Entrance Shuffle"
+msgstr "Mélange des entrées"
+
+#. R.Options
+msgid "Entrance Shuffle Seed"
+msgstr "Graine du mélange des entrées"
+
+#. R.Options
+msgid "Entrances"
+msgstr "Entrées"
+
+#. R.Options
+msgid "Every door leads where it always did."
+msgstr "Chaque porte mène où elle a toujours mené."
+
+#. R.Options
+msgid "Every enemy is drawn again. In Standard, not in Hyrule Castle."
+msgstr "Chaque ennemi est tiré à nouveau. En Standard, pas au Château d'Hyrule."
+
+#. R.Options
+msgid "Every find in the list"
+msgstr "Chaque trouvaille dans la liste"
+
+#. R.Options
+msgid "Every item for Link; a key may be locked behind its own door."
+msgstr "Chaque objet pour Link ; une clé peut être enfermée derrière sa propre porte."
+
+#. R.Options
+msgid "Every item that matters; a key may be locked behind its own door."
+msgstr "Chaque objet qui compte ; une clé peut être enfermée derrière sa propre porte."
+
+#. R.Options
+msgid "Every location and every item."
+msgstr "Chaque lieu et chaque objet."
+
+#. R.Options
+msgid "Every small key opens any dungeon's doors."
+msgstr "Chaque petite clé ouvre les portes de n'importe quel donjon."
+
+#. R.Options
+msgid "Every sound of the game in the place of another, drawn by the seed."
+msgstr "Chaque son du jeu à la place d'un autre, tiré par la graine."
+
+#. R.Options
+msgid "Everything possible without a glitch. Torches in dark rooms may be lit with the Fire Rod."
+msgstr "Tout ce qui est possible sans glitch. Les torches des salles sombres peuvent être allumées avec la Baguette de feu."
+
+#. R.Options
+msgid "Everywhere"
+msgstr "Partout"
+
+#. R.Options
+msgid "Excluded Locations"
+msgstr "Lieux exclus"
+
+#. R.Options
+msgid "Expert"
+msgstr "Expert"
+
+#. R.Options
+msgid "Fake Flippers"
+msgstr "Fausses palmes"
+
+#. R.Options
+msgid "Fake flippers, water walk, super bunny."
+msgstr "Fausses palmes, marche sur l'eau, super lapin."
+
+#. R.Options
+msgid "False"
+msgstr "Faux"
+
+#. R.Options
+msgid "Fast Ganon"
+msgstr "Ganon rapide"
+
+#. R.Options
+msgid "Few bombs"
+msgstr "Peu de bombes"
+
+#. R.Options
+msgid "Fewer hearts and upgrades."
+msgstr "Moins de cœurs et d'améliorations."
+
+#. R.Options
+msgid "File Select Items"
+msgstr "Objets de l'écran des parties"
+
+#. R.Options
+msgid "Filled"
+msgstr "Plein"
+
+#. R.Options
+msgid "Find 20 of the 30 pieces of the Triforce, and see Murahdahla at the castle."
+msgstr "Trouve 20 des 30 morceaux de la Triforce, et va voir Murahdahla au château."
+
+#. R.Options
+msgid "Find 40 of the 50 pieces of the Triforce: Ganon can then be hurt."
+msgstr "Trouve 40 des 50 morceaux de la Triforce : Ganon peut alors être blessé."
+
+#. R.Options
+msgid "Find every item and finish every dungeon, then beat Ganon."
+msgstr "Trouve chaque objet et finis chaque donjon, puis bats Ganon."
+
+#. R.Options
+msgid "Find the pieces of the Triforce in all the worlds, and see Murahdahla at the castle."
+msgstr "Trouve les morceaux de la Triforce dans tous les mondes, et va voir Murahdahla au château."
+
+#. R.Options
+msgid "Find the pieces of the Triforce in all the worlds, then beat Ganon."
+msgstr "Trouve les morceaux de la Triforce dans tous les mondes, puis bats Ganon."
+
+#. R.Options
+msgid "Finish every dungeon, both towers too, then beat Ganon."
+msgstr "Finis chaque donjon, les deux tours aussi, puis bats Ganon."
+
+#. R.Options
+msgid "Fixes"
+msgstr "Corrections"
+
+#. R.Options
+msgid "Flippers"
+msgstr "Palmes"
+
+#. R.Options
+msgid "Floating Island"
+msgstr "Île flottante"
+
+#. R.Options
+msgid "Flute (Active)"
+msgstr "Flûte (active)"
+
+#. R.Options
+msgid "For a first seed: nothing in a place only experts reach, no hard fight without the right gear."
+msgstr "Pour une première graine : rien dans un endroit que seuls les experts atteignent, pas de combat difficile sans le bon équipement."
+
+#. R.Options
+msgid "For a stream"
+msgstr "Pour un stream"
+
+#. R.Options
+msgid "Four times less often."
+msgstr "Quatre fois moins souvent."
+
+#. R.Options
+msgid "Frame of the blocks"
+msgstr "Cadre des blocs"
+
+#. R.Options
+msgid "Frame of the game and camera"
+msgstr "Cadre du jeu et de la caméra"
+
+#. R.Options
+msgid "From 0 to 7, drawn by the seed. A sign on the spot tells how many."
+msgstr "De 0 à 7, tiré par la graine. Un panneau sur place dit combien."
+
+#. R.Options
+msgid "From nothing to 4 hearts. The mails still protect."
+msgstr "De rien à 4 cœurs. Les cottes protègent toujours."
+
+#. R.Options
+msgid "From nothing to 8 hearts. A better mail may make it worse."
+msgstr "De rien à 8 cœurs. Une meilleure cotte peut être pire."
+
+#. R.Options
+msgid "From the seeds' list, when you ask for it."
+msgstr "Depuis la liste des graines, quand tu la demandes."
+
+#. R.Options
+msgid "Full"
+msgstr "Complet"
+
+#. R.Options
+msgid "Ganon Pedestal"
+msgstr "Piédestal et Ganon"
+
+#. R.Options
+msgid "Ganon Triforce Hunt"
+msgstr "Chasse à la Triforce et Ganon"
+
+#. R.Options
+msgid "Ganon Vulnerable"
+msgstr "Ganon vulnérable"
+
+#. R.Options
+msgid "Ganonhunt"
+msgstr "Chasse de Ganon"
+
+#. R.Options
+msgid "Ganons Tower"
+msgstr "Tour de Ganon"
+
+#. R.Options
+msgid "Get characters from alttpr.com"
+msgstr "Prendre des personnages sur alttpr.com"
+
+#. R.Options
+msgid "Getting an item"
+msgstr "En obtenant un objet"
+
+#. R.Options
+msgid "Glitched Starting Boots"
+msgstr "Bottes de départ pour les glitchs"
+
+#. R.Options
+msgid "Glitches"
+msgstr "Glitchs"
+
+#. R.Options
+msgid "Glitches Required"
+msgstr "Glitchs requis"
+
+#. R.Options
+msgid "Goal"
+msgstr "Objectif"
+
+#. R.Options
+msgid "Goal and Clocks"
+msgstr "Objectif et horloges"
+
+#. R.Options
+msgid "Going inside"
+msgstr "En entrant"
+
+#. R.Options
+msgid "Going out of bounds with the mirror's portal."
+msgstr "Sortir des limites avec le portail du miroir."
+
+#. R.Options
+msgid "Going outside"
+msgstr "En sortant"
+
+#. R.Options
+msgid "Going somewhere as a bunny, and becoming Link again with a fairy."
+msgstr "Aller quelque part en lapin, et redevenir Link avec une fée."
+
+#. R.Options
+msgid "Going through edges at full speed outside."
+msgstr "Passer à travers les bords à pleine vitesse dehors."
+
+#. R.Options
+msgid "Going through walls outside, to the exact frame. Very hard."
+msgstr "Passer à travers les murs dehors, à l'image près. Très dur."
+
+#. R.Options
+msgid "Gold"
+msgstr "Or"
+
+#. R.Options
+msgid "Golden Bee"
+msgstr "Abeille dorée"
+
+#. R.Options
+msgid "Good"
+msgstr "Bon"
+
+#. R.Options
+msgid "Grayscale"
+msgstr "Niveaux de gris"
+
+#. R.Options
+msgid "Green Clock Time"
+msgstr "Temps de l'horloge verte"
+
+#. R.Options
+msgid "Green Mail"
+msgstr "Cotte verte"
+
+#. R.Options
+msgid "Green Potion"
+msgstr "Potion verte"
+
+#. R.Options
+msgid "Grouped Random"
+msgstr "Aléatoire groupé"
+
+#. R.Options
+msgid "Groups"
+msgstr "Groupes"
+
+#. R.Options
+msgid "Half as often."
+msgstr "Deux fois moins souvent."
+
+#. R.Options
+msgid "Hard"
+msgstr "Difficile"
+
+#. R.Options
+msgid "Heart Beep Rate"
+msgstr "Rythme du bip des cœurs"
+
+#. R.Options
+msgid "Heart Color"
+msgstr "Couleur des cœurs"
+
+#. R.Options
+msgid "Heart and menu"
+msgstr "Cœurs et menu"
+
+#. R.Options
+msgid "Heart beep rate"
+msgstr "Rythme du bip des cœurs"
+
+#. R.Options
+msgid "Heart color"
+msgstr "Couleur des cœurs"
+
+#. R.Options
+msgid "Heart containers"
+msgstr "Réceptacles de cœur"
+
+#. R.Options
+msgid "Hearts, Bombs, Arrows"
+msgstr "Cœurs, bombes, flèches"
+
+#. R.Options
+msgid "Hide both"
+msgstr "Cacher les deux"
+
+#. R.Options
+msgid "Hide the goal"
+msgstr "Cacher l'objectif"
+
+#. R.Options
+msgid "Hide the number asked"
+msgstr "Cacher le nombre demandé"
+
+#. R.Options
+msgid "Hints only."
+msgstr "Indices seulement."
+
+#. R.Options
+msgid "Hookshot Cave"
+msgstr "Grotte du grappin"
+
+#. R.Options
+msgid "How far the seed goes in what it asks."
+msgstr "Jusqu'où va la graine dans ce qu'elle demande."
+
+#. R.Options
+msgid "How fast the item menu comes down and goes up."
+msgstr "La vitesse à laquelle le menu des objets descend et remonte."
+
+#. R.Options
+msgid "How hard the enemies hit."
+msgstr "La force des coups des ennemis."
+
+#. R.Options
+msgid "How many Link can have. The next ones are rupees."
+msgstr "Combien Link peut en avoir. Les suivants sont des rubis."
+
+#. R.Options
+msgid "How many are drawn for the prizes left on Random."
+msgstr "Combien sont tirés pour les prix laissés sur Aléatoire."
+
+#. R.Options
+msgid "How many hearts Link starts with."
+msgstr "Le nombre de cœurs de Link au départ."
+
+#. R.Options
+msgid "How many items of the dungeon you have, on the screen."
+msgstr "Combien d'objets du donjon tu as, à l'écran."
+
+#. R.Options
+msgid "How many items were taken of the dungeon Link is in. A timer takes its place."
+msgstr "Combien d'objets ont été pris dans le donjon où est Link. Un chrono prend sa place."
+
+#. R.Options
+msgid "How many places of the shops sell an item of the seed, yours or another player's."
+msgstr "Combien de places des boutiques vendent un objet de la graine, le tien ou celui d'un autre joueur."
+
+#. R.Options
+msgid "How many rupees Link starts with."
+msgstr "Le nombre de rubis de Link au départ."
+
+#. R.Options
+msgid "How many the seed places at random."
+msgstr "Combien la graine en place au hasard."
+
+#. R.Options
+msgid "How much of what is behind the blocks is hidden. At 0, only what is in them is left."
+msgstr "La part cachée de ce qui est derrière les blocs. À 0, il ne reste que ce qui est dedans."
+
+#. R.Options
+msgid "How much the enemies resist."
+msgstr "La résistance des ennemis."
+
+#. R.Options
+msgid "How much the items do."
+msgstr "Ce que font les objets."
+
+#. R.Options
+msgid "How much the seed brings forward what you need, so that nobody waits. 0: not at all."
+msgstr "À quel point la graine avance ce dont tu as besoin, pour que personne n'attende. 0 : pas du tout."
+
+#. R.Options
+msgid "How much the world holds to help you."
+msgstr "Ce que le monde contient pour t'aider."
+
+#. R.Options
+msgid "How the number of pieces in the world is said."
+msgstr "Comment est dit le nombre de morceaux dans le monde."
+
+#. R.Options
+msgid "How the time is written."
+msgstr "Comment le temps est écrit."
+
+#. R.Options
+msgid "How the title of a block is drawn."
+msgstr "Comment le titre d'un bloc est dessiné."
+
+#. R.Options
+msgid "Hybrid Major Glitches"
+msgstr "Glitchs majeurs hybrides"
+
+#. R.Options
+msgid "Hype Cave"
+msgstr "Grotte Hype"
+
+#. R.Options
+msgid "In Standard, he says where they are."
+msgstr "En Standard, il dit où elles sont."
+
+#. R.Options
+msgid "In a game played with others, at the bottom left."
+msgstr "Dans une partie jouée avec d'autres, en bas à gauche."
+
+#. R.Options
+msgid "In a seed that shuffles the pots, a star turns on each pot not opened yet."
+msgstr "Dans une graine qui mélange les pots, une étoile s'allume sur chaque pot pas encore ouvert."
+
+#. R.Options
+msgid "In any dungeon of your world."
+msgstr "Dans n'importe quel donjon de ton monde."
+
+#. R.Options
+msgid "In each room, what its pots hide is mixed among them. To find anything in the pots: Pots, under Placement."
+msgstr "Dans chaque salle, ce que cachent ses pots est mélangé entre eux. Pour trouver quoi que ce soit dans les pots : Pots, sous Placement."
+
+#. R.Options
+msgid "In seconds."
+msgstr "En secondes."
+
+#. R.Options
+msgid "In the other players' worlds."
+msgstr "Dans les mondes des autres joueurs."
+
+#. R.Options
+msgid "In the quick change"
+msgstr "Dans le changement rapide"
+
+#. R.Options
+msgid "In the scenes that have a place for them. A / begins another line."
+msgstr "Dans les scènes qui ont une place pour eux. Un / commence une autre ligne."
+
+#. R.Options
+msgid "In their own dungeon."
+msgstr "Dans leur propre donjon."
+
+#. R.Options
+msgid "Include Witch's Hut"
+msgstr "Inclure la cabane de la sorcière"
+
+#. R.Options
+msgid "Indigo"
+msgstr "Indigo"
+
+#. R.Options
+msgid "Insanity"
+msgstr "Folie"
+
+#. R.Options
+msgid "Internet"
+msgstr "Internet"
+
+#. R.Options
+msgid "Inverted"
+msgstr "Inversé"
+
+#. R.Options
+msgid "It counts the time that passes."
+msgstr "Il compte le temps qui passe."
+
+#. R.Options
+msgid "It is open from the start."
+msgstr "Il est ouvert dès le début."
+
+#. R.Options
+msgid "It starts at"
+msgstr "Il commence à"
+
+#. R.Options
+msgid "Item Functionality"
+msgstr "Fonctionnement des objets"
+
+#. R.Options
+msgid "Item Links"
+msgstr "Liens d'objets"
+
+#. R.Options
+msgid "Item Placement"
+msgstr "Placement des objets"
+
+#. R.Options
+msgid "Item Pool"
+msgstr "Réserve d'objets"
+
+#. R.Options
+msgid "Item counter"
+msgstr "Compteur d'objets"
+
+#. R.Options
+msgid "Item pool"
+msgstr "Réserve d'objets"
+
+#. R.Options
+msgid "Items and hearts"
+msgstr "Objets et cœurs"
+
+#. R.Options
+msgid "Items placed by you."
+msgstr "Des objets placés par toi."
+
+#. R.Options
+msgid "Items shared with other players: found by one, had by all."
+msgstr "Des objets partagés avec d'autres joueurs : trouvés par un, possédés par tous."
+
+#. R.Options
+msgid "Items shown"
+msgstr "Objets affichés"
+
+#. R.Options
+msgid "Items that go to the other players' worlds."
+msgstr "Les objets qui vont dans les mondes des autres joueurs."
+
+#. R.Options
+msgid "Items that stay in your own world."
+msgstr "Les objets qui restent dans ton propre monde."
+
+#. R.Options
+msgid "Items whose location is told from the start."
+msgstr "Les objets dont l'emplacement est dit dès le début."
+
+#. R.Options
+msgid "Items' cases"
+msgstr "Cases des objets"
+
+#. R.Options
+msgid "Its case is in the tracker."
+msgstr "Sa case est dans le tracker."
+
+#. R.Options
+msgid "Its own"
+msgstr "Les siens"
+
+#. R.Options
+msgid "Key Drop Shuffle"
+msgstr "Mélange des clés lâchées"
+
+#. R.Options
+msgid "Keys for any dungeon"
+msgstr "Clés pour tout donjon"
+
+#. R.Options
+msgid "Keysanity"
+msgstr "Keysanity"
+
+#. R.Options
+msgid "Killable Thieves"
+msgstr "Voleurs tuables"
+
+#. R.Options
+msgid "Kinds"
+msgstr "Sortes"
+
+#. R.Options
+msgid "King Zora"
+msgstr "Roi Zora"
+
+#. R.Options
+msgid "L and R change the item in hand, for who turned it on."
+msgstr "L et R changent l'objet en main, pour ceux qui l'ont activé."
+
+#. R.Options
+msgid "L and R change the item in hand. Both at once: the other item of its place (the two boomerangs, the shovel and the flute...)."
+msgstr "L et R changent l'objet en main. Les deux à la fois : l'autre objet de sa place (les deux boomerangs, la pelle et la flûte...)."
+
+#. R.Options
+msgid "L/R Quickswapping"
+msgstr "Changement rapide L/R"
+
+#. R.Options
+msgid "L/R quick swap"
+msgstr "Changement rapide L/R"
+
+#. R.Options
+msgid "Last"
+msgstr "Dernier"
+
+#. R.Options
+msgid "Leaving a screen from outside of it."
+msgstr "Quitter un écran depuis l'extérieur de celui-ci."
+
+#. R.Options
+msgid "Left and right swapped"
+msgstr "Gauche et droite inversées"
+
+#. R.Options
+msgid "Less than in the original game."
+msgstr "Moins que dans le jeu original."
+
+#. R.Options
+msgid "Letters of the titles"
+msgstr "Lettres des titres"
+
+#. R.Options
+msgid "Lime"
+msgstr "Citron vert"
+
+#. R.Options
+msgid "Limits"
+msgstr "Limites"
+
+#. R.Options
+msgid "Link carries no bomb before he finds a bomb upgrade."
+msgstr "Link ne porte pas de bombe avant de trouver une amélioration de bombes."
+
+#. R.Options
+msgid "Link dashes from the start. What needs the real boots still needs them."
+msgstr "Link court dès le début. Ce qui demande les vraies bottes les demande toujours."
+
+#. R.Options
+msgid "Link has them from the start."
+msgstr "Link les a dès le début."
+
+#. R.Options
+msgid "Link lives in the Dark World, and is a bunny in the Light World without the Moon Pearl."
+msgstr "Link vit dans le Monde des Ténèbres, et est un lapin dans le Monde de la Lumière sans la Perle de Lune."
+
+#. R.Options
+msgid "Link starts with one, the others are anywhere."
+msgstr "Link en commence avec une, les autres sont n'importe où."
+
+#. R.Options
+msgid "Link starts with the Pegasus Boots, that these glitches need."
+msgstr "Link commence avec les Bottes de Pégase, dont ces glitchs ont besoin."
+
+#. R.Options
+msgid "Link's cry"
+msgstr "Le cri de Link"
+
+#. R.Options
+msgid "Link's shield"
+msgstr "Le bouclier de Link"
+
+#. R.Options
+msgid "Link's sword"
+msgstr "L'épée de Link"
+
+#. R.Options
+msgid "Linked Options"
+msgstr "Options liées"
+
+#. R.Options
+msgid "Local Ganon Triforce Hunt"
+msgstr "Chasse à la Triforce et Ganon locale"
+
+#. R.Options
+msgid "Local Items"
+msgstr "Objets locaux"
+
+#. R.Options
+msgid "Local Triforce Hunt"
+msgstr "Chasse à la Triforce locale"
+
+#. R.Options
+msgid "Locations"
+msgstr "Lieux"
+
+#. R.Options
+msgid "Locations that hold nothing important."
+msgstr "Les lieux qui ne contiennent rien d'important."
+
+#. R.Options
+msgid "Locations that hold something important."
+msgstr "Les lieux qui contiennent quelque chose d'important."
+
+#. R.Options
+msgid "Locations whose item is told from the start."
+msgstr "Les lieux dont l'objet est dit dès le début."
+
+#. R.Options
+msgid "Looks"
+msgstr "Apparence"
+
+#. R.Options
+msgid "Made for the streams where the audience takes part."
+msgstr "Fait pour les streams où le public participe."
+
+#. R.Options
+msgid "Magenta"
+msgstr "Magenta"
+
+#. R.Options
+msgid "Magical"
+msgstr "Magique"
+
+#. R.Options
+msgid "Mail"
+msgstr "Cotte"
+
+#. R.Options
+msgid "Mails"
+msgstr "Cottes"
+
+#. R.Options
+msgid "Main choices"
+msgstr "Choix principaux"
+
+#. R.Options
+msgid "Major Glitches"
+msgstr "Glitchs majeurs"
+
+#. R.Options
+msgid "Many bombs"
+msgstr "Beaucoup de bombes"
+
+#. R.Options
+msgid "Map Shuffle"
+msgstr "Mélange des cartes"
+
+#. R.Options
+msgid "Maps anywhere"
+msgstr "Cartes n'importe où"
+
+#. R.Options
+msgid "Maps tell the prizes"
+msgstr "Les cartes disent les prix"
+
+#. R.Options
+msgid "Maps/Compasses/Small Keys"
+msgstr "Cartes/Boussoles/Petites clés"
+
+#. R.Options
+msgid "Master Sword Pedestal"
+msgstr "Piédestal de l'Épée de Légende"
+
+#. R.Options
+msgid "Menu Palette"
+msgstr "Palette du menu"
+
+#. R.Options
+msgid "Menu Speed"
+msgstr "Vitesse du menu"
+
+#. R.Options
+msgid "Menu speed"
+msgstr "Vitesse du menu"
+
+#. R.Options
+msgid "Messages of other players"
+msgstr "Messages des autres joueurs"
+
+#. R.Options
+msgid "Mine"
+msgstr "Les miens"
+
+#. R.Options
+msgid "Mine only"
+msgstr "Les miens seulement"
+
+#. R.Options
+msgid "Minimal"
+msgstr "Minimal"
+
+#. R.Options
+msgid "Minor Glitches"
+msgstr "Glitchs mineurs"
+
+#. R.Options
+msgid "Mire Shed"
+msgstr "Cabane du marais"
+
+#. R.Options
+msgid "Mirror Clip"
+msgstr "Clip au miroir"
+
+#. R.Options
+msgid "Mirror Wrap"
+msgstr "Saut au miroir"
+
+#. R.Options
+msgid "Misery Mire Medallion"
+msgstr "Médaillon du Marais de la Désolation"
+
+#. R.Options
+msgid "Mixed among the enemies. The mails still protect."
+msgstr "Mélangés entre les ennemis. Les armures protègent toujours."
+
+#. R.Options
+msgid "More than in the original game."
+msgstr "Plus que dans le jeu original."
+
+#. R.Options
+msgid "Most of them"
+msgstr "La plupart"
+
+#. R.Options
+msgid "Much more than in the original game."
+msgstr "Bien plus que dans le jeu original."
+
+#. R.Options
+msgid "Mystery"
+msgstr "Mystère"
+
+#. R.Options
+msgid "NO"
+msgstr "NON"
+
+#. R.Options
+msgid "Name"
+msgstr "Nom"
+
+#. R.Options
+msgid "Negative"
+msgstr "Négatif"
+
+#. R.Options
+msgid "Never heard."
+msgstr "Jamais entendu."
+
+#. R.Options
+msgid "Never, and the settings are hidden too."
+msgstr "Jamais, et les réglages sont cachés aussi."
+
+#. R.Options
+msgid "Never: only the settings are shown."
+msgstr "Jamais : seuls les réglages sont montrés."
+
+#. R.Options
+msgid "Nightmare"
+msgstr "Cauchemar"
+
+#. R.Options
+msgid "No Glitches"
+msgstr "Sans glitch"
+
+#. R.Options
+msgid "No Logic"
+msgstr "Sans logique"
+
+#. R.Options
+msgid "No glitch is ever needed."
+msgstr "Aucun glitch n'est jamais nécessaire."
+
+#. R.Options
+msgid "No lightning, no white screen, no blinking palace: Link's medallions, the storm, Agahnim, the pedestal. Everything else is the same."
+msgstr "Pas d'éclairs, pas d'écran blanc, pas de palais qui clignote : les médaillons de Link, l'orage, Agahnim, le piédestal. Tout le reste est pareil."
+
+#. R.Options
+msgid "No timer."
+msgstr "Pas de chrono."
+
+#. R.Options
+msgid "Non-local Items"
+msgstr "Objets non locaux"
+
+#. R.Options
+msgid "Notes"
+msgstr "Notes"
+
+#. R.Options
+msgid "Nothing before the first one."
+msgstr "Rien avant le premier."
+
+#. R.Options
+msgid "Nothing: a dark room may have to be crossed in the dark."
+msgstr "Rien : une salle sombre peut devoir être traversée dans le noir."
+
+#. R.Options
+msgid "Nothing: only the settings are shown."
+msgstr "Rien : seuls les réglages sont montrés."
+
+#. R.Options
+msgid "Null"
+msgstr "Rien"
+
+#. R.Options
+msgid "OFF"
+msgstr "COUPÉ"
+
+#. R.Options
+msgid "ON"
+msgstr "ACTIVÉ"
+
+#. R.Options
+msgid "Ocarina"
+msgstr "Ocarina"
+
+#. R.Options
+msgid "Old Man Sword"
+msgstr "Épée du vieil homme"
+
+#. R.Options
+msgid "On"
+msgstr "Activé"
+
+#. R.Options
+msgid "On Combined"
+msgstr "Activé, combinées"
+
+#. R.Options
+msgid "On screen"
+msgstr "À l'écran"
+
+#. R.Options
+msgid "On the title screen and the choice of the game file too: to begin a stream, or to end it."
+msgstr "Sur l'écran titre et le choix de la partie aussi : pour commencer un stream, ou le finir."
+
+#. R.Options
+msgid "Once its compass is found."
+msgstr "Une fois sa boussole trouvée."
+
+#. R.Options
+msgid "Once you have its compass, when the compasses are mixed."
+msgstr "Une fois sa boussole obtenue, quand les boussoles sont mélangées."
+
+#. R.Options
+msgid "Once you have its compass."
+msgstr "Une fois sa boussole obtenue."
+
+#. R.Options
+msgid "Once, right after the seed is made."
+msgstr "Une fois, juste après la création de la graine."
+
+#. R.Options
+msgid "One Frame Clip from one room to another of the dungeons. Very hard."
+msgstr "Clip à une image d'une salle à une autre des donjons. Très dur."
+
+#. R.Options
+msgid "One Frame Clip, Inside"
+msgstr "Clip à une image, dedans"
+
+#. R.Options
+msgid "One Frame Clip, Outside"
+msgstr "Clip à une image, dehors"
+
+#. R.Options
+msgid "One Level Only"
+msgstr "Un seul niveau"
+
+#. R.Options
+msgid "One boss everywhere it fits, a second one in the places left."
+msgstr "Un boss partout où il va, un second aux places restantes."
+
+#. R.Options
+msgid "One drawn by the seed"
+msgstr "Un tiré par la graine"
+
+#. R.Options
+msgid "One for the bombs and one for the arrows, each up to the most."
+msgstr "Une pour les bombes et une pour les flèches, chacune jusqu'au maximum."
+
+#. R.Options
+msgid "One hit always kills Link."
+msgstr "Un coup tue toujours Link."
+
+#. R.Options
+msgid "Online"
+msgstr "En ligne"
+
+#. R.Options
+msgid "Only on Generate"
+msgstr "À la création seulement"
+
+#. R.Options
+msgid "Only that the game can be finished."
+msgstr "Seulement que le jeu peut être fini."
+
+#. R.Options
+msgid "Only the items given to you."
+msgstr "Seulement les objets qui te sont donnés."
+
+#. R.Options
+msgid "Only what opens the way"
+msgstr "Seulement ce qui ouvre le chemin"
+
+#. R.Options
+msgid "Only what your goal needs."
+msgstr "Seulement ce dont ton objectif a besoin."
+
+#. R.Options
+msgid "Open Pyramid Hole"
+msgstr "Trou de la Pyramide ouvert"
+
+#. R.Options
+msgid "Open Tower"
+msgstr "Ouverture de la tour"
+
+#. R.Options
+msgid "Open when the goal is Ganon without his tower."
+msgstr "Ouvert quand l'objectif est Ganon sans sa tour."
+
+#. R.Options
+msgid "Open, with a bow that shoots rupees, keys that open any dungeon and are sold in shops, and caves that let you choose one item."
+msgstr "Ouvert, avec un arc qui tire des rubis, des clés qui ouvrent n'importe quel donjon et sont vendues en boutique, et des grottes où choisir un objet."
+
+#. R.Options
+msgid "Orange"
+msgstr "Orange"
+
+#. R.Options
+msgid "Order of the items"
+msgstr "Ordre des objets"
+
+#. R.Options
+msgid "Original Dungeon"
+msgstr "Donjon d'origine"
+
+#. R.Options
+msgid "Other Prizes"
+msgstr "Autres prix"
+
+#. R.Options
+msgid "Other colors, as light or as dark as they were."
+msgstr "D'autres couleurs, aussi claires ou sombres qu'avant."
+
+#. R.Options
+msgid "Other goods in each shop."
+msgstr "D'autres marchandises dans chaque boutique."
+
+#. R.Options
+msgid "Other goods, the same in all the shops of a kind."
+msgstr "D'autres marchandises, les mêmes dans toutes les boutiques d'une sorte."
+
+#. R.Options
+msgid "Others"
+msgstr "Autres"
+
+#. R.Options
+msgid "Otherwise a boss never leaves a map, a compass or a key."
+msgstr "Sinon, un boss ne laisse jamais de carte, de boussole ou de clé."
+
+#. R.Options
+msgid "Otherwise each is where the original game has it."
+msgstr "Sinon, chacun est là où le jeu original l'a."
+
+#. R.Options
+msgid "Overworld Glitches"
+msgstr "Glitchs du monde extérieur"
+
+#. R.Options
+msgid "Overworld Palette"
+msgstr "Palette du monde extérieur"
+
+#. R.Options
+msgid "Own Dungeons"
+msgstr "Propres donjons"
+
+#. R.Options
+msgid "Own World"
+msgstr "Propre monde"
+
+#. R.Options
+msgid "Pale greens and yellows."
+msgstr "Des verts et jaunes pâles."
+
+#. R.Options
+msgid "Paths"
+msgstr "Chemins"
+
+#. R.Options
+msgid "Pedestal"
+msgstr "Piédestal"
+
+#. R.Options
+msgid "Peg Cave"
+msgstr "Grotte des piquets"
+
+#. R.Options
+msgid "Pendant of Courage"
+msgstr "Pendentif du Courage"
+
+#. R.Options
+msgid "Pendant of Power"
+msgstr "Pendentif de la Force"
+
+#. R.Options
+msgid "Pendant of Wisdom"
+msgstr "Pendentif de la Sagesse"
+
+#. R.Options
+msgid "Pendants and Crystals"
+msgstr "Pendentifs et cristaux"
+
+#. R.Options
+msgid "Pendants may be in the Dark World's dungeons, crystals in the Light World's."
+msgstr "Les pendentifs peuvent être dans les donjons du Monde des Ténèbres, les cristaux dans ceux du Monde de la Lumière."
+
+#. R.Options
+msgid "People, signs, items found: their texts are skipped. Those that ask something still show, and a seed of ALttPR or of Archipelago shows its own."
+msgstr "Personnages, panneaux, objets trouvés : leurs textes sont passés. Ceux qui demandent quelque chose s'affichent toujours, et une graine d'ALttPR ou d'Archipelago montre les siens."
+
+#. R.Options
+msgid "Percentage"
+msgstr "Pourcentage"
+
+#. R.Options
+msgid "Pickup"
+msgstr "Au ramassage"
+
+#. R.Options
+msgid "Pink"
+msgstr "Rose"
+
+#. R.Options
+msgid "Placement"
+msgstr "Placement"
+
+#. R.Options
+msgid "Places"
+msgstr "Lieux"
+
+#. R.Options
+msgid "Plain"
+msgstr "Simple"
+
+#. R.Options
+msgid "Plando Connections"
+msgstr "Connexions plando"
+
+#. R.Options
+msgid "Plando Items"
+msgstr "Objets plando"
+
+#. R.Options
+msgid "Plando Texts"
+msgstr "Textes plando"
+
+#. R.Options
+msgid "Play music"
+msgstr "Jouer la musique"
+
+#. R.Options
+msgid "Player"
+msgstr "Joueur"
+
+#. R.Options
+msgid "Player Name"
+msgstr "Nom du joueur"
+
+#. R.Options
+msgid "Playing against the clock."
+msgstr "Jouer contre la montre."
+
+#. R.Options
+msgid "Playthrough"
+msgstr "Parcours"
+
+#. R.Options
+msgid "Pot Shuffle"
+msgstr "Mélange des pots"
+
+#. R.Options
+msgid "Pots"
+msgstr "Pots"
+
+#. R.Options
+msgid "Prevent Dungeon Item on Boss"
+msgstr "Pas d'objet de donjon sur le boss"
+
+#. R.Options
+msgid "Priority Locations"
+msgstr "Lieux prioritaires"
+
+#. R.Options
+msgid "Prize packs"
+msgstr "Paquets de prix"
+
+#. R.Options
+msgid "Prizes"
+msgstr "Prix"
+
+#. R.Options
+msgid "Progression Balancing"
+msgstr "Équilibrage de la progression"
+
+#. R.Options
+msgid "Progressive Items"
+msgstr "Objets progressifs"
+
+#. R.Options
+msgid "Pseudo Boots"
+msgstr "Pseudo-bottes"
+
+#. R.Options
+msgid "Puke"
+msgstr "Nausée"
+
+#. R.Options
+msgid "Pull the Triforce from the Master Sword's pedestal."
+msgstr "Tire la Triforce du piédestal de l'Épée de Légende."
+
+#. R.Options
+msgid "Pull the pedestal, then beat Ganon."
+msgstr "Tire le piédestal, puis bats Ganon."
+
+#. R.Options
+msgid "Pulled Trees"
+msgstr "Arbres tirés"
+
+#. R.Options
+msgid "Purple"
+msgstr "Violet"
+
+#. R.Options
+msgid "Pyramid Bottle"
+msgstr "Flacon de la pyramide"
+
+#. R.Options
+msgid "Quadruple"
+msgstr "Quadruple"
+
+#. R.Options
+msgid "Race"
+msgstr "Course"
+
+#. R.Options
+msgid "Random"
+msgstr "Aléatoire"
+
+#. R.Options
+msgctxt "piece"
+msgid "Random ("
+msgstr "Aléatoire ("
+
+#. R.Options
+msgid "Randomize By Shop Type"
+msgstr "Aléatoires par type de boutique"
+
+#. R.Options
+msgid "Randomize Cost Types"
+msgstr "Types de coût aléatoires"
+
+#. R.Options
+msgid "Randomize Each"
+msgstr "Aléatoires pour chacune"
+
+#. R.Options
+msgid "Randomize Shop Inventories"
+msgstr "Stocks de boutique aléatoires"
+
+#. R.Options
+msgid "Randomize Shop Prices"
+msgstr "Prix aléatoires"
+
+#. R.Options
+msgid "Randomized"
+msgstr "Aléatoire"
+
+#. R.Options
+msgid "Red Clock Time"
+msgstr "Temps de l'horloge rouge"
+
+#. R.Options
+msgid "Red Mail"
+msgstr "Cotte rouge"
+
+#. R.Options
+msgid "Red Potion"
+msgstr "Potion rouge"
+
+#. R.Options
+msgid "Reduce Screen Flashes"
+msgstr "Réduire les flashs à l'écran"
+
+#. R.Options
+msgid "Reduce screen flashes"
+msgstr "Réduire les flashs à l'écran"
+
+#. R.Options
+msgid "Restricted"
+msgstr "Restreint"
+
+#. R.Options
+msgid "Retro"
+msgstr "Rétro"
+
+#. R.Options
+msgid "Retro Bow"
+msgstr "Arc rétro"
+
+#. R.Options
+msgid "Retro Caves"
+msgstr "Grottes rétro"
+
+#. R.Options
+msgid "Ribbon"
+msgstr "Ruban"
+
+#. R.Options
+msgid "Rings"
+msgstr "Anneaux"
+
+#. R.Options
+msgid "Rules"
+msgstr "Règles"
+
+#. R.Options
+msgid "Rupee bow"
+msgstr "Arc à rubis"
+
+#. R.Options
+msgid "Rupees"
+msgstr "Rubis"
+
+#. R.Options
+msgid "Say whose they are"
+msgstr "Dire à qui ils sont"
+
+#. R.Options
+msgid "Scams"
+msgstr "Arnaques"
+
+#. R.Options
+msgid "Scene"
+msgstr "Scène"
+
+#. R.Options
+msgid "Screenwrap Transition"
+msgstr "Transition par bord d'écran"
+
+#. R.Options
+msgid "Scrolling to another place with the mirror."
+msgstr "Défiler vers un autre endroit avec le miroir."
+
+#. R.Options
+msgid "Seed"
+msgstr "Graine"
+
+#. R.Options
+msgid "Settings changed together, by chance."
+msgstr "Des réglages changés ensemble, par hasard."
+
+#. R.Options
+msgid "Settings changed when another one is drawn."
+msgstr "Des réglages changés quand un autre est tiré."
+
+#. R.Options
+msgid "Shield Palette"
+msgstr "Palette du bouclier"
+
+#. R.Options
+msgid "Shields"
+msgstr "Boucliers"
+
+#. R.Options
+msgid "Shop Price Modifier"
+msgstr "Modificateur de prix"
+
+#. R.Options
+msgid "Shops"
+msgstr "Boutiques"
+
+#. R.Options
+msgid "Short fanfares"
+msgstr "Fanfares courtes"
+
+#. R.Options
+msgid "Shown round the game"
+msgstr "Affiché autour du jeu"
+
+#. R.Options
+msgid "Shuffle Capacity Upgrades"
+msgstr "Mélanger les améliorations de capacité"
+
+#. R.Options
+msgid "Shuffle Prizes"
+msgstr "Mélange des prix"
+
+#. R.Options
+msgid "Shuffle Shop Inventories"
+msgstr "Mélanger les stocks des boutiques"
+
+#. R.Options
+msgid "Shuffle the crystals"
+msgstr "Mélanger les cristaux"
+
+#. R.Options
+msgid "Shuffle the pendants"
+msgstr "Mélanger les pendentifs"
+
+#. R.Options
+msgid "Shuffled"
+msgstr "Mélangé"
+
+#. R.Options
+msgid "Shuffled sound effects"
+msgstr "Effets sonores mélangés"
+
+#. R.Options
+msgid "Sick"
+msgstr "Malade"
+
+#. R.Options
+msgid "Silver"
+msgstr "Argent"
+
+#. R.Options
+msgid "Silver Arrows Only"
+msgstr "Flèches d'argent seules"
+
+#. R.Options
+msgid "Simple"
+msgstr "Simple"
+
+#. R.Options
+msgid "Singularity"
+msgstr "Singularité"
+
+#. R.Options
+msgid "Skip the texts"
+msgstr "Passer les textes"
+
+#. R.Options
+msgid "Sky"
+msgstr "Ciel"
+
+#. R.Options
+msgid "Small Key Shuffle"
+msgstr "Mélange des petites clés"
+
+#. R.Options
+msgid "Small Keys"
+msgstr "Petites clés"
+
+#. R.Options
+msgid "Small keys anywhere"
+msgstr "Petites clés n'importe où"
+
+#. R.Options
+msgid "So many more than required."
+msgstr "Tant de plus que requis."
+
+#. R.Options
+msgid "Solid blocks"
+msgstr "Blocs opaques"
+
+#. R.Options
+msgid "Some goods cost hearts, arrows or bombs instead of rupees."
+msgstr "Certaines marchandises coûtent des cœurs, des flèches ou des bombes au lieu de rubis."
+
+#. R.Options
+msgid "Some small caves let you choose one item: one holds a sword, the others a heart container or a potion."
+msgstr "Certaines petites grottes font choisir un objet : l'une contient une épée, les autres un réceptacle de cœur ou une potion."
+
+#. R.Options
+msgid "Special"
+msgstr "Spécial"
+
+#. R.Options
+msgid "Spike Cave"
+msgstr "Grotte aux pointes"
+
+#. R.Options
+msgid "Spoilers"
+msgstr "Solutions"
+
+#. R.Options
+msgid "Standard"
+msgstr "Standard"
+
+#. R.Options
+msgid "Stars on the pots"
+msgstr "Étoiles sur les pots"
+
+#. R.Options
+msgid "Start Hints"
+msgstr "Indices de départ"
+
+#. R.Options
+msgid "Start Inventory"
+msgstr "Inventaire de départ"
+
+#. R.Options
+msgid "Start Inventory from Pool"
+msgstr "Inventaire de départ pris à la réserve"
+
+#. R.Options
+msgid "Start Location Hints"
+msgstr "Indices de lieux de départ"
+
+#. R.Options
+msgid "Start With"
+msgstr "Au départ"
+
+#. R.Options
+msgid "Start with"
+msgstr "Départ avec"
+
+#. R.Options
+msgid "Stopwatch"
+msgstr "Chronomètre"
+
+#. R.Options
+msgid "Stumpy"
+msgstr "Souche"
+
+#. R.Options
+msgid "Super Bunny"
+msgstr "Super lapin"
+
+#. R.Options
+msgid "Super Quick"
+msgstr "Super rapide"
+
+#. R.Options
+msgid "Super Speed Clip"
+msgstr "Clip à pleine vitesse"
+
+#. R.Options
+msgid "Superbunny Cave"
+msgstr "Grotte du super lapin"
+
+#. R.Options
+msgid "Swamp Palace - Prize"
+msgstr "Palais des Marais - Prix"
+
+#. R.Options
+msgid "Swimming without the flippers."
+msgstr "Nager sans les palmes."
+
+#. R.Options
+msgid "Swinging the sword"
+msgstr "En donnant un coup d'épée"
+
+#. R.Options
+msgid "Sword Palette"
+msgstr "Palette de l'épée"
+
+#. R.Options
+msgid "Swordless"
+msgstr "Sans épée"
+
+#. R.Options
+msgid "Swords"
+msgstr "Épées"
+
+#. R.Options
+msgid "Tab"
+msgstr "Onglet"
+
+#. R.Options
+msgid "Table"
+msgstr "Tableau"
+
+#. R.Options
+msgid "Take-Any"
+msgstr "Au choix"
+
+#. R.Options
+msgid "Take-any Caves"
+msgstr "Grottes au choix"
+
+#. R.Options
+msgid "Teal"
+msgstr "Sarcelle"
+
+#. R.Options
+msgid "Teleporting outside with a bottle."
+msgstr "Se téléporter dehors avec un flacon."
+
+#. R.Options
+msgid "Tenths of a second"
+msgstr "Dixièmes de seconde"
+
+#. R.Options
+msgid "Texts of the game written by you."
+msgstr "Des textes du jeu écrits par toi."
+
+#. R.Options
+msgid "The 144 pots of the caves and the houses, over the whole world."
+msgstr "Les 144 pots des grottes et des maisons, dans tout le monde."
+
+#. R.Options
+msgid "The 19 pots that hide a dungeon's small key."
+msgstr "Les 19 pots qui cachent une petite clé de donjon."
+
+#. R.Options
+msgid "The 612 pots of the whole world that hide something."
+msgstr "Les 612 pots de tout le monde qui cachent quelque chose."
+
+#. R.Options
+msgid "The 658 pots of the dungeons, those with a key too."
+msgstr "Les 658 pots des donjons, ceux avec une clé aussi."
+
+#. R.Options
+msgid "The 802 pots of the whole world, the empty ones too: some then hold nothing."
+msgstr "Les 802 pots de tout le monde, les vides aussi : certains ne contiennent alors rien."
+
+#. R.Options
+msgid "The best one may come first."
+msgstr "Le meilleur peut venir en premier."
+
+#. R.Options
+msgid "The big keys too."
+msgstr "Les grandes clés aussi."
+
+#. R.Options
+msgid "The bow shoots rupees, once a quiver is bought in a shop."
+msgstr "L'arc tire des rubis, une fois un carquois acheté en boutique."
+
+#. R.Options
+msgid "The bow shoots rupees; blue rupees take the place of the arrows found."
+msgstr "L'arc tire des rubis ; des rubis bleus remplacent les flèches trouvées."
+
+#. R.Options
+msgid "The button \"Change the tracker\" (the game's options, Controls) goes from one tracker to the next, round the game."
+msgstr "Le bouton « Changer le tracker » (options du jeu, Commandes) passe d'un tracker au suivant, autour du jeu."
+
+#. R.Options
+msgid "The chance that rupees, bombs or arrows become a bee."
+msgstr "La chance que des rubis, bombes ou flèches deviennent une abeille."
+
+#. R.Options
+msgid "The chance that such a bee is an angry swarm, not one for a bottle."
+msgstr "La chance qu'une telle abeille soit un essaim en colère, pas une pour un flacon."
+
+#. R.Options
+msgid "The character changes for another of yours, drawn each time, when what is On below happens."
+msgstr "Le personnage change pour un autre des tiens, tiré à chaque fois, quand ce qui est Activé ci-dessous arrive."
+
+#. R.Options
+msgid "The clock shows them."
+msgstr "L'horloge les montre."
+
+#. R.Options
+msgid "The clocks found give time. At zero, one hit kills Link."
+msgstr "Les horloges trouvées donnent du temps. À zéro, un coup tue Link."
+
+#. R.Options
+msgid "The clocks found give time. At zero, the game is lost."
+msgstr "Les horloges trouvées donnent du temps. À zéro, la partie est perdue."
+
+#. R.Options
+msgid "The clocks found take time off or add some: the lowest time wins."
+msgstr "Les horloges trouvées enlèvent ou ajoutent du temps : le temps le plus bas gagne."
+
+#. R.Options
+msgid "The color of Link's hearts at the top of the screen."
+msgstr "La couleur des cœurs de Link en haut de l'écran."
+
+#. R.Options
+msgid "The colors, the letters, the frames: all at once. One thing at a time: the tab Details."
+msgstr "Les couleurs, les lettres, les cadres : tout à la fois. Une chose à la fois : l'onglet Détails."
+
+#. R.Options
+msgid "The crystals Ganon asks before he can be hurt."
+msgstr "Les cristaux que Ganon demande avant de pouvoir être blessé."
+
+#. R.Options
+msgid "The crystals that open Ganon's Tower."
+msgstr "Les cristaux qui ouvrent la Tour de Ganon."
+
+#. R.Options
+msgid "The design's"
+msgstr "Celui du thème"
+
+#. R.Options
+msgid "The dungeons' doors are mixed, each world apart."
+msgstr "Les portes des donjons sont mélangées, chaque monde à part."
+
+#. R.Options
+msgid "The enemies of this pack leave its eight prizes one after the other."
+msgstr "Les ennemis de ce paquet laissent ses huit prix l'un après l'autre."
+
+#. R.Options
+msgid "The five items a game file shows, to tell one seed from another. Those of the seed, or five that you choose."
+msgstr "Les cinq objets qu'une partie montre, pour distinguer une graine d'une autre. Ceux de la graine, ou cinq que tu choisis."
+
+#. R.Options
+msgid "The flying tiles follow other patterns."
+msgstr "Les dalles volantes suivent d'autres trajets."
+
+#. R.Options
+msgid "The game fills its place"
+msgstr "Le jeu remplit sa place"
+
+#. R.Options
+msgid "The game shows more or less of the world at its sides to fill the place it has. Off: the shape chosen in the game's options, with bars."
+msgstr "Le jeu montre plus ou moins du monde sur ses côtés pour remplir la place qu'il a. Coupé : la forme choisie dans les options du jeu, avec des bandes."
+
+#. R.Options
+msgid "The game's"
+msgstr "Celui du jeu"
+
+#. R.Options
+msgid "The game's fixes"
+msgstr "Les corrections du jeu"
+
+#. R.Options
+msgid "The game's music. Its sounds stay either way."
+msgstr "La musique du jeu. Ses sons restent dans tous les cas."
+
+#. R.Options
+msgid "The game's own."
+msgstr "Celles du jeu."
+
+#. R.Options
+msgid "The hammer hurts Ganon and reads the tablets, the medallions work without a sword."
+msgstr "Le marteau blesse Ganon et lit les stèles, les médaillons marchent sans épée."
+
+#. R.Options
+msgid "The item menu shows the keys, the maps and the compasses of every dungeon."
+msgstr "Le menu des objets montre les clés, les cartes et les boussoles de chaque donjon."
+
+#. R.Options
+msgid "The items that lead to other places, and the sword."
+msgstr "Les objets qui mènent à d'autres endroits, et l'épée."
+
+#. R.Options
+msgid "The keys hidden in pots and held by enemies are locations too: another item may be there."
+msgstr "Les clés cachées dans les pots et portées par les ennemis sont aussi des lieux : un autre objet peut y être."
+
+#. R.Options
+msgid "The lamp, or a way to light the torches there."
+msgstr "La lampe, ou un moyen d'y allumer les torches."
+
+#. R.Options
+msgid "The lamp."
+msgstr "La lampe."
+
+#. R.Options
+msgid "The last one"
+msgstr "Le dernier"
+
+#. R.Options
+msgid "The map of what is left, kept by the game: the places opened, the items glimpsed, the prizes seen. It never reads the seed: \"?\" is what you have not seen yet. The left trigger or the Tab key opens it (Change buttons, in Triforge's options, gives it another)."
+msgstr "La carte de ce qui reste, tenue par le jeu : les lieux ouverts, les objets aperçus, les prix vus. Il ne lit jamais la graine : « ? » est ce que tu n'as pas encore vu. La gâchette gauche ou la touche Tab l'ouvre (Changer les boutons, dans les options de Triforge, lui en donne un autre)."
+
+#. R.Options
+msgid "The maps and the compasses are anywhere."
+msgstr "Les cartes et les boussoles sont n'importe où."
+
+#. R.Options
+msgid "The number itself."
+msgstr "Le nombre lui-même."
+
+#. R.Options
+msgid "The original game's."
+msgstr "Celles du jeu original."
+
+#. R.Options
+msgid "The pieces in the world past those required."
+msgstr "Les morceaux dans le monde au-delà de ceux requis."
+
+#. R.Options
+msgid "The pieces in the world, for 100 required."
+msgstr "Les morceaux dans le monde, pour 100 requis."
+
+#. R.Options
+msgid "The pieces in the world."
+msgstr "Les morceaux dans le monde."
+
+#. R.Options
+msgid "The pieces of the Triforce found, in the seeds that ask for some."
+msgstr "Les morceaux de la Triforce trouvés, dans les graines qui en demandent."
+
+#. R.Options
+msgid "The pieces of the Triforce to find."
+msgstr "Les morceaux de la Triforce à trouver."
+
+#. R.Options
+msgid "The places opened in the dungeon Link is in, and how many it has."
+msgstr "Les lieux ouverts dans le donjon où est Link, et combien il en a."
+
+#. R.Options
+msgid "The pots keep what the game put in them."
+msgstr "Les pots gardent ce que le jeu y a mis."
+
+#. R.Options
+msgid "The prices are drawn again."
+msgstr "Les prix sont tirés à nouveau."
+
+#. R.Options
+msgid "The prices drawn again are this much of what they would be."
+msgstr "Les prix tirés à nouveau font cette part de ce qu'ils seraient."
+
+#. R.Options
+msgid "The rain, Link's uncle, Zelda to rescue: then the world opens."
+msgstr "La pluie, l'oncle de Link, Zelda à sauver : puis le monde s'ouvre."
+
+#. R.Options
+msgid "The rupees it takes from Link."
+msgstr "Les rubis qu'il enlève à Link."
+
+#. R.Options
+msgid "The rupees, the bombs and the arrows too. Off: the items that count."
+msgstr "Les rubis, les bombes et les flèches aussi. Coupé : les objets qui comptent."
+
+#. R.Options
+msgid "The same bosses in another order, the three of Ganon's Tower too."
+msgstr "Les mêmes boss dans un autre ordre, les trois de la Tour de Ganon aussi."
+
+#. R.Options
+msgid "The same bosses in another order."
+msgstr "Les mêmes boss dans un autre ordre."
+
+#. R.Options
+msgid "The same design in another color."
+msgstr "Le même thème dans une autre couleur."
+
+#. R.Options
+msgid "The seconds it adds to the timer (below 0: it takes them)."
+msgstr "Les secondes qu'elle ajoute au chrono (en dessous de 0 : elle les enlève)."
+
+#. R.Options
+msgid "The seed draws it for each kind."
+msgstr "La graine le tire pour chaque sorte."
+
+#. R.Options
+msgctxt "piece"
+msgid "The seed may ask it of you. "
+msgstr "La graine peut te le demander. "
+
+#. R.Options
+msgid "The seed may ask you to cross them without the lamp."
+msgstr "La graine peut te demander de les traverser sans la lampe."
+
+#. R.Options
+msgid "The seed's name, in its file and in the seeds' list."
+msgstr "Le nom de la graine, dans son fichier et dans la liste des graines."
+
+#. R.Options
+msgid "The shape of the case of each item."
+msgstr "La forme de la case de chaque objet."
+
+#. R.Options
+msgid "The small keys too."
+msgstr "Les petites clés aussi."
+
+#. R.Options
+msgid "The sound that says Link's hearts are low."
+msgstr "Le son qui dit que Link a peu de cœurs."
+
+#. R.Options
+msgid "The telepathic tiles and a few people tell where some items and doors are."
+msgstr "Les dalles télépathiques et quelques personnes disent où sont certains objets et portes."
+
+#. R.Options
+msgid "The telepathic tiles tell where some items are."
+msgstr "Les dalles télépathiques disent où sont certains objets."
+
+#. R.Options
+msgid "The thieves can be killed."
+msgstr "Les voleurs peuvent être tués."
+
+#. R.Options
+msgid "The time is shown, and changes nothing."
+msgstr "Le temps est affiché, et ne change rien."
+
+#. R.Options
+msgid "The time on the clock at the start."
+msgstr "Le temps à l'horloge au départ."
+
+#. R.Options
+msgid "The witch's shop is mixed like the others."
+msgstr "La boutique de la sorcière est mélangée comme les autres."
+
+#. R.Options
+msgid "The world map shows a pendant or a crystal only once its dungeon's map is found."
+msgstr "La carte du monde montre un pendentif ou un cristal seulement une fois la carte de son donjon trouvée."
+
+#. R.Options
+msgid "There is no sword: the hammer does what only a sword could."
+msgstr "Il n'y a pas d'épée : le marteau fait ce que seule une épée pourrait faire."
+
+#. R.Options
+msgid "There is none: the hammer does what only a sword could."
+msgstr "Il n'y en a aucune : le marteau fait ce que seule une épée pourrait faire."
+
+#. R.Options
+msgid "They are bought at the pond."
+msgstr "Elles s'achètent à l'étang."
+
+#. R.Options
+msgid "They are, one by one."
+msgstr "Elles le sont, une par une."
+
+#. R.Options
+msgid "They do not help."
+msgstr "Elles n'aident pas."
+
+#. R.Options
+msgid "They give hints, and a few jokes."
+msgstr "Elles donnent des indices, et quelques blagues."
+
+#. R.Options
+msgid "They give hints."
+msgstr "Elles donnent des indices."
+
+#. R.Options
+msgid "They turn as they get lighter."
+msgstr "Elles tournent en s'éclaircissant."
+
+#. R.Options
+msgid "Thieves Town"
+msgstr "Village des Voleurs"
+
+#. R.Options
+msgid "Those found and those asked."
+msgstr "Ceux trouvés et ceux demandés."
+
+#. R.Options
+msgid "Those found, never how many are asked."
+msgstr "Ceux trouvés, jamais combien sont demandés."
+
+#. R.Options
+msgid "Those placed at random may be out of their dungeon."
+msgstr "Celles placées au hasard peuvent être hors de leur donjon."
+
+#. R.Options
+msgid "Those, and clips from one dungeon into another."
+msgstr "Ceux-là, et des clips d'un donjon à un autre."
+
+#. R.Options
+msgid "Those, and fake flutes, screen wraps and bootless clips."
+msgstr "Ceux-là, et les fausses flûtes, les sauts d'écran et les clips sans bottes."
+
+#. R.Options
+msgid "Those, boots clips and mirror clips."
+msgstr "Ceux-là, les clips aux bottes et les clips au miroir."
+
+#. R.Options
+msgid "Tile Shuffle"
+msgstr "Mélange des dalles"
+
+#. R.Options
+msgid "Timed"
+msgstr "Chronométré"
+
+#. R.Options
+msgid "Timed Countdown"
+msgstr "Compte à rebours"
+
+#. R.Options
+msgid "Timed OHKO"
+msgstr "Chronométré, un coup tue"
+
+#. R.Options
+msgid "Timer"
+msgstr "Chrono"
+
+#. R.Options
+msgid "Titan's Mitt"
+msgstr "Moufle de titan"
+
+#. R.Options
+msgid "Titles"
+msgstr "Titres"
+
+#. R.Options
+msgid "To choose among the characters of alttpr.com, the game asks it for their list, and the site that keeps their files for the ones you look at. Nothing about you or your seeds is sent."
+msgstr "Pour choisir parmi les personnages d'alttpr.com, le jeu lui demande leur liste, et au site qui garde leurs fichiers pour ceux que tu regardes. Rien sur toi ou tes graines n'est envoyé."
+
+#. R.Options
+msgid "To import a seed by its link, the game asks alttpr.com for it. Only the seed's code is sent, and only when you import one."
+msgstr "Pour importer une graine par son lien, le jeu la demande à alttpr.com. Seul le code de la graine est envoyé, et seulement quand tu en importes une."
+
+#. R.Options
+msgid "Torches"
+msgstr "Torches"
+
+#. R.Options
+msgid "Tower"
+msgstr "Tour"
+
+#. R.Options
+msgid "Tower Of Hera"
+msgstr "Tour d'Héra"
+
+#. R.Options
+msgid "Tracker"
+msgstr "Tracker"
+
+#. R.Options
+msgid "Trees dashed into."
+msgstr "Arbres percutés en courant."
+
+#. R.Options
+msgid "Triforce Hunt"
+msgstr "Chasse à la Triforce"
+
+#. R.Options
+msgid "Triforce Pieces"
+msgstr "Morceaux de Triforce"
+
+#. R.Options
+msgid "Triforce Pieces Available"
+msgstr "Morceaux de Triforce disponibles"
+
+#. R.Options
+msgid "Triforce Pieces Extra"
+msgstr "Morceaux de Triforce en plus"
+
+#. R.Options
+msgid "Triforce Pieces Mode"
+msgstr "Mode des morceaux de Triforce"
+
+#. R.Options
+msgid "Triforce Pieces Percentage"
+msgstr "Pourcentage de morceaux de Triforce"
+
+#. R.Options
+msgid "Triforce Pieces Required"
+msgstr "Morceaux de Triforce requis"
+
+#. R.Options
+msgid "Triforce counter"
+msgstr "Compteur de Triforce"
+
+#. R.Options
+msgid "Triforce pieces to find"
+msgstr "Morceaux de Triforce à trouver"
+
+#. R.Options
+msgid "Triggers"
+msgstr "Déclencheurs"
+
+#. R.Options
+msgid "Triple"
+msgstr "Triple"
+
+#. R.Options
+msgid "True"
+msgstr "Vrai"
+
+#. R.Options
+msgid "Turtle Rock Medallion"
+msgstr "Médaillon du Rocher de la Tortue"
+
+#. R.Options
+msgid "Twice as often."
+msgstr "Deux fois plus souvent."
+
+#. R.Options
+msgid "Twice the upgrades."
+msgstr "Deux fois plus d'améliorations."
+
+#. R.Options
+msgid "Underlined"
+msgstr "Souligné"
+
+#. R.Options
+msgid "Underworld Palette"
+msgstr "Palette des souterrains"
+
+#. R.Options
+msgid "Universal"
+msgstr "Universelles"
+
+#. R.Options
+msgid "Upgrades"
+msgstr "Améliorations"
+
+#. R.Options
+msgid "Vanilla"
+msgstr "Original"
+
+#. R.Options
+msgid "Very few hearts and upgrades."
+msgstr "Très peu de cœurs et d'améliorations."
+
+#. R.Options
+msgid "Walking on water as a bunny."
+msgstr "Marcher sur l'eau en lapin."
+
+#. R.Options
+msgid "Walking on water with the boots."
+msgstr "Marcher sur l'eau avec les bottes."
+
+#. R.Options
+msgid "Water Walk"
+msgstr "Marche sur l'eau"
+
+#. R.Options
+msgid "Waterfall Bottle"
+msgstr "Flacon de la cascade"
+
+#. R.Options
+msgid "Weaker potions, a cape that costs more, no fairy in the net, silver arrows for Ganon only."
+msgstr "Potions plus faibles, une cape qui coûte plus, pas de fée au filet, flèches d'argent contre Ganon seulement."
+
+#. R.Options
+msgid "Weaker still, and nothing stuns any more."
+msgstr "Encore plus faibles, et plus rien n'étourdit."
+
+#. R.Options
+msgid "What Link has from the start, taken out of the world."
+msgstr "Ce que Link a dès le début, retiré du monde."
+
+#. R.Options
+msgid "What Link has from the start."
+msgstr "Ce que Link a dès le début."
+
+#. R.Options
+msgid "What Link has when the game starts."
+msgstr "Ce que Link a au début de la partie."
+
+#. R.Options
+msgid "What a blue clock gives, or takes."
+msgstr "Ce que donne, ou enlève, une horloge bleue."
+
+#. R.Options
+msgid "What a green clock gives, or takes."
+msgstr "Ce que donne, ou enlève, une horloge verte."
+
+#. R.Options
+msgid "What a red clock gives, or takes."
+msgstr "Ce que donne, ou enlève, une horloge rouge."
+
+#. R.Options
+msgid "What enemies, trees and the ground give is mixed."
+msgstr "Ce que donnent les ennemis, les arbres et le sol est mélangé."
+
+#. R.Options
+msgid "What is drawn round the game and the cameras."
+msgstr "Ce qui est dessiné autour du jeu et des caméras."
+
+#. R.Options
+msgid "What is drawn round the items, the dungeons and the others."
+msgstr "Ce qui est dessiné autour des objets, des donjons et des autres."
+
+#. R.Options
+msgid "What is heard when Link is hurt: your own sound (.wav, .ogg, .mp3, or a .brr made for the randomizers)."
+msgstr "Ce qu'on entend quand Link est blessé : ton propre son (.wav, .ogg, .mp3, ou un .brr fait pour les randomizers)."
+
+#. R.Options
+msgid "What is shown of each dungeon."
+msgstr "Ce qui est montré de chaque donjon."
+
+#. R.Options
+msgid "What it leaves."
+msgstr "Ce qu'il laisse."
+
+#. R.Options
+msgid "What its case does."
+msgstr "Ce que fait sa case."
+
+#. R.Options
+msgid "What opens Misery Mire."
+msgstr "Ce qui ouvre le Marais de la Désolation."
+
+#. R.Options
+msgid "What opens Turtle Rock."
+msgstr "Ce qui ouvre le Rocher de la Tortue."
+
+#. R.Options
+msgid "What the clock on the screen does."
+msgstr "Ce que fait l'horloge à l'écran."
+
+#. R.Options
+msgid "What the list of the seed tells, when you ask for it."
+msgstr "Ce que dit la liste de la graine, quand tu la demandes."
+
+#. R.Options
+msgid "What the pots of a room hide is mixed among them."
+msgstr "Ce que cachent les pots d'une salle est mélangé entre eux."
+
+#. R.Options
+msgid "What the seed may ask in a dark room."
+msgstr "Ce que la graine peut demander dans une salle sombre."
+
+#. R.Options
+msgid "What the seed promises you can reach."
+msgstr "Ce que la graine te promet de pouvoir atteindre."
+
+#. R.Options
+msgid "What the shops sell is mixed among all the shops."
+msgstr "Ce que vendent les boutiques est mélangé entre toutes les boutiques."
+
+#. R.Options
+msgid "What the titles of the blocks are written with."
+msgstr "Avec quoi les titres des blocs sont écrits."
+
+#. R.Options
+msgid "What was at the left goes to the right."
+msgstr "Ce qui était à gauche passe à droite."
+
+#. R.Options
+msgid "What was light is dark."
+msgstr "Ce qui était clair est sombre."
+
+#. R.Options
+msgid "What wins the game."
+msgstr "Ce qui fait gagner la partie."
+
+#. R.Options
+msgid "What you find for the others, what they find for you, what is said, and hints."
+msgstr "Ce que tu trouves pour les autres, ce qu'ils trouvent pour toi, ce qui est dit, et les indices."
+
+#. R.Options
+msgid "What you want to tell those who play it. Everyone who has the file can read it."
+msgstr "Ce que tu veux dire à ceux qui la jouent. Tous ceux qui ont le fichier peuvent le lire."
+
+#. R.Options
+msgid "When Link is hurt"
+msgstr "Quand Link est blessé"
+
+#. R.Options
+msgid "When a player has finished, their items in your world are sent to them and the chests open."
+msgstr "Quand un joueur a fini, ses objets dans ton monde lui sont envoyés et les coffres s'ouvrent."
+
+#. R.Options
+msgid "When an item is found"
+msgstr "Quand un objet est trouvé"
+
+#. R.Options
+msgid "When the tracker is there, once you show it round the game."
+msgstr "Quand le tracker est là, une fois que tu l'affiches autour du jeu."
+
+#. R.Options
+msgid "When you die, everyone who turned it on dies too, and the other way round."
+msgstr "Quand tu meurs, tous ceux qui l'ont activé meurent aussi, et inversement."
+
+#. R.Options
+msgid "Where and how the game starts."
+msgstr "Où et comment le jeu commence."
+
+#. R.Options
+msgid "Where everything is."
+msgstr "Où est chaque chose."
+
+#. R.Options
+msgid "Where the doors of the overworld lead."
+msgstr "Où mènent les portes du monde extérieur."
+
+#. R.Options
+msgid "Where the game, your camera and the tracker go."
+msgstr "Où vont le jeu, ta caméra et le tracker."
+
+#. R.Options
+msgid "Where the original game has them."
+msgstr "Là où le jeu original les a."
+
+#. R.Options
+msgid "Where the swords are."
+msgstr "Où sont les épées."
+
+#. R.Options
+msgid "Where you put them"
+msgstr "Là où tu les mets"
+
+#. R.Options
+msgid "Whether Ganon's hole in the Pyramid is open from the start."
+msgstr "Si le trou de Ganon dans la Pyramide est ouvert dès le début."
+
+#. R.Options
+msgid "Whether swords, shields, mails, gloves and bows come in their order."
+msgstr "Si les épées, boucliers, cottes, gants et arcs viennent dans leur ordre."
+
+#. R.Options
+msgid "Whether the list of where everything is can be read."
+msgstr "Si la liste de l'emplacement de tout peut être lue."
+
+#. R.Options
+msgid "Whether the shops sell other goods than the original game's."
+msgstr "Si les boutiques vendent d'autres marchandises que celles du jeu original."
+
+#. R.Options
+msgid "Whether the upgrades to carry more bombs and arrows are among the items."
+msgstr "Si les améliorations pour porter plus de bombes et de flèches font partie des objets."
+
+#. R.Options
+msgid "Which boss waits in each dungeon."
+msgstr "Quel boss attend dans chaque donjon."
+
+#. R.Options
+msgid "Which enemies hide in the bushes, and how often, is drawn again."
+msgstr "Quels ennemis se cachent dans les buissons, et à quelle fréquence, est tiré à nouveau."
+
+#. R.Options
+msgid "Which enemies live where."
+msgstr "Quels ennemis vivent où."
+
+#. R.Options
+msgid "Which fixes the game gets for the glitches. The placement of the items does not change with it."
+msgstr "Les corrections que reçoit le jeu pour les glitchs. Le placement des objets ne change pas avec."
+
+#. R.Options
+msgid "Which glitches the seed may ask of you."
+msgstr "Les glitchs que la graine peut te demander."
+
+#. R.Options
+msgid "Which item goes where."
+msgstr "Quel objet va où."
+
+#. R.Options
+msgid "Which of the dungeons' own items may be anywhere in the world."
+msgstr "Les objets propres aux donjons qui peuvent être n'importe où dans le monde."
+
+#. R.Options
+msgid "While you play"
+msgstr "Pendant que tu joues"
+
+#. R.Options
+msgid "Who is played instead of Link, only in what is seen: files of alttpr.com (.zspr, .spr) or of Archipelago (.apsprite)."
+msgstr "Qui est joué à la place de Link, seulement dans ce qu'on voit : des fichiers d'alttpr.com (.zspr, .spr) ou d'Archipelago (.apsprite)."
+
+#. R.Options
+msgid "Who plays it, for the others. {number} is a number of its own when several have the same name."
+msgstr "Qui la joue, pour les autres. {number} est un numéro propre quand plusieurs ont le même nom."
+
+#. R.Options
+msgid "Who sells you an item without telling which."
+msgstr "Qui te vend un objet sans dire lequel."
+
+#. R.Options
+msgid "Whole dungeons swap among themselves."
+msgstr "Les donjons entiers s'échangent entre eux."
+
+#. R.Options
+msgid "With the Compass"
+msgstr "Avec la boussole"
+
+#. R.Options
+msgid "With the boots, going through walls outside."
+msgstr "Avec les bottes, passer à travers les murs dehors."
+
+#. R.Options
+msgid "With the compass"
+msgstr "Avec la boussole"
+
+#. R.Options
+msgid "With the goals that ask for them. Put as many or more in the item pool."
+msgstr "Avec les objectifs qui en demandent. Mets-en autant ou plus dans la réserve d'objets."
+
+#. R.Options
+msgid "Words"
+msgstr "Mots"
+
+#. R.Options
+msgid "World"
+msgstr "Monde"
+
+#. R.Options
+msgid "World State"
+msgstr "État du monde"
+
+#. R.Options
+msgid "YBA, Outside"
+msgstr "YBA, dehors"
+
+#. R.Options
+msgid "YES"
+msgstr "OUI"
+
+#. R.Options
+msgid "Yellow"
+msgstr "Jaune"
+
+#. R.Options
+msgid "Your name"
+msgstr "Ton nom"
+
+#. R.Options
+msgid "Your streaming program can take one color out of the game's window (a \"color key\" or \"chroma key\" filter) and show your camera there. You may as well put your camera over it."
+msgstr "Ton logiciel de stream peut retirer une couleur de la fenêtre du jeu (un filtre « color key » ou « chroma key ») et y montrer ta caméra. Tu peux aussi bien mettre ta caméra par-dessus."
+
+#. R.Options
+msgid "Your uncle knows the boots"
+msgstr "Ton oncle connaît les bottes"
+
+#. R.Options
+msgid "Your words"
+msgstr "Tes mots"
+
+#. R.Options
+msgid "Zelda is safe already: start from Link's house or the sanctuary."
+msgstr "Zelda est déjà à l'abri : commence de la maison de Link ou du sanctuaire."
+
+#. R.Options
+msgid "a character's number is expected after the backslash"
+msgstr "le numéro d'un caractère est attendu après la barre oblique inverse"
+
+#. R.Options
+msgid "a key and \":\" are expected here"
+msgstr "une clé et \":\" sont attendus ici"
+
+#. R.Options
+msgid "a key must be on one line"
+msgstr "une clé doit être sur une ligne"
+
+#. R.Options
+msgid "a key must be on one line of its own"
+msgstr "une clé doit être sur une ligne à elle"
+
+#. R.Options
+msgid "a key must start on its own line"
+msgstr "une clé doit commencer sur sa propre ligne"
+
+#. R.Options
+msgid "a list"
+msgstr "une liste"
+
+#. R.Options
+msgid "a list can not be a key"
+msgstr "une liste ne peut pas être une clé"
+
+#. R.Options
+msgid "a list must start on its own line"
+msgstr "une liste doit commencer sur sa propre ligne"
+
+#. R.Options
+msgid "nothing else can be written after | or >"
+msgstr "rien d'autre ne peut être écrit après | ou >"
+
+#. R.Options
+msgid "several values"
+msgstr "plusieurs valeurs"
+
+#. R.Options
+msgid "the big keys"
+msgstr "les grandes clés"
+
+#. R.Options
+msgid "the compasses"
+msgstr "les boussoles"
+
+#. R.Options
+msgid "the dungeons and the caves"
+msgstr "les donjons et les grottes"
+
+#. R.Options
+msgid "the maps"
+msgstr "les cartes"
+
+#. R.Options
+msgid "the overworld"
+msgstr "le monde extérieur"
+
+#. R.Options
+msgid "the quotes are not closed"
+msgstr "les guillemets ne sont pas fermés"
+
+#. R.Options
+msgid "the small keys"
+msgstr "les petites clés"
+
+#. R.Options
+msgid "the text starts on the next line"
+msgstr "le texte commence à la ligne suivante"
+
+#. R.Options
+msgid "the top of the screen and the item menu"
+msgstr "le haut de l'écran et le menu des objets"
+
+#. R.Options
+msgid "this is not in line with what is above"
+msgstr "ceci ne s'aligne pas avec ce qui est au-dessus"
+
+#. R.Options
+msgid "too many things in one another"
+msgstr "trop de choses les unes dans les autres"
+
+#. R.Options
+msgid "too many things said again with \"*\""
+msgstr "trop de choses répétées avec \"*\""
+
+#. R.Options
+msgid "two keys on one line"
+msgstr "deux clés sur une ligne"
+
+#. R.Options
+msgid "{0} Crystals"
+msgstr "{0} cristaux"
+
+#. R.Options
+msgid "{0} Medallion"
+msgstr "Médaillon {0}"
+
+#. R.Options
+msgid "{0} changes"
+msgstr "{0} changements"
+
+#. R.Screens
+msgctxt "piece"
+msgid " For settings, the Customizer's .json or a player's .yaml."
+msgstr " Pour des réglages, le .json du Customizer ou le .yaml d'un joueur."
+
+#. R.Screens
+msgctxt "piece"
+msgid " Key Drop"
+msgstr " Clé lâchée"
+
+#. R.Screens
+msgctxt "piece"
+msgid " Pot "
+msgstr " Pot "
+
+#. R.Screens
+msgctxt "piece"
+msgid " Pot Key"
+msgstr " Clé de pot"
+
+#. R.Screens
+msgctxt "piece"
+msgid " The answer shows in the messages, and stays with the hints."
+msgstr " La réponse s'affiche dans les messages, et reste avec les indices."
+
+#. R.Screens
+msgctxt "piece"
+msgid " and "
+msgstr " et "
+
+#. R.Screens
+msgctxt "piece"
+msgid " · you"
+msgstr " · toi"
+
+#. R.Screens
+msgctxt "piece"
+msgid ", 1 change"
+msgstr ", 1 changement"
+
+#. R.Screens
+msgid "1 change so far."
+msgstr "1 changement pour l'instant."
+
+#. R.Screens
+msgid "1 change."
+msgstr "1 changement."
+
+#. R.Screens
+msgid "1 chosen"
+msgstr "1 choisi"
+
+#. R.Screens
+msgid "1 item left."
+msgstr "1 objet restant."
+
+#. R.Screens
+msgid "A Link to the Past as it is"
+msgstr "A Link to the Past tel quel"
+
+#. R.Screens
+msgid "A file"
+msgstr "Un fichier"
+
+#. R.Screens
+msgid "A golden frame round it, here and on your trackers."
+msgstr "Un cadre doré autour, ici et sur tes trackers."
+
+#. R.Screens
+msgid "A hint is free here"
+msgstr "Un indice est gratuit ici"
+
+#. R.Screens
+msgid "A new tracker"
+msgstr "Un nouveau tracker"
+
+#. R.Screens
+msgid "A player's YAML file for Archipelago: its settings for your world."
+msgstr "Le fichier YAML d'un joueur pour Archipelago : ses réglages pour ton monde."
+
+#. R.Screens
+msgid "A race may lock this setting: it is then greyed out here, with the reason."
+msgstr "Une course peut verrouiller ce réglage : il est alors grisé ici, avec la raison."
+
+#. R.Screens
+msgid "A race seed goes out sealed: it can be played, its contents stay hidden."
+msgstr "Une graine de course part scellée : elle peut être jouée, son contenu reste caché."
+
+#. R.Screens
+msgid "A seed of alttpr.com, by its link or the code at the end of its link: ten letters and digits."
+msgstr "Une graine d'alttpr.com, par son lien ou le code à la fin de son lien : dix lettres et chiffres."
+
+#. R.Screens
+msgid "A seed's code: the settings stay as they are."
+msgstr "Le code d'une graine : les réglages restent tels quels."
+
+#. R.Screens
+msgid "Actions"
+msgstr "Actions"
+
+#. R.Screens
+msgid "Add"
+msgstr "Ajouter"
+
+#. R.Screens
+msgid "Add a block"
+msgstr "Ajouter un bloc"
+
+#. R.Screens
+msgid "Add one"
+msgstr "En ajouter une"
+
+#. R.Screens
+msgid "Added"
+msgstr "Ajoutée"
+
+#. R.Screens
+msgid "Agahnim's Tower"
+msgstr "Tour d'Agahnim"
+
+#. R.Screens
+msgid "All done"
+msgstr "Tout est fait"
+
+#. R.Screens
+msgid "All of them back in their place."
+msgstr "Tous remis à leur place."
+
+#. R.Screens
+msgid "All of them stay on the online game's page, whatever is shown while you play."
+msgstr "Ils restent tous sur la page de la partie en ligne, quoi qui soit montré pendant que tu joues."
+
+#. R.Screens
+msgid "All values"
+msgstr "Toutes les valeurs"
+
+#. R.Screens
+msgid "All your items still in the others' worlds are given to you."
+msgstr "Tous tes objets encore dans les mondes des autres te sont donnés."
+
+#. R.Screens
+msgid "An address for OBS, or another streaming program."
+msgstr "Une adresse pour OBS, ou un autre logiciel de stream."
+
+#. R.Screens
+msgid "An example: every seed draws its own."
+msgstr "Un exemple : chaque graine tire les siennes."
+
+#. R.Screens
+msgid "Another frame for this block only."
+msgstr "Un autre cadre pour ce bloc seulement."
+
+#. R.Screens
+msgid "Another name"
+msgstr "Un autre nom"
+
+#. R.Screens
+msgid "Another name, a code to share it, a copy, its place in the list, delete it."
+msgstr "Un autre nom, un code pour le partager, une copie, sa place dans la liste, le supprimer."
+
+#. R.Screens
+msgid "Another player's code makes the same seed here: the items of its settings, then the seven of the seed. The seven alone keep the settings you have."
+msgstr "Le code d'un autre joueur fait la même graine ici : les objets de ses réglages, puis les sept de la graine. Les sept seuls gardent tes réglages."
+
+#. R.Screens
+msgid "Another player's code: the same seed."
+msgstr "Le code d'un autre joueur : la même graine."
+
+#. R.Screens
+msgid "Another player's code: the same settings."
+msgstr "Le code d'un autre joueur : les mêmes réglages."
+
+#. R.Screens
+msgid "Another program of this computer uses the addresses the trackers need. Close it, or start the computer again."
+msgstr "Un autre programme de cet ordinateur utilise les adresses dont les trackers ont besoin. Ferme-le, ou redémarre l'ordinateur."
+
+#. R.Screens
+msgid "Another shape for this block only."
+msgstr "Une autre forme pour ce bloc seulement."
+
+#. R.Screens
+msgid "Another way to show the dungeons, for this block only."
+msgstr "Une autre façon de montrer les donjons, pour ce bloc seulement."
+
+#. R.Screens
+msgid "Any setting can be left to chance"
+msgstr "N'importe quel réglage peut être laissé au hasard"
+
+#. R.Screens
+msgid "Archipelago's A Link to the Past: more settings, alone or with others."
+msgstr "A Link to the Past d'Archipelago : plus de réglages, seul ou avec d'autres."
+
+#. R.Screens
+msgid "Archipelago, and Triforge"
+msgstr "Archipelago, et Triforge"
+
+#. R.Screens
+msgid "As a player's YAML file: Archipelago reads it too."
+msgstr "En fichier YAML de joueur : Archipelago le lit aussi."
+
+#. R.Screens
+msgid "As before you opened this page."
+msgstr "Comme avant que tu ouvres cette page."
+
+#. R.Screens
+msgid "As the file alttpr.com's Customizer opens."
+msgstr "En fichier qu'ouvre le Customizer d'alttpr.com."
+
+#. R.Screens
+msgid "As the scene"
+msgstr "Comme la scène"
+
+#. R.Screens
+msgid "As they were"
+msgstr "Comme ils étaient"
+
+#. R.Screens
+msgid "Ask"
+msgstr "Demander"
+
+#. R.Screens
+msgid "Ask for a hint"
+msgstr "Demander un indice"
+
+#. R.Screens
+msgid "Asking alttpr.com for its characters…"
+msgstr "Demande de ses personnages à alttpr.com…"
+
+#. R.Screens
+msgid "Asking alttpr.com for the seed…"
+msgstr "Demande de la graine à alttpr.com…"
+
+#. R.Screens
+msgid "Asking alttpr.com…"
+msgstr "Demande à alttpr.com…"
+
+#. R.Screens
+msgid "Back to random"
+msgstr "Revenir au hasard"
+
+#. R.Screens
+msgid "Bat Cave"
+msgstr "Grotte des chauves-souris"
+
+#. R.Screens
+msgid "Bat Cave (hole)"
+msgstr "Grotte des chauves-souris (trou)"
+
+#. R.Screens
+msgid "Big Key"
+msgstr "Grande clé"
+
+#. R.Screens
+msgid "Block"
+msgstr "Bloc"
+
+#. R.Screens
+msgid "Bonks"
+msgstr "Chocs"
+
+#. R.Screens
+msgid "Boss kills"
+msgstr "Boss tués"
+
+#. R.Screens
+msgid "Can only be changed in a settings file."
+msgstr "Ne peut être changé que dans un fichier de réglages."
+
+#. R.Screens
+msgid "Cannot be read"
+msgstr "Illisible"
+
+#. R.Screens
+msgid "Change it"
+msgstr "Le changer"
+
+#. R.Screens
+msgid "Choose Link's cry"
+msgstr "Choisir le cri de Link"
+
+#. R.Screens
+msgid "Choose a character"
+msgstr "Choisir un personnage"
+
+#. R.Screens
+msgid "Choose a seed or settings"
+msgstr "Choisir une graine ou des réglages"
+
+#. R.Screens
+msgid "Choose a settings file"
+msgstr "Choisir un fichier de réglages"
+
+#. R.Screens
+msgid "Choose the item"
+msgstr "Choisir l'objet"
+
+#. R.Screens
+msgid "Choose the medallion."
+msgstr "Choisis le médaillon."
+
+#. R.Screens
+msgid "Choose this new game's seed"
+msgstr "Choisir la graine de cette nouvelle partie"
+
+#. R.Screens
+msgid "Choose what fills the bottle."
+msgstr "Choisis ce qui remplit le flacon."
+
+#. R.Screens
+msgid "Choose what lies there."
+msgstr "Choisis ce qui se trouve là."
+
+#. R.Screens
+msgid "Close its window"
+msgstr "Fermer sa fenêtre"
+
+#. R.Screens
+msgid "Close the pages"
+msgstr "Fermer les pages"
+
+#. R.Screens
+msgid "Code"
+msgstr "Code"
+
+#. R.Screens
+msgid "Collection rate"
+msgstr "Taux de collecte"
+
+#. R.Screens
+msgid "Come back here"
+msgstr "Revenir ici"
+
+#. R.Screens
+msgid "Connect"
+msgstr "Se connecter"
+
+#. R.Screens
+msgctxt "piece"
+msgid "Connecting to "
+msgstr "Connexion à "
+
+#. R.Screens
+msgid "Connection"
+msgstr "Connexion"
+
+#. R.Screens
+msgid "Copied. You can paste it into another program."
+msgstr "Copié. Tu peux le coller dans un autre programme."
+
+#. R.Screens
+msgid "Copy"
+msgstr "Copier"
+
+#. R.Screens
+msgid "Copy the address"
+msgstr "Copier l'adresse"
+
+#. R.Screens
+msgid "Copy the code of a tracker first (it begins with TRACKER-), then come back here: it is read from the clipboard. A tracker's own code is under \"More\"."
+msgstr "Copie d'abord le code d'un tracker (il commence par TRACKER-), puis reviens ici : il est lu depuis le presse-papiers. Le code d'un tracker est sous « Plus »."
+
+#. R.Screens
+msgid "Crystal 5"
+msgstr "Cristal 5"
+
+#. R.Screens
+msgid "Crystal 6"
+msgstr "Cristal 6"
+
+#. R.Screens
+msgid "Dark"
+msgstr "Sombre"
+
+#. R.Screens
+msgid "Del"
+msgstr "Suppr"
+
+#. R.Screens
+msgid "Delete this character?"
+msgstr "Supprimer ce personnage ?"
+
+#. R.Screens
+msgid "Delete this seed?"
+msgstr "Supprimer cette graine ?"
+
+#. R.Screens
+msgid "Desert"
+msgstr "Désert"
+
+#. R.Screens
+msgid "Digit"
+msgstr "Chiffre"
+
+#. R.Screens
+msgid "Does not hold"
+msgstr "Ne contient pas"
+
+#. R.Screens
+msgid "Drawn as done: you will not go there."
+msgstr "Dessiné comme fait : tu n'iras pas."
+
+#. R.Screens
+msgid "Each player chooses for their own world."
+msgstr "Chaque joueur choisit pour son propre monde."
+
+#. R.Screens
+msgid "Each seed picks one of yours."
+msgstr "Chaque graine choisit un des tiens."
+
+#. R.Screens
+msgid "Eastern"
+msgstr "Est"
+
+#. R.Screens
+msgid "Empty the list"
+msgstr "Vider la liste"
+
+#. R.Screens
+msgid "Empty the list?"
+msgstr "Vider la liste ?"
+
+#. R.Screens
+msgid "Enter a code"
+msgstr "Entrer un code"
+
+#. R.Screens
+msgid "Enter a code…"
+msgstr "Entrer un code…"
+
+#. R.Screens
+msgid "Erase"
+msgstr "Effacer"
+
+#. R.Screens
+msgid "Every place of this world is opened."
+msgstr "Chaque lieu de ce monde est ouvert."
+
+#. R.Screens
+msgid "Every setting at its default."
+msgstr "Chaque réglage par défaut."
+
+#. R.Screens
+msgid "Everyone in the game can read it."
+msgstr "Tous ceux de la partie peuvent le lire."
+
+#. R.Screens
+msgid "Everything"
+msgstr "Tout"
+
+#. R.Screens
+msgid "Everything in it can be changed after"
+msgstr "Tout ce qu'il contient peut être changé ensuite"
+
+#. R.Screens
+msgid "Everything in this seed can be played."
+msgstr "Tout dans cette graine peut être joué."
+
+#. R.Screens
+msgid "Export"
+msgstr "Exporter"
+
+#. R.Screens
+msgid "Fairy revivals"
+msgstr "Résurrections par une fée"
+
+#. R.Screens
+msgid "Files of alttpr.com (.zspr, .spr) or of Archipelago (.apsprite), kept with yours."
+msgstr "Des fichiers d'alttpr.com (.zspr, .spr) ou d'Archipelago (.apsprite), gardés avec les tiens."
+
+#. R.Screens
+msgid "Filter"
+msgstr "Filtre"
+
+#. R.Screens
+msgid "First sword"
+msgstr "Première épée"
+
+#. R.Screens
+msgid "Five items: the game file shows them."
+msgstr "Cinq objets : la partie les montre."
+
+#. R.Screens
+msgid "For a streaming program"
+msgstr "Pour un logiciel de stream"
+
+#. R.Screens
+msgid "For another Triforge player: the same places, the same items"
+msgstr "Pour un autre joueur de Triforge : les mêmes lieux, les mêmes objets"
+
+#. R.Screens
+msgid "For this block only."
+msgstr "Pour ce bloc seulement."
+
+#. R.Screens
+msgid "From a code"
+msgstr "Depuis un code"
+
+#. R.Screens
+msgid "From another app, choose “Open with Triforge”."
+msgstr "Depuis une autre appli, choisis « Ouvrir avec Triforge »."
+
+#. R.Screens
+msgid "Game stats"
+msgstr "Statistiques de la partie"
+
+#. R.Screens
+msgid "Ganon's Tower big key"
+msgstr "Grande clé de la Tour de Ganon"
+
+#. R.Screens
+msgid "Give them"
+msgstr "Les donner"
+
+#. R.Screens
+msgid "Give what is left here"
+msgstr "Donner ce qui reste ici"
+
+#. R.Screens
+msgid "Give what is left in your world?"
+msgstr "Donner ce qui reste dans ton monde ?"
+
+#. R.Screens
+msgid "Glitches, for those who know them"
+msgstr "Glitchs, pour ceux qui les connaissent"
+
+#. R.Screens
+msgid "Go on writing"
+msgstr "Continuer d'écrire"
+
+#. R.Screens
+msgid "Green Pendant"
+msgstr "Pendentif vert"
+
+#. R.Screens
+msgid "Group"
+msgstr "Groupe"
+
+#. R.Screens
+msgid "Hammer Peg Cave"
+msgstr "Grotte des piquets"
+
+#. R.Screens
+msgid "Hera"
+msgstr "Héra"
+
+#. R.Screens
+msgid "Hold: where can I go?"
+msgstr "Tenir : où puis-je aller ?"
+
+#. R.Screens
+msgid "Holds"
+msgstr "Contient"
+
+#. R.Screens
+msgid "How many"
+msgstr "Combien"
+
+#. R.Screens
+msgid "I need"
+msgstr "Il me faut"
+
+#. R.Screens
+msgid "I need an item here"
+msgstr "Il me faut un objet ici"
+
+#. R.Screens
+msgid "If the connection drops"
+msgstr "Si la connexion tombe"
+
+#. R.Screens
+msgid "If the connection drops, you go on playing: what was missed is made up once it is back."
+msgstr "Si la connexion tombe, tu continues de jouer : ce qui a été manqué est rattrapé une fois qu'elle revient."
+
+#. R.Screens
+msgid "Import"
+msgstr "Importer"
+
+#. R.Screens
+msgid "Import a seed"
+msgstr "Importer une graine"
+
+#. R.Screens
+msgid "Import it, then join its game."
+msgstr "L'importer, puis rejoindre sa partie."
+
+#. R.Screens
+msgid "Import its settings only"
+msgstr "Importer seulement ses réglages"
+
+#. R.Screens
+msgid "Imported, but it cannot be played yet."
+msgstr "Importée, mais elle ne peut pas encore être jouée."
+
+#. R.Screens
+msgid "In a window"
+msgstr "Dans une fenêtre"
+
+#. R.Screens
+msgid "In a window of its own, beside the game or on your second screen."
+msgstr "Dans une fenêtre à lui, à côté du jeu ou sur ton second écran."
+
+#. R.Screens
+msgid "In an online game each player has their own world, in a file given by whoever made the game (.zip, .aplttp or .aplttpbeta). Which one is yours?"
+msgstr "Dans une partie en ligne, chaque joueur a son propre monde, dans un fichier donné par celui qui a créé la partie (.zip, .aplttp ou .aplttpbeta). Lequel est le tien ?"
+
+#. R.Screens
+msgid "In front of the others"
+msgstr "Devant les autres"
+
+#. R.Screens
+msgid "In my stream"
+msgstr "Dans mon stream"
+
+#. R.Screens
+msgid "In the middle"
+msgstr "Au milieu"
+
+#. R.Screens
+msgid "It does not share them."
+msgstr "Elle ne les partage pas."
+
+#. R.Screens
+msgid "It shares them."
+msgstr "Elle les partage."
+
+#. R.Screens
+msgid "It shows as soon as you play."
+msgstr "Il s'affiche dès que tu joues."
+
+#. R.Screens
+msgid "It shows where every item of this game is, and Ganon is not beaten yet. This cannot be undone for this game file."
+msgstr "Elle montre où est chaque objet de cette partie, et Ganon n'est pas encore battu. C'est définitif pour cette partie."
+
+#. R.Screens
+msgid "Item"
+msgstr "Objet"
+
+#. R.Screens
+msgid "Items or places"
+msgstr "Objets ou lieux"
+
+#. R.Screens
+msgid "Its cases"
+msgstr "Ses cases"
+
+#. R.Screens
+msgid "Its code goes to the clipboard: whoever takes it gets the same tracker."
+msgstr "Son code va dans le presse-papiers : qui le prend a le même tracker."
+
+#. R.Screens
+msgid "Its code is copied: paste it where you want."
+msgstr "Son code est copié : colle-le où tu veux."
+
+#. R.Screens
+msgid "Its file is on its way."
+msgstr "Son fichier est en route."
+
+#. R.Screens
+msgid "Its frame"
+msgstr "Son cadre"
+
+#. R.Screens
+msgid "Its picture beside it."
+msgstr "Son image à côté."
+
+#. R.Screens
+msgid "Its scene, its design, its items: you see each change at once."
+msgstr "Sa scène, son thème, ses objets : tu vois chaque changement tout de suite."
+
+#. R.Screens
+msgid "Its settings"
+msgstr "Ses réglages"
+
+#. R.Screens
+msgid "Its settings are hidden"
+msgstr "Ses réglages sont cachés"
+
+#. R.Screens
+msgid "Its settings are hidden: they are found by playing."
+msgstr "Ses réglages sont cachés : ils se découvrent en jouant."
+
+#. R.Screens
+msgid "Its settings are not in its file"
+msgstr "Ses réglages ne sont pas dans son fichier"
+
+#. R.Screens
+msgid "Its settings are not in its file (they are in its spoiler)."
+msgstr "Ses réglages ne sont pas dans son fichier (ils sont dans sa solution)."
+
+#. R.Screens
+msgid "Its window is closed."
+msgstr "Sa fenêtre est fermée."
+
+#. R.Screens
+msgid "Its window may go under the others"
+msgstr "Sa fenêtre peut passer sous les autres"
+
+#. R.Screens
+msgid "Its words"
+msgstr "Ses mots"
+
+#. R.Screens
+msgid "Join an online game"
+msgstr "Rejoindre une partie en ligne"
+
+#. R.Screens
+msgid "Join online"
+msgstr "Rejoindre en ligne"
+
+#. R.Screens
+msgid "Kakariko Well"
+msgstr "Puits de Cocorico"
+
+#. R.Screens
+msgid "Kakariko Well (hole)"
+msgstr "Puits de Cocorico (trou)"
+
+#. R.Screens
+msgid "Keep"
+msgstr "Garder"
+
+#. R.Screens
+msgid "Keep its window over the others"
+msgstr "Garder sa fenêtre au-dessus des autres"
+
+#. R.Screens
+msgid "Keep the name"
+msgstr "Garder le nom"
+
+#. R.Screens
+msgid "Keep them"
+msgstr "Les garder"
+
+#. R.Screens
+msgid "Kind"
+msgstr "Sorte"
+
+#. R.Screens
+msgid "King's Grave"
+msgstr "Tombe du roi"
+
+#. R.Screens
+msgid "Leave"
+msgstr "Partir"
+
+#. R.Screens
+msgid "Leave it aside"
+msgstr "Le laisser de côté"
+
+#. R.Screens
+msgid "Leave the online game"
+msgstr "Quitter la partie en ligne"
+
+#. R.Screens
+msgid "Leave the online game?"
+msgstr "Quitter la partie en ligne ?"
+
+#. R.Screens
+msgid "Leave without keeping it?"
+msgstr "Partir sans le garder ?"
+
+#. R.Screens
+msgid "Light / Dark World"
+msgstr "Monde de la Lumière / des Ténèbres"
+
+#. R.Screens
+msgid "Link or code of the seed"
+msgstr "Lien ou code de la graine"
+
+#. R.Screens
+msgid "Link's House"
+msgstr "Maison de Link"
+
+#. R.Screens
+msgid "Lost Woods Hideout"
+msgstr "Repaire des Bois Perdus"
+
+#. R.Screens
+msgid "Lost Woods Hideout (hole)"
+msgstr "Repaire des Bois Perdus (trou)"
+
+#. R.Screens
+msgid "Lumberjack Tree"
+msgstr "Arbre des bûcherons"
+
+#. R.Screens
+msgid "Lumberjack Tree (hole)"
+msgstr "Arbre des bûcherons (trou)"
+
+#. R.Screens
+msgctxt "piece"
+msgid "Made "
+msgstr "Faite le "
+
+#. R.Screens
+msgid "Made. Start a new game file to play it."
+msgstr "Faite. Commence une nouvelle partie pour la jouer."
+
+#. R.Screens
+msgid "Magic used"
+msgstr "Magie utilisée"
+
+#. R.Screens
+msgid "Make a copy"
+msgstr "En faire une copie"
+
+#. R.Screens
+msgid "Make and play"
+msgstr "Faire et jouer"
+
+#. R.Screens
+msgid "Make the seed"
+msgstr "Faire la graine"
+
+#. R.Screens
+msgid "Making the seed"
+msgstr "Création de la graine"
+
+#. R.Screens
+msgid "Mark it"
+msgstr "Le marquer"
+
+#. R.Screens
+msgid "Mark it, trackers"
+msgstr "Marquer, trackers"
+
+#. R.Screens
+msgid "Medallion"
+msgstr "Médaillon"
+
+#. R.Screens
+msgid "Messages"
+msgstr "Messages"
+
+#. R.Screens
+msgid "Mire"
+msgstr "Désolation"
+
+#. R.Screens
+msgid "More"
+msgstr "Plus"
+
+#. R.Screens
+msgid "Move down"
+msgstr "Descendre"
+
+#. R.Screens
+msgid "Move on the map"
+msgstr "Se déplacer sur la carte"
+
+#. R.Screens
+msgid "Move them"
+msgstr "Les déplacer"
+
+#. R.Screens
+msgid "Move up"
+msgstr "Monter"
+
+#. R.Screens
+msgid "My trackers"
+msgstr "Mes trackers"
+
+#. R.Screens
+msgid "My world's file"
+msgstr "Le fichier de mon monde"
+
+#. R.Screens
+msgid "My world's settings"
+msgstr "Les réglages de mon monde"
+
+#. R.Screens
+msgid "Name of the seed"
+msgstr "Nom de la graine"
+
+#. R.Screens
+msgid "New seed"
+msgstr "Nouvelle graine"
+
+#. R.Screens
+msgid "New seed like this"
+msgstr "Nouvelle graine comme celle-ci"
+
+#. R.Screens
+msgid "New tracker"
+msgstr "Nouveau tracker"
+
+#. R.Screens
+msgid "No game file plays it."
+msgstr "Aucune partie ne la joue."
+
+#. R.Screens
+msgid "No hints yet. The items they name will show here, with where they are."
+msgstr "Pas encore d'indices. Les objets qu'ils nomment s'afficheront ici, avec leur emplacement."
+
+#. R.Screens
+msgid "No one knows where it leads: go in to find out."
+msgstr "Personne ne sait où ça mène : entre pour le savoir."
+
+#. R.Screens
+msgid "No other window can be opened on this device."
+msgstr "Aucune autre fenêtre ne peut être ouverte sur cet appareil."
+
+#. R.Screens
+msgid "No randomizer's settings start with this item."
+msgstr "Les réglages d'aucun randomizer ne commencent par cet objet."
+
+#. R.Screens
+msgid "No randomizer: this game file plays A Link to the Past as it is."
+msgstr "Pas de randomizer : cette partie joue A Link to the Past tel quel."
+
+#. R.Screens
+msgid "No seed could be made with these settings. Try again, or change a setting."
+msgstr "Aucune graine n'a pu être faite avec ces réglages. Réessaie, ou change un réglage."
+
+#. R.Screens
+msgctxt "piece"
+msgid "No seed with these settings: "
+msgstr "Aucune graine avec ces réglages : "
+
+#. R.Screens
+msgid "No seed yet"
+msgstr "Pas encore de graine"
+
+#. R.Screens
+msgid "No seed yet. Make one, then start a new game file to play it."
+msgstr "Pas encore de graine. Fais-en une, puis commence une nouvelle partie pour la jouer."
+
+#. R.Screens
+msgid "Nobody's death comes here, and yours stays here."
+msgstr "La mort de personne n'arrive ici, et la tienne reste ici."
+
+#. R.Screens
+msgid "None chosen."
+msgstr "Aucun choisi."
+
+#. R.Screens
+msgid "None chosen: the seed's own."
+msgstr "Aucun choisi : ceux de la graine."
+
+#. R.Screens
+msgid "North Fairy Cave (hole)"
+msgstr "Grotte de la fée du nord (trou)"
+
+#. R.Screens
+msgid "Not connected"
+msgstr "Pas connecté"
+
+#. R.Screens
+msgid "Not connected."
+msgstr "Pas connecté."
+
+#. R.Screens
+msgid "Not enough points"
+msgstr "Pas assez de points"
+
+#. R.Screens
+msgid "Nothing has been said yet."
+msgstr "Rien n'a encore été dit."
+
+#. R.Screens
+msgid "Nothing is sent or received until you join it again."
+msgstr "Rien n'est envoyé ni reçu jusqu'à ce que tu la rejoignes."
+
+#. R.Screens
+msgid "Nothing to find here, but it goes through"
+msgstr "Rien à trouver ici, mais ça traverse"
+
+#. R.Screens
+msgid "Of the width of the scene."
+msgstr "De la largeur de la scène."
+
+#. R.Screens
+msgid "On / off"
+msgstr "Activé / coupé"
+
+#. R.Screens
+msgid "One of yours, picked by the seed"
+msgstr "Un des tiens, choisi par la graine"
+
+#. R.Screens
+msgid "Online game"
+msgstr "Partie en ligne"
+
+#. R.Screens
+msgid "Open a file…"
+msgstr "Ouvrir un fichier…"
+
+#. R.Screens
+msgid "Opens with"
+msgstr "S'ouvre avec"
+
+#. R.Screens
+msgid "Original game"
+msgstr "Jeu original"
+
+#. R.Screens
+msgid "Other player"
+msgstr "Autre joueur"
+
+#. R.Screens
+msgid "Password"
+msgstr "Mot de passe"
+
+#. R.Screens
+msgid "Paste"
+msgstr "Coller"
+
+#. R.Screens
+msgid "Paste a link or a seed's code…"
+msgstr "Colle un lien ou le code d'une graine…"
+
+#. R.Screens
+msgid "Pendant"
+msgstr "Pendentif"
+
+#. R.Screens
+msgid "Places here"
+msgstr "Lieux ici"
+
+#. R.Screens
+msgid "Places left on Random are filled by the randomizer. If the game cannot be won, no seed is made and the screen says why."
+msgstr "Les lieux laissés sur Aléatoire sont remplis par le randomizer. Si la partie ne peut pas être gagnée, aucune graine n'est faite et l'écran dit pourquoi."
+
+#. R.Screens
+msgid "Play"
+msgstr "Jouer"
+
+#. R.Screens
+msgid "Play it"
+msgstr "Le jouer"
+
+#. R.Screens
+msgid "Play offline"
+msgstr "Jouer hors ligne"
+
+#. R.Screens
+msgid "Player name"
+msgstr "Nom du joueur"
+
+#. R.Screens
+msgid "Players"
+msgstr "Joueurs"
+
+#. R.Screens
+msgid "Presets, from Beginner to Nightmare"
+msgstr "Préréglages, de Débutant à Cauchemar"
+
+#. R.Screens
+msgid "Prize"
+msgstr "Prix"
+
+#. R.Screens
+msgid "Put back"
+msgstr "Remettre"
+
+#. R.Screens
+msgid "Put everything back?"
+msgstr "Tout remettre ?"
+
+#. R.Screens
+msgid "Put everything back…"
+msgstr "Tout remettre…"
+
+#. R.Screens
+msgid "Put it there"
+msgstr "Le mettre là"
+
+#. R.Screens
+msgid "Puts back all that the Customizer changes, on every page."
+msgstr "Remet tout ce que change le Customizer, sur chaque page."
+
+#. R.Screens
+msgid "Random value"
+msgstr "Valeur aléatoire"
+
+#. R.Screens
+msgid "Random: this seed draws the value itself."
+msgstr "Aléatoire : cette graine tire la valeur elle-même."
+
+#. R.Screens
+msgid "Randomizer · never changes a seed"
+msgstr "Randomizer · ne change jamais une graine"
+
+#. R.Screens
+msgid "Randomizer · round the game, in a window, in your stream"
+msgstr "Randomizer · autour du jeu, dans une fenêtre, dans ton stream"
+
+#. R.Screens
+msgid "Reading the Seeds folder…"
+msgstr "Lecture du dossier Seeds…"
+
+#. R.Screens
+msgid "Region"
+msgstr "Région"
+
+#. R.Screens
+msgid "Remove"
+msgstr "Retirer"
+
+#. R.Screens
+msgid "Remove the last"
+msgstr "Retirer le dernier"
+
+#. R.Screens
+msgid "Rename"
+msgstr "Renommer"
+
+#. R.Screens
+msgid "Results"
+msgstr "Résultats"
+
+#. R.Screens
+msgid "Round"
+msgstr "Rond"
+
+#. R.Screens
+msgid "Round the game, in a window or in your stream."
+msgstr "Autour du jeu, dans une fenêtre ou dans ton stream."
+
+#. R.Screens
+msgid "Same code and settings, same seed."
+msgstr "Même code et mêmes réglages, même graine."
+
+#. R.Screens
+msgid "Save and quits"
+msgstr "Sauvegardes et sorties"
+
+#. R.Screens
+msgid "Save as a file"
+msgstr "Enregistrer en fichier"
+
+#. R.Screens
+msgid "Save as a file…"
+msgstr "Enregistrer en fichier…"
+
+#. R.Screens
+msgid "Save these settings…"
+msgstr "Enregistrer ces réglages…"
+
+#. R.Screens
+msgid "Say it"
+msgstr "Le dire"
+
+#. R.Screens
+msgid "Say something"
+msgstr "Dire quelque chose"
+
+#. R.Screens
+msgid "Say something to everyone"
+msgstr "Dire quelque chose à tous"
+
+#. R.Screens
+msgid "Secret Passage"
+msgstr "Passage secret"
+
+#. R.Screens
+msgid "Secret Passage (hole)"
+msgstr "Passage secret (trou)"
+
+#. R.Screens
+msgid "Seed code"
+msgstr "Code de la graine"
+
+#. R.Screens
+msgid "Seed finished"
+msgstr "Graine finie"
+
+#. R.Screens
+msgid "Seed of the day"
+msgstr "Graine du jour"
+
+#. R.Screens
+msgid "Seeds"
+msgstr "Graines"
+
+#. R.Screens
+msgid "Seeds (a game is being played)"
+msgstr "Graines (une partie est en cours)"
+
+#. R.Screens
+msgid "Seeds can only be made when no game is being played."
+msgstr "Les graines ne peuvent être faites que quand aucune partie n'est jouée."
+
+#. R.Screens
+msgid "Seeds for races"
+msgstr "Graines pour les courses"
+
+#. R.Screens
+msgid "Sent to this server: your player name, the password, the places you open, the hints you read, when you finish, your deaths if they are shared, and what you write to the others."
+msgstr "Envoyé à ce serveur : ton nom de joueur, le mot de passe, les lieux que tu ouvres, les indices que tu lis, quand tu finis, tes morts si elles sont partagées, et ce que tu écris aux autres."
+
+#. R.Screens
+msgid "Server"
+msgstr "Serveur"
+
+#. R.Screens
+msgid "Setting"
+msgstr "Réglage"
+
+#. R.Screens
+msgid "Settings chosen for you."
+msgstr "Réglages choisis pour toi."
+
+#. R.Screens
+msgid "Settings from a file: an Archipelago player's YAML file, or one saved by alttpr.com's Customizer."
+msgstr "Des réglages depuis un fichier : le fichier YAML d'un joueur d'Archipelago, ou un fichier enregistré par le Customizer d'alttpr.com."
+
+#. R.Screens
+msgid "Settings of a player"
+msgstr "Réglages d'un joueur"
+
+#. R.Screens
+msgid "Settings of the Customizer"
+msgstr "Réglages du Customizer"
+
+#. R.Screens
+msgid "Share it"
+msgstr "Le partager"
+
+#. R.Screens
+msgid "Shared deaths"
+msgstr "Morts partagées"
+
+#. R.Screens
+msgid "Shift"
+msgstr "Maj"
+
+#. R.Screens
+msgid "Show"
+msgstr "Montrer"
+
+#. R.Screens
+msgid "Show it"
+msgstr "La montrer"
+
+#. R.Screens
+msgid "Show messages in the game"
+msgstr "Montrer les messages en jeu"
+
+#. R.Screens
+msgid "Show round the game"
+msgstr "Afficher autour du jeu"
+
+#. R.Screens
+msgid "Show the spoiler"
+msgstr "Montrer la solution"
+
+#. R.Screens
+msgid "Show the spoiler?"
+msgstr "Montrer la solution ?"
+
+#. R.Screens
+msgid "Show these"
+msgstr "Montrer celles-ci"
+
+#. R.Screens
+msgctxt "piece"
+msgid "Shown "
+msgstr "Affiché "
+
+#. R.Screens
+msgid "Shown only this once"
+msgstr "Montré cette fois seulement"
+
+#. R.Screens
+msgid "Shuffled shops, keys hidden in pots"
+msgstr "Boutiques mélangées, clés cachées dans les pots"
+
+#. R.Screens
+msgid "Size"
+msgstr "Taille"
+
+#. R.Screens
+msgid "Skull"
+msgstr "Squelette"
+
+#. R.Screens
+msgid "Small Key"
+msgstr "Petite clé"
+
+#. R.Screens
+msgid "Somebody gave you the code of their tracker? Copy it, and take it here."
+msgstr "Quelqu'un t'a donné le code de son tracker ? Copie-le, et prends-le ici."
+
+#. R.Screens
+msgid "Spoiler"
+msgstr "Solution"
+
+#. R.Screens
+msgid "Spoiler only"
+msgstr "Solution seulement"
+
+#. R.Screens
+msgid "Square"
+msgstr "Carré"
+
+#. R.Screens
+msgid "Stay"
+msgstr "Rester"
+
+#. R.Screens
+msgid "Swamp"
+msgstr "Marais"
+
+#. R.Screens
+msgid "Take away from the game"
+msgstr "Retirer du jeu"
+
+#. R.Screens
+msgid "Take it"
+msgstr "Le prendre"
+
+#. R.Screens
+msgid "Take it away"
+msgstr "L'enlever"
+
+#. R.Screens
+msgid "Take the mark away"
+msgstr "Enlever la marque"
+
+#. R.Screens
+msgid "Take them"
+msgstr "Les prendre"
+
+#. R.Screens
+msgid "Take what is left for me"
+msgstr "Prendre ce qu'il me reste"
+
+#. R.Screens
+msgid "Take what is left for you?"
+msgstr "Prendre ce qu'il te reste ?"
+
+#. R.Screens
+msgid "Tap a square to see its places."
+msgstr "Touche une case pour voir ses lieux."
+
+#. R.Screens
+msgid "Tavern (Back)"
+msgstr "Taverne (arrière)"
+
+#. R.Screens
+msgid "The address is copied."
+msgstr "L'adresse est copiée."
+
+#. R.Screens
+msgid "The automatic tracker is off. Turn it on in Comfort."
+msgstr "Le tracker automatique est coupé. Active-le dans Confort."
+
+#. R.Screens
+msgid "The code of a seed whose settings you want for your world."
+msgstr "Le code d'une graine dont tu veux les réglages pour ton monde."
+
+#. R.Screens
+msgid "The colors of the seed played. They show from the next area or room."
+msgstr "Les couleurs de la graine jouée. Elles s'appliquent à partir de la zone ou de la salle suivante."
+
+#. R.Screens
+msgid "The connection"
+msgstr "La connexion"
+
+#. R.Screens
+msgid "The connection to this server is not encrypted."
+msgstr "La connexion à ce serveur n'est pas chiffrée."
+
+#. R.Screens
+msgid "The connection works. A game file that plays this seed joins the others by itself."
+msgstr "La connexion marche. Une partie qui joue cette graine rejoint les autres d'elle-même."
+
+#. R.Screens
+msgid "The game asks alttpr.com for it."
+msgstr "Le jeu la demande à alttpr.com."
+
+#. R.Screens
+msgid "The game asks you first whether it may go on the Internet."
+msgstr "Le jeu te demande d'abord s'il peut aller sur Internet."
+
+#. R.Screens
+msgid "The game has the whole screen again."
+msgstr "Le jeu a de nouveau tout l'écran."
+
+#. R.Screens
+msgid "The items of the settings first, then the seven of the seed."
+msgstr "Les objets des réglages d'abord, puis les sept de la graine."
+
+#. R.Screens
+msgid "The items of the settings, then the seven of the seed. Or these seven alone."
+msgstr "Les objets des réglages, puis les sept de la graine. Ou ces sept seuls."
+
+#. R.Screens
+msgid "The medallion that opens the dungeon."
+msgstr "Le médaillon qui ouvre le donjon."
+
+#. R.Screens
+msgid "The others get all their items still in your world."
+msgstr "Les autres reçoivent tous leurs objets encore dans ton monde."
+
+#. R.Screens
+msgid "The others get all their items you have not found. Use it when you stop playing: every place of your world then counts as opened."
+msgstr "Les autres reçoivent tous leurs objets que tu n'as pas trouvés. À utiliser quand tu arrêtes de jouer : chaque lieu de ton monde compte alors comme ouvert."
+
+#. R.Screens
+msgid "The places, what Link starts with, the items, the prizes, the glitches and the rules: all as before the Customizer."
+msgstr "Les lieux, ce avec quoi Link commence, les objets, les prix, les glitchs et les règles : tout comme avant le Customizer."
+
+#. R.Screens
+msgid "The players show here once the server has said who they are."
+msgstr "Les joueurs s'affichent ici une fois que le serveur a dit qui ils sont."
+
+#. R.Screens
+msgid "The randomizer of alttpr.com: the same settings, presets and rules."
+msgstr "Le randomizer d'alttpr.com : les mêmes réglages, préréglages et règles."
+
+#. R.Screens
+msgid "The seed"
+msgstr "La graine"
+
+#. R.Screens
+msgid "The seed could not be made."
+msgstr "La graine n'a pas pu être faite."
+
+#. R.Screens
+msgid "The seed could not be renamed."
+msgstr "La graine n'a pas pu être renommée."
+
+#. R.Screens
+msgid "The seed could not be saved in the Seeds folder."
+msgstr "La graine n'a pas pu être enregistrée dans le dossier Seeds."
+
+#. R.Screens
+msgid "The seed draws it."
+msgstr "La graine le tire."
+
+#. R.Screens
+msgctxt "piece"
+msgid "The seed draws it: "
+msgstr "La graine le tire : "
+
+#. R.Screens
+msgid "The seed draws one of them."
+msgstr "La graine en tire un."
+
+#. R.Screens
+msgid "The server has not given the names yet."
+msgstr "Le serveur n'a pas encore donné les noms."
+
+#. R.Screens
+msgid "The server lists your items not found yet, not where they are."
+msgstr "Le serveur liste tes objets pas encore trouvés, pas où ils sont."
+
+#. R.Screens
+msgid "The server tells you for free."
+msgstr "Le serveur te le dit gratuitement."
+
+#. R.Screens
+msgid "The server, your name, the deaths shared and the messages shown."
+msgstr "Le serveur, ton nom, les morts partagées et les messages affichés."
+
+#. R.Screens
+msgid "The spoiler"
+msgstr "La solution"
+
+#. R.Screens
+msgid "The tracker follows the seed being played. There is none now."
+msgstr "Le tracker suit la graine jouée. Il n'y en a aucune maintenant."
+
+#. R.Screens
+msgid "The tracker's name"
+msgstr "Le nom du tracker"
+
+#. R.Screens
+msgid "The trackers' window goes under the others."
+msgstr "La fenêtre des trackers passe sous les autres."
+
+#. R.Screens
+msgid "The trackers' window stays over the others."
+msgstr "La fenêtre des trackers reste au-dessus des autres."
+
+#. R.Screens
+msgid "There is one of each: a prize put here leaves the dungeon it was in. With None, the dungeon keeps the prize of the original game."
+msgstr "Il y en a un de chaque : un prix mis ici quitte le donjon où il était. Avec Aucun, le donjon garde le prix du jeu original."
+
+#. R.Screens
+msgid "These settings"
+msgstr "Ces réglages"
+
+#. R.Screens
+msgid "These seven items are only the seed's: choose the randomizer and the settings first."
+msgstr "Ces sept objets ne sont que ceux de la graine : choisis d'abord le randomizer et les réglages."
+
+#. R.Screens
+msgid "Thieves"
+msgstr "Voleurs"
+
+#. R.Screens
+msgid "This code is not for Archipelago's settings."
+msgstr "Ce code n'est pas pour les réglages d'Archipelago."
+
+#. R.Screens
+msgid "This game file keeps its choice for good; the others keep theirs."
+msgstr "Cette partie garde son choix pour de bon ; les autres gardent le leur."
+
+#. R.Screens
+msgid "This game file keeps this seed."
+msgstr "Cette partie garde cette graine."
+
+#. R.Screens
+msgid "This game is not finished yet. To save its spoiler, show it first in the list of seeds."
+msgstr "Cette partie n'est pas encore finie. Pour enregistrer sa solution, montre-la d'abord dans la liste des graines."
+
+#. R.Screens
+msgid "This goal needs a number of Triforce pieces: choose it under Rules."
+msgstr "Cet objectif a besoin d'un nombre de morceaux de Triforce : choisis-le sous Règles."
+
+#. R.Screens
+msgid "This is neither a link of alttpr.com nor a seed's code. A code is ten letters and digits: 4yGqw1oqGW."
+msgstr "Ce n'est ni un lien d'alttpr.com ni le code d'une graine. Un code fait dix lettres et chiffres : 4yGqw1oqGW."
+
+#. R.Screens
+msgid "This is not a code: one of its items is wrong or missing."
+msgstr "Ce n'est pas un code : un de ses objets est faux ou manquant."
+
+#. R.Screens
+msgid "This is not the address of a server. It is on the page of the room, like archipelago.gg:38281."
+msgstr "Ce n'est pas l'adresse d'un serveur. Elle est sur la page de la salle, comme archipelago.gg:38281."
+
+#. R.Screens
+msgid "Time found"
+msgstr "Moment trouvé"
+
+#. R.Screens
+msgid "Timers, bees and traps"
+msgstr "Chronos, abeilles et pièges"
+
+#. R.Screens
+msgid "To make other seeds with them"
+msgstr "Pour faire d'autres graines avec"
+
+#. R.Screens
+msgid "Total menu time"
+msgstr "Temps total dans les menus"
+
+#. R.Screens
+msgid "Total time"
+msgstr "Temps total"
+
+#. R.Screens
+msgid "Trackers"
+msgstr "Trackers"
+
+#. R.Screens
+msgid "Triforge, on any device"
+msgstr "Triforge, sur n'importe quel appareil"
+
+#. R.Screens
+msgid "Turtle"
+msgstr "Tortue"
+
+#. R.Screens
+msgid "Two Brothers' House"
+msgstr "Maison des deux frères"
+
+#. R.Screens
+msgid "Type"
+msgstr "Taper"
+
+#. R.Screens
+msgid "Unknown"
+msgstr "Inconnu"
+
+#. R.Screens
+msgid "Use it"
+msgstr "L'utiliser"
+
+#. R.Screens
+msgid "Use the code"
+msgstr "Utiliser le code"
+
+#. R.Screens
+msgid "Use these settings"
+msgstr "Utiliser ces réglages"
+
+#. R.Screens
+msgid "Value"
+msgstr "Valeur"
+
+#. R.Screens
+msgid "Waiting in the Seeds folder"
+msgstr "En attente dans le dossier Seeds"
+
+#. R.Screens
+msgid "What"
+msgstr "Quoi"
+
+#. R.Screens
+msgid "What happens"
+msgstr "Ce qui se passe"
+
+#. R.Screens
+msgid "What is at a place"
+msgstr "Ce qu'il y a à un endroit"
+
+#. R.Screens
+msgid "What is left for me"
+msgstr "Ce qu'il me reste"
+
+#. R.Screens
+msgid "What it changes from the defaults:"
+msgstr "Ce qu'il change par rapport aux réglages par défaut :"
+
+#. R.Screens
+msgid "What it shows"
+msgstr "Ce qu'il montre"
+
+#. R.Screens
+msgid "What the fairy puts in an empty bottle thrown to her."
+msgstr "Ce que la fée met dans un flacon vide qu'on lui jette."
+
+#. R.Screens
+msgid "What to do"
+msgstr "Que faire"
+
+#. R.Screens
+msgid "What you find for the others is no longer sent, and what they find for you no longer given. You can join again: what was missed is then made up."
+msgstr "Ce que tu trouves pour les autres n'est plus envoyé, et ce qu'ils trouvent pour toi n'est plus donné. Tu peux la rejoindre à nouveau : ce qui a été manqué est alors rattrapé."
+
+#. R.Screens
+msgid "What you have"
+msgstr "Ce que tu as"
+
+#. R.Screens
+msgid "What you have just written will be lost."
+msgstr "Ce que tu viens d'écrire sera perdu."
+
+#. R.Screens
+msgid "When a player who shares their deaths dies, everyone else who shares theirs dies too."
+msgstr "Quand un joueur qui partage ses morts meurt, tous ceux qui partagent les leurs meurent aussi."
+
+#. R.Screens
+msgid "When you choose one, its file is kept with yours."
+msgstr "Quand tu en choisis un, son fichier est gardé avec les tiens."
+
+#. R.Screens
+msgid "Where an item of yours is, or what is at a place. It is free here."
+msgstr "Où est un de tes objets, ou ce qu'il y a à un endroit. C'est gratuit ici."
+
+#. R.Screens
+msgid "Where can I go?"
+msgstr "Où puis-je aller ?"
+
+#. R.Screens
+msgid "Where can I go? (hold)"
+msgstr "Où puis-je aller ? (tenir)"
+
+#. R.Screens
+msgid "Where everything is, as text"
+msgstr "Où est chaque chose, en texte"
+
+#. R.Screens
+msgid "Where is an item"
+msgstr "Où est un objet"
+
+#. R.Screens
+msgid "Whether you can go in depends on something you have not seen."
+msgstr "Si tu peux entrer dépend de quelque chose que tu n'as pas vu."
+
+#. R.Screens
+msgid "Whether you can go in here depends on something you have not seen."
+msgstr "Si tu peux entrer ici dépend de quelque chose que tu n'as pas vu."
+
+#. R.Screens
+msgid "Which server? Its address is on the page of the room, like archipelago.gg:38281."
+msgstr "Quel serveur ? Son adresse est sur la page de la salle, comme archipelago.gg:38281."
+
+#. R.Screens
+msgid "With its ground"
+msgstr "Avec son fond"
+
+#. R.Screens
+msgid "With this seed"
+msgstr "Avec cette graine"
+
+#. R.Screens
+msgid "Without its ground"
+msgstr "Sans son fond"
+
+#. R.Screens
+msgid "Write"
+msgstr "Écrire"
+
+#. R.Screens
+msgctxt "piece"
+msgid "You can also drop the file on the game's window, or put it in "
+msgstr "Tu peux aussi déposer le fichier sur la fenêtre du jeu, ou le mettre dans "
+
+#. R.Screens
+msgid "You can go in here."
+msgstr "Tu peux entrer ici."
+
+#. R.Screens
+msgid "You can go in."
+msgstr "Tu peux entrer."
+
+#. R.Screens
+msgid "You cannot go in here yet."
+msgstr "Tu ne peux pas encore entrer ici."
+
+#. R.Screens
+msgid "You cannot go in yet."
+msgstr "Tu ne peux pas encore entrer."
+
+#. R.Screens
+msgid "You go on playing. What you found is sent, and what you missed is given, once it is back."
+msgstr "Tu continues de jouer. Ce que tu as trouvé est envoyé, et ce que tu as manqué est donné, une fois la connexion revenue."
+
+#. R.Screens
+msgid "You have no character yet: add a file, or take some from alttpr.com."
+msgstr "Tu n'as pas encore de personnage : ajoute un fichier, ou prends-en sur alttpr.com."
+
+#. R.Screens
+msgid "You left it aside"
+msgstr "Tu l'as laissé de côté"
+
+#. R.Screens
+msgid "You play alone: the server keeps what you find, and gives hints."
+msgstr "Tu joues seul : le serveur garde ce que tu trouves, et donne des indices."
+
+#. R.Screens
+msgid "You see it while you play, with the game in the middle."
+msgstr "Tu le vois en jouant, avec le jeu au milieu."
+
+#. R.Screens
+msgid "You wrote: come back here"
+msgstr "Tu as écrit : revenir ici"
+
+#. R.Screens
+msgid "Your deaths are shared, even when the seed does not ask for it."
+msgstr "Tes morts sont partagées, même quand la graine ne le demande pas."
+
+#. R.Screens
+msgid "Your items may be in other players' games, and theirs in yours. They are given the moment they are found."
+msgstr "Tes objets peuvent être dans les parties des autres joueurs, et les leurs dans la tienne. Ils sont donnés dès qu'ils sont trouvés."
+
+#. R.Screens
+msgid "Your items not found yet are taken from the others' worlds and given to you. The places they were in count as opened there."
+msgstr "Tes objets pas encore trouvés sont pris des mondes des autres et te sont donnés. Les lieux où ils étaient comptent comme ouverts là-bas."
+
+#. R.Screens
+msgid "Yours"
+msgstr "Les tiens"
+
+#. R.Screens
+msgid "alttpr.com's .json, .txt, .sfc and .bps. Archipelago's .aplttp, .zip, spoiler and .sfc, and its beta's .aplttpbeta."
+msgstr "Les .json, .txt, .sfc et .bps d'alttpr.com. Les .aplttp, .zip, solutions et .sfc d'Archipelago, et les .aplttpbeta de sa bêta."
+
+#. R.Screens
+msgid "another way in"
+msgstr "une autre entrée"
+
+#. R.Screens
+msgid "any text reader, and Triforge"
+msgstr "n'importe quel lecteur de texte, et Triforge"
+
+#. R.Screens
+msgid "can't tell yet"
+msgstr "impossible à dire pour l'instant"
+
+#. R.Screens
+msgid "cannot be played"
+msgstr "ne peut pas être jouée"
+
+#. R.Screens
+msgid "depends on something unseen"
+msgstr "dépend de quelque chose pas encore vu"
+
+#. R.Screens
+msgid "door not tried"
+msgstr "porte pas essayée"
+
+#. R.Screens
+msgid "door to try"
+msgstr "porte à essayer"
+
+#. R.Screens
+msgid "every setting of the Customizer's page"
+msgstr "chaque réglage de la page du Customizer"
+
+#. R.Screens
+msgid "every setting, as a player's YAML file, and your comfort: hearts, menu, colors"
+msgstr "chaque réglage, en fichier YAML de joueur, et ton confort : cœurs, menu, couleurs"
+
+#. R.Screens
+msgid "from Archipelago"
+msgstr "d'Archipelago"
+
+#. R.Screens
+msgid "from alttpr.com"
+msgstr "d'alttpr.com"
+
+#. R.Screens
+msgid "from the start"
+msgstr "depuis le début"
+
+#. R.Screens
+msgctxt "piece"
+msgid "in file "
+msgstr "dans la partie "
+
+#. R.Screens
+msgid "in its window"
+msgstr "dans sa fenêtre"
+
+#. R.Screens
+msgid "in part"
+msgstr "en partie"
+
+#. R.Screens
+msgid "in the list"
+msgstr "dans la liste"
+
+#. R.Screens
+msgid "in use"
+msgstr "utilisé"
+
+#. R.Screens
+msgid "in your stream"
+msgstr "dans ton stream"
+
+#. R.Screens
+msgid "item seen, not taken"
+msgstr "objet vu, pas pris"
+
+#. R.Screens
+msgid "made with Triforge"
+msgstr "faite avec Triforge"
+
+#. R.Screens
+msgid "not connected"
+msgstr "pas connecté"
+
+#. R.Screens
+msgid "not in this file"
+msgstr "pas dans ce fichier"
+
+#. R.Screens
+msgid "not yet"
+msgstr "pas encore"
+
+#. R.Screens
+msgid "places left"
+msgstr "lieux restants"
+
+#. R.Screens
+msgid "round the game"
+msgstr "autour du jeu"
+
+#. R.Screens
+msgid "the Customizer of alttpr.com, and Triforge"
+msgstr "le Customizer d'alttpr.com, et Triforge"
+
+#. R.Screens
+msgid "the game itself: the other player uses their own copy"
+msgstr "le jeu lui-même : l'autre joueur utilise sa propre copie"
+
+#. R.Screens
+msgid "the items, the doors, the settings and the seed code"
+msgstr "les objets, les portes, les réglages et le code de la graine"
+
+#. R.Screens
+msgid "the original game"
+msgstr "le jeu original"
+
+#. R.Screens
+msgid "this game"
+msgstr "cette partie"
+
+#. R.Screens
+msgid "this player's world of the online game"
+msgstr "le monde de ce joueur dans la partie en ligne"
+
+#. R.Screens
+msgid "to fill in"
+msgstr "pour remplir"
+
+#. R.Screens
+msgid "too many items."
+msgstr "trop d'objets."
+
+#. R.Screens
+msgid "way in"
+msgstr "entrée"
+
+#. R.Screens
+msgid "where every item is"
+msgstr "où est chaque objet"
+
+#. R.Screens
+msgid "yours to find"
+msgstr "à trouver par toi"
+
+#. R.Screens
+msgid "{0} changes so far."
+msgstr "{0} changements pour l'instant."
+
+#. R.Screens
+msgid "{0} chosen"
+msgstr "{0} choisis"
+
+#. R.Screens
+msgid "{0} rules"
+msgstr "{0} règles"
+
+#. R.Screens
+msgid "{0} set"
+msgstr "{0} définis"
+
 #. Regeneration
 msgid "Entering Link's house will restore all health and magic."
 msgstr "Entrer chez Link rend toute la vie et toute la magie."

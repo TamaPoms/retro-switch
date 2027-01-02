@@ -1,0 +1,475 @@
+0|Ses cases
+1|Une autre forme pour ce bloc seulement.
+2|Ce qu'il montre
+3|Une autre façon de montrer les donjons, pour ce bloc seulement.
+4|Ses mots
+5|Pour ce bloc seulement.
+6|Carré
+7|Rond
+8|Avec son fond
+9|Sans son fond
+10|Son cadre
+11|Un autre cadre pour ce bloc seulement.
+12|Devant les autres
+13|Au milieu
+14|De la largeur de la scène.
+15|L'enlever
+16|Ajouter un bloc
+17|Comme ils étaient
+18|Comme avant que tu ouvres cette page.
+19|Tous remis à leur place.
+20|Que faire
+21|Bloc
+22|Taille
+23|Sorte
+24|Le prendre
+25|Réglage
+26|Valeur
+27|Les déplacer
+28|Écrire
+29|Toutes les valeurs
+30|Groupe
+31|Comme la scène
+32|Randomizer · autour du jeu, dans une fenêtre, dans ton stream
+33|Afficher autour du jeu
+34|Retirer du jeu
+35|Dans une fenêtre
+36|Fermer sa fenêtre
+37|Dans mon stream
+38|Le changer
+39|Plus
+40|Un nouveau tracker
+41|Tout ce qu'il contient peut être changé ensuite
+42|Depuis un code
+43|Copie d'abord le code d'un tracker (il commence par TRACKER-), puis reviens ici : il est lu depuis le presse-papiers. Le code d'un tracker est sous « Plus ».
+44|Il s'affiche dès que tu joues.
+45|Aucune autre fenêtre ne peut être ouverte sur cet appareil.
+46|Pour un logiciel de stream
+47|Un autre programme de cet ordinateur utilise les adresses dont les trackers ont besoin. Ferme-le, ou redémarre l'ordinateur.
+48|Copier l'adresse
+49|L'adresse est copiée.
+50|Fermer les pages
+51|Un autre nom
+52|Le partager
+53|Son code va dans le presse-papiers : qui le prend a le même tracker.
+54|En faire une copie
+55|Monter
+56|Descendre
+57|Sa fenêtre peut passer sous les autres
+58|Garder sa fenêtre au-dessus des autres
+59|Le nom du tracker
+60|Son code est copié : colle-le où tu veux.
+61|La fenêtre des trackers reste au-dessus des autres.
+62|La fenêtre des trackers passe sous les autres.
+63|Trackers
+64|autour du jeu
+65|dans sa fenêtre
+66|dans ton stream
+67|~Affiché 
+68|Nouveau tracker
+69|Quelqu'un t'a donné le code de son tracker ? Copie-le, et prends-le ici.
+70|Tu le vois en jouant, avec le jeu au milieu.
+71|Le jeu a de nouveau tout l'écran.
+72|Dans une fenêtre à lui, à côté du jeu ou sur ton second écran.
+73|Sa fenêtre est fermée.
+74|Une adresse pour OBS, ou un autre logiciel de stream.
+75|Sa scène, son thème, ses objets : tu vois chaque changement tout de suite.
+76|Un autre nom, un code pour le partager, une copie, sa place dans la liste, le supprimer.
+77|Les tiens
+79|Un des tiens, choisi par la graine
+80|Son fichier est en route.
+81|Tu n'as pas encore de personnage : ajoute un fichier, ou prends-en sur alttpr.com.
+82|Chaque graine choisit un des tiens.
+83|Choisir un personnage
+84|Supprimer ce personnage ?
+85|Le jouer
+86|Demande de ses personnages à alttpr.com…
+87|utilisé
+88|Demande à alttpr.com…
+89|Quand tu en choisis un, son fichier est gardé avec les tiens.
+90|Des fichiers d'alttpr.com (.zspr, .spr) ou d'Archipelago (.apsprite), gardés avec les tiens.
+91|Le randomizer d'alttpr.com : les mêmes réglages, préréglages et règles.
+92|Préréglages, de Débutant à Cauchemar
+93|Graines pour les courses
+94|Glitchs, pour ceux qui les connaissent
+95|A Link to the Past d'Archipelago : plus de réglages, seul ou avec d'autres.
+96|Boutiques mélangées, clés cachées dans les pots
+97|Chronos, abeilles et pièges
+98|N'importe quel réglage peut être laissé au hasard
+99|Graine du jour
+100|Importer une graine
+101|Entrer un code
+102|Rejoindre une partie en ligne
+103|Nouvelle graine
+107|Ces sept objets ne sont que ceux de la graine : choisis d'abord le randomizer et les réglages.
+108|Ce n'est pas un code : un de ses objets est faux ou manquant.
+109|Les objets des réglages d'abord, puis les sept de la graine.
+110|Les objets des réglages, puis les sept de la graine. Ou ces sept seuls.
+111|Le code d'une graine : les réglages restent tels quels.
+112|Les réglages d'aucun randomizer ne commencent par cet objet.
+113|trop d'objets.
+114|1 objet restant.
+115|Utiliser le code
+116|Retirer le dernier
+117|Objet
+118|Ajouter
+119|Retirer
+120|Randomizer · ne change jamais une graine
+121|Choisir le cri de Link
+122|Les couleurs de la graine jouée. Elles s'appliquent à partir de la zone ou de la salle suivante.
+123|Un exemple : chaque graine tire les siennes.
+124|Une course peut verrouiller ce réglage : il est alors grisé ici, avec la raison.
+125|Tout
+126|Tout remettre ?
+127|Les lieux, ce avec quoi Link commence, les objets, les prix, les glitchs et les règles : tout comme avant le Customizer.
+128|Garder
+129|Remettre
+130|Cet objectif a besoin d'un nombre de morceaux de Triforce : choisis-le sous Règles.
+132|Les lieux laissés sur Aléatoire sont remplis par le randomizer. Si la partie ne peut pas être gagnée, aucune graine n'est faite et l'écran dit pourquoi.
+133|Il y en a un de chaque : un prix mis ici quitte le donjon où il était. Avec Aucun, le donjon garde le prix du jeu original.
+134|Le médaillon qui ouvre le donjon.
+135|Ce que la fée met dans un flacon vide qu'on lui jette.
+136|Revenir au hasard
+137|Le mettre là
+138|Région
+139|Choisir l'objet
+140|1 changement.
+141|Choisis ce qui remplit le flacon.
+142|Choisis le médaillon.
+143|Choisis ce qui se trouve là.
+144|Remet tout ce que change le Customizer, sur chaque page.
+145|1 changement pour l'instant.
+148|Tout remettre…
+162|La graine
+163|Pour un autre joueur de Triforge : les mêmes lieux, les mêmes objets
+164|S'ouvre avec
+165|Triforge, sur n'importe quel appareil
+166|Contient
+167|le monde de ce joueur dans la partie en ligne
+168|les objets, les portes, les réglages et le code de la graine
+169|Ne contient pas
+170|le jeu lui-même : l'autre joueur utilise sa propre copie
+171|Une graine de course part scellée : elle peut être jouée, son contenu reste caché.
+172|Ses réglages
+173|La solution
+174|Où est chaque chose, en texte
+175|Cette partie n'est pas encore finie. Pour enregistrer sa solution, montre-la d'abord dans la liste des graines.
+176|n'importe quel lecteur de texte, et Triforge
+177|où est chaque objet
+178|Ces réglages
+179|Pour faire d'autres graines avec
+180|le Customizer d'alttpr.com, et Triforge
+181|Archipelago, et Triforge
+182|chaque réglage de la page du Customizer
+183|chaque réglage, en fichier YAML de joueur, et ton confort : cœurs, menu, couleurs
+184|Copié. Tu peux le coller dans un autre programme.
+185|Exporter
+186|Quoi
+187|Enregistrer en fichier…
+188|Copier
+189|Enregistrer en fichier
+190|Montrer la solution
+191|Nouvelle graine comme celle-ci
+192|depuis le début
+193|Magie utilisée
+194|Grande clé de la Tour de Ganon
+195|Moment trouvé
+196|Première épée
+198|Boss tués
+199|Statistiques de la partie
++{0} changes so far.|{0} changements pour l'instant.
++{0} set|{0} définis
+200|Chocs
+201|Sauvegardes et sorties
+202|Résurrections par une fée
+203|Temps total dans les menus
+204|Graine finie
+205|Temps total
+206|Taux de collecte
+207|Grande clé
+208|Petite clé
+210|Le serveur te le dit gratuitement.
+211|~ La réponse s'affiche dans les messages, et reste avec les indices.
+212|Demander
+213|Pas connecté
+214|Un indice est gratuit ici
+215|Demander un indice
+216|Pas connecté.
+217|Le serveur n'a pas encore donné les noms.
+218|Chaque lieu de ce monde est ouvert.
+219|Objets ou lieux
+220|Pas assez de points
+221|Où est un objet
+222|Ce qu'il y a à un endroit
+223|En ajouter une
+224|Colle un lien ou le code d'une graine…
+225|Inconnu
+226|Illisible
+227|Ajoutée
+228|En attente dans le dossier Seeds
+229|Choisir une graine ou des réglages
+230|Utiliser ces réglages
+231|La montrer
+232|Importer
+233|Lien ou code de la graine
+234|Ce n'est ni un lien d'alttpr.com ni le code d'une graine. Un code fait dix lettres et chiffres : 4yGqw1oqGW.
+235|Demande de la graine à alttpr.com…
+236|Importer seulement ses réglages
+237|dans la liste
+238|Les .json, .txt, .sfc et .bps d'alttpr.com. Les .aplttp, .zip, solutions et .sfc d'Archipelago, et les .aplttpbeta de sa bêta.
+239|~ Pour des réglages, le .json du Customizer ou le .yaml d'un joueur.
+240|Depuis une autre appli, choisis « Ouvrir avec Triforge ».
+241|~Tu peux aussi déposer le fichier sur la fenêtre du jeu, ou le mettre dans 
+242|Une graine d'alttpr.com, par son lien ou le code à la fin de son lien : dix lettres et chiffres.
+243|Le jeu la demande à alttpr.com.
+244|Le jeu te demande d'abord s'il peut aller sur Internet.
+245|Lecture du dossier Seeds…
+246|Les graines ne peuvent être faites que quand aucune partie n'est jouée.
+247|Chaque réglage par défaut.
+248|pas dans ce fichier
+249|Réglages du Customizer
+250|Réglages d'un joueur
+251|faite avec Triforge
+252|d'alttpr.com
+253|d'Archipelago
+254|Solution seulement
+255|Coller
+256|Suppr
+257|Garder le nom
+258|Partir sans le garder ?
+259|Ce que tu viens d'écrire sera perdu.
+260|Continuer d'écrire
+261|Partir
+262|Chiffre
+263|Effacer
+264|Vider la liste ?
+265|1 choisi
+267|Vider la liste
+268|Aucun choisi.
+269|Activé / coupé
+270|Combien
+272|Maj
+273|Se connecter
+274|Morts partagées
+275|Quand un joueur qui partage ses morts meurt, tous ceux qui partagent les leurs meurent aussi.
+276|Elle les partage.
+277|Elle ne les partage pas.
+278|La mort de personne n'arrive ici, et la tienne reste ici.
+279|Tes morts sont partagées, même quand la graine ne le demande pas.
+280|Montrer les messages en jeu
+281|Ils restent tous sur la page de la partie en ligne, quoi qui soit montré pendant que tu joues.
+282|Quel serveur ? Son adresse est sur la page de la salle, comme archipelago.gg:38281.
+283|Ce n'est pas l'adresse d'un serveur. Elle est sur la page de la salle, comme archipelago.gg:38281.
+284|~Connexion à 
+285|Serveur
+286|Nom du joueur
+287|Mot de passe
+288|Tu joues seul : le serveur garde ce que tu trouves, et donne des indices.
+289|~ et 
+290|Tes objets peuvent être dans les parties des autres joueurs, et les leurs dans la tienne. Ils sont donnés dès qu'ils sont trouvés.
+291|Tu continues de jouer. Ce que tu as trouvé est envoyé, et ce que tu as manqué est donné, une fois la connexion revenue.
+292|Envoyé à ce serveur : ton nom de joueur, le mot de passe, les lieux que tu ouvres, les indices que tu lis, quand tu finis, tes morts si elles sont partagées, et ce que tu écris aux autres.
+293|Taper
+294|pour remplir
+295|Ce qui se passe
+296|Avec cette graine
+297|Si la connexion tombe
+298|Si la connexion tombe, tu continues de jouer : ce qui a été manqué est rattrapé une fois qu'elle revient.
+299|~La graine le tire : 
+300|Aléatoire : cette graine tire la valeur elle-même.
+301|Ne peut être changé que dans un fichier de réglages.
+302|Messages
+303|Joueurs
+304|Dire quelque chose
+305|Tous ceux de la partie peuvent le lire.
+306|Où est un de tes objets, ou ce qu'il y a à un endroit. C'est gratuit ici.
+307|Ce qu'il me reste
+308|Le serveur liste tes objets pas encore trouvés, pas où ils sont.
+310|Prendre ce qu'il me reste
+311|Tous tes objets encore dans les mondes des autres te sont donnés.
+312|Prendre ce qu'il te reste ?
+313|Tes objets pas encore trouvés sont pris des mondes des autres et te sont donnés. Les lieux où ils étaient comptent comme ouverts là-bas.
+314|Les prendre
+316|Donner ce qui reste ici
+317|Les autres reçoivent tous leurs objets encore dans ton monde.
+318|Donner ce qui reste dans ton monde ?
+319|Les autres reçoivent tous leurs objets que tu n'as pas trouvés. À utiliser quand tu arrêtes de jouer : chaque lieu de ton monde compte alors comme ouvert.
+320|Les donner
+322|La connexion
+323|Le serveur, ton nom, les morts partagées et les messages affichés.
+324|Quitter la partie en ligne
+325|Rien n'est envoyé ni reçu jusqu'à ce que tu la rejoignes.
+326|Quitter la partie en ligne ?
+327|Ce que tu trouves pour les autres n'est plus envoyé, et ce qu'ils trouvent pour toi n'est plus donné. Tu peux la rejoindre à nouveau : ce qui a été manqué est alors rattrapé.
+328|Rester
+329|Dire quelque chose à tous
+330|Le dire
+331|Partie en ligne
+332|à trouver par toi
+333|~ · toi
+334|Rien n'a encore été dit.
+335|Pas encore d'indices. Les objets qu'ils nomment s'afficheront ici, avec leur emplacement.
+336|Les joueurs s'affichent ici une fois que le serveur a dit qui ils sont.
+337|pas connecté
+338|La connexion à ce serveur n'est pas chiffrée.
+339|~Aucune graine avec ces réglages : 
+340|Aucune graine n'a pu être faite avec ces réglages. Réessaie, ou change un réglage.
+341|La graine n'a pas pu être faite.
+342|La graine n'a pas pu être enregistrée dans le dossier Seeds.
+343|Montré cette fois seulement
+344|Création de la graine
+345|Résultats
+346|Solution
+347|Rejoindre en ligne
+348|Jouer hors ligne
+349|Jouer
+350|Connexion
+351|Renommer
+352|La connexion marche. Une partie qui joue cette graine rejoint les autres d'elle-même.
+353|Nom de la graine
+354|La graine n'a pas pu être renommée.
+355|Aucune partie ne la joue.
+356|Supprimer cette graine ?
+357|Montrer la solution ?
+358|Elle montre où est chaque objet de cette partie, et Ganon n'est pas encore battu. C'est définitif pour cette partie.
+359|Montrer
+360|Importée, mais elle ne peut pas encore être jouée.
+361|Faite. Commence une nouvelle partie pour la jouer.
+362|Choisir la graine de cette nouvelle partie
+363|Graines
+364|Graines (une partie est en cours)
+365|Actions
+366|Filtre
+367|le jeu original
+368|Cette partie garde cette graine.
+369|Un fichier
+370|Pas encore de graine. Fais-en une, puis commence une nouvelle partie pour la jouer.
+371|Cette partie garde son choix pour de bon ; les autres gardent le leur.
+372|Montrer celles-ci
+373|Pas encore de graine
+374|Jeu original
+375|A Link to the Past tel quel
+376|cette partie
+377|ne peut pas être jouée
+378|~dans la partie 
+379|Ses réglages sont cachés
+380|Ses réglages ne sont pas dans son fichier
+381|Pas de randomizer : cette partie joue A Link to the Past tel quel.
+382|~Faite le 
+384|Code
+385|Tout dans cette graine peut être joué.
+386|Ses réglages sont cachés : ils se découvrent en jouant.
+387|Ses réglages ne sont pas dans son fichier (ils sont dans sa solution).
+388|Les réglages de mon monde
+389|Les garder
+390|Faire et jouer
+391|Faire la graine
+392|Choisir un fichier de réglages
+393|Ce code n'est pas pour les réglages d'Archipelago.
+394|~, 1 changement
+395|L'utiliser
+396|Valeur aléatoire
+397|Chaque joueur choisit pour son propre monde.
+398|Code de la graine
++{0} chosen|{0} choisis
++{0} rules|{0} règles
+400|Même code et mêmes réglages, même graine.
+401|La graine le tire.
+402|Réglages choisis pour toi.
+403|Entrer un code…
+404|Le code d'un autre joueur : les mêmes réglages.
+405|Le code d'un autre joueur : la même graine.
+406|Ouvrir un fichier…
+407|Le fichier YAML d'un joueur pour Archipelago : ses réglages pour ton monde.
+408|Des réglages depuis un fichier : le fichier YAML d'un joueur d'Archipelago, ou un fichier enregistré par le Customizer d'alttpr.com.
+409|Enregistrer ces réglages…
+410|En fichier YAML de joueur : Archipelago le lit aussi.
+411|En fichier qu'ouvre le Customizer d'alttpr.com.
+412|Le code d'une graine dont tu veux les réglages pour ton monde.
+413|Le code d'un autre joueur fait la même graine ici : les objets de ses réglages, puis les sept de la graine. Les sept seuls gardent tes réglages.
+414|Ce qu'il change par rapport aux réglages par défaut :
+415|Aucun choisi : ceux de la graine.
+416|Cinq objets : la partie les montre.
+417|Revenir ici
+418|Un cadre doré autour, ici et sur tes trackers.
+419|Le laisser de côté
+420|Dessiné comme fait : tu n'iras pas.
+421|Il me faut un objet ici
+422|Son image à côté.
+423|Enlever la marque
+424|Mes trackers
+425|Autour du jeu, dans une fenêtre ou dans ton stream.
+426|Il me faut
+427|Où puis-je aller ?
+428|Le tracker suit la graine jouée. Il n'y en a aucune maintenant.
+429|Le tracker automatique est coupé. Active-le dans Confort.
+430|Tenir : où puis-je aller ?
+431|Ce que tu as
+432|Le marquer
+433|Touche une case pour voir ses lieux.
+434|Se déplacer sur la carte
+435|Lieux ici
+436|Monde de la Lumière / des Ténèbres
+437|Où puis-je aller ? (tenir)
+438|Marquer, trackers
+439|Sombre
+440|en partie
+441|pas encore
+442|dépend de quelque chose pas encore vu
+443|impossible à dire pour l'instant
+444|lieux restants
+445|objet vu, pas pris
+446|porte pas essayée
+447|porte à essayer
+448|une autre entrée
+449|entrée
+450|Tu peux entrer.
+451|Tu ne peux pas encore entrer.
+452|Si tu peux entrer dépend de quelque chose que tu n'as pas vu.
+453|Personne ne sait où ça mène : entre pour le savoir.
+454|Tu as écrit : revenir ici
+455|Tu l'as laissé de côté
+456|Rien à trouver ici, mais ça traverse
+457|Tout est fait
+458|Tu peux entrer ici.
+459|Tu ne peux pas encore entrer ici.
+460|Si tu peux entrer ici dépend de quelque chose que tu n'as pas vu.
+461|~ Pot 
+462|~ Clé de pot
+463|~ Clé lâchée
+465|Passage secret
+467|Passage secret (trou)
+469|Grotte des chauves-souris
+471|Puits de Cocorico
+473|Repaire des Bois Perdus
+475|Arbre des bûcherons
+477|Arbre des bûcherons (trou)
+479|Grotte de la fée du nord (trou)
+481|Puits de Cocorico (trou)
+483|Grotte des chauves-souris (trou)
+485|Repaire des Bois Perdus (trou)
+487|Taverne (arrière)
+489|Grotte des piquets
+490|Tour d'Agahnim
+502|Tombe du roi
+504|Maison de Link
+510|Maison des deux frères
+515|Est
+516|Désert
+517|Héra
+518|Marais
+519|Squelette
+520|Voleurs
+521|Désolation
+522|Tortue
+523|Prix
+524|Médaillon
+525|Pendentif vert
+526|Autre joueur
+528|Cristal 5
+530|Cristal 6
+531|Pendentif
+532|La graine en tire un.
+533|Dans une partie en ligne, chaque joueur a son propre monde, dans un fichier donné par celui qui a créé la partie (.zip, .aplttp ou .aplttpbeta). Lequel est le tien ?
+534|Le fichier de mon monde
+535|L'importer, puis rejoindre sa partie.
