@@ -32,9 +32,21 @@ internal static class SwitchProgram
             Presentation.Input.SdlLibrary.KnownTo(typeof(TriforgeEngine).Assembly);
             ProgramRun.Read(args);
             CrashReport.Watch();
+            // (the file as given, if the game's own reading of the path missed it)
+            if (!File.Exists(ZeldaGame.GameFolders.AssetsFile) && File.Exists(Root + "zelda3_assets.dat"))
+                ZeldaGame.GameFolders.UseAssets(Root + "zelda3_assets.dat");
             if (!ZeldaGame.GameFolders.Chosen || !File.Exists(ZeldaGame.GameFolders.AssetsFile))
             {
                 Console.WriteLine($"Triforge: no game data ({Root}zelda3_assets.dat): add your ROM with Retro Switch on the PC");
+                Console.WriteLine($"Triforge:   profile chosen {ZeldaGame.GameFolders.Chosen} ({ZeldaGame.GameFolders.Profile}), data "
+                                  + $"{ZeldaGame.GameFolders.AssetsFile}: {File.Exists(ZeldaGame.GameFolders.AssetsFile)}, "
+                                  + $"as given: {File.Exists(Root + "zelda3_assets.dat")}");
+                try
+                {
+                    foreach (string f in Directory.EnumerateFileSystemEntries(Root))
+                        Console.WriteLine("Triforge:   there: " + f);
+                }
+                catch (Exception e) { Console.WriteLine("Triforge:   the folder not read: " + e.Message); }
                 return 2;
             }
             using (var engine = new TriforgeEngine())
