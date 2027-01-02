@@ -56,6 +56,7 @@ change('build.sh', [
     # MonoGame and the game look for them: AppContext.BaseDirectory is "/")
     ('if [ "$mode" = aot ]; then',
      'for d in "$build"/publish/*/; do\n'
+     '    [ -d "$d" ] || continue\n'
      '    case "$(basename "$d")" in runtimes|app|refs) ;; *) cp -r "$d" "$build/romfs/" ;; esac\n'
      'done\n'
      'cp "$build"/publish/*.txt "$build/romfs/" 2>/dev/null || true\n'

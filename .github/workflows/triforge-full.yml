@@ -31,7 +31,7 @@ jobs:
         run: |
           cd tf && dotnet tool restore
           cd src/Triforge/Content
-          dotnet mgcb /@:Content.mgcb /platform:DesktopGL /outputDir:../../../../content-out /intermediateDir:../../../../content-obj /workingDir:.
+          MSYS_NO_PATHCONV=1 dotnet mgcb /@:Content.mgcb /platform:DesktopGL /outputDir:../../../../content-out /intermediateDir:../../../../content-obj /workingDir:.
           cd ../../../.. && find content-out -type f | head -40
       - uses: actions/upload-artifact@v4
         with:
