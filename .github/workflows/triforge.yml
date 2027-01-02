@@ -1,13 +1,12 @@
-# Triforge (Lejiww's C# A Link to the Past) for the Switch 2 (port/triforge/): built in PKForge for Switch 2's Docker image, on its
-# .NET 10 for the console. That runtime is long to build, so it is made once per change of what goes into it (pins.sh's RUNTIME_KEY)
-# and kept as the release « rt-triforge-<key> »; the game is published as a release « triforge-switch2-… » that the PC app installs.
-# No game data in either.
-name: Triforge (Switch 2)
+# The .NET 10 that Triforge runs on, on the Switch 2 (port/triforge/build_runtime.sh), built in PKForge for Switch 2's Docker image.
+# It is long to build, so it is made once per change of what goes into it (pins.sh's RUNTIME_KEY) and kept as the release
+# « rt-triforge-<key> », which triforge-full.yml (the game, port/triforge/full/) takes. No game data in it.
+name: Triforge, le .NET de la Switch 2
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['port/triforge/**', '!port/triforge/full/**', '.github/workflows/triforge.yml']
+    paths: ['port/triforge/pins.sh', 'port/triforge/build_runtime.sh', 'port/triforge/host/**', '.github/workflows/triforge.yml']
 permissions:
   contents: write
   packages: write
@@ -65,23 +64,3 @@ jobs:
             --prerelease --title "Triforge : le .NET 10 de la Switch 2 (${{ steps.pins.outputs.key }})" \
             --notes "Pour les compilations de port/triforge seulement (build_runtime.sh) : Mono/.NET 10 pour la Switch 2, d'après PKForge for Switch 2 (GPL-3.0) et exelix11/mono-nx (MIT). Rien à installer."
           sudo rm -rf /mnt/tf/rt-build
-      - name: Runtime (kept)
-        if: steps.pins.outputs.have == '1'
-        run: gh release download "rt-triforge-${{ steps.pins.outputs.key }}" --repo "$GITHUB_REPOSITORY" -p triforge-runtime.tar.zst -D /mnt/tf/rt-out
-      - name: Runtime unpacked
-        run: mkdir -p /mnt/tf/rt && zstd -dc /mnt/tf/rt-out/triforge-runtime.tar.zst | tar -x -C /mnt/tf/rt && du -sh /mnt/tf/rt
-      - name: Build
-        run: |
-          docker run --rm -v "$PWD:/r" -v /mnt/tf:/w -e WORK=/w/work -e OUT=/r/dist -e RUNTIME=/w/rt pkforge-switch2 bash /r/port/triforge/build_ci.sh
-          sudo chown -R "$USER" dist
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: triforge-switch2
-          path: dist/
-          if-no-files-found: ignore
-      - name: Release
-        run: |
-          tag="triforge-switch2-$(cat dist/version)-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/triforge-switch2.zip --repo "$GITHUB_REPOSITORY" --prerelease --title "Triforge pour Switch 2 ($(cat dist/version))" \
-            --notes "Triforge (Lejiww, MIT) compilé pour la Switch 2 par port/triforge, sur le .NET 10 de PKForge for Switch 2 (GPL-3.0). Aucune donnée du jeu : l'app Retro Switch fait zelda3_assets.dat sur le PC à partir de ta ROM (la version française est acceptée). Pas encore essayé sur console."

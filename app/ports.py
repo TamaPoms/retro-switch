@@ -564,13 +564,13 @@ PORTS = [
      'notes': "Le jeu Xbox 360 recompilé (recomp-nx), avec la couche Switch 2 de Gungnir. Il se compile sur ce PC avec WSL, à partir de "
               "tes fichiers : d'abord « Ajouter ton jeu », puis « Compiler et installer ». Expérimental : pas encore essayé sur console."},
     {'id': 'triforge', 'game': 'Zelda: A Link to the Past', 'program': 'Triforge', 'repo': 'TamaPoms/retro-switch',
-     'tag_prefix': 'triforge-switch2-', 'url': 'https://github.com/Lejiww/Triforge', 'assets': [r'triforge-switch2\.zip'],
+     'tag_prefix': 'triforge-full-', 'url': 'https://github.com/Lejiww/Triforge', 'assets': [r'triforge-full-switch2\.zip'],
      'nro': '/switch/Triforge/Triforge.nro', 'data': '/switch/Triforge/zelda3_assets.dat', 'pick': 'file', 'exts': ['.sfc', '.smc'],
      'plan': plan_triforge, 'pc_files': ['prepare', 'pc', 'LICENSE-Triforge.txt', 'LICENSE-host-GPL-3.0.txt'],
      'needs': "ta ROM de Zelda: A Link to the Past (Super Nintendo, .sfc ou .smc ; la française convient)",
-     'notes': "Le portage de Lejiww en C# (Triforge 1.15.0), compilé pour la Switch 2 par Retro Switch (port/triforge) avec ton "
-              "adaptation 0.4 : effets HD, réglages vidéo (ZR), règles (ZL) et mods (Y) à l'accueil. Ta ROM française convient. "
-              "Pour quitter : sauvegarder dans le jeu, puis L + R + plus. Expérimental : pas encore essayé sur console."},
+     'notes': "Le vrai Triforge de Lejiww (1.15.0) : ses menus, ses effets HD (eau, lumières, reflets, météo), ses options, "
+              "compilé pour la Switch 2 par Retro Switch (port/triforge) sur MonoGame et .NET 10. Menus en français. Ta ROM "
+              "française convient. Réglages et sauvegardes dans /switch/Triforge/Profile. Expérimental : pas encore joué jusqu'au bout sur console."},
     {'id': 'zelda3hd', 'game': 'Zelda: A Link to the Past', 'program': 'Zelda 3 HD-2D', 'repo': 'TamaPoms/retro-switch',
      'tag_prefix': 'zelda3-hd2d-', 'url': 'https://github.com/promptnpray/zelda-a-link-to-the-past-3d-remaster', 'assets': [r'zelda3-hd2d-switch2\.zip'], 'nro': '/switch/zelda3-hd2d/zelda3-hd2d.nro',
      'data': '/switch/zelda3-hd2d/zelda3_assets.dat', 'pick': 'file', 'exts': ['.sfc', '.smc'], 'plan': plan_zelda3,

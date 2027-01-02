@@ -61,7 +61,7 @@ tail -n 20 "$OUT/build.log"
 test -s "$h/Triforge.nro"
 du -sh "$h/build/romfs"; ls "$h/build/romfs" | head -40
 
-# The converter, one Windows .exe that needs no .NET on the PC (as ../build_ci.sh makes it): the game's Triforge.RomData
+# The converter, one Windows .exe that needs no .NET on the PC : the game's Triforge.RomData
 # (a library the launcher uses) made a program by the 0.4's Program.cs (RomData/: the ROM, then the folder of the data).
 cp "$HERE/RomData/Program.cs" "$B/src/Triforge.RomData/Program.cs"
 sed -i 's:<TargetFramework>:<OutputType>Exe</OutputType><TargetFramework>:' "$B/src/Triforge.RomData/Triforge.RomData.csproj"

@@ -1811,18 +1811,17 @@ def main():
     # beside the .nro; another game's ROM refused before anything runs
     th = ports.home('triforge')
     os.makedirs(os.path.join(th, 'downloads'), exist_ok=True)
-    tpkg = os.path.join(th, 'downloads', 'triforge-switch2.zip')
+    tpkg = os.path.join(th, 'downloads', 'triforge-full-switch2.zip')
     with zipfile.ZipFile(tpkg, 'w') as z:
         z.writestr('switch/Triforge/Triforge.nro', b'NRO')
-        z.writestr('switch/Triforge/mods/Sprint.dll', b'DLL')
+        z.writestr('switch/Triforge/VERSION.txt', b'V')
         z.writestr('prepare/Triforge.RomData.exe', b'EXE')
-        z.writestr('pc/Butin.html', b'<html>')
         z.writestr('LICENSE-Triforge.txt', b'MIT')
     tnro, tfiles = ports.lay_out(ports.PORT['triforge'], tpkg, os.path.join(tmp, 'tf-card'))
     tr = ports.record('triforge')
-    tr['asset'] = 'triforge-switch2-test-1/triforge-switch2.zip'
+    tr['asset'] = 'triforge-full-test-1/triforge-full-switch2.zip'
     ports._save_record('triforge', tr)
-    ttools = os.path.join(th, 'tools', 'triforge-switch2-test-1')
+    ttools = os.path.join(th, 'tools', 'triforge-full-test-1')
     os.makedirs(ttools, exist_ok=True)
     texe = os.path.join(ttools, 'Triforge.RomData.exe')
     open(texe, 'w').write('#!%s\nimport os, sys\nos.makedirs(sys.argv[2], exist_ok=True)\n'
@@ -1844,7 +1843,7 @@ def main():
             trefused = True
     finally:
         ports.os.name = name0
-    check(tnro == '/switch/Triforge/Triforge.nro' and tfiles == ['switch/Triforge/Triforge.nro', 'switch/Triforge/mods/Sprint.dll']
+    check(tnro == '/switch/Triforge/Triforge.nro' and tfiles == ['switch/Triforge/Triforge.nro', 'switch/Triforge/VERSION.txt']
           and trefused and card_text('switch/Triforge/zelda3_assets.dat') == 'FRANCE!!' and card_text('switch/Triforge/other.log') is None,
           "Triforge: the package on the card without its PC files; the French ROM made into zelda3_assets.dat by the package's "
           "converter, sent beside the .nro; another ROM refused")
